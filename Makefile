@@ -1,10 +1,21 @@
+CC=gcc
+CFLAGS=-W -Wall -pedantic -std=c99 -g
+
+
+SRCS= WorldOfIUT.c cmd.c mobile.c game.c exits.c
+OBJS=$(SRCS:.c=.o)
+HEADERS= cmd.h game.h exits.h mobile.h
+
 all: WorldOfIUT
 
-exits.o: exits.h
-cmd.o: cmd.h game.h exits.h mobile.h
-mobile.o: mobile.h exits.h
-game.o: game.h mobile.h exits.h
-WorldOfIUT.o: cmd.h exits.h mobile.h game.h
-WorldOfIUT: WorldOfIUT.o cmd.o mobile.o game.o exits.o
+WorldOfIUT: $(OBJS)
+			$(CC) -o $@ $^ $(CFLAGS)
+
+%.o: %.c $(HEADERS)
+	$(CC) -c $< $(CFLAGS)
+
+
 clean:
 	/bin/rm *.o WorldOfIUT
+
+.PHONY: all clean
