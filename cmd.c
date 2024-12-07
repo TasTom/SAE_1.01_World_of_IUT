@@ -1,13 +1,39 @@
+#define _GNU_SOURCE
+#include <stdio.h> /* printf and stdin */
 #include "cmd.h"
 #include "mobile.h" /* Mobile type for player management */
 #include "exits.h" /* getDir and DIRECTION type */
 #include <string.h> /* strtok, strlen */
 #include <strings.h> /* strcasecmp */
-#include <stdio.h> /* printf and stdin */
 #include <stdlib.h> /* exit and free */
 
-static const char prompt[]="-->";
+
+const char prompt[]="-->";
 static const char sep[]="     \n";
+
+/* 
+    read a line from standard input and return it. 
+    The returned string was allocated using malloc and free must be called for deallocation 
+*/
+char *getInput() {
+    char *line = malloc(256);
+    if (line == NULL) return NULL;
+
+    printf("%s ", prompt);
+    if (fgets(line, 256, stdin) == NULL) {
+        free(line);
+        return NULL;
+    }
+
+    size_t len = strlen(line);
+    if (len > 0 && line[len - 1] == '\n') {
+        line[len - 1] = '\0';
+    }
+
+    return line;
+}
+
+
 
 /* react to command "help": print the help message and return */
 void cmdHelp()
@@ -59,6 +85,7 @@ void cmdLook(Game *game, char *args)
 /* react to command "go". The direction to move in is given by args */
 void cmdGo(Game *game,char *args)
 {
+    (void)game;
     if (!args || strlen(args)==0) 
     {
         printf("You must provide a direction to go to (cf 'Help')\n");
@@ -70,19 +97,6 @@ void cmdGo(Game *game,char *args)
     else printf("You try to go %s, but you cannot go %s from nowhere. You (God) should create some locations...\n",args, args);
 }
 
-
-/* 
-    read a line from standard input and return it. 
-    The returned string was allocated using malloc and free must be called for deallocation 
-*/
-char *getInput()
-{
-    char *line=NULL;
-    size_t linecap=0;
-    printf("%s ",prompt); /* print the prompt before reading the line */
-    getline(&line,&linecap,stdin); /* allocates line, which will have to be freed */
-    return line;
-}
 
 /* 
     parse the input line in two words: the first word is the command and the second is the argument
