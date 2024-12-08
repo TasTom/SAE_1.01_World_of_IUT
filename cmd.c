@@ -42,16 +42,16 @@ void cmdHelp()
 {
     printf(
         "General help\n"
-        "To play, just enter commands after the prompt '-->'\n"
-        "Available commands are:\n"
-        "- help:         to get this help\n"
-        "- quit:         to quit this game\n"
-        "- look <where>: to look at places, objects, etc. Use 'look around' to look at the\n"
-        "                current room, 'look me' to have a look at yourselves, and\n"
-        "                'look <dir>' to look in the given direction (e.g. 'look east' to\n"
-        "                look east from the current room). Allowed directions are north, east,\n"
-        "                south, west, up, and down.\n"
-        "- go <dir>:     to go in the given direction.\n"
+        "Pour jouer, Entrez une commande apres la saisie '-->'\n"
+        "Commande possible:\n"
+        "- help:         Pour avoir cette aide\n"
+        "- quit:         Pour quitter le jeu\n"
+        "- look <where>: Pour regarder des endroits, des objets, etc. Utilisez 'look autour' pour regarder la\n"
+        "                piece actuelle, 'look moi' pour vous regarder, et\n"
+        "                'look <dir>' pour regarder dans la direction donnee (par exemple, 'look east' pour\n"
+        "                regarder vers l'est depuis la piece actuelle). Les directions autorisees sont le nord, l'est,\n"
+        "                le sud, l'ouest, le haut et le bas.\n"
+        "- go <dir>:     Pour allez dans la direction souhaite\n"
     );
 }
 
@@ -70,35 +70,54 @@ void cmdQuit(Game *game)
     - else just print "You look at <args>"
  */
 void cmdLook(Game *game, char *args)
-{
+{   
+    Direction dir=strtodir(args);
+    Mobile *player=game->player;
+
     if (!args || strlen(args)==0) 
     {
-        printf("You must tell what to look (cf 'Help')\n");
+        printf("Vous devez me dire quoi regarder (cf 'Help')\n");
         return;
     }
-    Mobile *player=game->player;
-    if (!strcasecmp(args,"me")) MobilePrint(player);
-    else if (!strcasecmp(args,"around"))
+    else if (!strcasecmp(args,"moi")) MobilePrint(player);
+    else if (!strcasecmp(args,"autour"))
 				LocationPrint(player->location); //on regarde le dernier changement de la localisation du joueur et on l'affiche
-		else
-				printf("You look %s. Well nothing there. You (God) should create some locations...\n",args); // default message
+	
+    
+    else if ( player->location->direction[dir] != NULL)
+    {
+        Location* temp = player->location->direction[dir]; //récupération du nom de la cellule ciblé
+        printf("Vous semblez apercevoir %s \n", temp->name); //affichage du nom
+    }
+    else 	
+		printf("Vous regarder %s. Vous remarquer rien. Je devrais peut-etre regarder ailleurs\n",args); // default message
+
 }
 
 /* react to command "go". The direction to move in is given by args */
 void cmdGo(Game *game,char *args)
 {
-    (void)game;
     if (!args || strlen(args)==0) 
     {
-        printf("You must provide a direction to go to (cf 'Help')\n");
+        printf("Vous devez indiquer une direction (cf 'Help')\n");
         return;
     }
 
+    Mobile *player=game->player; //definition de notre mobile de travail
     Direction dir=strtodir(args);
     if (dir == WRONGDIR) printf("You cannot go %s\n",args);
-    else printf("You try to go %s, but you cannot go %s from nowhere. You (God) should create some locations...\n",args, args);
+    
+    if ( player->location->direction[dir] != NULL)
+    {
+        MobileMove(player, player->location->direction[dir]); //Nouvelle position du player
+        printf("Vous vous deplacez vers %s\n", player->location->name);
+    }
+    else
+    {
+        printf("Vous ne pouvez pas aller dans cette direction depuis votre position actuelle.\n");
+    }
+    
 }
-
 
 /* 
     parse the input line in two words: the first word is the command and the second is the argument
@@ -117,9 +136,9 @@ void parseAndExecute(char *line, Game *game)
             else if (!strcasecmp(name,"quit")) cmdQuit(game); /* cmd=="quit" -> call cmdQuit(). Also properly shuts the game down */
             else if (!strcasecmp(name,"look")) cmdLook(game,args); /* cmd=="look" -> call cmdLook(). args specify where/what to look. game contains the necessary info about stuff to look at */
             else if (!strcasecmp(name,"go")) cmdGo(game,args); /* cmd="go" -> call cmdGo(). args specify where to go. game contains info about locations and will update the player's location */
-            else printf("Command not found. Try 'help'\n");
+            else printf("Commande non trouve. Essayez 'help'\n");
         }
-        else printf("Command not found. Try 'help'\n");
+        else printf("Commande non trouve. Essayez 'help'\n");
     }
 }
 
