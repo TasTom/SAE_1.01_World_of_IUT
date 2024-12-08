@@ -10,7 +10,7 @@ typedef struct Location
 {
     char* name;
     char* desc;
-    struct Location* direction[4]; //Stochage des pointeurs des cellules adjacentes si elles existent
+    struct Location* direction[6]; //Stockage des pointeurs des cellules adjacentes si elles existent
 }Location;
 
 extern Location *LocationNew(char *name, char *desc);
