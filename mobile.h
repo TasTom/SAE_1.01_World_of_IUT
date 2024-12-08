@@ -1,11 +1,13 @@
 #ifndef MOBILE_H
 #define MOBILE_H
 
+#include "location.h"
+
 typedef struct 
 {
     char *name;
     char *desc;
-    Location *location
+    Location *location;
 } Mobile;
 
 extern Mobile *MobileNew(char *name, char *desc);
