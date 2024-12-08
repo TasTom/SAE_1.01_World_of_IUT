@@ -6,9 +6,9 @@ SRCS= WorldOfIUT.c cmd.c mobile.c game.c exits.c location.c
 OBJS=$(SRCS:.c=.o)
 HEADERS= cmd.h game.h exits.h mobile.h location.h
 
-all: WorldOfIUT
+all: RPG_TAS_SCHMITT
 
-WorldOfIUT: $(OBJS)
+RPG_TAS_SCHMITT: $(OBJS)
 			$(CC) -o $@ $^ $(CFLAGS)
 
 %.o: %.c $(HEADERS)
@@ -16,6 +16,6 @@ WorldOfIUT: $(OBJS)
 
 
 clean:
-	/bin/rm *.o WorldOfIUT
+	/bin/rm *.o RPG_TAS_SCHMITT
 
 .PHONY: all clean
