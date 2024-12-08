@@ -4,6 +4,7 @@
 #include <stdio.h> /* printf */
 #include <stdlib.h> /* malloc, free */
 
+//création et allocation mémoire d'un Mobile
 Mobile *MobileNew(char *name, char *desc)
 {
     Mobile *ret=(Mobile*)NULL;
@@ -16,6 +17,7 @@ Mobile *MobileNew(char *name, char *desc)
     return ret;
 }
 
+//suppresion d'un mobile en le désalouant
 Mobile *MobileDelete(Mobile *m)
 {
     if (m)
@@ -27,11 +29,13 @@ Mobile *MobileDelete(Mobile *m)
     return (Mobile *)NULL;
 }
 
+//affichage du mobile avec son nom et sa description
 void MobilePrint(Mobile *m)
 {
     if (m) printf("%s\n%s\n",m->name,m->desc);
 }
 
+//Déplace le mobile à une nouvelle position
 void MobileMove(Mobile* dir, Location* newloc)
 {
     if (dir != NULL)
