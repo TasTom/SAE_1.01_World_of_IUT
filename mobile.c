@@ -1,4 +1,5 @@
 #include "mobile.h"
+#include "location.h"
 #include <string.h> /* strdup */
 #include <stdio.h> /* printf */
 #include <stdlib.h> /* malloc, free */
@@ -31,3 +32,10 @@ void MobilePrint(Mobile *m)
     if (m) printf("%s\n%s\n",m->name,m->desc);
 }
 
+void MobileMove(Mobile* dir, Location* newloc)
+{
+    if (dir != NULL)
+    {
+        dir->location = newloc;
+    }
+}
