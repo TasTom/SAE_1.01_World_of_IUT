@@ -14,6 +14,8 @@ void Intro()
 
 int main(int argc, char *argv[])
 {
+    (void)argc;
+    (void)argv;
     Intro();
     Game *g=GameInit();
     while(1) processCommand(g);
