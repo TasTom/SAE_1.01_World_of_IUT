@@ -3,6 +3,8 @@
 #include "cmd.h"
 #include "mobile.h" /* Mobile type for player management */
 #include "exits.h" /* getDir and DIRECTION type */
+#include "location.h" /* locationprint */
+#include "game.h"
 #include <string.h> /* strtok, strlen */
 #include <strings.h> /* strcasecmp */
 #include <stdlib.h> /* exit and free */
@@ -77,7 +79,7 @@ void cmdLook(Game *game, char *args)
     Mobile *player=game->player;
     if (!strcasecmp(args,"me")) MobilePrint(player);
     else if (!strcasecmp(args,"around"))
-				printf("You are nowhere! You (God) should create some locations...\n");
+				LocationPrint(player->location); //on regarde le dernier changement de la localisation du joueur et on l'affiche
 		else
 				printf("You look %s. Well nothing there. You (God) should create some locations...\n",args); // default message
 }
