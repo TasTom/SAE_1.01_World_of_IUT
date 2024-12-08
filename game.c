@@ -9,9 +9,9 @@ Game *GameInit()
     Game *ret=malloc(sizeof(Game));
     if(ret)
     {
-        ret->player = MobileNew("You", "A very dynamic and adventurous young person!");
+        ret->player = MobileNew("Vous", "Quelle belle personne que vous etes, grand et fort");
        
-        Location *startLocation = LocationNew("On the road", "The road continues north and south. You can see a house on the west.");
+        Location *startLocation = LocationInit();
         
         // Vérification que la création de la Location a réussi
         if (startLocation)
@@ -19,7 +19,8 @@ Game *GameInit()
             // Liaison du Mobile du joueur à la Location créée
             MobileMove(ret->player, startLocation);
         }
-
+        else
+        printf("Une erreur à eu lieu lors de la creation des zones\n");
     }
     return ret;
 }
