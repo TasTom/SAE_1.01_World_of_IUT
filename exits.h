@@ -3,18 +3,18 @@
 
 /* 
     directions encoded as int. Used as indices in the array of exits for each location 
-    NORTH==0
-    EAST==1
-    SOUTH==2
-    WEST==3
-    UP==4
-    DOWN==5
+    NORD==0
+    EST==1
+    SUD==2
+    OUEST==3
+    HAUT==4
+    BAS==5
     anything other than a correct direction can be encoded as WRONGDIR==-1
     The number of directions can be computed as DOWN-NORTH+1
     A look over all directions can be written as
-    for (int i=NORTH; i<=DOWN; i++)
+    for (int i=NORD; i<=BAS; i++)
 */
-typedef enum {WRONGDIR=-1,NORTH=0,EAST,SOUTH,WEST,UP,DOWN} Direction;
+typedef enum {WRONGDIR=-1,NORD=0,EST=1,SUD=2,OUEST=3,HAUT=4,BAS=5} Direction;
 /* translate a string into a DIRECTION. Letter case does not matter */
 extern Direction strtodir(char *name);
 

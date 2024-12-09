@@ -2,17 +2,17 @@
 #include <strings.h> /* strcasecmp */
 #include <stddef.h> /* NULL */
 
-static char *dir_str[]={"north","east","south","west","up","down"};
+static char *dir_str[]={"nord","est","sud","ouest","haut","bas"};
 
 Direction strtodir(char *name)
 {
-    for (int i=NORTH; i<=DOWN; i++)
+    for (int i=NORD; i<=BAS; i++)
         if (!strcasecmp(name,dir_str[i])) return i;
     return WRONGDIR;
 }
 
 char *dirtostr(Direction d)
 {
-    if (d >= NORTH && d <= DOWN) return dir_str[d];
+    if (d >= NORD && d <= BAS) return dir_str[d];
     return (char *)NULL;
 }
