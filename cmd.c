@@ -48,7 +48,7 @@ void cmdHelp()
         "- quit:         Pour quitter le jeu\n"
         "- look <where>: Pour regarder des endroits, des objets, etc. Utilisez 'look autour' pour regarder la\n"
         "                piece actuelle, 'look moi' pour vous regarder, et\n"
-        "                'look <dir>' pour regarder dans la direction donnee (par exemple, 'look east' pour\n"
+        "                'look <dir>' pour regarder dans la direction donnee (par exemple, 'look est' pour\n"
         "                regarder vers l'est depuis la piece actuelle). Les directions autorisees sont le nord, l'est,\n"
         "                le sud, l'ouest, le haut et le bas.\n"
         "- go <dir>:     Pour allez dans la direction souhaite\n"
@@ -84,7 +84,7 @@ void cmdLook(Game *game, char *args)
 				LocationPrint(player->location); //on regarde le dernier changement de la localisation du joueur et on l'affiche
 	
     
-    else if ( player->location->direction[dir] != NULL)
+    else if (player->location->direction[dir] != NULL && dirtostr(dir) != NULL)
     {
         Location* temp = player->location->direction[dir]; //récupération du nom de la cellule ciblé
         printf("Vous semblez apercevoir %s \n", temp->name); //affichage du nom
@@ -105,9 +105,9 @@ void cmdGo(Game *game,char *args)
 
     Mobile *player=game->player; //definition de notre mobile de travail
     Direction dir=strtodir(args);
-    if (dir == WRONGDIR) printf("You cannot go %s\n",args);
+    if (dir == WRONGDIR || dirtostr(dir) == NULL) printf("Vous ne pouvez pas allez vers %s\n",args);
     
-    if ( player->location->direction[dir] != NULL)
+    else if ( player->location->direction[dir] != NULL)
     {
         MobileMove(player, player->location->direction[dir]); //Nouvelle position du player
         printf("Vous vous deplacez vers %s\n", player->location->name);

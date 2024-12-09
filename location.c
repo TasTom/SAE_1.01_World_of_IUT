@@ -12,7 +12,7 @@ Location *LocationNew(char *name, char *desc)
         ret=malloc(sizeof(Location));
         if (ret == NULL) 
         {
-            printf("Erreur : allocation mémoire échouée\n");
+            printf("Erreur : allocation memoire echouee\n");
         return NULL;
         }
         ret->name=strdup(name);
@@ -52,12 +52,12 @@ static void LocationSetExit(Location* loc, char* direction,  Location* destinati
     }
 
     int index = -1;
-    if (strcmp(direction, "north") == 0) index = 0;
-    else if (strcmp(direction, "east") == 0) index = 1;
-    else if (strcmp(direction, "south") == 0) index = 2;
-    else if (strcmp(direction, "west") == 0) index = 3;
-    else if (strcmp(direction, "up") == 0) index = 4;
-    else if (strcmp(direction, "down") == 0) index = 5;
+    if (strcmp(direction, "nord") == 0) index = 0;
+    else if (strcmp(direction, "est") == 0) index = 1;
+    else if (strcmp(direction, "sud") == 0) index = 2;
+    else if (strcmp(direction, "ouest") == 0) index = 3;
+    else if (strcmp(direction, "haut") == 0) index = 4;
+    else if (strcmp(direction, "bas") == 0) index = 5;
 
     if (index != -1)
     {
@@ -87,48 +87,48 @@ Location* LocationInit()
 
 
     //Direction pour la chambre
-    LocationSetExit(Chambre, "down" , Salon);
+    LocationSetExit(Chambre, "bas" , Salon);
     // LocationSetExit(Chambre, "north" , NULL);
     // LocationSetExit(Chambre, "east" , NULL);
     // LocationSetExit(Chambre, "west" , NULL);
 
     //Direction pour le salon
     // LocationSetExit(Salon, "south" , NULL);
-    LocationSetExit(Salon, "north" , Cuisine);
-    LocationSetExit(Salon, "up" , Chambre);
+    LocationSetExit(Salon, "nord" , Cuisine);
+    LocationSetExit(Salon, "haut" , Chambre);
     // LocationSetExit(Salon, "west" , NULL);
 
     //Direction pour la cuisine
-    LocationSetExit(Cuisine, "south" , Salon);
+    LocationSetExit(Cuisine, "sud" , Salon);
     // LocationSetExit(Cuisine, "north" , NULL);
-    LocationSetExit(Cuisine, "down" , Hall);
+    LocationSetExit(Cuisine, "bas" , Hall);
     // LocationSetExit(Cuisine, "west" , NULL);
 
     // //Direction pour hall
     // LocationSetExit(Salon, "south" , NULL);
-    LocationSetExit(Hall, "up" , Cuisine);
-    LocationSetExit(Hall, "south" , Jardin);
+    LocationSetExit(Hall, "haut" , Cuisine);
+    LocationSetExit(Hall, "sud" , Jardin);
     // LocationSetExit(Salon, "west" , NULL);
 
     // //Direction pour le jardin
     // LocationSetExit(Salon, "south" , NULL);
-    LocationSetExit(Jardin, "north" , Hall);
-    LocationSetExit(Jardin, "south" , DevantMaison);
+    LocationSetExit(Jardin, "nord" , Hall);
+    LocationSetExit(Jardin, "sud" , DevantMaison);
     // LocationSetExit(Salon, "west" , NULL);
 
 
     //direction pour l'avant de la maison
-    LocationSetExit(DevantMaison, "north" , Hall);
-    LocationSetExit(DevantMaison, "east" , Rue_basse);
-    LocationSetExit(DevantMaison, "west" , Rue_haute);
+    LocationSetExit(DevantMaison, "nord" , Hall);
+    LocationSetExit(DevantMaison, "est" , Rue_basse);
+    LocationSetExit(DevantMaison, "ouest" , Rue_haute);
     
     //direction pour la rue basse
-    LocationSetExit(Rue_basse, "west" , DevantMaison);
-    LocationSetExit(Rue_basse, "east" , Rue_basse);
+    LocationSetExit(Rue_basse, "ouest" , DevantMaison);
+    LocationSetExit(Rue_basse, "est" , Rue_basse);
 
     //direction pour la rue haute
-    LocationSetExit(Rue_haute, "west" , Rue_haute);
-    LocationSetExit(Rue_haute, "east" , DevantMaison);
+    LocationSetExit(Rue_haute, "ouest" , Rue_haute);
+    LocationSetExit(Rue_haute, "est" , DevantMaison);
 
 return Chambre;
 }
