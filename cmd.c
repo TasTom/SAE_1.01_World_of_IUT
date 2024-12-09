@@ -41,17 +41,17 @@ char *getInput() {
 void cmdHelp()
 {
     printf(
-        "General help\n"
-        "Pour jouer, Entrez une commande apres la saisie '-->'\n"
+        "Guide du jeu textuel\n"
+        "Pour jouer, Entrez une commande après la saisie '-->'\n"
         "Commande possible:\n"
         "- help:         Pour avoir cette aide\n"
         "- quit:         Pour quitter le jeu\n"
         "- look <where>: Pour regarder des endroits, des objets, etc. Utilisez 'look autour' pour regarder la\n"
-        "                piece actuelle, 'look moi' pour vous regarder, et\n"
-        "                'look <dir>' pour regarder dans la direction donnee (par exemple, 'look est' pour\n"
-        "                regarder vers l'est depuis la piece actuelle). Les directions autorisees sont le nord, l'est,\n"
-        "                le sud, l'ouest, le haut et le bas.\n"
-        "- go <dir>:     Pour allez dans la direction souhaite\n"
+        "                pièce actuelle, 'look moi' pour vous regarder, et\n"
+        "                'look <dir>' pour regarder dans la direction donnée (par exemple, 'look est' pour\n"
+        "                regarder vers l'est depuis la piece actuelle). Les directions autorisées sont le nord, le sud,\n"
+        "                l'est, l'ouest, le haut et le bas.\n"
+        "- go <dir>:     Pour vous diriger dans la direction souhaitée\n"
     );
 }
 
