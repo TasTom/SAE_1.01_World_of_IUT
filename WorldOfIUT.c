@@ -1,7 +1,7 @@
 #include <stdio.h> /* for printf in Intro() */
 #include "game.h" /* for Game structure and GameInit() */
 #include "cmd.h" /* for processCommand() */
-#include <Windows.h>
+#include <locale.h>
 
 void Intro()
 {
@@ -15,7 +15,7 @@ void Intro()
 
 int main(int argc, char *argv[])
 {
-    SetConsoleOutputCP(65001);
+    setlocale(LC_ALL, "");
     (void)argc;
     (void)argv;
     Intro();
