@@ -8,6 +8,7 @@
 #include <string.h> /* strtok, strlen */
 #include <strings.h> /* strcasecmp */
 #include <stdlib.h> /* exit and free */
+#include <stdbool.h>
 
 
 const char prompt[]="-->";
@@ -105,12 +106,18 @@ void cmdGo(Game *game,char *args)
 
     Mobile *player=game->player; //definition de notre mobile de travail
     Direction dir=strtodir(args);
+    bool memeEndroit = (player->location->direction[dir] == player->location);
+
     if (dir == WRONGDIR || dirtostr(dir) == NULL) printf("Vous ne pouvez pas allez vers %s\n",args);
     
-    else if ( player->location->direction[dir] != NULL)
+    else if ( player->location->direction[dir] != NULL && !memeEndroit)
     {
         MobileMove(player, player->location->direction[dir]); //Nouvelle position du player
         printf("Vous vous deplacez vers %s\n", player->location->name);
+    }
+    else if (memeEndroit)
+    {
+        printf("Je ne pense pas que ce soit une bonne idee de continuer dans cette direction... Je devrais peut-etre allez ailleurs\n");
     }
     else
     {
