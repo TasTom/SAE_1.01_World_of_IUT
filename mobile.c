@@ -40,6 +40,12 @@ void MobileMove(Mobile* dir, Location* newloc)
 {
     if (dir != NULL)
     {
-        dir->location = newloc;
+        if (dir->location != newloc)
+        {
+            dir->location = newloc;
+        }
+        else
+        printf("Je suis deja dans cette endroit...\n");
+        
     }
 }
