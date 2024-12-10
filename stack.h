@@ -6,8 +6,12 @@
 typedef struct
 {
     Location* loc;
-    Location* 
+    struct Stack* next;
+    
 } Stack;
 
+//Définition des prototypages de fonction
+bool StackIsEmpty(Stack stack)
 
-#endif //STACK_h
+
+#endif //STACK_H

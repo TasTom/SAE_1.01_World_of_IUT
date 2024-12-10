@@ -8,20 +8,20 @@
 
 //EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS
 
-const Stack empty_stack;
+const Stack empty_stack = NULL;
 Location loc;
 
 //Fonction pour savoir si un stack est un empty stack
-bool StackIsEmpty(Stack stack)
+bool StackIsEmpty(Stack* stack)
 {
 return stack == empty_stack;
 }
 
-//Fonction insérant un pointeur sur une Location sur la pile
-Stack StackPush(Stack stack)
+//Fonction insérant un pointeur sur une nouvelle Location sur la pile
+Stack StackPush(Stack* stack)
 {
-
-LocationNew(char name, char desc);
+char desc,name;
+stack->loc = LocationNew(name, desc);
 
 return stack;
 }
