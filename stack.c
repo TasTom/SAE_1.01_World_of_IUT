@@ -47,6 +47,7 @@ Location* StackHead(Stack* stack)
     return stack->loc;
 }
 
+//Fonction détruisant la pile en haut et renvoie la pile suivante
 Stack* StackPop(Stack* stack)
 {
     if (StackIsEmpty(stack))
