@@ -3,6 +3,7 @@
 #include "cmd.h" /* for processCommand() */
 #include <locale.h>
 
+
 void Intro()
 {
     printf("Bienvenue sur WorldOfIUT !\n" 
@@ -15,11 +16,12 @@ void Intro()
 
 int main(int argc, char *argv[])
 {
-    setlocale(LC_ALL, "");
+    
     (void)argc;
     (void)argv;
     Intro();
     Game *g=GameInit();
     while(1) processCommand(g);
+
     return 0;
 }
