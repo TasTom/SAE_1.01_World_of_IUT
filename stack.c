@@ -9,6 +9,7 @@
 //EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS
 
 const Stack* empty_stack = NULL;
+
 Location loc;
 
 //Fonction pour savoir si un stack est un empty stack
@@ -20,21 +21,23 @@ return stack == empty_stack;
 //Fonction insérant un pointeur sur une nouvelle Location sur la pile avec la création d'une nouvelle pile
 Stack* StackPush(Stack* stack)
 {
-char* name,desc;
-Location* newLoc = LocationNew(name, desc);
-if (newLoc == NULL)
-{
-    return NULL;      // Gestion d'erreur si l'allocation échoue
-}
-Stack* newStack = malloc(sizeof(Stack));
+    char* name ="tom";
+    char* desc = "tas";
+    Location* newLoc = LocationNew(name, desc);
+    if (newLoc == NULL)
+    {
+        return NULL;      // Gestion d'erreur si l'allocation échoue
+    }
+    Stack* newStack = malloc(sizeof(Stack));
     if (newStack == NULL) {
         free(newLoc);
         return NULL;    // Gestion d'erreur si l'allocation échoue
     }
-    newStack->loc = newLoc;
-    newStack->next = stack;
 
-return newStack;
+    newStack->loc = newLoc;
+    newStack->next = (struct Stack*)stack;
+
+    return newStack;
 }
 
 //Permet de récupérer une location sur la pile sans remonter la pile
@@ -53,7 +56,7 @@ Stack* StackPop(Stack* stack)
     if (StackIsEmpty(stack))
     return NULL;
 
-    Stack* frontStack = stack->next;
+    Stack* frontStack = (Stack *)stack->next;
     free(stack);
     return frontStack;
 }
