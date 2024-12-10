@@ -12,7 +12,7 @@ const Stack* empty_stack = NULL;
 Location loc;
 
 //Fonction pour savoir si un stack est un empty stack
-bool StackIsEmpty(Stack* stack)
+bool StackIsEmpty(const Stack* stack)
 {
 return stack == empty_stack;
 }
@@ -34,21 +34,27 @@ Stack* newStack = malloc(sizeof(Stack));
     newStack->loc = newLoc;
     newStack->next = stack;
 
-
 return newStack;
 }
 
-
-Location* StackHead(Stack stack)
+//Permet de récupérer une location sur la pile sans remonter la pile
+Location* StackHead(Stack* stack)
 {
-LocationDelete(stack.loc);
-return Location;
+ 
+    if (StackIsEmpty(stack))
+        return NULL;
+
+    return stack->loc;
 }
 
 Stack* StackPop(Stack* stack)
 {
+    if (StackIsEmpty(stack))
+    return NULL;
 
-return stack;
+    Stack* frontStack = stack->next;
+    free(stack);
+    return frontStack;
 }
 
 //EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS
