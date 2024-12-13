@@ -1,6 +1,7 @@
 #include "game.h"
 #include "mobile.h"
 #include "location.h"
+#include "stack.h"
 #include <stdlib.h> /* malloc, free, NULL */
 
 /* Initialize everything that makes up the game: player and locations */
@@ -11,7 +12,8 @@ Game *GameInit()
     {
         ret->player = MobileNew("Vous", "Quelle belle personne que vous etes, grand et fort");
        
-        Location *startLocation = LocationInit();
+        Stack* initLoc = LocationInit() ;
+        Location* startLocation = StackHead(initLoc);
         
         // Vérification que la création de la Location a réussi
         if (startLocation)
