@@ -29,15 +29,14 @@ Location *LocationNew(char *name, char *desc)
 }
 
 
-Location *LocationDelete(Location *m)
+void LocationDelete(Location *loc)
 {
-    if (m)
+    if (loc)
     {
-        if (m->name) free(m->name);
-        if (m->desc) free(m->desc);
-        free(m);
+        if (loc->name) free(loc->name);
+        if (loc->desc) free(loc->desc);
+        free(loc);
     }
-    return (Location *)NULL;
 }
 
 void LocationPrint(Location *m)
@@ -154,3 +153,13 @@ Stack* LocationInit()
 return globalLocationStack;
 }
 
+Stack* LocationDestroy(Stack* stack)
+{
+    
+    while (stack != empty_stack)
+    {
+        LocationDelete(stack->loc);
+        stack = StackPop(stack);
+    }
+    return NULL;
+}
