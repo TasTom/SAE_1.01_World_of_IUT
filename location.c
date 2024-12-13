@@ -3,6 +3,8 @@
 #include <string.h> /* strdup */
 #include <stdio.h> /* printf */
 #include <stdlib.h> /* malloc, free */
+#include "stack.h"
+#include <stddef.h>
 
 Location *LocationNew(char *name, char *desc)
 {
@@ -70,11 +72,11 @@ static void LocationSetExit(Location* loc, char* direction,  Location* destinati
 }
 
 
-Location* LocationInit()
-{
- 
+Stack* LocationInit()
+{   
+    // const char* Liste_loc[] = {"Chambre", "Salon" , "Cuisine" , "Hall" , "Jardin", "DevantMaison", "Rue_haute" , "Rue_basse"};
+    Stack* globalLocationStack = NULL;
     Location* Chambre = LocationNew("Dans la chambre", "Vous voyez des meubles, un lit, une Nintendo Switch, une fenetre et une porte");
-    
 
     Location* Salon = LocationNew("Salon", "Vous voyez un grand canape, un meuble tele avec une grand tele OLED 'magnifique',\n on peut voir egalement un grand tapis , 2 pots de fleurs deux portes");
     Location* Cuisine = LocationNew("Cuisine", "Vous etes dans une cuisine assez impressionnante, elle assez moderne contrairement au reste de la maison.\nEn premier lieu vous voyez une grand table en marbre derriere celle ci sur tout le long les équipements de cuisines. \n En plus de cela il y a 2 petits meubles");
@@ -130,6 +132,25 @@ Location* LocationInit()
     LocationSetExit(Rue_haute, "ouest" , Rue_haute);
     LocationSetExit(Rue_haute, "est" , DevantMaison);
 
-return Chambre;
+    
+    
+    
+    globalLocationStack = StackPush(globalLocationStack, Rue_basse);
+    globalLocationStack = StackPush(globalLocationStack, Rue_haute);
+    globalLocationStack = StackPush(globalLocationStack, DevantMaison);
+    globalLocationStack = StackPush(globalLocationStack, Jardin);
+    globalLocationStack = StackPush(globalLocationStack, Hall);
+    globalLocationStack = StackPush(globalLocationStack, Cuisine);
+    globalLocationStack = StackPush(globalLocationStack, Salon);
+    globalLocationStack = StackPush(globalLocationStack, Chambre);
+    
+    
+    
+    
+    
+    
+    
+
+return globalLocationStack;
 }
 
