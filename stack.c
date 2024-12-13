@@ -19,22 +19,11 @@ return stack == empty_stack;
 }
 
 //Fonction insérant un pointeur sur une nouvelle Location sur la pile avec la création d'une nouvelle pile
-Stack* StackPush(Stack* stack)
+Stack* StackPush(Stack* stack, Location* loc)
 {
-    char* name ="tom";
-    char* desc = "tas";
-    Location* newLoc = LocationNew(name, desc);
-    if (newLoc == NULL)
-    {
-        return NULL;      // Gestion d'erreur si l'allocation échoue
-    }
-    Stack* newStack = malloc(sizeof(Stack));
-    if (newStack == NULL) {
-        free(newLoc);
-        return NULL;    // Gestion d'erreur si l'allocation échoue
-    }
+    Stack* newStack = (Stack*)malloc(sizeof(Stack));
 
-    newStack->loc = newLoc;
+    newStack->loc = loc;
     newStack->next = (struct Stack*)stack;
 
     return newStack;
