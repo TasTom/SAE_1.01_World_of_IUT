@@ -14,7 +14,7 @@ Game *GameInit()
        
         Stack* initLoc = LocationInit() ;
         Location* startLocation = StackHead(initLoc);
-        
+        ret->debut = (struct Stack*)initLoc;
         // Vérification que la création de la Location a réussi
         if (startLocation)
         {
@@ -22,18 +22,20 @@ Game *GameInit()
             MobileMove(ret->player, startLocation);
         }
         else
-        printf("Une erreur à eu lieu lors de la creation des zones\n");
+        printf("Une erreur a eu lieu lors de la creation des zones\n");
     }
     return ret;
 }
 
 /* correctly deallocate everythig that was dynamically allocated in GameInit */
 Game *GameShutdown(Game *g)
-{
+{   
+
     if (g)
     {
         g->player=MobileDelete(g->player);
-        free(g);
+        Stack* stack = (Stack*)g->debut;
+        LocationDestroy(stack);
     }
     return (Game*)NULL;
 }
