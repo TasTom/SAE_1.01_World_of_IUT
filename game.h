@@ -3,9 +3,11 @@
 
 #include "mobile.h"
 
+
 typedef struct
 {
     Mobile *player;
+    struct Stack* debut;
 } Game;
 
 extern Game *GameInit();
