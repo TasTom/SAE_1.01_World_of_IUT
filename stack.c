@@ -13,7 +13,7 @@ const Stack* empty_stack = NULL;
 Location loc;
 
 //Fonction pour savoir si un stack est un empty stack
-bool StackIsEmpty(const Stack* stack)
+bool StackIsEmpty( Stack* stack)
 {
 return stack == empty_stack;
 }
