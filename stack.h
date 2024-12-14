@@ -7,8 +7,10 @@
 
 
 
-//Définition des prototypages de fonction
-bool StackIsEmpty(const Stack* stack);
+//Définition des prototypages de fonction et const
+extern const Stack* empty_stack;
+
+bool StackIsEmpty(Stack* stack);
 Stack* StackPush(Stack* stack, Location* loc);
 Location* StackHead(Stack* stack);
 Stack* StackPop(Stack* stack);
