@@ -43,7 +43,7 @@ void cmdHelp()
 {
     printf(
         "Guide du jeu textuel\n"
-        "Pour jouer, Entrez une commande après la saisie '-->'\n"
+        "Pour jouer, Entrez une commande apres la saisie '-->'\n"
         "Commande possible:\n"
         "- help:         Pour avoir cette aide\n"
         "- quit:         Pour quitter le jeu\n"
@@ -53,6 +53,7 @@ void cmdHelp()
         "                regarder vers l'est depuis la piece actuelle). Les directions autorisées sont le nord, le sud,\n"
         "                l'est, l'ouest, le haut et le bas.\n"
         "- go <dir>:     Pour vous diriger dans la direction souhaitée\n"
+        "- issues:       Pour vous indiquer les issues possibles et les directions associees   "
     );
 }
 
