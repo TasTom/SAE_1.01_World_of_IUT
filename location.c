@@ -154,6 +154,7 @@ Stack* LocationDestroy(Stack* stack)
     
     while (stack != empty_stack)
     {
+        // printf("La location %s a ete detruit\n" ,stack->loc->name);
         LocationDelete(stack->loc);
         stack = StackPop(stack);
     }
