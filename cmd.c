@@ -126,6 +126,24 @@ void cmdGo(Game *game,char *args)
     
 }
 
+//Fonction pour déterminer les chemins possibles et les indiquer aux joueurs
+void cmdIssues(Game *game)
+{
+    Location** possibilite = game->player->location->direction;  //Utilisation d'un double pointeur pour un pointeur d'un tableau de plusieurs chaine de caractère.
+    int destination = 0;
+    char* direction;
+    while (destination < 6)
+    {
+        direction = dirtostr(destination); //transform un int en direction(char) fonction dans exits.c
+        if (possibilite[destination]) //SI un chemin existe != NULL
+            printf("Vous pouvez possiblement aller vers %s (%s)\n", possibilite[destination]->name, direction); //Affichage sur la console de l'endroit possible et de la direction de cette dernière
+
+        destination++; //passage aux autres chemins
+    }
+}
+
+
+
 /* 
     parse the input line in two words: the first word is the command and the second is the argument
     line and game must be non-null pointers for anything to happen 
@@ -143,6 +161,7 @@ void parseAndExecute(char *line, Game *game)
             else if (!strcasecmp(name,"quit")) cmdQuit(game); /* cmd=="quit" -> call cmdQuit(). Also properly shuts the game down */
             else if (!strcasecmp(name,"look")) cmdLook(game,args); /* cmd=="look" -> call cmdLook(). args specify where/what to look. game contains the necessary info about stuff to look at */
             else if (!strcasecmp(name,"go")) cmdGo(game,args); /* cmd="go" -> call cmdGo(). args specify where to go. game contains info about locations and will update the player's location */
+            else if (!strcasecmp(name,"issues")) cmdIssues(game); /* cmd="issues" -> Appel de cmdIssues. Indique sur le terminal ce qu'on peut faire / ou sortir à partir de notre emplacement */
             else printf("Commande non trouve. Essayez 'help'\n");
         }
         else printf("Commande non trouve. Essayez 'help'\n");
