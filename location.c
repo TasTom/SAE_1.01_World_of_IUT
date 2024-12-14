@@ -143,11 +143,7 @@ Stack* LocationInit()
     globalLocationStack = StackPush(globalLocationStack, Salon);
     globalLocationStack = StackPush(globalLocationStack, Chambre);
     
-    
-    
-    
-    
-    
+
     
 
 return globalLocationStack;

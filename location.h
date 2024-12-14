@@ -23,10 +23,10 @@ typedef struct
 
 
 extern Location *LocationNew(char *name, char *desc);
-extern Location *LocationDelete(Location *m);
+void LocationDelete(Location *loc);
 extern void LocationPrint(Location *m);
 extern Stack* LocationInit();
-
+extern Stack* LocationDestroy(Stack* stack);
 
 
 
