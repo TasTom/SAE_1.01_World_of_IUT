@@ -11,6 +11,7 @@ typedef struct Location
 {
     char* name;
     char* desc;
+    struct StackObject* object;
     struct Location* direction[6]; //Stockage des pointeurs des cellules adjacentes si elles existent
 }Location;
 

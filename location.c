@@ -4,6 +4,7 @@
 #include <stdio.h> /* printf */
 #include <stdlib.h> /* malloc, free */
 #include "stack.h"
+#include "stackObject.h"
 #include <stddef.h>
 
 Location *LocationNew(char *name, char *desc)
@@ -19,6 +20,7 @@ Location *LocationNew(char *name, char *desc)
         }
         ret->name=strdup(name);
         ret->desc=strdup(desc);
+        ret->object = NULL;
     }
         // Initialisation des directions à NULL
     for (int i = 0; i < 6; i++) {
@@ -41,7 +43,7 @@ void LocationDelete(Location *loc)
 
 void LocationPrint(Location *m)
 {
-    if (m) printf("%s\n%s\n",m->name,m->desc);
+    if (m) printf("%s\n%s\n%s\n",m->name,m->desc,m->object->object->name);
 }
 
 static void LocationSetExit(Location* loc, char* direction,  Location* destination)
@@ -68,6 +70,22 @@ static void LocationSetExit(Location* loc, char* direction,  Location* destinati
     {
         printf("Direction invalide\n");
     }
+}
+
+void LocationAddObject(Location* loc, Object* obj)
+{
+
+}
+
+
+void LocationRemoveObject(Location* loc)
+{
+
+}
+
+
+void LocationGetObjects(Location* loc)
+{
 }
 
 
