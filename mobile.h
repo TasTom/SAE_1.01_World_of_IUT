@@ -8,6 +8,7 @@ typedef struct
     char *name;
     char *desc;
     Location *location;
+    struct StackObject* object;
 } Mobile;
 
 extern Mobile *MobileNew(char *name, char *desc);
