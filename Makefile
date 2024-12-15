@@ -2,9 +2,9 @@ CC=gcc
 CFLAGS=-W -Wall -pedantic -std=c99 -g
 
 
-SRCS= WorldOfIUT.c cmd.c mobile.c game.c exits.c stack.c location.c object.c stackObject.c
+SRCS= WorldOfIUT.c cmd.c mobile.c game.c exits.c stack.c location.c object.c stackObject.c askii_art.c
 OBJS=$(SRCS:.c=.o)
-HEADERS= stack.h cmd.h game.h exits.h mobile.h location.h object.h stackObject.h
+HEADERS= stack.h cmd.h game.h exits.h mobile.h location.h object.h stackObject.h askii_art.h
 
 all: RPG_TAS_SCHMITT
 
