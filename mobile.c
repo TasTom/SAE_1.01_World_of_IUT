@@ -1,5 +1,6 @@
 #include "mobile.h"
 #include "location.h"
+#include "ascii_art.h"
 #include <string.h> /* strdup */
 #include <stdio.h> /* printf */
 #include <stdlib.h> /* malloc, free */
@@ -13,6 +14,7 @@ Mobile *MobileNew(char *name, char *desc)
         ret=malloc(sizeof(Mobile));
         ret->name=strdup(name);
         ret->desc=strdup(desc);
+        ret->genre = NULL;
     }
     return ret;
 }
@@ -29,10 +31,36 @@ Mobile *MobileDelete(Mobile *m)
     return (Mobile *)NULL;
 }
 
+
+int genrenum;
 //affichage du mobile avec son nom et sa description
 void MobilePrint(Mobile *m)
 {
+    
+    // char genre[10] = "";
+    if (m->genre == NULL)
+    {
+    while ( genrenum < 1  ||  genrenum > 2)
+    {
+        printf("Veuillez indiquer votre genre par '1' pour un homme ou par '2' pour une femme\n");
+        scanf("%d", &genrenum);
+        printf("\n");
+    }
+    }
+    
+    if (genrenum == 1)
+    {
+        m->genre = "homme";
+        afficherPerso(1);
+    }
+    else 
+    {
+    m->genre = "femme";
+    afficherPerso(2);
+    }
+
     if (m) printf("%s\n%s\n",m->name,m->desc);
+
 }
 
 //Déplace le mobile à une nouvelle position
@@ -43,3 +71,4 @@ void MobileMove(Mobile* dir, Location* newloc)
         dir->location = newloc;
     }
 }
+
