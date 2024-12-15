@@ -1,17 +1,20 @@
 #ifndef OBJECT_H
 #define OBJECT_H
 
+struct StackObject;
 
-typedef struct Object
+typedef struct
 {
     char* name;
     char* desc;
-    struct Object* object; //Stockage des pointeurs des cellules adjacentes si elles existent
+    char* utilisation;
 }Object;
 
 
 
-
+extern Object* ObjectNew(char *name, char *desc, char* utilisation);
+extern void ObjectDelete(Object* Obj);
+extern void ObjectPrint(Object* m);
 
 
 
