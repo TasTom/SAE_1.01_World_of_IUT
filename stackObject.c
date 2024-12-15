@@ -1,48 +1,49 @@
-#include "object.h"
-#include "location.h"
-#include "mobile.h"
-#include "stack.h"
-#include "stackObject.h"
+
 #include <string.h> /* strdup */
 #include <stdio.h> /* printf */
 #include <stdlib.h> /* malloc, free */
 #include <stdbool.h> /* true , false*/
 
+#include "mobile.h"
+#include "stack.h"
+#include "stackObject.h"
+#include "location.h"
 
-const StackObject* empty_stack = NULL;
+
+
+const StackObject* empty_Objectstack = NULL;
 
 
 //Fonction pour savoir si un stack est un empty stack
 bool StackObjectIsEmpty(StackObject* stack)
 {
-return stack == empty_stack;
+return stack == empty_Objectstack;
 }
 
 //Fonction insérant un pointeur sur une nouvelle Location sur la pile avec la création d'une nouvelle pile
-StackObject* StacObjectPush(StackObject* stack, Location* loc)
+StackObject* StackObjectPush(StackObject* stack, Object* object)
 {
-    StackObject* newStack = (StackObject*)malloc(sizeof(StackObject*));
-
-    newStack->loc = loc;
-    newStack->next = (struct Stack*)stack;
+    StackObject* newStack = malloc(sizeof(StackObject));
+    newStack->object = object;
+    newStack->next = stack;
 
     return newStack;
 }
 
-//Permet de récupérer une location sur la pile sans remonter la pile
-Location* StackPushHead(StackObject* stack)
+//Permet de récupérer un object sur la pile sans remonter la pile
+Object* StackObjectHead(StackObject* stack)
 {
  
-    if (StackIsEmpty(stack))
+    if (StackObjectIsEmpty(stack))
         return NULL;
 
-    return stack->loc;
+    return stack->object;
 }
 
 //Fonction détruisant la pile en haut et renvoie la pile suivante
-StackObject* StackPushPop(StackObject* stack)
+StackObject* StackObjectPop(StackObject* stack)
 {
-    if (StackIsEmpty(stack))
+    if (StackObjectIsEmpty(stack))
     return NULL;
 
     StackObject* frontStack = (StackObject* )stack->next;
