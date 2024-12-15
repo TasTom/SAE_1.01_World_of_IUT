@@ -53,7 +53,7 @@ void cmdHelp()
         "                regarder vers l'est depuis la piece actuelle). Les directions autorisées sont le nord, le sud,\n"
         "                l'est, l'ouest, le haut et le bas.\n"
         "- go <dir>:     Pour vous diriger dans la direction souhaitée\n"
-        "- issues:       Pour vous indiquer les issues possibles et les directions associees   "
+        "- issues:       Pour vous indiquer les issues possibles et les directions associees\n"
     );
 }
 
