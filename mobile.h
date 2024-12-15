@@ -7,6 +7,7 @@ typedef struct
 {
     char *name;
     char *desc;
+    char *genre;
     Location *location;
     struct StackObject* object;
 } Mobile;
