@@ -4,6 +4,7 @@
 #include <stdio.h> /* printf */
 #include <stdlib.h> /* malloc, free */
 #include "stack.h"
+#include "object.h"
 #include "stackObject.h"
 #include <stddef.h>
 
@@ -30,7 +31,7 @@ Location *LocationNew(char *name, char *desc)
 
 }
 
-
+//Libère la mémoire de la location et de ses attributs
 void LocationDelete(Location *loc)
 {
     if (loc)
@@ -41,9 +42,32 @@ void LocationDelete(Location *loc)
     }
 }
 
+
+//Affiche dans la console les infos d'une location aves les objects attribués
 void LocationPrint(Location *m)
 {
-    if (m) printf("%s\n%s\n%s\n",m->name,m->desc,m->object->object->name);
+    if (m) printf("%s\n%s\n",m->name,m->desc);
+
+    if (m->object == NULL) printf("Il n'y a pas d'object ici");
+    
+    int object = 0;
+    StackObject* listeObject = m->object;
+    while (listeObject)
+    {   
+        if (object == 0)
+        {
+            
+            printf("Vous pouvez voir egalement le/les objects(s) suivants : %s ", listeObject->object->name);
+        }
+        else
+        {
+            printf(", %s ", listeObject->object->name);
+        }
+
+        listeObject = listeObject->next;
+        object++;
+    }
+    printf("\n");
 }
 
 static void LocationSetExit(Location* loc, char* direction,  Location* destination)
@@ -72,35 +96,48 @@ static void LocationSetExit(Location* loc, char* direction,  Location* destinati
     }
 }
 
-void LocationAddObject(Location* loc, Object* obj)
+void LocationAddObject(Location* loc, StackObject* obj)
 {
+    if (!loc || !obj) return; // Vérification des pointeurs NULL
 
+    // Créer une nouvelle copie de l'objet
+    StackObject* newObj = malloc(sizeof(StackObject));
+    if (!newObj) return; // Gestion de l'échec d'allocation
+
+    // Copier les données de l'objet
+    newObj->object = obj->object;
+    newObj->next = NULL;
+
+    // Ajouter le nouvel objet au début de la liste
+    newObj->next = loc->object;
+    loc->object = newObj;
+    
 }
 
 
-void LocationRemoveObject(Location* loc)
-{
+// void LocationRemoveObject(Location* loc)
+// {
 
-}
-
-
-void LocationGetObjects(Location* loc)
-{
-}
+// }
 
 
-Stack* LocationInit()
+// void LocationGetObjects(Location* loc)
+// {
+// }
+
+
+Stack* LocationInit(StackObject* Objects)
 {   
     // const char* Liste_loc[] = {"Chambre", "Salon" , "Cuisine" , "Hall" , "Jardin", "DevantMaison", "Rue_haute" , "Rue_basse"};
     Stack* globalLocationStack = NULL;
     Location* Chambre = LocationNew("Dans la chambre", "Vous voyez des meubles, un lit, une Nintendo Switch, une fenetre et une porte");
+    
 
     Location* Salon = LocationNew("Salon", "Vous voyez un grand canape, un meuble tele avec une grand tele OLED 'magnifique',\n on peut voir egalement un grand tapis , 2 pots de fleurs deux portes");
     Location* Cuisine = LocationNew("Cuisine", "Vous etes dans une cuisine assez impressionnante, elle assez moderne contrairement au reste de la maison.\nEn premier lieu vous voyez une grand table en marbre derriere celle ci sur tout le long les équipements de cuisines. \n En plus de cela il y a 2 petits meubles");
     Location* Hall = LocationNew("Hall", "Il y a un grand porte-manteau avec 2 vestes accrochees, un meuble a chaussures et egalement un tapis d'entree sur lequel est marque 'BONJOUR'");
     Location* Jardin = LocationNew("Votre jardin", "un jardin bien entretenue avec des fleurs, une haie bien taillee, une cloture et une boite aux lettres");
     Location* DevantMaison = LocationNew("Chemin devant votre maison", "Une rue plutot normale faite de terre et à double sens");
-    // Location* Rue = LocationNew("Dans la rue", "Il y a plusieurs lotissement plutot calme pour cette heure ci");
     Location* Rue_haute = LocationNew("Dans la rue au dessus de chez vous", "Il y a plusieurs lotissement et un grand manoir , \n vous voyez plus loin un carrefour. Vous souhaiter pas continuer vers la bas");
     Location* Rue_basse = LocationNew("Dans la rue en dessous de chez vous", "Il y a un petit cabanon et une foret, pour l'instant vous ne souhaitez pas allez vers la foret");
 
@@ -149,7 +186,35 @@ Stack* LocationInit()
     LocationSetExit(Rue_haute, "ouest" , Rue_haute);
     LocationSetExit(Rue_haute, "est" , DevantMaison);
 
+    //init d'un pointer temporaire pour parcourir notre pile
+    StackObject* ObjectList =  Objects;
+
+    //On parcourt tout notre liste d'object et on attribut les objects en fonction de leur nom aux location
+  
+    while (ObjectList)
+    {
+   
+        if (strcmp(ObjectList->object->name, "pokeball") == 0)
+        {
+            LocationAddObject(Chambre, ObjectList);
+            
+        }
+        else if (strcmp(ObjectList->object->name, "hache") == 0)
+        {
+            LocationAddObject(Cuisine, ObjectList);
+            
+        }
+        else if (strcmp(ObjectList->object->name, "bol") == 0)
+        {
+            LocationAddObject(Cuisine, ObjectList);   
+        }
+
+        ObjectList = ObjectList->next;
+        // printf("object actuelle : %s\n", ObjectList->object->name);
+    }
     
+
+
     
     
     globalLocationStack = StackPush(globalLocationStack, Rue_basse);
