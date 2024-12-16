@@ -2,7 +2,6 @@
 #define STACKOBJECT_H
 
 
-
 #include "location.h"
 #include <stdlib.h>
 #include <stdbool.h> /* true , false*/
@@ -27,7 +26,8 @@ Object* StackObjectHead(StackObject* stack);
 StackObject* StackObjectPop(StackObject* stack);
 extern StackObject* ObjectInit();
 extern StackObject* ObjectDestroy(StackObject* stack);
-
+extern Stack* LocationInit(StackObject* Objects);
+void LocationAddObject(Location* loc, StackObject* obj);
 
 
 

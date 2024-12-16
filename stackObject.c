@@ -26,6 +26,7 @@ StackObject* StackObjectPush(StackObject* stack, Object* object)
     StackObject* newStack = malloc(sizeof(StackObject));
     newStack->object = object;
     newStack->next = stack;
+    newStack->loc = NULL;
 
     return newStack;
 }
