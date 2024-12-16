@@ -1,12 +1,10 @@
 #include "location.h"
 #include "mobile.h"
 #include "stack.h"
-#include <string.h> /* strdup */
 #include <stdio.h> /* printf */
 #include <stdlib.h> /* malloc, free */
 #include <stdbool.h> /* true , false*/
 
-//EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS
 
 const Stack* empty_stack = NULL;
 
@@ -49,5 +47,3 @@ Stack* StackPop(Stack* stack)
     free(stack);
     return frontStack;
 }
-
-//EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS EN COURS
