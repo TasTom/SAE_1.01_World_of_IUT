@@ -14,8 +14,8 @@ Game *GameInit()
     {
         ret->player = MobileNew("Vous", "Quelle belle personne que vous etes, grand et fort");
         
-        Stack* initLoc = LocationInit() ;
         StackObject* stackObject = ObjectInit();
+        Stack* initLoc = LocationInit(stackObject) ;
         Location* startLocation = StackHead(initLoc);
         ret->debut = (struct Stack*)initLoc;
         // Vérification que la création de la Location a réussi
