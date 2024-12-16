@@ -10,7 +10,7 @@
 
 Object* ObjectNew(char *name, char *desc, char* utilisation)
 {
-    Object* ret=(Object *)NULL;
+    Object* ret= (Object *)NULL;
     if (name && desc)
     {
         ret=malloc(sizeof(Object));
@@ -48,22 +48,19 @@ void ObjectPrint(Object* m)
 
 
 
-
+//Initialisation des objects dans la stack d'objects
 StackObject* ObjectInit()
 {   
 
     StackObject* globalObjectStack = NULL;
-    Object* pokeball = ObjectNew("Poke ball", "Une sphere avec un bouton , le dessus est rouge et le dessous blanc", "Capturer");
+    Object* pokeball = ObjectNew("pokeball", "Une sphere avec un bouton , le dessus est rouge et le dessous blanc", "Capturer");
+    Object* hache = ObjectNew("hache", "Une hache imposante , le dessus est rouge et le dessous blanc", "couper");
+    Object* bol = ObjectNew("bol", "Une hache imposante , le dessus est rouge et le dessous blanc", "couper");
+
 
     globalObjectStack = StackObjectPush(globalObjectStack, pokeball);
-    // globalLocationStack = StackPush(globalLocationStack, Rue_haute);
-    // globalLocationStack = StackPush(globalLocationStack, DevantMaison);
-    // globalLocationStack = StackPush(globalLocationStack, Jardin);
-    // globalLocationStack = StackPush(globalLocationStack, Hall);
-    // globalLocationStack = StackPush(globalLocationStack, Cuisine);
-    // globalLocationStack = StackPush(globalLocationStack, Salon);
-    // globalLocationStack = StackPush(globalLocationStack, Chambre);
-    
+    globalObjectStack = StackObjectPush(globalObjectStack, hache);
+    globalObjectStack = StackObjectPush(globalObjectStack, bol);
 
     
 
