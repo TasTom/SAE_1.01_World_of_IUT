@@ -7,6 +7,7 @@
 
 
 
+
 typedef struct Location
 {
     char* name;
@@ -26,9 +27,9 @@ typedef struct
 extern Location *LocationNew(char *name, char *desc);
 void LocationDelete(Location *loc);
 extern void LocationPrint(Location *m);
-extern Stack* LocationInit();
+
 extern Stack* LocationDestroy(Stack* stack);
 
 
 
-#endif //Location_h
+#endif //Location_H
