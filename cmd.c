@@ -46,15 +46,17 @@ void cmdHelp()
         "Guide du jeu textuel\n"
         "Pour jouer, Entrez une commande apres la saisie '-->'\n"
         "Commande possible:\n"
-        "- help:         Pour avoir cette aide\n"
-        "- quit:         Pour quitter le jeu\n"
-        "- look <where>: Pour regarder des endroits, des objets, etc. Utilisez 'look autour' pour regarder la\n"
-        "                pièce actuelle, 'look moi' pour vous regarder, et\n"
-        "                'look <dir>' pour regarder dans la direction donnée (par exemple, 'look est' pour\n"
-        "                regarder vers l'est depuis la piece actuelle). Les directions autorisées sont le nord, le sud,\n"
-        "                l'est, l'ouest, le haut et le bas.\n"
-        "- go <dir>:     Pour vous diriger dans la direction souhaitée\n"
-        "- issues:       Pour vous indiquer les issues possibles et les directions associees\n"
+        "- help:              Pour avoir cette aide\n"
+        "- quit:              Pour quitter le jeu\n"
+        "- look <where>:      Pour regarder des endroits, des objets, etc. Utilisez 'look autour' pour regarder la\n"
+        "                     pièce actuelle, 'look moi' pour vous regarder, etc\n"
+        "                     'look <dir>' pour regarder dans la direction donnée (par exemple, 'look est' pour\n"
+        "                     regarder vers l'est depuis la piece actuelle). Les directions autorisées sont le nord, le sud,\n"
+        "                     l'est, l'ouest, le haut et le bas.\n"
+        "- go <dir>:          Pour vous diriger dans la direction souhaitée\n"
+        "- issues:            Pour vous indiquer les issues possibles et les directions associees\n"
+        "- prendre <objets>:  Prend un objet dans votre inventaire\n"
+        "- inventaire:        Liste vos items actuelles\n"
     );
 }
 
@@ -76,6 +78,10 @@ void cmdLook(Game *game, char *args)
 {   
     Direction dir=strtodir(args);
     Mobile *player=game->player;
+    StackObject* obj = NULL;
+    StackObject* playerObject = game->player->object;
+    StackObject* locObject = game->player->location->object;
+    
 
     if (!args || strlen(args)==0) 
     {
@@ -85,15 +91,53 @@ void cmdLook(Game *game, char *args)
     else if (!strcasecmp(args,"moi")) MobilePrint(player);
     else if (!strcasecmp(args,"autour"))
 				LocationPrint(player->location); //on regarde le dernier changement de la localisation du joueur et on l'affiche
-	
-    
     else if (player->location->direction[dir] != NULL && dirtostr(dir) != NULL)
     {
         Location* temp = player->location->direction[dir]; //récupération du nom de la cellule ciblé
         printf("Vous semblez apercevoir %s \n", temp->name); //affichage du nom
     }
-    else 	
-		printf("Vous regarder %s. Vous remarquer rien. Je devrais peut-etre regarder ailleurs\n",args); // default message
+    else if (locObject || playerObject)  //Affichage d'un objet dans une location ousur le joueur avec look <objet>
+    {
+        if(locObject) //Pour les objets de la location
+        {
+            while (locObject || obj)
+            {
+                if (strcmp(args, locObject->object->name) == 0)
+                {
+                    obj = locObject;
+
+                    printf("%s :\n %s \n", obj->object->name , obj->object->desc);
+                    return;
+                }
+                // printf("%s\n",locObject->object->name);
+                locObject = locObject->next;
+            }
+        }
+
+        if (playerObject)    //Pour les objets du joueur
+        {
+            // bool objetchercherPlayer = ;
+            obj = NULL;
+            while (playerObject || obj)
+            {   
+                
+                if (strcmp(args, playerObject->object->name) == 0)
+                {
+                    obj = playerObject;
+
+                    printf("%s :\n %s \n", obj->object->name , obj->object->desc);
+                    return;
+                }
+        
+                playerObject = playerObject->next;
+            }
+            
+        }
+        printf("Vous regarder %s. Vous remarquer rien. Je devrais peut-etre regarder ailleurs\n",args); // default message
+    }
+   
+    
+	
 
 }
 
