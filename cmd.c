@@ -1,15 +1,16 @@
 #define _GNU_SOURCE
-#include <stdio.h> /* printf and stdin */
+
 #include "cmd.h"
 #include "mobile.h" /* Mobile type for player management */
 #include "exits.h" /* getDir and DIRECTION type */
 #include "location.h" /* locationprint */
 #include "game.h"
+#include "stackObject.h"
+#include <stdio.h> /* printf and stdin */
 #include <string.h> /* strtok, strlen */
 #include <strings.h> /* strcasecmp */
 #include <stdlib.h> /* exit and free */
 #include <stdbool.h>
-
 
 const char prompt[]="-->";
 static const char sep[]="     \n";
@@ -143,6 +144,40 @@ void cmdIssues(Game *game)
     }
 }
 
+//Fonction permettant de transférer un object de la pile d'object de la location dans la pile d'object du joueur
+void cmdPrendre(Game* game , char* object)
+{
+    StackObject* obj = NULL;
+    StackObject* objloc = game->player->location->object;
+    if (!object)
+    {
+        printf("Je dois savoir quoi prendre ?\n");
+    }
+
+    while (objloc || obj)
+    {
+        // printf("###################");
+        
+        if (strcmp(object, objloc->object->name)== 0)
+        {
+            obj = objloc;
+
+            printf("Vous prenez sur vous : %s \n", obj->object->name);
+            MobileAddObject(game->player, obj);
+            LocationRemoveObject(game->player->location, obj);
+
+            
+            return;
+        }
+        else
+        {
+            obj = NULL;
+            printf("Il ne semble pas y avoir l'object '%s' ici\n",object);
+        }
+        objloc = objloc->next;
+    }
+} 
+
 
 
 /* 
@@ -163,6 +198,7 @@ void parseAndExecute(char *line, Game *game)
             else if (!strcasecmp(name,"look")) cmdLook(game,args); /* cmd=="look" -> call cmdLook(). args specify where/what to look. game contains the necessary info about stuff to look at */
             else if (!strcasecmp(name,"go")) cmdGo(game,args); /* cmd="go" -> call cmdGo(). args specify where to go. game contains info about locations and will update the player's location */
             else if (!strcasecmp(name,"issues")) cmdIssues(game); /* cmd="issues" -> Appel de cmdIssues. Indique sur le terminal ce qu'on peut faire / ou sortir à partir de notre emplacement */
+            else if (!strcasecmp(name,"prendre")) cmdPrendre(game,args);
             else printf("Commande non trouve. Essayez 'help'\n");
         }
         else printf("Commande non trouve. Essayez 'help'\n");
