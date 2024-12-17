@@ -54,8 +54,8 @@ StackObject* ObjectInit()
 
     StackObject* globalObjectStack = NULL;
     Object* pokeball = ObjectNew("pokeball", "Une sphere avec un bouton , le dessus est rouge et le dessous blanc", "Capturer");
-    Object* hache = ObjectNew("hache", "Une hache imposante , le dessus est rouge et le dessous blanc", "couper");
-    Object* bol = ObjectNew("bol", "Une hache imposante , le dessus est rouge et le dessous blanc", "couper");
+    Object* hache = ObjectNew("hache", "Une hache imposante , environ 80cm en acier , sert a fendre des buches ou autre chose", "couper");
+    Object* bol = ObjectNew("bol", "Un bon typique pour un the ou des cereales , on peut voir des motifs reguliers blanc et brun", "contenir");
 
 
     globalObjectStack = StackObjectPush(globalObjectStack, pokeball);
