@@ -20,13 +20,12 @@ bool StackObjectIsEmpty(StackObject* stack)
 return stack == empty_Objectstack;
 }
 
-//Fonction insérant un pointeur sur une nouvelle Location sur la pile avec la création d'une nouvelle pile
+//Fonction insérant un nouveau stack sur une pile StackObject.
 StackObject* StackObjectPush(StackObject* stack, Object* object)
 {
     StackObject* newStack = malloc(sizeof(StackObject));
     newStack->object = object;
     newStack->next = stack;
-    newStack->loc = NULL;
 
     return newStack;
 }

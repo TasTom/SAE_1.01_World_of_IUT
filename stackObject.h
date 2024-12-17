@@ -11,7 +11,6 @@
 
 typedef struct StackObject
 {
-    Location* loc;
     Object* object;
     struct StackObject* next;
 } StackObject;
@@ -26,9 +25,13 @@ Object* StackObjectHead(StackObject* stack);
 StackObject* StackObjectPop(StackObject* stack);
 extern StackObject* ObjectInit();
 extern StackObject* ObjectDestroy(StackObject* stack);
-extern Stack* LocationInit(StackObject* Objects);
-void LocationAddObject(Location* loc, StackObject* obj);
 
+
+extern Stack* LocationInit(StackObject* Objects);
+extern void LocationAddObject(Location* loc, StackObject* obj);
+extern void LocationRemoveObject(Location* loc, StackObject* obj);
+
+extern void MobileAddObject(Mobile* joueur, StackObject* obj);
 
 
 #endif

@@ -38,6 +38,7 @@ void LocationDelete(Location *loc)
     {
         if (loc->name) free(loc->name);
         if (loc->desc) free(loc->desc);
+      
         free(loc);
     }
 }
@@ -57,7 +58,7 @@ void LocationPrint(Location *m)
         if (object == 0)
         {
             
-            printf("Vous pouvez voir egalement le/les objects(s) suivants : %s ", listeObject->object->name);
+            printf("Vous pouvez voir egalement l'/les object(s) suivants : %s ", listeObject->object->name);
         }
         else
         {
@@ -115,10 +116,23 @@ void LocationAddObject(Location* loc, StackObject* obj)
 }
 
 
-// void LocationRemoveObject(Location* loc)
-// {
+void LocationRemoveObject(Location* loc, StackObject* obj)
+{
+    if (!loc || !obj) return; // Vérification des pointeurs NULL
 
-// }
+    StackObject** current = &(loc->object);
+    while (*current && *current != obj)
+    {
+        current = &((*current)->next);
+    }
+
+    if (*current)
+    {
+        StackObject* temp = *current;
+        *current = (*current)->next;
+        free(temp);
+    }
+}
 
 
 // void LocationGetObjects(Location* loc)
