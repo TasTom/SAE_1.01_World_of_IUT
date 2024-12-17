@@ -1,6 +1,8 @@
 #include "mobile.h"
 #include "location.h"
 #include "ascii_art.h"
+#include "stackObject.h"
+#include "object.h"
 #include <string.h> /* strdup */
 #include <stdio.h> /* printf */
 #include <stdlib.h> /* malloc, free */
@@ -72,3 +74,19 @@ void MobileMove(Mobile* dir, Location* newloc)
     }
 }
 
+void MobileAddObject(Mobile* joueur, StackObject* obj)
+{
+    if (!joueur || !obj) return; // Vérification des pointeurs NULL
+
+    // Créer une nouvelle copie de l'objet
+    StackObject* newObj = malloc(sizeof(StackObject));
+    if (!newObj) return; // Gestion de l'échec d'allocation
+
+    // Copier les données de l'objet
+    newObj->object = obj->object;
+    newObj->next = NULL;
+
+    // Ajouter le nouvel objet au début de la liste
+    newObj->next = joueur->object;
+    joueur->object = newObj;
+}
