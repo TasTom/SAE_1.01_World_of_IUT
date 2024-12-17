@@ -17,6 +17,7 @@ Mobile *MobileNew(char *name, char *desc)
         ret->name=strdup(name);
         ret->desc=strdup(desc);
         ret->genre = NULL;
+        ret->object = NULL;
     }
     return ret;
 }
@@ -88,5 +89,6 @@ void MobileAddObject(Mobile* joueur, StackObject* obj)
 
     // Ajouter le nouvel objet au début de la liste
     newObj->next = joueur->object;
+    
     joueur->object = newObj;
 }
