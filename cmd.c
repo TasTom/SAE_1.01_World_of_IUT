@@ -165,20 +165,30 @@ void cmdPrendre(Game* game , char* object)
             printf("Vous prenez sur vous : %s \n", obj->object->name);
             MobileAddObject(game->player, obj);
             LocationRemoveObject(game->player->location, obj);
-
-            
             return;
         }
-        else
-        {
-            obj = NULL;
-            printf("Il ne semble pas y avoir l'object '%s' ici\n",object);
-        }
+       
         objloc = objloc->next;
     }
+    if (!objloc)
+        {
+            printf("Il ne semble pas y avoir l'object '%s' ici\n",object);
+        }
 } 
 
 
+void cmdInventaire(Game* game)
+{
+    StackObject* objectsJoueur = game->player->object;
+
+    printf("Voici votre inventaire :\n");
+
+    while (objectsJoueur != NULL)
+    {
+        printf("- %s .\n", objectsJoueur->object->name);
+        objectsJoueur = objectsJoueur->next;
+    }
+}
 
 /* 
     parse the input line in two words: the first word is the command and the second is the argument
@@ -199,6 +209,7 @@ void parseAndExecute(char *line, Game *game)
             else if (!strcasecmp(name,"go")) cmdGo(game,args); /* cmd="go" -> call cmdGo(). args specify where to go. game contains info about locations and will update the player's location */
             else if (!strcasecmp(name,"issues")) cmdIssues(game); /* cmd="issues" -> Appel de cmdIssues. Indique sur le terminal ce qu'on peut faire / ou sortir à partir de notre emplacement */
             else if (!strcasecmp(name,"prendre")) cmdPrendre(game,args);
+            else if (!strcasecmp(name,"inventaire")) cmdInventaire(game);
             else printf("Commande non trouve. Essayez 'help'\n");
         }
         else printf("Commande non trouve. Essayez 'help'\n");
