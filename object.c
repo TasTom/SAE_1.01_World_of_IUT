@@ -76,24 +76,17 @@ return globalObjectStack;
 
 StackObject* ObjectDestroy(StackObject* stack)
 {
+    if (StackObjectIsEmpty(stack))
+    {
+        return (StackObject*)NULL;
+    }
     
     while (stack != empty_Objectstack)
     {
-        // printf("La location %s a ete detruit\n" ,stack->loc->name);
-        // ObjectDelete(stack.);
+        printf("L'objet %s a ete detruit\n" ,stack->object->name);
+
         stack = StackObjectPop(stack);
     }
     return NULL;
 }
 
-// Stack* LocationDestroy(Stack* stack)
-// {
-    
-//     while (stack != empty_stack)
-//     {
-//         // printf("La location %s a ete detruit\n" ,stack->loc->name);
-//         LocationDelete(stack->loc);
-//         stack = StackPop(stack);
-//     }
-//     return NULL;
-// }
