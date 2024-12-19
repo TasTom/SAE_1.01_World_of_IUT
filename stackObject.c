@@ -46,7 +46,7 @@ StackObject* StackObjectPop(StackObject* stack)
     if (StackObjectIsEmpty(stack))
     return NULL;
 
-    StackObject* frontStack = (StackObject* )stack->next;
+    StackObject* frontStack = stack->next;
     free(stack);
     return frontStack;
 }
