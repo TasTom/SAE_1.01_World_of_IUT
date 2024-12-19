@@ -37,10 +37,14 @@ Game *GameShutdown(Game *g)
 
     if (g)
     {
-        g->player=MobileDelete(g->player);
         Stack* stack = (Stack*)g->debut;
         StackObject* object = g->player->object;
+        g->player=MobileDelete(g->player);
+        printf("########WORKING############\n");
         ObjectDestroy(object);
+        printf("########WORKING############\n");
+        
+        
         LocationDestroy(stack);
     }
     return (Game*)NULL;
