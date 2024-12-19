@@ -29,6 +29,9 @@ Mobile *MobileDelete(Mobile *m)
     {
         if (m->name) free(m->name);
         if (m->desc) free(m->desc);
+        if (m->genre) free(m->genre);
+        if (m->object) ObjectDestroy(m->object);
+        printf("La memoire du joueur a bien ete liberer\n");
         free(m);
     }
     return (Mobile *)NULL;
