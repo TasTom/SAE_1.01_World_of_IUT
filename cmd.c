@@ -57,6 +57,7 @@ void cmdHelp()
         "- issues:            Pour vous indiquer les issues possibles et les directions associees\n"
         "- prendre <objets>:  Prend un objet dans votre inventaire\n"
         "- inventaire:        Liste vos items actuelles\n"
+        "- lacher <object>    Vous permet de lacher un object dans votre emplacement actuel\n "
     );
 }
 
