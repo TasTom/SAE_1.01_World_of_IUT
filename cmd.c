@@ -215,10 +215,45 @@ void cmdPrendre(Game* game , char* object)
         objloc = objloc->next;
     }
     if (!objloc)
+    {
+        printf("Il ne semble pas y avoir l'object '%s' ici\n",object);
+    }
+}
+
+void cmdLacher(Game* game , char* object)
+{
+    StackObject* obj = NULL;
+    StackObject* objplayer = game->player->object;
+    if (!object)
+    {
+        printf("Je dois savoir quoi lacher ?\n");
+        return;
+    }
+    while (objplayer || obj)
+    {
+        
+        
+        if (strcmp(object, objplayer->object->name)== 0)
         {
-            printf("Il ne semble pas y avoir l'object '%s' ici\n",object);
+            obj = objplayer;
+
+            printf("Vous lacher l'objet suivant : %s \n", obj->object->name);
+            MobileRemoveObject(game->player, obj);
+            printf("###################\n");
+            LocationAddObject(game->player->location, obj);
+            return;
         }
-} 
+       
+        objplayer = objplayer->next;
+    }
+    if (!objplayer)
+    {
+        printf("Je n'ai pas sur moi l'object '%s' \n",object);
+    }
+
+}
+
+
 
 
 void cmdInventaire(Game* game)
@@ -253,6 +288,7 @@ void parseAndExecute(char *line, Game *game)
             else if (!strcasecmp(name,"go")) cmdGo(game,args); /* cmd="go" -> call cmdGo(). args specify where to go. game contains info about locations and will update the player's location */
             else if (!strcasecmp(name,"issues")) cmdIssues(game); /* cmd="issues" -> Appel de cmdIssues. Indique sur le terminal ce qu'on peut faire / ou sortir à partir de notre emplacement */
             else if (!strcasecmp(name,"prendre")) cmdPrendre(game,args);
+            else if (!strcasecmp(name,"lacher")) cmdLacher(game,args);
             else if (!strcasecmp(name,"inventaire")) cmdInventaire(game);
             else printf("Commande non trouve. Essayez 'help'\n");
         }
