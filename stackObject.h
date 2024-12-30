@@ -32,6 +32,7 @@ extern void LocationAddObject(Location* loc, StackObject* obj);
 extern void LocationRemoveObject(Location* loc, StackObject* obj);
 
 extern void MobileAddObject(Mobile* joueur, StackObject* obj);
+extern void MobileRemoveObject(Mobile* joueur, StackObject* obj);
 
 
 #endif
