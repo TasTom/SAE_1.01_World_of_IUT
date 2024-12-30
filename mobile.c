@@ -78,6 +78,8 @@ void MobileMove(Mobile* dir, Location* newloc)
     }
 }
 
+
+//Fonction ajoutant à l'inventaire du joueur un object
 void MobileAddObject(Mobile* joueur, StackObject* obj)
 {
     if (!joueur || !obj) return; // Vérification des pointeurs NULL
@@ -95,3 +97,36 @@ void MobileAddObject(Mobile* joueur, StackObject* obj)
     
     joueur->object = newObj;
 }
+
+
+//Fonction permettant de lacher à l'endroit actuel un objet donné
+void MobileRemoveObject(Mobile* joueur, StackObject* obj)
+{
+    if (!joueur || !obj) return; // Vérification des pointeurs NULL
+
+    // Créer une nouvelle copie de l'objet
+    StackObject* objdrop = joueur->object;  //Object qu'on cherche à lacher dans l'inventaire du joueur
+    StackObject* prev = NULL; //stockage de l'object suivant par défault null
+    
+    while (objdrop) // On navigue dans l'inventaire par une boucle while
+    {
+        if (strcmp(obj->object->name, objdrop->object->name)== 0) //Cherche l'objet par le nom
+        {
+            if (prev) {
+                prev->next = objdrop->next; //Liaison de l'object précedent et suivant de l'object détruit
+            } else {
+                joueur->object = objdrop->next; //definition du nouvelle object actuelle
+            }
+            
+            free (objdrop); //libération mémoire de l'object du joueur laché
+            return;
+            
+        }
+        prev = objdrop;
+        objdrop = objdrop->next; //Objet suivant dans l'inventaire
+        
+    }
+    printf("Je n'ai pas trouve l'objet a lacher\n");
+    return;
+}
+
