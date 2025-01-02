@@ -23,7 +23,7 @@ Location *LocationNew(char *name, char *desc)
             printf("Erreur : allocation memoire echouee\n");
         return NULL;
         }
-        ret->num= 0;
+        // ret->num= 0;
         ret->name=strdup(name);
         ret->desc=strdup(desc);
         ret->object = NULL;
@@ -159,7 +159,6 @@ Stack* LocationInit(StackObject* Objects)
 
     //init d'un pointer temporaire pour parcourir notre pile
     StackObject* ObjectList =  Objects;
-    int nombre_locations = 0;
 
     // globalLocationStack = lis_Location_depuis_csv("Location.csv", &nombre_locations , Objects);
 
