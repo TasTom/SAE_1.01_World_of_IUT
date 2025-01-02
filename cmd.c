@@ -94,8 +94,8 @@ void cmdLook(Game *game, char *args)
 				LocationPrint(player->location); //on regarde le dernier changement de la localisation du joueur et on l'affiche
     else if (player->location->direction[dir] != NULL && dirtostr(dir) != NULL)
     {
-        Location* temp = player->location->direction[dir]; //récupération du nom de la cellule ciblé
-        printf("Vous semblez apercevoir %s \n", temp->name); //affichage du nom
+        Location* locationsuivante = player->location->direction[dir]; //récupération du nom de la cellule ciblé
+        printf("Vous semblez apercevoir %s \n", locationsuivante->name); //affichage du nom
     }
     else if (locObject || playerObject)  //Affichage d'un objet dans une location ousur le joueur avec look <objet>
     {
@@ -136,10 +136,6 @@ void cmdLook(Game *game, char *args)
         }
         printf("Vous regarder %s. Vous remarquer rien. Je devrais peut-etre regarder ailleurs\n",args); // default message
     }
-   
-    
-	
-
 }
 
 /* react to command "go". The direction to move in is given by args */
@@ -240,7 +236,7 @@ void cmdLacher(Game* game , char* object)
 
             printf("Vous lacher l'objet suivant : %s \n", obj->object->name);
             MobileRemoveObject(game->player, obj);
-            printf("###################\n");
+            // printf("###################\n");
             LocationAddObject(game->player->location, obj);
             return;
         }

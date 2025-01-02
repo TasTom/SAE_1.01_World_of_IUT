@@ -8,10 +8,14 @@
 #include "stackObject.h"
 #include <stddef.h>
 
+// #define MAX_ROOMS 100
+// #define LINE_SIZE 2000
+
+//Création d'une location à partir de son nom et de sa description
 Location *LocationNew(char *name, char *desc)
 {
     Location *ret=(Location*)NULL;
-    if (name && desc)/** && where)**/
+    if (name && desc)
     {
         ret=malloc(sizeof(Location));
         if (ret == NULL) 
@@ -19,6 +23,7 @@ Location *LocationNew(char *name, char *desc)
             printf("Erreur : allocation memoire echouee\n");
         return NULL;
         }
+        ret->num= 0;
         ret->name=strdup(name);
         ret->desc=strdup(desc);
         ret->object = NULL;
@@ -27,7 +32,7 @@ Location *LocationNew(char *name, char *desc)
     for (int i = 0; i < 6; i++) {
         ret->direction[i] = NULL;
     }
-    return ret;
+    return ret; //retourne la location créer
 
 }
 
@@ -134,17 +139,41 @@ void LocationRemoveObject(Location* loc, StackObject* obj)
     }
 }
 
-
-// void LocationGetObjects(Location* loc)
-// {
+// StackObject* findObjectByName(StackObject* allObjects, const char* objName) {
+//     StackObject* current = allObjects;
+//     while (current) {
+//         if (strcmp(current->object->name, objName) == 0) {
+//             return current;
+//         }
+//         current = current->next;
+//     }
+//     return NULL;
 // }
+
 
 
 Stack* LocationInit(StackObject* Objects)
 {   
-    // const char* Liste_loc[] = {"Chambre", "Salon" , "Cuisine" , "Hall" , "Jardin", "DevantMaison", "Rue_haute" , "Rue_basse"};
+    
     Stack* globalLocationStack = NULL;
-    Location* Chambre = LocationNew("Dans la chambre", "Vous voyez des meubles, un lit, une Nintendo Switch, une fenetre et une porte");
+
+    //init d'un pointer temporaire pour parcourir notre pile
+    StackObject* ObjectList =  Objects;
+    int nombre_locations = 0;
+
+    // globalLocationStack = lis_Location_depuis_csv("Location.csv", &nombre_locations , Objects);
+
+    // if (globalLocationStack == NULL) {
+    //     printf("Erreur lors de la lecture du fichier CSV\n");
+    //     // Gérer l'erreur
+    // } else {
+    //     printf("Nombre de locations lues : %d\n", nombre_locations);
+    //     // Utiliser globalLocationStack comme nécessaire
+    // } 
+
+
+
+    Location* Chambre = LocationNew("chambre", "Vous voyez des meubles, un lit, une Nintendo Switch, une fenetre et une porte");
     
 
     Location* Salon = LocationNew("Salon", "Vous voyez un grand canape, un meuble tele avec une grand tele OLED 'magnifique',\n on peut voir egalement un grand tapis , 2 pots de fleurs deux portes");
@@ -158,34 +187,23 @@ Stack* LocationInit(StackObject* Objects)
 
     //Direction pour la chambre
     LocationSetExit(Chambre, "bas" , Salon);
-    // LocationSetExit(Chambre, "north" , NULL);
-    // LocationSetExit(Chambre, "east" , NULL);
-    // LocationSetExit(Chambre, "west" , NULL);
+
 
     //Direction pour le salon
-    // LocationSetExit(Salon, "south" , NULL);
     LocationSetExit(Salon, "nord" , Cuisine);
     LocationSetExit(Salon, "haut" , Chambre);
-    // LocationSetExit(Salon, "west" , NULL);
-
+ 
     //Direction pour la cuisine
     LocationSetExit(Cuisine, "sud" , Salon);
-    // LocationSetExit(Cuisine, "north" , NULL);
     LocationSetExit(Cuisine, "bas" , Hall);
-    // LocationSetExit(Cuisine, "west" , NULL);
 
     // //Direction pour hall
-    // LocationSetExit(Salon, "south" , NULL);
     LocationSetExit(Hall, "haut" , Cuisine);
     LocationSetExit(Hall, "sud" , Jardin);
-    // LocationSetExit(Salon, "west" , NULL);
 
     // //Direction pour le jardin
-    // LocationSetExit(Salon, "south" , NULL);
     LocationSetExit(Jardin, "nord" , Hall);
     LocationSetExit(Jardin, "sud" , DevantMaison);
-    // LocationSetExit(Salon, "west" , NULL);
-
 
     //direction pour l'avant de la maison
     LocationSetExit(DevantMaison, "nord" , Hall);
@@ -200,8 +218,7 @@ Stack* LocationInit(StackObject* Objects)
     LocationSetExit(Rue_haute, "ouest" , Rue_haute);
     LocationSetExit(Rue_haute, "est" , DevantMaison);
 
-    //init d'un pointer temporaire pour parcourir notre pile
-    StackObject* ObjectList =  Objects;
+   
 
     //On parcourt tout notre liste d'object et on attribut les objects en fonction de leur nom aux location
   
@@ -246,6 +263,7 @@ Stack* LocationInit(StackObject* Objects)
 return globalLocationStack;
 }
 
+//Destruction de toute la pile et son contenu
 Stack* LocationDestroy(Stack* stack)
 {
     

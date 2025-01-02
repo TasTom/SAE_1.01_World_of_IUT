@@ -28,8 +28,10 @@ extern StackObject* ObjectDestroy(StackObject* stack);
 
 
 extern Stack* LocationInit(StackObject* Objects);
+// Stack* lis_Location_depuis_csv(const char* filename, int* location_count, StackObject* allObjects);
 extern void LocationAddObject(Location* loc, StackObject* obj);
 extern void LocationRemoveObject(Location* loc, StackObject* obj);
+// StackObject* findObjectByName(StackObject* allObjects, const char* objName);
 
 extern void MobileAddObject(Mobile* joueur, StackObject* obj);
 extern void MobileRemoveObject(Mobile* joueur, StackObject* obj);
