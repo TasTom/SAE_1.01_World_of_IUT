@@ -1,0 +1,9 @@
+1;Chambre;-1;-1;-1;-1;2;-1;Vous voyez des meubles, un lit, une Nintendo Switch, une fenetre et une porte;poke-ball;
+2;Salon;3;-1;-1;-1;-1;1;Vous voyez un grand canape, un meuble tele avec une grand tele OLED 'magnifique',\n on peut voir egalement un grand tapis , 2 pots de fleurs deux portes;
+3;Cuisine;-1;-1;2;-1;4;-1;Vous etes dans une cuisine assez impressionnante, elle assez moderne contrairement au reste de la maison.\nEn premier lieu vous voyez une grand table en marbre derriere celle ci sur tout le long les �quipements de cuisines. \n En plus de cela il y a 2 petits meubles;hache,bol;
+4;Hall;-1;-1;2;-1;-1;5;Il y a un grand porte-manteau avec 2 vestes accrochees, un meuble a chaussures et egalement un tapis d'entree sur lequel est marque 'BONJOUR';
+5;Jardin;0;1;-1;-1;-1;-1;un jardin bien entretenue avec des fleurs, une haie bien taillee, une cloture et une boite aux lettres;
+6;DevantMaison;0;1;-1;3;-1;-1;Une rue plutot normale faite de terre et a double sens;
+7;Rue_Haute;-1;1;-1;3;-1;-1;Il y a plusieurs lotissement et un grand manoir , \n vous voyez plus loin un carrefour. Vous souhaiter pas continuer vers la bas;
+8;Rue_Basse;-1;1;-1;3;-1;-1;Il y a un petit cabanon et une foret, pour l'instant vous ne souhaitez pas allez vers la foret;
+
