@@ -171,17 +171,46 @@ Stack* LocationInit(StackObject* Objects)
     // } 
 
 
-
+    //Locations de notre maison
     Location* Chambre = LocationNew("chambre", "Vous voyez des meubles, un lit, une Nintendo Switch, une fenetre et une porte");
-    
-
-    Location* Salon = LocationNew("Salon", "Vous voyez un grand canape, un meuble tele avec une grand tele OLED 'magnifique',\n on peut voir egalement un grand tapis , 2 pots de fleurs deux portes");
-    Location* Cuisine = LocationNew("Cuisine", "Vous etes dans une cuisine assez impressionnante, elle assez moderne contrairement au reste de la maison.\nEn premier lieu vous voyez une grand table en marbre derriere celle ci sur tout le long les équipements de cuisines. \n En plus de cela il y a 2 petits meubles");
+    Location* Salon = LocationNew("Salon", "Vous voyez un grand canape, un meuble tele avec une grande tele OLED 'magnifique',\n on peut voir egalement un grand tapis, 2 pots de fleurs et deux portes");
+    Location* Cuisine = LocationNew("Cuisine", "Vous etes dans une cuisine assez impressionnante, elle est assez moderne contrairement au reste de la maison.\nEn premier lieu vous voyez une grande table en marbre derriere celle-ci sur tout le long les equipements de cuisines. \n En plus de cela il y a 2 petits meubles");
     Location* Hall = LocationNew("Hall", "Il y a un grand porte-manteau avec 2 vestes accrochees, un meuble a chaussures et egalement un tapis d'entree sur lequel est marque 'BONJOUR'");
-    Location* Jardin = LocationNew("Votre jardin", "un jardin bien entretenue avec des fleurs, une haie bien taillee, une cloture et une boite aux lettres");
-    Location* DevantMaison = LocationNew("Chemin devant votre maison", "Une rue plutot normale faite de terre et à double sens");
-    Location* Rue_haute = LocationNew("Dans la rue au dessus de chez vous", "Il y a plusieurs lotissement et un grand manoir , \n vous voyez plus loin un carrefour. Vous souhaiter pas continuer vers la bas");
-    Location* Rue_basse = LocationNew("Dans la rue en dessous de chez vous", "Il y a un petit cabanon et une foret, pour l'instant vous ne souhaitez pas allez vers la foret");
+    Location* Jardin = LocationNew("Votre jardin", "Un jardin bien entretenu avec des fleurs, une haie bien taillee, une cloture et une boite aux lettres");
+
+    //Location de la rue
+    Location* DevantMaison = LocationNew("Chemin devant votre maison", "Une rue plutot normale faite de terre et a double sens");
+    Location* Rue_haute = LocationNew("Dans la rue au dessus de chez vous", "Il y a plusieurs lotissements et un grand manoir,\n vous voyez plus loin un carrefour. Vous ne souhaitez pas continuer vers le bas");
+    Location* Rue_basse = LocationNew("Dans la rue en dessous de chez vous", "Il y a un petit cabanon et une foret, pour l'instant vous ne souhaitez pas aller vers la foret");
+
+    //Manoir RDC
+    Location* JardinManoir = LocationNew("Jardin du Manoir", "Un jardin luxuriant aux allees sinueuses, borde d'arbres centenaires et de parterres de fleurs exotiques");
+    Location* HallManoirRDC = LocationNew("Hall du Manoir", "Un vestibule imposant aux murs lambrisses, orne de portraits ancestraux et d'un lustre en cristal scintillant");
+    Location* CouloirManoirRDC = LocationNew("Couloir du Manoir RDC", "Un long corridor aux tapis moelleux, ponctue de niches abritant des sculptures mysterieuses");
+    Location* ToiletteManoirRDC = LocationNew("Toilettes du Manoir RDC", "Des commodites elegantes au carrelage art deco, avec un miroir ancien au cadre dore");
+    Location* CuisineManoirRDC = LocationNew("Cuisine du Manoir", "Une cuisine spacieuse alliant charme rustique et equipements modernes, embaumee d'aromes allechants");
+    Location* SalonManoirRDC = LocationNew("Salon du Manoir", "Un salon somptueux aux meubles d'epoque, domine par une cheminee en marbre et des fenetres en ogive");
+
+    //Manoir Sous-sol
+    Location* EscalierSousSol = LocationNew("Escalier du Sous-sol", "Un escalier en colimaçon en pierre, plongeant dans les profondeurs obscures du manoir");
+    Location* CouloirSousSol = LocationNew("Couloir du Sous-sol", "Un passage etroit aux murs suintants, eclaire par des lampes a gaz vacillantes");
+    Location* Piece1SousSol = LocationNew("Piece 1 du Sous-sol", "Une cave voutee remplie d'etageres poussiereuses et de caisses mysterieuses");
+    Location* Piece2SousSol = LocationNew("Piece 2 du Sous-sol", "Un ancien laboratoire alchimique, avec des fioles etranges et des instruments enigmatique");
+
+    //Manoir 1er
+    Location* HautEscalier1erManoir = LocationNew("Haut de l'Escalier du 1er Etage", "Un palier spacieux orne d'une tapisserie medievale et d'une fenetre en rosace");
+    Location* CouloirManoir1er = LocationNew("Couloir du 1er Etage", "Un corridor aux murs tendus de soie, decoré de tableaux impressionnistes et de consoles anciennes, il y a egalement une trappe au plafond qui doit etre a 2m50 du sol");
+    Location* Chambre1Manoir = LocationNew("Chambre 1 du Manoir", "Une suite luxueuse avec un lit a baldaquin, des tentures en velours et une vue imprenable sur le jardin");
+    Location* Chambre2Manoir = LocationNew("Chambre 2 du Manoir", "Une chambre d'hotes elegante aux tons pastel, meuble dans un style Louis XV");
+    Location* SalledeBainManoir = LocationNew("Salle de Bain du Manoir", "Une salle d'eau somptueuse avec une baignoire sur pieds en cuivre et des mosaiques art nouveau");
+
+    //Manoir grenier
+    Location* GrenierManoir = LocationNew("Grenier du Manoir", "Un vaste espace sous les combles, rempli d'objets anciens, de malles mysterieuses et de secrets oublies");
+
+
+
+
+
 
 
     //Direction pour la chambre
@@ -206,16 +235,78 @@ Stack* LocationInit(StackObject* Objects)
 
     //direction pour l'avant de la maison
     LocationSetExit(DevantMaison, "nord" , Hall);
-    LocationSetExit(DevantMaison, "est" , Rue_basse);
-    LocationSetExit(DevantMaison, "ouest" , Rue_haute);
+    LocationSetExit(DevantMaison, "ouest" , Rue_basse);
+    LocationSetExit(DevantMaison, "est" , Rue_haute);
     
     //direction pour la rue basse
-    LocationSetExit(Rue_basse, "ouest" , DevantMaison);
-    LocationSetExit(Rue_basse, "est" , Rue_basse);
+    LocationSetExit(Rue_basse, "est" , DevantMaison);
+    LocationSetExit(Rue_basse, "ouest" , Rue_basse);
 
     //direction pour la rue haute
-    LocationSetExit(Rue_haute, "ouest" , Rue_haute);
-    LocationSetExit(Rue_haute, "est" , DevantMaison);
+    LocationSetExit(Rue_haute, "est" , Rue_haute);
+    LocationSetExit(Rue_haute, "nord" , JardinManoir);
+    LocationSetExit(Rue_haute, "ouest" , DevantMaison);
+
+    //direction du jardinManoir
+    LocationSetExit(JardinManoir, "sud", Rue_haute);
+    LocationSetExit(JardinManoir, "nord", HallManoirRDC);
+
+    //direction du hall manoir
+    LocationSetExit(HallManoirRDC, "sud", JardinManoir);
+    LocationSetExit(HallManoirRDC, "nord", CouloirManoirRDC);
+    LocationSetExit(HallManoirRDC, "bas", EscalierSousSol);
+    LocationSetExit(HallManoirRDC, "ouest", ToiletteManoirRDC);
+
+    //direction toilette
+    LocationSetExit(ToiletteManoirRDC, "est", HallManoirRDC);
+
+    //direction couloir rdc
+    LocationSetExit(CouloirManoirRDC, "ouest", CuisineManoirRDC);
+    LocationSetExit(CouloirManoirRDC, "sud", HallManoirRDC);
+    LocationSetExit(CouloirManoirRDC, "est", SalonManoirRDC);
+
+    //direction cuisine
+    LocationSetExit(CuisineManoirRDC, "est", CouloirManoirRDC);
+    
+    //direction salon manoir
+    LocationSetExit(SalonManoirRDC, "ouest", CouloirManoirRDC);
+    LocationSetExit(SalonManoirRDC, "haut", HautEscalier1erManoir);
+    
+    //direction de l'escalier 1er étage manoir
+    LocationSetExit(HautEscalier1erManoir, "bas", SalonManoirRDC);
+    LocationSetExit(HautEscalier1erManoir, "ouest", Chambre2Manoir);
+    LocationSetExit(HautEscalier1erManoir, "nord", CouloirManoir1er);
+
+    //direction chambre2
+    LocationSetExit(Chambre2Manoir, "est", HautEscalier1erManoir);
+    
+    //direction couloir manoir 1er
+    LocationSetExit(CouloirManoir1er, "sud", HautEscalier1erManoir);
+    LocationSetExit(CouloirManoir1er, "ouest", Chambre1Manoir);
+    LocationSetExit(CouloirManoir1er, "haut", GrenierManoir);
+    LocationSetExit(CouloirManoir1er, "est", SalledeBainManoir);
+
+    //direction chambre1
+    LocationSetExit(Chambre1Manoir, "est", CouloirManoir1er);
+    
+    //direction salle de bain manoir
+    LocationSetExit(SalledeBainManoir, "ouest", CouloirManoir1er);
+
+    //direction grenier manoir
+    LocationSetExit(GrenierManoir, "bas", CouloirManoir1er);
+
+    //direction escalier sous-sol
+    LocationSetExit(EscalierSousSol, "haut", HallManoirRDC);
+    LocationSetExit(EscalierSousSol, "bas", CouloirSousSol);
+
+    //direction couloir sous-sol
+    LocationSetExit(CouloirSousSol, "haut", EscalierSousSol);
+    LocationSetExit(CouloirSousSol, "ouest", Piece1SousSol);
+    LocationSetExit(CouloirSousSol, "est", Piece2SousSol);
+
+    //direction des pieces du sous-sol
+    LocationSetExit(Piece1SousSol, "est", CouloirSousSol);
+    LocationSetExit(Piece2SousSol, "ouest", CouloirSousSol);
 
    
 
@@ -244,7 +335,23 @@ Stack* LocationInit(StackObject* Objects)
     }
     
 
-
+    globalLocationStack = StackPush(globalLocationStack, JardinManoir);
+    globalLocationStack = StackPush(globalLocationStack, HallManoirRDC);
+    globalLocationStack = StackPush(globalLocationStack, CouloirManoirRDC);
+    globalLocationStack = StackPush(globalLocationStack, ToiletteManoirRDC);
+    globalLocationStack = StackPush(globalLocationStack, CuisineManoirRDC);
+    globalLocationStack = StackPush(globalLocationStack, SalonManoirRDC);
+    globalLocationStack = StackPush(globalLocationStack, EscalierSousSol);
+    globalLocationStack = StackPush(globalLocationStack, CouloirSousSol);
+    globalLocationStack = StackPush(globalLocationStack, Piece1SousSol);
+    globalLocationStack = StackPush(globalLocationStack, Piece2SousSol);
+    globalLocationStack = StackPush(globalLocationStack, HautEscalier1erManoir);
+    globalLocationStack = StackPush(globalLocationStack, CouloirManoir1er);
+    globalLocationStack = StackPush(globalLocationStack, Chambre1Manoir);
+    globalLocationStack = StackPush(globalLocationStack, Chambre2Manoir);
+    globalLocationStack = StackPush(globalLocationStack, SalledeBainManoir);
+    globalLocationStack = StackPush(globalLocationStack, GrenierManoir);
+    
     
     
     globalLocationStack = StackPush(globalLocationStack, Rue_basse);
@@ -257,7 +364,6 @@ Stack* LocationInit(StackObject* Objects)
     globalLocationStack = StackPush(globalLocationStack, Chambre);
     
 
-    
 
 return globalLocationStack;
 }
