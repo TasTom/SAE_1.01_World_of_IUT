@@ -103,6 +103,7 @@ void cmdLook(Game *game, char *args)
     {
         Location* locationsuivante = player->location->direction[dir]; //récupération du nom de la cellule ciblé
         printf("Vous semblez apercevoir %s \n", locationsuivante->name); //affichage du nom
+        return;
     }
     else if (locObject || playerObject)  //Affichage d'un objet dans une location ou sur le joueur avec look <objet>
     {
@@ -155,14 +156,30 @@ void cmdGo(Game *game,char *args)
 
     Mobile *player=game->player; //definition de notre mobile de travail
     Direction dir=strtodir(args);
-    bool memeEndroit = (player->location->direction[dir] == player->location);
+    Location* locationsSuivante = player->location->direction[dir];
+    bool memeEndroit = (locationsSuivante == player->location);
 
     if (dir == WRONGDIR || dirtostr(dir) == NULL) printf("Vous ne pouvez pas allez vers %s\n",args);
     
-    else if ( player->location->direction[dir] != NULL && !memeEndroit)
+    else if ( locationsSuivante != NULL && !memeEndroit)
     {
-        MobileMove(player, player->location->direction[dir]); //Nouvelle position du player
+        if ((strcmp(locationsSuivante->name, "Votre jardin") == 0 && strcmp(player->location->name, "Hall") == 0) || (strcmp(locationsSuivante->name, "Hall") == 0 && strcmp(player->location->name, "Votre jardin") == 0))
+        {
+            if (findObjectFonction(player->object, "ouvrir votre maison") != NULL)
+            {
+                StackObject* ObjectUtilise = findObjectFonction(player->object, "ouvrir votre maison");
+                MobileMove(player, locationsSuivante);
+                printf("Vous utiliser votre %s pour %s et vous vous deplacez vers %s\n", ObjectUtilise->object->name, ObjectUtilise->object->utilisation, player->location->name);
+            }
+            else
+            printf("Je ne peux pas y acceder il me manque quelque chose\n");
+            
+        }
+        else
+        {
+        MobileMove(player, locationsSuivante); //Nouvelle position du player
         printf("Vous vous deplacez vers %s\n", player->location->name);
+        }
     }
     else if (memeEndroit)
     {
@@ -290,9 +307,9 @@ void parseAndExecute(char *line, Game *game)
             else if (!strcasecmp(name,"look")) cmdLook(game,args); /* cmd=="look" -> call cmdLook(). args specify where/what to look. game contains the necessary info about stuff to look at */
             else if (!strcasecmp(name,"go")) cmdGo(game,args); /* cmd="go" -> call cmdGo(). args specify where to go. game contains info about locations and will update the player's location */
             else if (!strcasecmp(name,"issues")) cmdIssues(game); /* cmd="issues" -> Appel de cmdIssues. Indique sur le terminal ce qu'on peut faire / ou sortir à partir de notre emplacement */
-            else if (!strcasecmp(name,"prendre")) cmdPrendre(game,args);
-            else if (!strcasecmp(name,"lacher")) cmdLacher(game,args);
-            else if (!strcasecmp(name,"inventaire")) cmdInventaire(game);
+            else if (!strcasecmp(name,"prendre")) cmdPrendre(game,args); /* cmd="prendre" prends un objet dans la location et le place dans le stackobjet du joueur */ 
+            else if (!strcasecmp(name,"lacher")) cmdLacher(game,args); /* cmd="lacher" lache un objet dans le stack objet de la location actuelle depuis la stackobjet du joueur */
+            else if (!strcasecmp(name,"inventaire")) cmdInventaire(game); /* cmd="inventaire" Lis simplement tous les objets du joueur */
             else printf("Commande non trouve. Essayez 'help'\n");
         }
         else printf("Commande non trouve. Essayez 'help'\n");
