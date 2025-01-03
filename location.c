@@ -318,16 +318,18 @@ Stack* LocationInit(StackObject* Objects)
         if (strcmp(ObjectList->object->name, "pokeball") == 0)
         {
             LocationAddObject(Chambre, ObjectList);
-            
         }
         else if (strcmp(ObjectList->object->name, "hache") == 0)
         {
             LocationAddObject(Cuisine, ObjectList);
-            
         }
         else if (strcmp(ObjectList->object->name, "bol") == 0)
         {
             LocationAddObject(Cuisine, ObjectList);   
+        }
+        else if (strcmp(ObjectList->object->name, "cle") == 0)
+        {
+            LocationAddObject(Hall, ObjectList);   
         }
 
         ObjectList = ObjectList->next;
@@ -378,7 +380,6 @@ Stack* LocationDestroy(Stack* stack)
         
         if (stack->loc->object)
         {
-            
             ObjectDestroy(stack->loc->object);
         }
         
