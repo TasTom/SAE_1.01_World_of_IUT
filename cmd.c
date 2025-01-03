@@ -56,8 +56,8 @@ void cmdHelp()
         "- go <dir>:          Pour vous diriger dans la direction souhaitée\n"
         "- issues:            Pour vous indiquer les issues possibles et les directions associees\n"
         "- prendre <objets>:  Prend un objet dans votre inventaire\n"
-        "- inventaire:        Liste vos items actuelles\n"
         "- lacher <object>    Vous permet de lacher un object dans votre emplacement actuel\n "
+        "- inventaire:        Liste vos items actuelles\n"
     );
 }
 
@@ -142,7 +142,7 @@ void cmdLook(Game *game, char *args)
             
         }
     }
-    printf("Vous regarder %s. Vous remarquer rien. Je devrais peut-etre regarder ailleurs\n",args); // default message
+    printf("Vous regarder %s, vous remarquer rien. Je devrais peut-etre regarder ailleurs\n",args); // default message
 }
 
 /* react to command "go". The direction to move in is given by args */
@@ -159,20 +159,20 @@ void cmdGo(Game *game,char *args)
     Location* locationsSuivante = player->location->direction[dir];
     bool memeEndroit = (locationsSuivante == player->location);
 
-    if (dir == WRONGDIR || dirtostr(dir) == NULL) printf("Vous ne pouvez pas allez vers %s\n",args);
+    if (dir == WRONGDIR || dirtostr(dir) == NULL) printf("Vous ne pouvez pas allez vers %s...\n",args);
     
-    else if ( locationsSuivante != NULL && !memeEndroit)
+    else if ( locationsSuivante != NULL && !memeEndroit) //Exclusion des cas NULL et si la direction et si la location pointé est la même
     {
-        if ((strcmp(locationsSuivante->name, "Votre jardin") == 0 && strcmp(player->location->name, "Hall") == 0) || (strcmp(locationsSuivante->name, "Hall") == 0 && strcmp(player->location->name, "Votre jardin") == 0))
+        if ((strcmp(locationsSuivante->name, "Votre jardin") == 0 && strcmp(player->location->name, "Hall") == 0) || (strcmp(locationsSuivante->name, "Hall") == 0 && strcmp(player->location->name, "Votre jardin") == 0)) //Condition pour les deux sens
         {
-            if (findObjectFonction(player->object, "ouvrir votre maison") != NULL)
+            if (findObjectFonction(player->object, "ouvrir votre maison") != NULL) //Utilisation de l'objet cle qui possède l'utilisation ouvrir votre maison
             {
-                StackObject* ObjectUtilise = findObjectFonction(player->object, "ouvrir votre maison");
+                StackObject* ObjectUtilise = findObjectFonction(player->object, "ouvrir votre maison"); //récupère l'objet utilisé
                 MobileMove(player, locationsSuivante);
-                printf("Vous utiliser votre %s pour %s et vous vous deplacez vers %s\n", ObjectUtilise->object->name, ObjectUtilise->object->utilisation, player->location->name);
+                printf("Vous utiliser votre %s pour %s et vous vous deplacez vers %s\n", ObjectUtilise->object->name, ObjectUtilise->object->utilisation, player->location->name); // Affichage avec les paramètres nom et utilisation
             }
             else
-            printf("Je ne peux pas y acceder il me manque quelque chose\n");
+            printf("Je ne peux pas y acceder, il me manque quelque chose...\n");
             
         }
         else
