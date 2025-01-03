@@ -36,5 +36,8 @@ extern void LocationRemoveObject(Location* loc, StackObject* obj);
 extern void MobileAddObject(Mobile* joueur, StackObject* obj);
 extern void MobileRemoveObject(Mobile* joueur, StackObject* obj);
 
+extern bool findObject(StackObject* allObjects, const char* objName);
+extern StackObject* findObjectFonction(StackObject* allObjects, const char* objFonction);
+
 
 #endif
