@@ -7,7 +7,7 @@
 #include <stdlib.h> /* malloc, free, NULL */
 
 /* Initialize everything that makes up the game: player and locations and object*/
-Game *GameInit()
+Game* GameInit()
 {
     Game *ret=malloc(sizeof(Game));
     if(ret)
@@ -17,7 +17,7 @@ Game *GameInit()
         StackObject* stackObject = ObjectInit();
         Stack* initLoc = LocationInit(stackObject) ;
         Location* startLocation = StackHead(initLoc);
-        ret->debut = (struct Stack*)initLoc;
+        ret->debut =(struct Stack*) initLoc;
         // Vérification que la création de la Location a réussi
         if (startLocation)
         {
@@ -32,20 +32,15 @@ Game *GameInit()
 }
 
 /* correctly deallocate everythig that was dynamically allocated in GameInit */
-Game *GameShutdown(Game *g)
+Game* GameShutdown(Game *g)
 {   
-
     if (g)
     {
-        Stack* stack = (Stack*)g->debut;
-        StackObject* object = g->player->object;
+        Stack* StackLocation = (Stack*)g->debut;
+
+        LocationDestroy(StackLocation);
+
         g->player=MobileDelete(g->player);
-        // printf("########WORKING############\n");
-        ObjectDestroy(object);
-        // printf("########WORKING############\n");
-        
-        
-        LocationDestroy(stack);
     }
     return (Game*)NULL;
 }
