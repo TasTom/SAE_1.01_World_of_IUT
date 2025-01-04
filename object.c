@@ -58,7 +58,7 @@ StackObject* ObjectInit()
     Object* bol = ObjectNew("bol", "Un bol typique pour un the ou des cereales , on peut voir des motifs reguliers blanc et brun", "contenir");
     Object* cleJoueur = ObjectNew("cle", "ca l'air d'etre la cle de votre maison, la cle est argente et legerement usee", "ouvrir votre maison");
     Object* cleCave = ObjectNew("cle_usee", "Elle peut peut-etre ouvrir le manoir ou autre chose, la cle est clairement usee et semble ancienne", "ouvrir cave manoir");
-    Object* cleManoir = ObjectNew("cle_doree", "Une cle magnifique dorée incrusté d'un rubis, elle semble pouvoir ouvrir une porte solide", "ouvrir manoir");
+    Object* cleManoir = ObjectNew("cle_doree", "Une cle magnifique doree incrustee d'un rubis, elle semble pouvoir ouvrir une porte solide", "ouvrir manoir");
     Object* echelle = ObjectNew("echelle", "Une echelle de type escabeau a 5 marches en aluminium, ca peut etre utile", "acceder en hauteur");
     Object* petiteEchelle = ObjectNew("petite_echelle", "Une echelle de type escabeau a 3 marches en aluminium, ca peut etre utile", "acceder en hauteur");
     Object* piedBiche = ObjectNew("pied_de_biche", "Un pied de biche de 50cm en acier", "ouvrir");

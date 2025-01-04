@@ -172,7 +172,7 @@ void directionVers(Mobile* player, Direction dir, char *args, bool memeEndroit)
             else if (findObjectFonction(player->object, "ouvrir") != NULL && CleManoirUtilise != true)
             {
                 ObjectUtilise = findObjectFonction(player->object, "ouvrir"); //récupère l'objet utilisé
-                printf("Vous essayer d'utiliser votre %s pour %s et malgre toute la force utiliser vous observer aucune reaction.\nJe devrais chercher la cle ouvrant la porte\n ", ObjectUtilise->object->name, ObjectUtilise->object->utilisation);
+                printf("Vous essayer d'utiliser votre %s pour %s et malgre toute la force utiliser vous observer aucune reaction.\nJe devrais chercher la cle ouvrant la porte\n", ObjectUtilise->object->name, ObjectUtilise->object->utilisation);
             }
             else if (CleManoirUtilise == true)
             {
