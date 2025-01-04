@@ -331,6 +331,27 @@ Stack* LocationInit(StackObject* Objects)
         {
             LocationAddObject(Hall, ObjectList);   
         }
+        else if (strcmp(ObjectList->object->name, "cle_usee") == 0)
+        {
+            LocationAddObject(GrenierManoir, ObjectList);   
+        }
+        else if (strcmp(ObjectList->object->name, "cle_doree") == 0)
+        {
+            LocationAddObject(Piece2SousSol, ObjectList);   
+        }
+        else if (strcmp(ObjectList->object->name, "echelle") == 0)
+        {
+            LocationAddObject(Jardin, ObjectList);   
+        }
+        else if (strcmp(ObjectList->object->name, "pied_de_biche") == 0)
+        {
+            LocationAddObject(JardinManoir, ObjectList);   
+        }
+        else if (strcmp(ObjectList->object->name, "balai-brosse") == 0)
+        {
+            LocationAddObject(ToiletteManoirRDC, ObjectList);   
+        }
+
 
         ObjectList = ObjectList->next;
         // printf("object actuelle : %s\n", ObjectList->object->name);
