@@ -155,23 +155,24 @@ void directionVers(Mobile* player, Direction dir, char *args, bool memeEndroit)
         
         else if ((strcmp(locationsSuivante->name, "Hall du Manoir") == 0 && strcmp(player->location->name, "Jardin du Manoir") == 0) || (strcmp(locationsSuivante->name, "Jardin du Manoir") == 0 && strcmp(player->location->name, "Hall du Manoir") == 0)) //Condition pour les deux sens
         {
-            if (findObjectFonction(player->object, "ouvrir manoir") != NULL) //Utilisation de l'objet cle_doree qui possède l'utilisation ouvrir manoir
+            if (findObjectFonction(player->object, "ouvrir manoir") != NULL && CleManoirUtilise == false) //Utilisation de l'objet cle_doree qui possède l'utilisation ouvrir manoir
             {
                 CleManoirUtilise = true;
                 ObjectUtilise = findObjectFonction(player->object, "ouvrir manoir"); //récupère l'objet utilisé
                 MobileMove(player, locationsSuivante);
                 printf("Vous utiliser votre %s pour %s et vous vous deplacez vers %s\n", ObjectUtilise->object->name, ObjectUtilise->object->utilisation, player->location->name); // Affichage avec les paramètres nom et utilisation
+                printf("Bravo vous avez reussi a sortir du manoir !!!\n");
             }
             else if ((findObjectFonction(player->object, "ouvrir") != NULL && (strcmp(locationsSuivante->name, "Jardin du Manoir")) != 0) && CleManoirUtilise == false)//Utilisation de l'objet pied de biche qui possède l'utilisation ouvrir 
             {
                 ObjectUtilise = findObjectFonction(player->object, "ouvrir"); //récupère l'objet utilisé
                 MobileMove(player, locationsSuivante);
-                printf("Vous utiliser votre %s pour %s et vous vous deplacez vers %s.\n\n Vous avancez doucement dans le hall et tout d'un coup un courant d'air vient claquer la porte du Manoir\n", ObjectUtilise->object->name, ObjectUtilise->object->utilisation, player->location->name); // Affichage avec les paramètres nom et utilisation
+                printf("Vous utiliser votre %s pour %s et vous vous deplacez vers %s.\n\nVous avancez doucement dans le hall et tout d'un coup un courant d'air vient claquer la porte du Manoir\n", ObjectUtilise->object->name, ObjectUtilise->object->utilisation, player->location->name); // Affichage avec les paramètres nom et utilisation
             }
             else if (findObjectFonction(player->object, "ouvrir") != NULL && CleManoirUtilise != true)
             {
                 ObjectUtilise = findObjectFonction(player->object, "ouvrir"); //récupère l'objet utilisé
-                printf("Vous essayer d'utiliser votre %s pour %s et malgre toute la force utiliser vous observer aucune reaction.\nJe devrais chercher la clé ouvrant la porte\n ", ObjectUtilise->object->name, ObjectUtilise->object->utilisation);
+                printf("Vous essayer d'utiliser votre %s pour %s et malgre toute la force utiliser vous observer aucune reaction.\nJe devrais chercher la cle ouvrant la porte\n ", ObjectUtilise->object->name, ObjectUtilise->object->utilisation);
             }
             else if (CleManoirUtilise == true)
             {
