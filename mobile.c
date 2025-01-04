@@ -3,6 +3,7 @@
 #include "ascii_art.h"
 #include "stackObject.h"
 #include "object.h"
+#include "exits.h" /* Direction */
 #include <string.h> /* strdup */
 #include <stdio.h> /* printf */
 #include <stdlib.h> /* malloc, free */
@@ -130,3 +131,38 @@ void MobileRemoveObject(Mobile* joueur, StackObject* obj)
     return;
 }
 
+void directionVers(Mobile* player, Direction dir, char *args, bool memeEndroit)
+{
+    Location* locationsSuivante = player->location->direction[dir];
+
+    if (dir == WRONGDIR || dirtostr(dir) == NULL) printf("Vous ne pouvez pas allez vers %s...\n",args);
+    
+    else if ( locationsSuivante != NULL && !memeEndroit) //Exclusion des cas NULL et si la direction et si la location pointé est la même
+    {
+        if ((strcmp(locationsSuivante->name, "Votre jardin") == 0 && strcmp(player->location->name, "Hall") == 0) || (strcmp(locationsSuivante->name, "Hall") == 0 && strcmp(player->location->name, "Votre jardin") == 0)) //Condition pour les deux sens
+        {
+            if (findObjectFonction(player->object, "ouvrir votre maison") != NULL) //Utilisation de l'objet cle qui possède l'utilisation ouvrir votre maison
+            {
+                StackObject* ObjectUtilise = findObjectFonction(player->object, "ouvrir votre maison"); //récupère l'objet utilisé
+                MobileMove(player, locationsSuivante);
+                printf("Vous utiliser votre %s pour %s et vous vous deplacez vers %s\n", ObjectUtilise->object->name, ObjectUtilise->object->utilisation, player->location->name); // Affichage avec les paramètres nom et utilisation
+            }
+            else
+            printf("Je ne peux pas y acceder, il me manque quelque chose...\n");
+            
+        }
+        else
+        {
+        MobileMove(player, locationsSuivante); //Nouvelle position du player
+        printf("Vous vous deplacez vers %s\n", player->location->name);
+        }
+    }
+    else if (memeEndroit)
+    {
+        printf("Je ne pense pas que ce soit une bonne idee de continuer dans cette direction... Je devrais peut-etre allez ailleurs\n");
+    }
+    else
+    {
+        printf("Vous ne pouvez pas aller dans cette direction depuis votre position actuelle.\n");
+    }
+}
