@@ -343,6 +343,10 @@ Stack* LocationInit(StackObject* Objects)
         {
             LocationAddObject(Jardin, ObjectList);   
         }
+         else if (strcmp(ObjectList->object->name, "petite_echelle") == 0)
+        {
+            LocationAddObject(CuisineManoirRDC, ObjectList);   
+        }
         else if (strcmp(ObjectList->object->name, "pied_de_biche") == 0)
         {
             LocationAddObject(JardinManoir, ObjectList);   

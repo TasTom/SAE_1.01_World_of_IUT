@@ -59,9 +59,10 @@ StackObject* ObjectInit()
     Object* cleJoueur = ObjectNew("cle", "ca l'air d'etre la cle de votre maison, la cle est argente et legerement usee", "ouvrir votre maison");
     Object* cleCave = ObjectNew("cle_usee", "Elle peut peut-etre ouvrir le manoir ou autre chose, la cle est clairement usee et semble ancienne", "ouvrir cave manoir");
     Object* cleManoir = ObjectNew("cle_doree", "Une cle magnifique dorée incrusté d'un rubis, elle semble pouvoir ouvrir une porte solide", "ouvrir manoir");
-    Object* Echelle = ObjectNew("echelle", "Une echelle de type escabeau a 5 marche en aluminium, ca peut etre utile", "acceder en hauteur");
-    Object* PiedBiche = ObjectNew("pied_de_biche", "Un pied de biche de 50cm en acier", "ouvrir");
-    Object* BalaiBrosse = ObjectNew("balai-brosse", "Un balai-brosse de bonne facture en verre trempé avec une brosse en acier", "arme");
+    Object* echelle = ObjectNew("echelle", "Une echelle de type escabeau a 5 marches en aluminium, ca peut etre utile", "acceder en hauteur");
+    Object* petiteEchelle = ObjectNew("petite_echelle", "Une echelle de type escabeau a 3 marches en aluminium, ca peut etre utile", "acceder en hauteur");
+    Object* piedBiche = ObjectNew("pied_de_biche", "Un pied de biche de 50cm en acier", "ouvrir");
+    Object* balaiBrosse = ObjectNew("balai-brosse", "Un balai-brosse de bonne facture en verre trempé avec une brosse en acier", "arme");
 
     globalObjectStack = StackObjectPush(globalObjectStack, pokeball);
     globalObjectStack = StackObjectPush(globalObjectStack, hache);
@@ -69,9 +70,10 @@ StackObject* ObjectInit()
     globalObjectStack = StackObjectPush(globalObjectStack, cleJoueur);
     globalObjectStack = StackObjectPush(globalObjectStack, cleCave);
     globalObjectStack = StackObjectPush(globalObjectStack, cleManoir);
-    globalObjectStack = StackObjectPush(globalObjectStack, Echelle);
-    globalObjectStack = StackObjectPush(globalObjectStack, PiedBiche);
-    globalObjectStack = StackObjectPush(globalObjectStack, BalaiBrosse);
+    globalObjectStack = StackObjectPush(globalObjectStack, echelle);
+    globalObjectStack = StackObjectPush(globalObjectStack, petiteEchelle);
+    globalObjectStack = StackObjectPush(globalObjectStack, piedBiche);
+    globalObjectStack = StackObjectPush(globalObjectStack, balaiBrosse);
   
     
 
