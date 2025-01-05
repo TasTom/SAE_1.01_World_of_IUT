@@ -1,5 +1,5 @@
 CC=gcc
-CFLAGS=-W -Wall -pedantic -std=c99 -g
+CFLAGS=-W -Wall -pedantic -std=c99 -g -D _POSIX_C_SOURCE=200809L
 
 
 SRCS= WorldOfIUT.c cmd.c mobile.c game.c exits.c stack.c location.c object.c stackObject.c askii_art.c
