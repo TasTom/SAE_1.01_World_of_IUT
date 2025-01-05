@@ -159,7 +159,7 @@ Stack* LocationInit(StackObject* Objects)
 
     //init d'un pointer temporaire pour parcourir notre pile
     StackObject* ObjectList =  Objects;
-
+    
     // globalLocationStack = lis_Location_depuis_csv("Location.csv", &nombre_locations , Objects);
 
     // if (globalLocationStack == NULL) {
@@ -209,7 +209,7 @@ Stack* LocationInit(StackObject* Objects)
 
 
 
-
+    
 
 
 
@@ -308,58 +308,59 @@ Stack* LocationInit(StackObject* Objects)
     LocationSetExit(Piece1SousSol, "est", CouloirSousSol);
     LocationSetExit(Piece2SousSol, "ouest", CouloirSousSol);
 
-   
+        
 
     //On parcourt tout notre liste d'object et on attribut les objects en fonction de leur nom aux location
   
     while (ObjectList)
     {
-   
-        if (strcmp(ObjectList->object->name, "pokeball") == 0)
-        {
-            LocationAddObject(Chambre, ObjectList);
-        }
-        else if (strcmp(ObjectList->object->name, "hache") == 0)
-        {
-            LocationAddObject(Cuisine, ObjectList);
-        }
-        else if (strcmp(ObjectList->object->name, "bol") == 0)
-        {
-            LocationAddObject(Cuisine, ObjectList);   
-        }
-        else if (strcmp(ObjectList->object->name, "cle") == 0)
-        {
-            LocationAddObject(Hall, ObjectList);   
-        }
-        else if (strcmp(ObjectList->object->name, "cle_usee") == 0)
-        {
-            LocationAddObject(GrenierManoir, ObjectList);   
-        }
-        else if (strcmp(ObjectList->object->name, "cle_doree") == 0)
-        {
-            LocationAddObject(Piece2SousSol, ObjectList);   
-        }
-        else if (strcmp(ObjectList->object->name, "echelle") == 0)
-        {
-            LocationAddObject(Jardin, ObjectList);   
-        }
-         else if (strcmp(ObjectList->object->name, "petite_echelle") == 0)
-        {
-            LocationAddObject(CuisineManoirRDC, ObjectList);   
-        }
-        else if (strcmp(ObjectList->object->name, "pied_de_biche") == 0)
-        {
-            LocationAddObject(JardinManoir, ObjectList);   
-        }
-        else if (strcmp(ObjectList->object->name, "balai-brosse") == 0)
-        {
-            LocationAddObject(ToiletteManoirRDC, ObjectList);   
-        }
-
-
+        StackObject* currentObject = ObjectList;
         ObjectList = ObjectList->next;
+        
+        if (strcmp(currentObject->object->name, "pokeball") == 0)
+        {
+            LocationAddObject(Chambre, currentObject);
+        }
+        else if (strcmp(currentObject->object->name, "hache") == 0)
+        {
+            LocationAddObject(Cuisine, currentObject); 
+        }
+        else if (strcmp(currentObject->object->name, "bol") == 0)
+        {
+            LocationAddObject(Cuisine, currentObject);   
+        }
+        else if (strcmp(currentObject->object->name, "cle") == 0)
+        {
+            LocationAddObject(Hall, currentObject);   
+        }
+        else if (strcmp(currentObject->object->name, "cle_usee") == 0)
+        {
+            LocationAddObject(GrenierManoir, currentObject);   
+        }
+        else if (strcmp(currentObject->object->name, "cle_doree") == 0)
+        {
+            LocationAddObject(Piece2SousSol, currentObject);   
+        }
+        else if (strcmp(currentObject->object->name, "echelle") == 0)
+        {
+            LocationAddObject(Jardin, currentObject);   
+        }
+         else if (strcmp(currentObject->object->name, "petite_echelle") == 0)
+        {
+            LocationAddObject(CuisineManoirRDC, currentObject);   
+        }
+        else if (strcmp(currentObject->object->name, "pied_de_biche") == 0)
+        {
+            LocationAddObject(JardinManoir, currentObject);   
+        }
+        else if (strcmp(currentObject->object->name, "balai-brosse") == 0)
+        {
+            LocationAddObject(ToiletteManoirRDC, currentObject);   
+        }
+        //ObjectList = ObjectList->next;
         // printf("object actuelle : %s\n", ObjectList->object->name);
     }
+    
     
 
     globalLocationStack = StackPush(globalLocationStack, JardinManoir);
