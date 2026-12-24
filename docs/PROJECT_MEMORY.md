@@ -26,7 +26,7 @@ Le reste du document est un journal, du plus ancien au plus recent : en cas de c
 
 **Pistes proposees, non decidees** : musiques de combat par region ; cavernes a embellir ; multijoueur (ni exclu, ni decide). Avant une vente : relire les conditions de Muse Sounds.
 
-**Rien n'est commite** : `web/`, `docs/`, `AGENTS.md` et `.claude/` ne sont pas encore suivis par git ; il n'en existe donc aucune copie dans le depot.
+**Git** : depuis le 24 decembre 2026, `web/`, `docs/`, `AGENTS.md` et `.claude/` sont commites en local sur `main` (accord de l'utilisateur ; premier commit `03c3589`). Rien n'est pousse sur GitHub, le depot distant etant public. Les mentions « Rien n'est commite » plus bas datent d'avant. `web/artifacts/` reste hors de git. `README.md` et `docs/TECHNICAL_DIRECTION.md` ont ete reecrits le meme jour.
 
 ## Objectif
 
