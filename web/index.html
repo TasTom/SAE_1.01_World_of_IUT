@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07090d">
+  <meta name="description" content="Kavok World : un vaste monde de fantasy sombre, rendu en 3D puis en ASCII coloré.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./game.css">
+  <title>Kavok World</title>
+</head>
+<body>
+  <div id="app"></div>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <input id="import-file" type="file" accept=".json,application/json" hidden>
+  <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
+  <noscript>Kavok World nécessite JavaScript pour animer son monde ASCII.</noscript>
+  <script type="module" src="./src/app.mjs"></script>
+</body>
+</html>

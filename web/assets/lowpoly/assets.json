@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "projection": "orthographic-elevated-topdown",
+  "assets": {
+    "traveler": {
+      "label": "Voyageur de Valombre",
+      "template": "traveler",
+      "frameWidth": 240,
+      "frameHeight": 160,
+      "columns": 3,
+      "directions": {
+        "down": 0,
+        "right": 270,
+        "up": 180,
+        "left": 90
+      },
+      "camera": {
+        "orthographicScale": 2.35,
+        "elevationDegrees": 72,
+        "targetHeight": 0.96
+      },
+      "ascii": {
+        "detail": 180,
+        "charset": "Dense",
+        "frameWidth": 60,
+        "frameHeight": 40,
+        "invert": false,
+        "color": true
+      },
+      "palette": {
+        "skin": "#1a1a1a",
+        "skinShadow": "#0d0d0d",
+        "hair": "#0a0a0a",
+        "cloak": "#1a1a1a",
+        "cloakDark": "#0d0d0d",
+        "tunic": "#2a2a2a",
+        "trousers": "#1a1a1a",
+        "leather": "#2a2a2a",
+        "leatherDark": "#1a1a1a",
+        "copper": "#e8e8e8",
+        "steel": "#f0f0f0",
+        "ivory": "#ffffff"
+      }
+    }
+  }
+}

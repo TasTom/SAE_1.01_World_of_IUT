@@ -1,0 +1,3096 @@
+{
+  "schemaVersion": 1,
+  "status": "published-local",
+  "coordinateSystem": "logical-tile-anchor",
+  "notes": "Decorative only. Coordinates use the bottom-centre ground anchor in logical map tiles. Entity placements resolve against the live, unlooted entity list.",
+  "placements": [
+    {
+      "id": "clairval-tree-nw",
+      "asset": "tree1",
+      "area": "village",
+      "x": 4.5,
+      "y": 5.5,
+      "facing": "down",
+      "scale": 0.9
+    },
+    {
+      "id": "clairval-tree-north",
+      "asset": "tree1",
+      "area": "village",
+      "x": 22.5,
+      "y": 6.5,
+      "facing": "right",
+      "scale": 0.86
+    },
+    {
+      "id": "clairval-tree-west",
+      "asset": "tree1",
+      "area": "village",
+      "x": 4.5,
+      "y": 11.5,
+      "facing": "up",
+      "scale": 0.94
+    },
+    {
+      "id": "clairval-tree-east",
+      "asset": "tree1",
+      "area": "village",
+      "x": 47.5,
+      "y": 13.5,
+      "facing": "left",
+      "scale": 0.88
+    },
+    {
+      "id": "clairval-tree-south",
+      "asset": "tree1",
+      "area": "village",
+      "x": 36.5,
+      "y": 23.5,
+      "facing": "right",
+      "scale": 0.92
+    },
+    {
+      "id": "clairval-tree-southwest",
+      "asset": "tree1",
+      "area": "village",
+      "x": 23.5,
+      "y": 24.5,
+      "facing": "down",
+      "scale": 0.84
+    },
+    {
+      "id": "clairval-tree-river-north",
+      "asset": "tree1",
+      "area": "village",
+      "x": 61.5,
+      "y": 5.5,
+      "facing": "left",
+      "scale": 0.9
+    },
+    {
+      "id": "clairval-tree-river-south",
+      "asset": "tree1",
+      "area": "village",
+      "x": 61.5,
+      "y": 22.5,
+      "facing": "up",
+      "scale": 0.87
+    },
+    {
+      "id": "clairval-well",
+      "asset": "well",
+      "area": "village",
+      "x": 26.5,
+      "y": 9.45,
+      "facing": "down",
+      "scale": 0.62
+    },
+    {
+      "id": "clairval-river-fence",
+      "asset": "fence",
+      "area": "village",
+      "x": 49.8,
+      "y": 10.65,
+      "facing": "down",
+      "scale": 0.55
+    },
+    {
+      "id": "clairval-herb-fence",
+      "asset": "fence",
+      "area": "village",
+      "x": 45.2,
+      "y": 21.5,
+      "facing": "up",
+      "scale": 0.5
+    },
+    {
+      "id": "roncenoire-bush-west",
+      "asset": "bush2",
+      "area": "forest",
+      "x": 14.5,
+      "y": 12.7,
+      "facing": "down",
+      "scale": 0.45
+    },
+    {
+      "id": "roncenoire-bush-crossing",
+      "asset": "bush2",
+      "area": "forest",
+      "x": 27.7,
+      "y": 11.5,
+      "facing": "right",
+      "scale": 0.42
+    },
+    {
+      "id": "roncenoire-bush-north",
+      "asset": "bush2",
+      "area": "forest",
+      "x": 31.5,
+      "y": 9.4,
+      "facing": "left",
+      "scale": 0.38
+    },
+    {
+      "id": "roncenoire-bush-east",
+      "asset": "bush2",
+      "area": "forest",
+      "x": 55.3,
+      "y": 13.2,
+      "facing": "up",
+      "scale": 0.46
+    },
+    {
+      "id": "roncenoire-bush-south",
+      "asset": "bush2",
+      "area": "forest",
+      "x": 56.8,
+      "y": 18.2,
+      "facing": "down",
+      "scale": 0.4
+    },
+    {
+      "id": "roncenoire-rock-west",
+      "asset": "rock1",
+      "area": "forest",
+      "x": 24.8,
+      "y": 23.1,
+      "facing": "right",
+      "scale": 0.42
+    },
+    {
+      "id": "roncenoire-rock-south",
+      "asset": "rock1",
+      "area": "forest",
+      "x": 45.5,
+      "y": 24.2,
+      "facing": "down",
+      "scale": 0.48
+    },
+    {
+      "id": "roncenoire-rock-bank",
+      "asset": "rock1",
+      "area": "forest",
+      "x": 60.2,
+      "y": 12.1,
+      "facing": "left",
+      "scale": 0.36
+    },
+    {
+      "id": "abbey-torch-west",
+      "asset": "torch",
+      "area": "abbey",
+      "x": 12.5,
+      "y": 12.85,
+      "facing": "down",
+      "scale": 0.46
+    },
+    {
+      "id": "abbey-torch-nave",
+      "asset": "torch",
+      "area": "abbey",
+      "x": 25,
+      "y": 12.85,
+      "facing": "down",
+      "scale": 0.46
+    },
+    {
+      "id": "abbey-torch-south",
+      "asset": "torch",
+      "area": "abbey",
+      "x": 37,
+      "y": 17.35,
+      "facing": "down",
+      "scale": 0.46
+    },
+    {
+      "id": "abbey-torch-choir",
+      "asset": "torch",
+      "area": "abbey",
+      "x": 49,
+      "y": 17.35,
+      "facing": "down",
+      "scale": 0.46
+    },
+    {
+      "id": "abbey-column-northwest",
+      "asset": "column",
+      "area": "abbey",
+      "x": 17,
+      "y": 10.75,
+      "facing": "down",
+      "scale": 0.58
+    },
+    {
+      "id": "abbey-column-northeast",
+      "asset": "column",
+      "area": "abbey",
+      "x": 41,
+      "y": 10.75,
+      "facing": "down",
+      "scale": 0.58
+    },
+    {
+      "id": "abbey-column-southwest",
+      "asset": "column",
+      "area": "abbey",
+      "x": 17,
+      "y": 20.75,
+      "facing": "down",
+      "scale": 0.54
+    },
+    {
+      "id": "abbey-column-southeast",
+      "asset": "column",
+      "area": "abbey",
+      "x": 41,
+      "y": 20.75,
+      "facing": "down",
+      "scale": 0.54
+    },
+    {
+      "id": "abbey-west-arch",
+      "asset": "arch",
+      "area": "abbey",
+      "x": 3.8,
+      "y": 15.8,
+      "facing": "down",
+      "scale": 0.7
+    },
+    {
+      "id": "all-chests",
+      "asset": "chest",
+      "area": "*",
+      "entityType": "chest",
+      "dx": 0.5,
+      "dy": 0.88,
+      "facing": "down",
+      "scale": 0.32
+    },
+    {
+      "id": "fen-town-entry-willow",
+      "asset": "tree1",
+      "area": "fen.town",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.82
+    },
+    {
+      "id": "fen-town-east-reeds",
+      "asset": "bush2",
+      "area": "fen.town",
+      "x": 60.5,
+      "y": 17.5,
+      "facing": "left",
+      "scale": 0.42
+    },
+    {
+      "id": "peaks-town-entry-stone",
+      "asset": "rock1",
+      "area": "peaks.town",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.44
+    },
+    {
+      "id": "peaks-town-east-stone",
+      "asset": "rock1",
+      "area": "peaks.town",
+      "x": 60.5,
+      "y": 17.5,
+      "facing": "left",
+      "scale": 0.4
+    },
+    {
+      "id": "coast-town-entry-fence",
+      "asset": "fence",
+      "area": "coast.town",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.52
+    },
+    {
+      "id": "coast-town-east-scrub",
+      "asset": "bush2",
+      "area": "coast.town",
+      "x": 60.5,
+      "y": 17.5,
+      "facing": "left",
+      "scale": 0.4
+    },
+    {
+      "id": "dunes-town-entry-column",
+      "asset": "column",
+      "area": "dunes.town",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.58
+    },
+    {
+      "id": "dunes-town-east-stone",
+      "asset": "rock1",
+      "area": "dunes.town",
+      "x": 60.5,
+      "y": 17.5,
+      "facing": "left",
+      "scale": 0.46
+    },
+    {
+      "id": "frost-town-entry-tree",
+      "asset": "tree1",
+      "area": "frost.town",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.8
+    },
+    {
+      "id": "frost-town-east-stone",
+      "asset": "rock1",
+      "area": "frost.town",
+      "x": 60.5,
+      "y": 17.5,
+      "facing": "left",
+      "scale": 0.44
+    },
+    {
+      "id": "wild-town-entry-tree",
+      "asset": "tree1",
+      "area": "wild.town",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.86
+    },
+    {
+      "id": "wild-town-east-bush",
+      "asset": "bush2",
+      "area": "wild.town",
+      "x": 60.5,
+      "y": 17.5,
+      "facing": "left",
+      "scale": 0.44
+    },
+    {
+      "id": "ash-town-entry-stone",
+      "asset": "rock1",
+      "area": "ash.town",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.48
+    },
+    {
+      "id": "ash-town-east-torch",
+      "asset": "torch",
+      "area": "ash.town",
+      "x": 60.5,
+      "y": 17.5,
+      "facing": "left",
+      "scale": 0.48
+    },
+    {
+      "id": "veil-town-entry-column",
+      "asset": "column",
+      "area": "veil.town",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.6
+    },
+    {
+      "id": "veil-town-east-stone",
+      "asset": "rock1",
+      "area": "veil.town",
+      "x": 60.5,
+      "y": 17.5,
+      "facing": "left",
+      "scale": 0.42
+    },
+    {
+      "id": "fen-wild-entry-willow",
+      "asset": "tree1",
+      "area": "fen.wild",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.82
+    },
+    {
+      "id": "fen-shrine-entry-bush",
+      "asset": "bush2",
+      "area": "fen.shrine",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.44
+    },
+    {
+      "id": "fen-crypt-entry-fence",
+      "asset": "fence",
+      "area": "fen.crypt",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.5
+    },
+    {
+      "id": "fen-keep-entry-column",
+      "asset": "column",
+      "area": "fen.keep",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.58
+    },
+    {
+      "id": "peaks-wild-entry-stone",
+      "asset": "rock1",
+      "area": "peaks.wild",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.44
+    },
+    {
+      "id": "peaks-shrine-entry-column",
+      "asset": "column",
+      "area": "peaks.shrine",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.58
+    },
+    {
+      "id": "peaks-crypt-entry-column",
+      "asset": "column",
+      "area": "peaks.crypt",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.56
+    },
+    {
+      "id": "peaks-keep-entry-arch",
+      "asset": "arch",
+      "area": "peaks.keep",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.68
+    },
+    {
+      "id": "coast-wild-entry-fence",
+      "asset": "fence",
+      "area": "coast.wild",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.5
+    },
+    {
+      "id": "coast-shrine-entry-torch",
+      "asset": "torch",
+      "area": "coast.shrine",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.46
+    },
+    {
+      "id": "coast-crypt-entry-stone",
+      "asset": "rock1",
+      "area": "coast.crypt",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.42
+    },
+    {
+      "id": "coast-keep-entry-column",
+      "asset": "column",
+      "area": "coast.keep",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.58
+    },
+    {
+      "id": "dunes-wild-entry-stone",
+      "asset": "rock1",
+      "area": "dunes.wild",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.44
+    },
+    {
+      "id": "dunes-shrine-entry-column",
+      "asset": "column",
+      "area": "dunes.shrine",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.6
+    },
+    {
+      "id": "dunes-crypt-entry-arch",
+      "asset": "arch",
+      "area": "dunes.crypt",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.64
+    },
+    {
+      "id": "dunes-keep-entry-column",
+      "asset": "column",
+      "area": "dunes.keep",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.6
+    },
+    {
+      "id": "frost-wild-entry-tree",
+      "asset": "tree1",
+      "area": "frost.wild",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.78
+    },
+    {
+      "id": "frost-shrine-entry-bush",
+      "asset": "bush2",
+      "area": "frost.shrine",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.4
+    },
+    {
+      "id": "frost-crypt-entry-column",
+      "asset": "column",
+      "area": "frost.crypt",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.56
+    },
+    {
+      "id": "frost-keep-entry-arch",
+      "asset": "arch",
+      "area": "frost.keep",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.66
+    },
+    {
+      "id": "wild-wild-entry-tree",
+      "asset": "tree1",
+      "area": "wild.wild",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.84
+    },
+    {
+      "id": "wild-shrine-entry-bush",
+      "asset": "bush2",
+      "area": "wild.shrine",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.42
+    },
+    {
+      "id": "wild-crypt-entry-column",
+      "asset": "column",
+      "area": "wild.crypt",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.56
+    },
+    {
+      "id": "wild-keep-entry-tree",
+      "asset": "tree1",
+      "area": "wild.keep",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.82
+    },
+    {
+      "id": "ash-wild-entry-stone",
+      "asset": "rock1",
+      "area": "ash.wild",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.46
+    },
+    {
+      "id": "ash-shrine-entry-stone",
+      "asset": "rock1",
+      "area": "ash.shrine",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.4
+    },
+    {
+      "id": "ash-crypt-entry-column",
+      "asset": "column",
+      "area": "ash.crypt",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.54
+    },
+    {
+      "id": "ash-keep-entry-torch",
+      "asset": "torch",
+      "area": "ash.keep",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.48
+    },
+    {
+      "id": "veil-wild-entry-column",
+      "asset": "column",
+      "area": "veil.wild",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.58
+    },
+    {
+      "id": "veil-shrine-entry-arch",
+      "asset": "arch",
+      "area": "veil.shrine",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.64
+    },
+    {
+      "id": "veil-crypt-entry-column",
+      "asset": "column",
+      "area": "veil.crypt",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.58
+    },
+    {
+      "id": "veil-keep-entry-torch",
+      "asset": "torch",
+      "area": "veil.keep",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.46
+    },
+    {
+      "id": "crossroads-center-arch",
+      "asset": "arch",
+      "area": "crossroads",
+      "x": 32.5,
+      "y": 13.5,
+      "facing": "down",
+      "scale": 0.7
+    },
+    {
+      "id": "citadel-entry-column",
+      "asset": "column",
+      "area": "citadel",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.6
+    },
+    {
+      "id": "citadel-east-torch",
+      "asset": "torch",
+      "area": "citadel",
+      "x": 60.5,
+      "y": 17.5,
+      "facing": "left",
+      "scale": 0.48
+    },
+    {
+      "id": "ground-village-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "village",
+      "x": 3.5,
+      "y": 18.5,
+      "facing": "right",
+      "scale": 0.105
+    },
+    {
+      "id": "ground-village-flower-cluster",
+      "asset": "flower-cluster",
+      "area": "village",
+      "x": 33.5,
+      "y": 8.5,
+      "facing": "left",
+      "scale": 0.105
+    },
+    {
+      "id": "ground-forest-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "forest",
+      "x": 44.5,
+      "y": 18.5,
+      "facing": "right",
+      "scale": 0.13
+    },
+    {
+      "id": "ground-forest-mushroom-cluster",
+      "asset": "mushroom-cluster",
+      "area": "forest",
+      "x": 41.5,
+      "y": 3.5,
+      "facing": "left",
+      "scale": 0.125
+    },
+    {
+      "id": "ground-abbey-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "abbey",
+      "x": 23.5,
+      "y": 18.5,
+      "facing": "up",
+      "scale": 0.105
+    },
+    {
+      "id": "ground-abbey-mushroom-cluster",
+      "asset": "mushroom-cluster",
+      "area": "abbey",
+      "x": 33.5,
+      "y": 16.5,
+      "facing": "up",
+      "scale": 0.125
+    },
+    {
+      "id": "ground-fen-town-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "fen.town",
+      "x": 40.5,
+      "y": 21.5,
+      "facing": "right",
+      "scale": 0.115
+    },
+    {
+      "id": "ground-fen-town-flower-cluster",
+      "asset": "flower-cluster",
+      "area": "fen.town",
+      "x": 52.5,
+      "y": 17.5,
+      "facing": "right",
+      "scale": 0.115
+    },
+    {
+      "id": "ground-fen-wild-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "fen.wild",
+      "x": 28.5,
+      "y": 8.5,
+      "facing": "down",
+      "scale": 0.12
+    },
+    {
+      "id": "ground-fen-wild-old-stump",
+      "asset": "old-stump",
+      "area": "fen.wild",
+      "x": 16.5,
+      "y": 17.5,
+      "facing": "up",
+      "scale": 0.157
+    },
+    {
+      "id": "ground-fen-shrine-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "fen.shrine",
+      "x": 37.5,
+      "y": 11.5,
+      "facing": "right",
+      "scale": 0.13
+    },
+    {
+      "id": "ground-fen-shrine-old-stump",
+      "asset": "old-stump",
+      "area": "fen.shrine",
+      "x": 58.5,
+      "y": 9.5,
+      "facing": "down",
+      "scale": 0.17
+    },
+    {
+      "id": "ground-fen-crypt-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "fen.crypt",
+      "x": 18.5,
+      "y": 3.5,
+      "facing": "up",
+      "scale": 0.11
+    },
+    {
+      "id": "ground-fen-crypt-mushroom-cluster",
+      "asset": "mushroom-cluster",
+      "area": "fen.crypt",
+      "x": 45.5,
+      "y": 19.5,
+      "facing": "up",
+      "scale": 0.12
+    },
+    {
+      "id": "ground-fen-keep-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "fen.keep",
+      "x": 4.5,
+      "y": 6.5,
+      "facing": "left",
+      "scale": 0.105
+    },
+    {
+      "id": "ground-fen-keep-mushroom-cluster",
+      "asset": "mushroom-cluster",
+      "area": "fen.keep",
+      "x": 31.5,
+      "y": 19.5,
+      "facing": "down",
+      "scale": 0.12
+    },
+    {
+      "id": "ground-peaks-town-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "peaks.town",
+      "x": 39.5,
+      "y": 17.5,
+      "facing": "right",
+      "scale": 0.12
+    },
+    {
+      "id": "ground-peaks-town-flower-cluster",
+      "asset": "flower-cluster",
+      "area": "peaks.town",
+      "x": 28.5,
+      "y": 10.5,
+      "facing": "up",
+      "scale": 0.115
+    },
+    {
+      "id": "ground-peaks-wild-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "peaks.wild",
+      "x": 9.5,
+      "y": 8.5,
+      "facing": "down",
+      "scale": 0.11
+    },
+    {
+      "id": "ground-peaks-wild-old-stump",
+      "asset": "old-stump",
+      "area": "peaks.wild",
+      "x": 4.5,
+      "y": 7.5,
+      "facing": "left",
+      "scale": 0.13
+    },
+    {
+      "id": "ground-peaks-shrine-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "peaks.shrine",
+      "x": 60.5,
+      "y": 13.5,
+      "facing": "up",
+      "scale": 0.11
+    },
+    {
+      "id": "ground-peaks-shrine-old-stump",
+      "asset": "old-stump",
+      "area": "peaks.shrine",
+      "x": 42.5,
+      "y": 9.5,
+      "facing": "up",
+      "scale": 0.17
+    },
+    {
+      "id": "ground-peaks-crypt-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "peaks.crypt",
+      "x": 25.5,
+      "y": 18.5,
+      "facing": "right",
+      "scale": 0.125
+    },
+    {
+      "id": "ground-peaks-crypt-mushroom-cluster",
+      "asset": "mushroom-cluster",
+      "area": "peaks.crypt",
+      "x": 24.5,
+      "y": 23.5,
+      "facing": "left",
+      "scale": 0.125
+    },
+    {
+      "id": "ground-peaks-keep-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "peaks.keep",
+      "x": 10.5,
+      "y": 3.5,
+      "facing": "down",
+      "scale": 0.12
+    },
+    {
+      "id": "ground-peaks-keep-mushroom-cluster",
+      "asset": "mushroom-cluster",
+      "area": "peaks.keep",
+      "x": 46.5,
+      "y": 6.5,
+      "facing": "left",
+      "scale": 0.135
+    },
+    {
+      "id": "ground-coast-town-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "coast.town",
+      "x": 5.5,
+      "y": 20.5,
+      "facing": "up",
+      "scale": 0.105
+    },
+    {
+      "id": "ground-coast-town-flower-cluster",
+      "asset": "flower-cluster",
+      "area": "coast.town",
+      "x": 55.5,
+      "y": 4.5,
+      "facing": "right",
+      "scale": 0.105
+    },
+    {
+      "id": "ground-coast-wild-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "coast.wild",
+      "x": 40.5,
+      "y": 8.5,
+      "facing": "left",
+      "scale": 0.12
+    },
+    {
+      "id": "ground-coast-wild-old-stump",
+      "asset": "old-stump",
+      "area": "coast.wild",
+      "x": 60.5,
+      "y": 8.5,
+      "facing": "up",
+      "scale": 0.17
+    },
+    {
+      "id": "ground-coast-shrine-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "coast.shrine",
+      "x": 23.5,
+      "y": 6.5,
+      "facing": "right",
+      "scale": 0.13
+    },
+    {
+      "id": "ground-coast-shrine-old-stump",
+      "asset": "old-stump",
+      "area": "coast.shrine",
+      "x": 43.5,
+      "y": 14.5,
+      "facing": "left",
+      "scale": 0.15
+    },
+    {
+      "id": "ground-coast-crypt-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "coast.crypt",
+      "x": 61.5,
+      "y": 18.5,
+      "facing": "left",
+      "scale": 0.11
+    },
+    {
+      "id": "ground-coast-crypt-mushroom-cluster",
+      "asset": "mushroom-cluster",
+      "area": "coast.crypt",
+      "x": 15.5,
+      "y": 10.5,
+      "facing": "left",
+      "scale": 0.135
+    },
+    {
+      "id": "ground-dunes-town-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "dunes.town",
+      "x": 57.5,
+      "y": 23.5,
+      "facing": "right",
+      "scale": 0.11
+    },
+    {
+      "id": "ground-dunes-town-flower-cluster",
+      "asset": "flower-cluster",
+      "area": "dunes.town",
+      "x": 19.5,
+      "y": 22.5,
+      "facing": "down",
+      "scale": 0.12
+    },
+    {
+      "id": "ground-dunes-wild-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "dunes.wild",
+      "x": 27.5,
+      "y": 14.5,
+      "facing": "up",
+      "scale": 0.13
+    },
+    {
+      "id": "ground-dunes-wild-old-stump",
+      "asset": "old-stump",
+      "area": "dunes.wild",
+      "x": 25.5,
+      "y": 22.5,
+      "facing": "up",
+      "scale": 0.143
+    },
+    {
+      "id": "ground-dunes-shrine-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "dunes.shrine",
+      "x": 46.5,
+      "y": 9.5,
+      "facing": "up",
+      "scale": 0.11
+    },
+    {
+      "id": "ground-dunes-shrine-old-stump",
+      "asset": "old-stump",
+      "area": "dunes.shrine",
+      "x": 28.5,
+      "y": 4.5,
+      "facing": "up",
+      "scale": 0.17
+    },
+    {
+      "id": "ground-dunes-crypt-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "dunes.crypt",
+      "x": 43.5,
+      "y": 12.5,
+      "facing": "up",
+      "scale": 0.13
+    },
+    {
+      "id": "ground-dunes-crypt-mushroom-cluster",
+      "asset": "mushroom-cluster",
+      "area": "dunes.crypt",
+      "x": 40.5,
+      "y": 18.5,
+      "facing": "up",
+      "scale": 0.12
+    },
+    {
+      "id": "ground-dunes-keep-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "dunes.keep",
+      "x": 21.5,
+      "y": 5.5,
+      "facing": "left",
+      "scale": 0.13
+    },
+    {
+      "id": "ground-dunes-keep-mushroom-cluster",
+      "asset": "mushroom-cluster",
+      "area": "dunes.keep",
+      "x": 33.5,
+      "y": 13.5,
+      "facing": "up",
+      "scale": 0.14
+    },
+    {
+      "id": "ground-frost-town-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "frost.town",
+      "x": 44.5,
+      "y": 19.5,
+      "facing": "right",
+      "scale": 0.13
+    },
+    {
+      "id": "ground-frost-town-old-stump",
+      "asset": "old-stump",
+      "area": "frost.town",
+      "x": 38.5,
+      "y": 22.5,
+      "facing": "left",
+      "scale": 0.17
+    },
+    {
+      "id": "ground-frost-wild-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "frost.wild",
+      "x": 20.5,
+      "y": 20.5,
+      "facing": "left",
+      "scale": 0.125
+    },
+    {
+      "id": "ground-frost-wild-old-stump",
+      "asset": "old-stump",
+      "area": "frost.wild",
+      "x": 55.5,
+      "y": 9.5,
+      "facing": "right",
+      "scale": 0.137
+    },
+    {
+      "id": "ground-frost-shrine-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "frost.shrine",
+      "x": 25.5,
+      "y": 15.5,
+      "facing": "left",
+      "scale": 0.105
+    },
+    {
+      "id": "ground-frost-shrine-old-stump",
+      "asset": "old-stump",
+      "area": "frost.shrine",
+      "x": 27.5,
+      "y": 23.5,
+      "facing": "left",
+      "scale": 0.13
+    },
+    {
+      "id": "ground-frost-crypt-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "frost.crypt",
+      "x": 29.5,
+      "y": 14.5,
+      "facing": "left",
+      "scale": 0.1
+    },
+    {
+      "id": "ground-frost-crypt-mushroom-cluster",
+      "asset": "mushroom-cluster",
+      "area": "frost.crypt",
+      "x": 32.5,
+      "y": 3.5,
+      "facing": "up",
+      "scale": 0.115
+    },
+    {
+      "id": "ground-frost-keep-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "frost.keep",
+      "x": 46.5,
+      "y": 17.5,
+      "facing": "up",
+      "scale": 0.1
+    },
+    {
+      "id": "ground-frost-keep-mushroom-cluster",
+      "asset": "mushroom-cluster",
+      "area": "frost.keep",
+      "x": 17.5,
+      "y": 21.5,
+      "facing": "down",
+      "scale": 0.125
+    },
+    {
+      "id": "ground-wild-town-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "wild.town",
+      "x": 3.5,
+      "y": 18.5,
+      "facing": "left",
+      "scale": 0.1
+    },
+    {
+      "id": "ground-wild-town-flower-cluster",
+      "asset": "flower-cluster",
+      "area": "wild.town",
+      "x": 40.5,
+      "y": 14.5,
+      "facing": "up",
+      "scale": 0.125
+    },
+    {
+      "id": "ground-wild-wild-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "wild.wild",
+      "x": 19.5,
+      "y": 15.5,
+      "facing": "left",
+      "scale": 0.115
+    },
+    {
+      "id": "ground-wild-wild-old-stump",
+      "asset": "old-stump",
+      "area": "wild.wild",
+      "x": 21.5,
+      "y": 20.5,
+      "facing": "left",
+      "scale": 0.143
+    },
+    {
+      "id": "ground-wild-shrine-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "wild.shrine",
+      "x": 52.5,
+      "y": 16.5,
+      "facing": "down",
+      "scale": 0.11
+    },
+    {
+      "id": "ground-wild-shrine-old-stump",
+      "asset": "old-stump",
+      "area": "wild.shrine",
+      "x": 24.5,
+      "y": 15.5,
+      "facing": "right",
+      "scale": 0.143
+    },
+    {
+      "id": "ground-wild-crypt-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "wild.crypt",
+      "x": 49.5,
+      "y": 15.5,
+      "facing": "up",
+      "scale": 0.115
+    },
+    {
+      "id": "ground-wild-crypt-mushroom-cluster",
+      "asset": "mushroom-cluster",
+      "area": "wild.crypt",
+      "x": 31.5,
+      "y": 11.5,
+      "facing": "up",
+      "scale": 0.12
+    },
+    {
+      "id": "ground-wild-keep-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "wild.keep",
+      "x": 32.5,
+      "y": 13.5,
+      "facing": "left",
+      "scale": 0.11
+    },
+    {
+      "id": "ground-wild-keep-mushroom-cluster",
+      "asset": "mushroom-cluster",
+      "area": "wild.keep",
+      "x": 62.5,
+      "y": 12.5,
+      "facing": "up",
+      "scale": 0.12
+    },
+    {
+      "id": "ground-ash-town-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "ash.town",
+      "x": 29.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.11
+    },
+    {
+      "id": "ground-ash-town-flower-cluster",
+      "asset": "flower-cluster",
+      "area": "ash.town",
+      "x": 41.5,
+      "y": 19.5,
+      "facing": "up",
+      "scale": 0.115
+    },
+    {
+      "id": "ground-ash-wild-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "ash.wild",
+      "x": 5.5,
+      "y": 7.5,
+      "facing": "right",
+      "scale": 0.1
+    },
+    {
+      "id": "ground-ash-wild-old-stump",
+      "asset": "old-stump",
+      "area": "ash.wild",
+      "x": 15.5,
+      "y": 19.5,
+      "facing": "down",
+      "scale": 0.163
+    },
+    {
+      "id": "ground-ash-shrine-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "ash.shrine",
+      "x": 36.5,
+      "y": 3.5,
+      "facing": "up",
+      "scale": 0.12
+    },
+    {
+      "id": "ground-ash-shrine-old-stump",
+      "asset": "old-stump",
+      "area": "ash.shrine",
+      "x": 4.5,
+      "y": 5.5,
+      "facing": "up",
+      "scale": 0.15
+    },
+    {
+      "id": "ground-ash-crypt-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "ash.crypt",
+      "x": 41.5,
+      "y": 6.5,
+      "facing": "up",
+      "scale": 0.105
+    },
+    {
+      "id": "ground-ash-crypt-mushroom-cluster",
+      "asset": "mushroom-cluster",
+      "area": "ash.crypt",
+      "x": 5.5,
+      "y": 18.5,
+      "facing": "up",
+      "scale": 0.115
+    },
+    {
+      "id": "ground-ash-keep-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "ash.keep",
+      "x": 48.5,
+      "y": 3.5,
+      "facing": "right",
+      "scale": 0.13
+    },
+    {
+      "id": "ground-ash-keep-mushroom-cluster",
+      "asset": "mushroom-cluster",
+      "area": "ash.keep",
+      "x": 36.5,
+      "y": 8.5,
+      "facing": "up",
+      "scale": 0.13
+    },
+    {
+      "id": "ground-veil-town-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "veil.town",
+      "x": 41.5,
+      "y": 7.5,
+      "facing": "right",
+      "scale": 0.12
+    },
+    {
+      "id": "ground-veil-town-flower-cluster",
+      "asset": "flower-cluster",
+      "area": "veil.town",
+      "x": 22.5,
+      "y": 8.5,
+      "facing": "left",
+      "scale": 0.115
+    },
+    {
+      "id": "ground-veil-wild-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "veil.wild",
+      "x": 60.5,
+      "y": 23.5,
+      "facing": "up",
+      "scale": 0.11
+    },
+    {
+      "id": "ground-veil-wild-old-stump",
+      "asset": "old-stump",
+      "area": "veil.wild",
+      "x": 7.5,
+      "y": 23.5,
+      "facing": "up",
+      "scale": 0.15
+    },
+    {
+      "id": "ground-veil-shrine-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "veil.shrine",
+      "x": 52.5,
+      "y": 20.5,
+      "facing": "right",
+      "scale": 0.11
+    },
+    {
+      "id": "ground-veil-shrine-old-stump",
+      "asset": "old-stump",
+      "area": "veil.shrine",
+      "x": 46.5,
+      "y": 3.5,
+      "facing": "up",
+      "scale": 0.163
+    },
+    {
+      "id": "ground-veil-crypt-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "veil.crypt",
+      "x": 58.5,
+      "y": 16.5,
+      "facing": "right",
+      "scale": 0.1
+    },
+    {
+      "id": "ground-veil-crypt-mushroom-cluster",
+      "asset": "mushroom-cluster",
+      "area": "veil.crypt",
+      "x": 4.5,
+      "y": 19.5,
+      "facing": "up",
+      "scale": 0.11
+    },
+    {
+      "id": "ground-veil-keep-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "veil.keep",
+      "x": 51.5,
+      "y": 14.5,
+      "facing": "left",
+      "scale": 0.1
+    },
+    {
+      "id": "ground-veil-keep-mushroom-cluster",
+      "asset": "mushroom-cluster",
+      "area": "veil.keep",
+      "x": 45.5,
+      "y": 20.5,
+      "facing": "up",
+      "scale": 0.125
+    },
+    {
+      "id": "ground-crossroads-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "crossroads",
+      "x": 42.5,
+      "y": 17.5,
+      "facing": "down",
+      "scale": 0.115
+    },
+    {
+      "id": "ground-crossroads-flower-cluster",
+      "asset": "flower-cluster",
+      "area": "crossroads",
+      "x": 17.5,
+      "y": 11.5,
+      "facing": "down",
+      "scale": 0.12
+    },
+    {
+      "id": "ground-citadel-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "citadel",
+      "x": 26.5,
+      "y": 3.5,
+      "facing": "down",
+      "scale": 0.115
+    },
+    {
+      "id": "ground-citadel-flower-cluster",
+      "asset": "flower-cluster",
+      "area": "citadel",
+      "x": 36.5,
+      "y": 4.5,
+      "facing": "down",
+      "scale": 0.105
+    },
+    {
+      "id": "furniture-village-barrel",
+      "asset": "barrel",
+      "area": "village",
+      "x": 18.5,
+      "y": 18.5,
+      "facing": "left",
+      "scale": 0.14
+    },
+    {
+      "id": "furniture-village-crate",
+      "asset": "crate",
+      "area": "village",
+      "x": 44.5,
+      "y": 18.5,
+      "facing": "right",
+      "scale": 0.135
+    },
+    {
+      "id": "furniture-village-bench",
+      "asset": "bench",
+      "area": "village",
+      "x": 34.5,
+      "y": 18.5,
+      "facing": "right",
+      "scale": 0.15
+    },
+    {
+      "id": "furniture-village-signpost",
+      "asset": "signpost",
+      "area": "village",
+      "x": 56.5,
+      "y": 13.5,
+      "facing": "left",
+      "scale": 0.12
+    },
+    {
+      "id": "furniture-fen-town-barrel",
+      "asset": "barrel",
+      "area": "fen.town",
+      "x": 17.5,
+      "y": 12.5,
+      "facing": "left",
+      "scale": 0.135
+    },
+    {
+      "id": "furniture-fen-town-crate",
+      "asset": "crate",
+      "area": "fen.town",
+      "x": 47.5,
+      "y": 12.5,
+      "facing": "left",
+      "scale": 0.13
+    },
+    {
+      "id": "furniture-fen-town-bench",
+      "asset": "bench",
+      "area": "fen.town",
+      "x": 34.5,
+      "y": 18.5,
+      "facing": "up",
+      "scale": 0.145
+    },
+    {
+      "id": "furniture-peaks-town-barrel",
+      "asset": "barrel",
+      "area": "peaks.town",
+      "x": 17.5,
+      "y": 12.5,
+      "facing": "up",
+      "scale": 0.135
+    },
+    {
+      "id": "furniture-peaks-town-crate",
+      "asset": "crate",
+      "area": "peaks.town",
+      "x": 47.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.13
+    },
+    {
+      "id": "furniture-peaks-town-bench",
+      "asset": "bench",
+      "area": "peaks.town",
+      "x": 34.5,
+      "y": 18.5,
+      "facing": "right",
+      "scale": 0.145
+    },
+    {
+      "id": "furniture-coast-town-barrel",
+      "asset": "barrel",
+      "area": "coast.town",
+      "x": 17.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.135
+    },
+    {
+      "id": "furniture-coast-town-crate",
+      "asset": "crate",
+      "area": "coast.town",
+      "x": 47.5,
+      "y": 12.5,
+      "facing": "up",
+      "scale": 0.13
+    },
+    {
+      "id": "furniture-coast-town-bench",
+      "asset": "bench",
+      "area": "coast.town",
+      "x": 34.5,
+      "y": 18.5,
+      "facing": "left",
+      "scale": 0.145
+    },
+    {
+      "id": "furniture-dunes-town-barrel",
+      "asset": "barrel",
+      "area": "dunes.town",
+      "x": 17.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.135
+    },
+    {
+      "id": "furniture-dunes-town-crate",
+      "asset": "crate",
+      "area": "dunes.town",
+      "x": 47.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.13
+    },
+    {
+      "id": "furniture-dunes-town-bench",
+      "asset": "bench",
+      "area": "dunes.town",
+      "x": 34.5,
+      "y": 18.5,
+      "facing": "down",
+      "scale": 0.145
+    },
+    {
+      "id": "furniture-frost-town-barrel",
+      "asset": "barrel",
+      "area": "frost.town",
+      "x": 17.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.135
+    },
+    {
+      "id": "furniture-frost-town-crate",
+      "asset": "crate",
+      "area": "frost.town",
+      "x": 47.5,
+      "y": 12.5,
+      "facing": "up",
+      "scale": 0.13
+    },
+    {
+      "id": "furniture-frost-town-bench",
+      "asset": "bench",
+      "area": "frost.town",
+      "x": 34.5,
+      "y": 18.5,
+      "facing": "left",
+      "scale": 0.145
+    },
+    {
+      "id": "furniture-wild-town-barrel",
+      "asset": "barrel",
+      "area": "wild.town",
+      "x": 17.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.135
+    },
+    {
+      "id": "furniture-wild-town-crate",
+      "asset": "crate",
+      "area": "wild.town",
+      "x": 47.5,
+      "y": 12.5,
+      "facing": "up",
+      "scale": 0.13
+    },
+    {
+      "id": "furniture-wild-town-bench",
+      "asset": "bench",
+      "area": "wild.town",
+      "x": 34.5,
+      "y": 18.5,
+      "facing": "left",
+      "scale": 0.145
+    },
+    {
+      "id": "furniture-ash-town-barrel",
+      "asset": "barrel",
+      "area": "ash.town",
+      "x": 17.5,
+      "y": 12.5,
+      "facing": "up",
+      "scale": 0.135
+    },
+    {
+      "id": "furniture-ash-town-crate",
+      "asset": "crate",
+      "area": "ash.town",
+      "x": 47.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.13
+    },
+    {
+      "id": "furniture-ash-town-bench",
+      "asset": "bench",
+      "area": "ash.town",
+      "x": 34.5,
+      "y": 18.5,
+      "facing": "right",
+      "scale": 0.145
+    },
+    {
+      "id": "furniture-veil-town-barrel",
+      "asset": "barrel",
+      "area": "veil.town",
+      "x": 17.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.135
+    },
+    {
+      "id": "furniture-veil-town-crate",
+      "asset": "crate",
+      "area": "veil.town",
+      "x": 47.5,
+      "y": 12.5,
+      "facing": "up",
+      "scale": 0.13
+    },
+    {
+      "id": "furniture-veil-town-bench",
+      "asset": "bench",
+      "area": "veil.town",
+      "x": 34.5,
+      "y": 18.5,
+      "facing": "left",
+      "scale": 0.145
+    },
+    {
+      "id": "furniture-crossroads-signpost",
+      "asset": "signpost",
+      "area": "crossroads",
+      "x": 35.5,
+      "y": 13.5,
+      "facing": "right",
+      "scale": 0.12
+    },
+    {
+      "id": "ruin-abbey-broken-wall",
+      "asset": "broken-wall",
+      "area": "abbey",
+      "x": 13.5,
+      "y": 19.5,
+      "facing": "down",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-abbey-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "abbey",
+      "x": 48.5,
+      "y": 20.5,
+      "facing": "right",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-fen-shrine-broken-arch",
+      "asset": "broken-arch",
+      "area": "fen.shrine",
+      "x": 40.5,
+      "y": 17.5,
+      "facing": "left",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-fen-shrine-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "fen.shrine",
+      "x": 12.5,
+      "y": 21.5,
+      "facing": "up",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-fen-crypt-broken-wall",
+      "asset": "broken-wall",
+      "area": "fen.crypt",
+      "x": 12.5,
+      "y": 12.5,
+      "facing": "up",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-fen-crypt-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "fen.crypt",
+      "x": 52.5,
+      "y": 20.5,
+      "facing": "up",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-fen-keep-ruined-corner",
+      "asset": "ruined-corner",
+      "area": "fen.keep",
+      "x": 8.5,
+      "y": 22.5,
+      "facing": "up",
+      "scale": 0.28
+    },
+    {
+      "id": "ruin-fen-keep-broken-wall",
+      "asset": "broken-wall",
+      "area": "fen.keep",
+      "x": 55.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-peaks-shrine-broken-arch",
+      "asset": "broken-arch",
+      "area": "peaks.shrine",
+      "x": 40.5,
+      "y": 17.5,
+      "facing": "down",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-peaks-shrine-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "peaks.shrine",
+      "x": 12.5,
+      "y": 21.5,
+      "facing": "right",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-peaks-crypt-broken-wall",
+      "asset": "broken-wall",
+      "area": "peaks.crypt",
+      "x": 12.5,
+      "y": 12.5,
+      "facing": "left",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-peaks-crypt-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "peaks.crypt",
+      "x": 52.5,
+      "y": 20.5,
+      "facing": "left",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-peaks-keep-ruined-corner",
+      "asset": "ruined-corner",
+      "area": "peaks.keep",
+      "x": 8.5,
+      "y": 20.5,
+      "facing": "right",
+      "scale": 0.28
+    },
+    {
+      "id": "ruin-peaks-keep-broken-wall",
+      "asset": "broken-wall",
+      "area": "peaks.keep",
+      "x": 55.5,
+      "y": 12.5,
+      "facing": "left",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-coast-shrine-broken-arch",
+      "asset": "broken-arch",
+      "area": "coast.shrine",
+      "x": 40.5,
+      "y": 17.5,
+      "facing": "up",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-coast-shrine-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "coast.shrine",
+      "x": 10.5,
+      "y": 15.5,
+      "facing": "up",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-coast-crypt-broken-wall",
+      "asset": "broken-wall",
+      "area": "coast.crypt",
+      "x": 9.5,
+      "y": 12.5,
+      "facing": "left",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-coast-crypt-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "coast.crypt",
+      "x": 52.5,
+      "y": 19.5,
+      "facing": "right",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-dunes-shrine-broken-arch",
+      "asset": "broken-arch",
+      "area": "dunes.shrine",
+      "x": 40.5,
+      "y": 17.5,
+      "facing": "right",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-dunes-shrine-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "dunes.shrine",
+      "x": 12.5,
+      "y": 21.5,
+      "facing": "down",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-dunes-crypt-broken-wall",
+      "asset": "broken-wall",
+      "area": "dunes.crypt",
+      "x": 12.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-dunes-crypt-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "dunes.crypt",
+      "x": 52.5,
+      "y": 19.5,
+      "facing": "down",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-dunes-keep-ruined-corner",
+      "asset": "ruined-corner",
+      "area": "dunes.keep",
+      "x": 9.5,
+      "y": 19.5,
+      "facing": "left",
+      "scale": 0.28
+    },
+    {
+      "id": "ruin-dunes-keep-broken-wall",
+      "asset": "broken-wall",
+      "area": "dunes.keep",
+      "x": 55.5,
+      "y": 12.5,
+      "facing": "up",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-frost-shrine-broken-arch",
+      "asset": "broken-arch",
+      "area": "frost.shrine",
+      "x": 40.5,
+      "y": 17.5,
+      "facing": "up",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-frost-shrine-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "frost.shrine",
+      "x": 12.5,
+      "y": 21.5,
+      "facing": "left",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-frost-crypt-broken-wall",
+      "asset": "broken-wall",
+      "area": "frost.crypt",
+      "x": 12.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-frost-crypt-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "frost.crypt",
+      "x": 52.5,
+      "y": 20.5,
+      "facing": "right",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-frost-keep-ruined-corner",
+      "asset": "ruined-corner",
+      "area": "frost.keep",
+      "x": 8.5,
+      "y": 20.5,
+      "facing": "left",
+      "scale": 0.28
+    },
+    {
+      "id": "ruin-frost-keep-broken-wall",
+      "asset": "broken-wall",
+      "area": "frost.keep",
+      "x": 55.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-wild-shrine-broken-arch",
+      "asset": "broken-arch",
+      "area": "wild.shrine",
+      "x": 40.5,
+      "y": 17.5,
+      "facing": "up",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-wild-shrine-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "wild.shrine",
+      "x": 12.5,
+      "y": 21.5,
+      "facing": "left",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-wild-crypt-broken-wall",
+      "asset": "broken-wall",
+      "area": "wild.crypt",
+      "x": 12.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-wild-crypt-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "wild.crypt",
+      "x": 52.5,
+      "y": 20.5,
+      "facing": "right",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-wild-keep-ruined-corner",
+      "asset": "ruined-corner",
+      "area": "wild.keep",
+      "x": 8.5,
+      "y": 20.5,
+      "facing": "left",
+      "scale": 0.28
+    },
+    {
+      "id": "ruin-wild-keep-broken-wall",
+      "asset": "broken-wall",
+      "area": "wild.keep",
+      "x": 55.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-ash-shrine-broken-arch",
+      "asset": "broken-arch",
+      "area": "ash.shrine",
+      "x": 41.5,
+      "y": 16.5,
+      "facing": "up",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-ash-shrine-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "ash.shrine",
+      "x": 12.5,
+      "y": 21.5,
+      "facing": "right",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-ash-crypt-broken-wall",
+      "asset": "broken-wall",
+      "area": "ash.crypt",
+      "x": 12.5,
+      "y": 12.5,
+      "facing": "left",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-ash-crypt-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "ash.crypt",
+      "x": 51.5,
+      "y": 21.5,
+      "facing": "left",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-ash-keep-ruined-corner",
+      "asset": "ruined-corner",
+      "area": "ash.keep",
+      "x": 8.5,
+      "y": 20.5,
+      "facing": "right",
+      "scale": 0.28
+    },
+    {
+      "id": "ruin-ash-keep-broken-wall",
+      "asset": "broken-wall",
+      "area": "ash.keep",
+      "x": 55.5,
+      "y": 12.5,
+      "facing": "left",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-veil-shrine-broken-arch",
+      "asset": "broken-arch",
+      "area": "veil.shrine",
+      "x": 40.5,
+      "y": 17.5,
+      "facing": "up",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-veil-shrine-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "veil.shrine",
+      "x": 11.5,
+      "y": 20.5,
+      "facing": "left",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-veil-crypt-broken-wall",
+      "asset": "broken-wall",
+      "area": "veil.crypt",
+      "x": 12.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-veil-crypt-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "veil.crypt",
+      "x": 52.5,
+      "y": 20.5,
+      "facing": "right",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-veil-keep-ruined-corner",
+      "asset": "ruined-corner",
+      "area": "veil.keep",
+      "x": 8.5,
+      "y": 20.5,
+      "facing": "left",
+      "scale": 0.28
+    },
+    {
+      "id": "ruin-veil-keep-broken-wall",
+      "asset": "broken-wall",
+      "area": "veil.keep",
+      "x": 55.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-crossroads-ruined-corner",
+      "asset": "ruined-corner",
+      "area": "crossroads",
+      "x": 11.5,
+      "y": 19.5,
+      "facing": "right",
+      "scale": 0.28
+    },
+    {
+      "id": "ruin-crossroads-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "crossroads",
+      "x": 54.5,
+      "y": 10.5,
+      "facing": "right",
+      "scale": 0.145
+    },
+    {
+      "id": "ruin-citadel-broken-arch",
+      "asset": "broken-arch",
+      "area": "citadel",
+      "x": 10.5,
+      "y": 20.5,
+      "facing": "up",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-citadel-ruined-corner",
+      "asset": "ruined-corner",
+      "area": "citadel",
+      "x": 50.5,
+      "y": 10.5,
+      "facing": "up",
+      "scale": 0.28
+    },
+    {
+      "id": "bridge-village-plank-bridge",
+      "asset": "plank-bridge",
+      "area": "village",
+      "x": 53.5,
+      "y": 14.5,
+      "facing": "down",
+      "scale": 0.29
+    },
+    {
+      "id": "bridge-fen-town-plank-bridge",
+      "asset": "plank-bridge",
+      "area": "fen.town",
+      "x": 45.5,
+      "y": 14.5,
+      "facing": "down",
+      "scale": 0.29
+    },
+    {
+      "id": "bridge-fen-wild-rope-bridge",
+      "asset": "rope-bridge",
+      "area": "fen.wild",
+      "x": 45.5,
+      "y": 14.5,
+      "facing": "down",
+      "scale": 0.27
+    },
+    {
+      "id": "bridge-fen-crypt-broken-bridge",
+      "asset": "broken-bridge",
+      "area": "fen.crypt",
+      "x": 45.5,
+      "y": 14.5,
+      "facing": "down",
+      "scale": 0.27
+    },
+    {
+      "id": "bridge-coast-town-plank-bridge",
+      "asset": "plank-bridge",
+      "area": "coast.town",
+      "x": 28.5,
+      "y": 14.5,
+      "facing": "down",
+      "scale": 0.29
+    },
+    {
+      "id": "bridge-coast-wild-rope-bridge",
+      "asset": "rope-bridge",
+      "area": "coast.wild",
+      "x": 30.5,
+      "y": 14.5,
+      "facing": "down",
+      "scale": 0.27
+    },
+    {
+      "id": "bridge-coast-wild-broken-bridge",
+      "asset": "broken-bridge",
+      "area": "coast.wild",
+      "x": 50.5,
+      "y": 14.5,
+      "facing": "down",
+      "scale": 0.27
+    },
+    {
+      "id": "bridge-coast-crypt-stone-bridge",
+      "asset": "stone-bridge",
+      "area": "coast.crypt",
+      "x": 33.5,
+      "y": 9.5,
+      "facing": "down",
+      "scale": 0.29
+    },
+    {
+      "id": "bridge-coast-keep-plank-bridge",
+      "asset": "plank-bridge",
+      "area": "coast.keep",
+      "x": 30.5,
+      "y": 14.5,
+      "facing": "down",
+      "scale": 0.29
+    },
+    {
+      "id": "bridge-veil-wild-stone-bridge",
+      "asset": "stone-bridge",
+      "area": "veil.wild",
+      "x": 40.5,
+      "y": 14.5,
+      "facing": "down",
+      "scale": 0.29
+    },
+    {
+      "id": "bridge-veil-shrine-stone-bridge",
+      "asset": "stone-bridge",
+      "area": "veil.shrine",
+      "x": 40.5,
+      "y": 14.5,
+      "facing": "down",
+      "scale": 0.29
+    },
+    {
+      "id": "bridge-crossroads-stone-bridge",
+      "asset": "stone-bridge",
+      "area": "crossroads",
+      "x": 40.5,
+      "y": 14.5,
+      "facing": "down",
+      "scale": 0.29
+    },
+    {
+      "id": "tree-biome-fen-wild-willow-tree",
+      "asset": "willow-tree",
+      "area": "fen.wild",
+      "x": 20.5,
+      "y": 6.5,
+      "facing": "down",
+      "scale": 0.4
+    },
+    {
+      "id": "tree-biome-fen-shrine-willow-tree",
+      "asset": "willow-tree",
+      "area": "fen.shrine",
+      "x": 49.5,
+      "y": 21.5,
+      "facing": "down",
+      "scale": 0.4
+    },
+    {
+      "id": "tree-biome-peaks-wild-pine-tree",
+      "asset": "pine-tree",
+      "area": "peaks.wild",
+      "x": 22.5,
+      "y": 7.5,
+      "facing": "down",
+      "scale": 0.42
+    },
+    {
+      "id": "tree-biome-peaks-shrine-pine-tree",
+      "asset": "pine-tree",
+      "area": "peaks.shrine",
+      "x": 42.5,
+      "y": 20.5,
+      "facing": "down",
+      "scale": 0.42
+    },
+    {
+      "id": "tree-biome-coast-wild-willow-tree",
+      "asset": "willow-tree",
+      "area": "coast.wild",
+      "x": 18.5,
+      "y": 4.5,
+      "facing": "down",
+      "scale": 0.4
+    },
+    {
+      "id": "tree-biome-coast-shrine-willow-tree",
+      "asset": "willow-tree",
+      "area": "coast.shrine",
+      "x": 51.5,
+      "y": 21.5,
+      "facing": "down",
+      "scale": 0.4
+    },
+    {
+      "id": "tree-biome-dunes-wild-dead-tree",
+      "asset": "dead-tree",
+      "area": "dunes.wild",
+      "x": 20.5,
+      "y": 8.5,
+      "facing": "down",
+      "scale": 0.4
+    },
+    {
+      "id": "tree-biome-dunes-shrine-dead-tree",
+      "asset": "dead-tree",
+      "area": "dunes.shrine",
+      "x": 50.5,
+      "y": 21.5,
+      "facing": "down",
+      "scale": 0.4
+    },
+    {
+      "id": "tree-biome-frost-wild-pine-tree",
+      "asset": "pine-tree",
+      "area": "frost.wild",
+      "x": 20.5,
+      "y": 6.5,
+      "facing": "down",
+      "scale": 0.42
+    },
+    {
+      "id": "tree-biome-frost-shrine-pine-tree",
+      "asset": "pine-tree",
+      "area": "frost.shrine",
+      "x": 50.5,
+      "y": 21.5,
+      "facing": "down",
+      "scale": 0.42
+    },
+    {
+      "id": "tree-biome-wild-wild-ancient-tree",
+      "asset": "ancient-tree",
+      "area": "wild.wild",
+      "x": 20.5,
+      "y": 6.5,
+      "facing": "down",
+      "scale": 0.46
+    },
+    {
+      "id": "tree-biome-wild-shrine-ancient-tree",
+      "asset": "ancient-tree",
+      "area": "wild.shrine",
+      "x": 51.5,
+      "y": 21.5,
+      "facing": "down",
+      "scale": 0.46
+    },
+    {
+      "id": "tree-biome-ash-wild-dead-tree",
+      "asset": "dead-tree",
+      "area": "ash.wild",
+      "x": 21.5,
+      "y": 5.5,
+      "facing": "down",
+      "scale": 0.4
+    },
+    {
+      "id": "tree-biome-ash-shrine-dead-tree",
+      "asset": "dead-tree",
+      "area": "ash.shrine",
+      "x": 50.5,
+      "y": 21.5,
+      "facing": "down",
+      "scale": 0.4
+    },
+    {
+      "id": "tree-biome-veil-wild-ancient-tree",
+      "asset": "ancient-tree",
+      "area": "veil.wild",
+      "x": 20.5,
+      "y": 6.5,
+      "facing": "down",
+      "scale": 0.46
+    },
+    {
+      "id": "tree-biome-veil-shrine-ancient-tree",
+      "asset": "ancient-tree",
+      "area": "veil.shrine",
+      "x": 53.5,
+      "y": 17.5,
+      "facing": "down",
+      "scale": 0.46
+    },
+    {
+      "id": "building-village-market-awning",
+      "asset": "market-awning",
+      "area": "village",
+      "x": 44.5,
+      "y": 13.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-village-porch-roof",
+      "asset": "porch-roof",
+      "area": "village",
+      "x": 10.5,
+      "y": 9.5,
+      "facing": "down",
+      "scale": 0.24
+    },
+    {
+      "id": "building-village-timber-wall",
+      "asset": "timber-wall",
+      "area": "village",
+      "x": 15.5,
+      "y": 21.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-fen-town-market-awning",
+      "asset": "market-awning",
+      "area": "fen.town",
+      "x": 52.5,
+      "y": 13.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-fen-town-porch-roof",
+      "asset": "porch-roof",
+      "area": "fen.town",
+      "x": 43.5,
+      "y": 6.5,
+      "facing": "down",
+      "scale": 0.24
+    },
+    {
+      "id": "building-fen-town-timber-wall",
+      "asset": "timber-wall",
+      "area": "fen.town",
+      "x": 20.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-fen-town-town-gate",
+      "asset": "town-gate",
+      "area": "fen.town",
+      "x": 5.5,
+      "y": 15.5,
+      "facing": "down",
+      "scale": 0.22
+    },
+    {
+      "id": "building-peaks-town-market-awning",
+      "asset": "market-awning",
+      "area": "peaks.town",
+      "x": 52.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-peaks-town-porch-roof",
+      "asset": "porch-roof",
+      "area": "peaks.town",
+      "x": 46.5,
+      "y": 9.5,
+      "facing": "down",
+      "scale": 0.24
+    },
+    {
+      "id": "building-peaks-town-timber-wall",
+      "asset": "timber-wall",
+      "area": "peaks.town",
+      "x": 20.5,
+      "y": 13.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-peaks-town-town-gate",
+      "asset": "town-gate",
+      "area": "peaks.town",
+      "x": 6.5,
+      "y": 15.5,
+      "facing": "down",
+      "scale": 0.22
+    },
+    {
+      "id": "building-coast-town-market-awning",
+      "asset": "market-awning",
+      "area": "coast.town",
+      "x": 53.5,
+      "y": 10.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-coast-town-porch-roof",
+      "asset": "porch-roof",
+      "area": "coast.town",
+      "x": 46.5,
+      "y": 9.5,
+      "facing": "down",
+      "scale": 0.24
+    },
+    {
+      "id": "building-coast-town-timber-wall",
+      "asset": "timber-wall",
+      "area": "coast.town",
+      "x": 22.5,
+      "y": 16.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-coast-town-town-gate",
+      "asset": "town-gate",
+      "area": "coast.town",
+      "x": 5.5,
+      "y": 15.5,
+      "facing": "down",
+      "scale": 0.22
+    },
+    {
+      "id": "building-dunes-town-market-awning",
+      "asset": "market-awning",
+      "area": "dunes.town",
+      "x": 52.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-dunes-town-porch-roof",
+      "asset": "porch-roof",
+      "area": "dunes.town",
+      "x": 46.5,
+      "y": 9.5,
+      "facing": "down",
+      "scale": 0.24
+    },
+    {
+      "id": "building-dunes-town-timber-wall",
+      "asset": "timber-wall",
+      "area": "dunes.town",
+      "x": 20.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-dunes-town-town-gate",
+      "asset": "town-gate",
+      "area": "dunes.town",
+      "x": 6.5,
+      "y": 15.5,
+      "facing": "down",
+      "scale": 0.22
+    },
+    {
+      "id": "building-frost-town-market-awning",
+      "asset": "market-awning",
+      "area": "frost.town",
+      "x": 52.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-frost-town-porch-roof",
+      "asset": "porch-roof",
+      "area": "frost.town",
+      "x": 44.5,
+      "y": 7.5,
+      "facing": "down",
+      "scale": 0.24
+    },
+    {
+      "id": "building-frost-town-timber-wall",
+      "asset": "timber-wall",
+      "area": "frost.town",
+      "x": 20.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-frost-town-town-gate",
+      "asset": "town-gate",
+      "area": "frost.town",
+      "x": 6.5,
+      "y": 15.5,
+      "facing": "down",
+      "scale": 0.22
+    },
+    {
+      "id": "building-wild-town-market-awning",
+      "asset": "market-awning",
+      "area": "wild.town",
+      "x": 52.5,
+      "y": 13.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-wild-town-porch-roof",
+      "asset": "porch-roof",
+      "area": "wild.town",
+      "x": 44.5,
+      "y": 13.5,
+      "facing": "down",
+      "scale": 0.24
+    },
+    {
+      "id": "building-wild-town-timber-wall",
+      "asset": "timber-wall",
+      "area": "wild.town",
+      "x": 20.5,
+      "y": 13.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-wild-town-town-gate",
+      "asset": "town-gate",
+      "area": "wild.town",
+      "x": 6.5,
+      "y": 15.5,
+      "facing": "down",
+      "scale": 0.22
+    },
+    {
+      "id": "building-ash-town-market-awning",
+      "asset": "market-awning",
+      "area": "ash.town",
+      "x": 52.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-ash-town-porch-roof",
+      "asset": "porch-roof",
+      "area": "ash.town",
+      "x": 45.5,
+      "y": 9.5,
+      "facing": "down",
+      "scale": 0.24
+    },
+    {
+      "id": "building-ash-town-timber-wall",
+      "asset": "timber-wall",
+      "area": "ash.town",
+      "x": 20.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-ash-town-town-gate",
+      "asset": "town-gate",
+      "area": "ash.town",
+      "x": 5.5,
+      "y": 15.5,
+      "facing": "down",
+      "scale": 0.22
+    },
+    {
+      "id": "building-veil-town-market-awning",
+      "asset": "market-awning",
+      "area": "veil.town",
+      "x": 52.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-veil-town-porch-roof",
+      "asset": "porch-roof",
+      "area": "veil.town",
+      "x": 46.5,
+      "y": 9.5,
+      "facing": "down",
+      "scale": 0.24
+    },
+    {
+      "id": "building-veil-town-timber-wall",
+      "asset": "timber-wall",
+      "area": "veil.town",
+      "x": 20.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-veil-town-town-gate",
+      "asset": "town-gate",
+      "area": "veil.town",
+      "x": 6.5,
+      "y": 15.5,
+      "facing": "down",
+      "scale": 0.22
+    },
+    {
+      "id": "moor-town-entry-stone",
+      "asset": "column",
+      "area": "moor.town",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.6
+    },
+    {
+      "id": "moor-town-east-rock",
+      "asset": "rock1",
+      "area": "moor.town",
+      "x": 60.5,
+      "y": 17.5,
+      "facing": "left",
+      "scale": 0.42
+    },
+    {
+      "id": "ground-moor-town-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "moor.town",
+      "x": 41.5,
+      "y": 7.5,
+      "facing": "right",
+      "scale": 0.12
+    },
+    {
+      "id": "ground-moor-town-flower-cluster",
+      "asset": "flower-cluster",
+      "area": "moor.town",
+      "x": 22.5,
+      "y": 8.5,
+      "facing": "left",
+      "scale": 0.115
+    },
+    {
+      "id": "furniture-moor-town-barrel",
+      "asset": "barrel",
+      "area": "moor.town",
+      "x": 17.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.135
+    },
+    {
+      "id": "furniture-moor-town-crate",
+      "asset": "crate",
+      "area": "moor.town",
+      "x": 47.5,
+      "y": 12.5,
+      "facing": "up",
+      "scale": 0.13
+    },
+    {
+      "id": "furniture-moor-town-bench",
+      "asset": "bench",
+      "area": "moor.town",
+      "x": 34.5,
+      "y": 18.5,
+      "facing": "left",
+      "scale": 0.145
+    },
+    {
+      "id": "building-moor-town-market-awning",
+      "asset": "market-awning",
+      "area": "moor.town",
+      "x": 52.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-moor-town-porch-roof",
+      "asset": "porch-roof",
+      "area": "moor.town",
+      "x": 46.5,
+      "y": 9.5,
+      "facing": "down",
+      "scale": 0.24
+    },
+    {
+      "id": "building-moor-town-timber-wall",
+      "asset": "timber-wall",
+      "area": "moor.town",
+      "x": 20.5,
+      "y": 12.5,
+      "facing": "down",
+      "scale": 0.26
+    },
+    {
+      "id": "building-moor-town-town-gate",
+      "asset": "town-gate",
+      "area": "moor.town",
+      "x": 6.5,
+      "y": 15.5,
+      "facing": "down",
+      "scale": 0.22
+    },
+    {
+      "id": "moor-wild-entry-column",
+      "asset": "column",
+      "area": "moor.wild",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.58
+    },
+    {
+      "id": "ground-moor-wild-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "moor.wild",
+      "x": 60.5,
+      "y": 23.5,
+      "facing": "up",
+      "scale": 0.11
+    },
+    {
+      "id": "ground-moor-wild-old-stump",
+      "asset": "old-stump",
+      "area": "moor.wild",
+      "x": 7.5,
+      "y": 23.5,
+      "facing": "up",
+      "scale": 0.15
+    },
+    {
+      "id": "tree-biome-moor-wild-rock",
+      "asset": "rock1",
+      "area": "moor.wild",
+      "x": 20.5,
+      "y": 6.5,
+      "facing": "down",
+      "scale": 0.46
+    },
+    {
+      "id": "moor-shrine-entry-arch",
+      "asset": "arch",
+      "area": "moor.shrine",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.64
+    },
+    {
+      "id": "ground-moor-shrine-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "moor.shrine",
+      "x": 52.5,
+      "y": 20.5,
+      "facing": "right",
+      "scale": 0.11
+    },
+    {
+      "id": "ground-moor-shrine-old-stump",
+      "asset": "old-stump",
+      "area": "moor.shrine",
+      "x": 46.5,
+      "y": 3.5,
+      "facing": "up",
+      "scale": 0.163
+    },
+    {
+      "id": "ruin-moor-shrine-broken-arch",
+      "asset": "broken-arch",
+      "area": "moor.shrine",
+      "x": 40.5,
+      "y": 17.5,
+      "facing": "up",
+      "scale": 0.29
+    },
+    {
+      "id": "ruin-moor-shrine-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "moor.shrine",
+      "x": 11.5,
+      "y": 20.5,
+      "facing": "left",
+      "scale": 0.145
+    },
+    {
+      "id": "tree-biome-moor-shrine-rock",
+      "asset": "rock1",
+      "area": "moor.shrine",
+      "x": 53.5,
+      "y": 17.5,
+      "facing": "down",
+      "scale": 0.46
+    },
+    {
+      "id": "moor-crypt-entry-column",
+      "asset": "column",
+      "area": "moor.crypt",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.58
+    },
+    {
+      "id": "ground-moor-crypt-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "moor.crypt",
+      "x": 60.5,
+      "y": 23.5,
+      "facing": "up",
+      "scale": 0.11
+    },
+    {
+      "id": "ground-moor-crypt-mushroom",
+      "asset": "mushroom-cluster",
+      "area": "moor.crypt",
+      "x": 22.5,
+      "y": 8.5,
+      "facing": "up",
+      "scale": 0.13
+    },
+    {
+      "id": "ruin-moor-crypt-broken-wall",
+      "asset": "broken-wall",
+      "area": "moor.crypt",
+      "x": 40.5,
+      "y": 17.5,
+      "facing": "up",
+      "scale": 0.24
+    },
+    {
+      "id": "ruin-moor-crypt-rubble-pile",
+      "asset": "rubble-pile",
+      "area": "moor.crypt",
+      "x": 11.5,
+      "y": 5.5,
+      "facing": "left",
+      "scale": 0.145
+    },
+    {
+      "id": "moor-keep-entry-torch",
+      "asset": "torch",
+      "area": "moor.keep",
+      "x": 4.5,
+      "y": 12.5,
+      "facing": "right",
+      "scale": 0.3
+    },
+    {
+      "id": "ground-moor-keep-grass-tuft",
+      "asset": "grass-tuft",
+      "area": "moor.keep",
+      "x": 60.5,
+      "y": 23.5,
+      "facing": "up",
+      "scale": 0.11
+    },
+    {
+      "id": "ground-moor-keep-mushroom",
+      "asset": "mushroom-cluster",
+      "area": "moor.keep",
+      "x": 22.5,
+      "y": 8.5,
+      "facing": "up",
+      "scale": 0.13
+    },
+    {
+      "id": "ruin-moor-keep-ruined-corner",
+      "asset": "ruined-corner",
+      "area": "moor.keep",
+      "x": 40.5,
+      "y": 17.5,
+      "facing": "up",
+      "scale": 0.28
+    },
+    {
+      "id": "ruin-moor-keep-broken-wall",
+      "asset": "broken-wall",
+      "area": "moor.keep",
+      "x": 11.5,
+      "y": 5.5,
+      "facing": "up",
+      "scale": 0.24
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./house-placement-review.css">
+  <title>Kavok World - comparaison des maisons</title>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">REVUE INTERNE / HORS SAUVEGARDE</p>
+      <h1>Maisons — comparaison de pose</h1>
+      <p class="lede">Compare la façade historique et la pose complète à la même échelle. Le cadre ambre représente la façade 8 × 3, les marqueurs cyan les deux portes. Chaque façade reçoit deux maisons 4 × 3 qui la recouvrent entièrement. La pose est publiée localement, sans collision ni migration de sauvegarde.</p>
+    </header>
+    <section class="controls" aria-label="Sélection de la comparaison">
+      <label>Lieu <select id="area"></select></label>
+      <label>Façade <select id="house"></select></label>
+      <span id="status" role="status" aria-live="polite"></span>
+    </section>
+    <section class="comparison" aria-label="Comparaison avant et après">
+      <figure>
+        <figcaption><strong>Bâtiment actuel</strong><span>rendu de la carte existante</span></figcaption>
+        <canvas id="before" width="760" height="470"></canvas>
+      </figure>
+      <figure>
+        <figcaption><strong>Pose publiée</strong><span>deux maisons 4 × 3 sur la façade</span></figcaption>
+        <canvas id="after" width="760" height="470"></canvas>
+      </figure>
+    </section>
+    <aside id="details" aria-live="polite"></aside>
+    <p class="foot"><a href="./">Retour au jeu</a> · <a href="./artifacts/house-placement-review-20261104/index.html">Tableau des 20 candidats</a> · <a href="./artifacts/house-prefab-review-20261104/index.html">Revue des volumes</a></p>
+  </main>
+  <script type="module" src="./src/house-placement-review.mjs"></script>
+</body>
+</html>

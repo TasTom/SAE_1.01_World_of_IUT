@@ -1,0 +1,11 @@
+Vaeloria handmade bridge modules
+
+Copyright (c) 2026 Vaeloria project contributors
+
+To the extent possible under law, the authors have waived all copyright and
+related or neighboring rights to these model sources and their generated
+renders. The work is published from France.
+
+CC0 1.0 Universal (CC0 1.0)
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/

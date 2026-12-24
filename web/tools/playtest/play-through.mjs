@@ -1,0 +1,303 @@
+// A traveller who plays the whole game with its real rules: walks every step, reads
+// everything, takes every quest, fights as best it can, from level 1 to the ending.
+// node tools/playtest/play-through.mjs [wise|plain|novice] [until-unit]      LOG=1 for every fight, WAY=id for a class
+import { WORLD, ITEMS, ENEMIES } from '../../src/world.mjs';
+import * as E from '../../src/engine.mjs';
+import { ALL_REGIONS, REGION_BY_ID, QUESTS, RECIPES } from '../../src/campaign-content.mjs';
+import { regionBand } from '../../src/region-balance.mjs';
+import { ALL_ERRANDS, townQuestStatus, questOpen } from '../../src/town-quests.mjs';
+import { questStatus } from '../../src/campaign.mjs';
+import { knownTechniques, knownSpells, TECHNIQUE_BY_ID } from '../../src/techniques.mjs';
+import { PATH_BY_ID } from '../../src/paths.mjs';
+import { validateState, snapshot } from '../../src/save.mjs';
+import { WALK_SPEED } from '../../src/movement.mjs';
+import { GUEST_OF, fireReady } from '../../src/table.mjs';
+import { STRAY_OF } from '../../src/strays.mjs';
+import { wise, plain, novice } from './duel-ai.mjs';
+import { COUNTRIES, MASTERPIECES, REGROWTH, COUNTRY_BY_ID, PIECES, TRADES, madeAt, lacking, needAt, topAt, tradeLevel } from '../../src/trades.mjs';
+import { canPick } from '../../src/trades-play.mjs';
+import { SETS, SET_OF, setsWorn, heldOf } from '../../src/sets.mjs';
+import { leftIn } from '../../src/gear.mjs';
+
+const { interact, choose, closeDialog, entities, nearby, stats, combatAction, combatEnemy, equip, areaFor } = { ...E, areaFor: g => areaOf(g) };
+import { areaFor as areaOf } from '../../src/world.mjs';
+const HOW = ['plain', 'novice'].includes(process.argv[2]) ? process.argv[2] : 'wise', UNTIL = process.argv[3], LOG = process.env.LOG;
+const game = E.createGame(), clock = { walk: 0, turns: 0, fights: 0, talks: 0 }, troubles = [], told = new Set(), losses = {};
+const say = text => console.log(text), trouble = text => { if (!told.has(text)) { told.add(text); troubles.push(`niv ${game.player.level} ${game.area}: ${text}`); if (LOG) say('   ! ' + text); } };
+const minutes = () => (clock.walk / WALK_SPEED + clock.turns * 4 + clock.fights * 4 + clock.talks * 7) / 60;
+
+// --- Walking --------------------------------------------------------------------
+const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1]], key = (x, y) => y * 1000 + x;
+function flood(g = game) {
+  const area = areaFor(g), solid = new Set(entities(g).filter(e => e.type !== 'door').map(e => key(e.x, e.y))), x0 = Math.round(g.x), y0 = Math.round(g.y);
+  const far = new Map([[key(x0, y0), 0]]), queue = [[x0, y0]];
+  for (let i = 0; i < queue.length; i++) { const [x, y] = queue[i], d = far.get(key(x, y));
+    for (const [dx, dy] of STEPS) { const a = x + dx, b = y + dy, k = key(a, b); if (far.has(k) || area.blocked[b]?.[a] !== false || solid.has(k)) continue; far.set(k, d + 1); queue.push([a, b]); } }
+  return far;
+}
+function stand(e, far, g = game) {
+  let best = null;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = e.x + dx, y = e.y + dy, d = far.get(key(x, y));
+    if (d === undefined || (best && best.d <= d)) continue; if (nearby({ ...g, x, y })[0]?.id === e.id) best = { x, y, d }; }
+  return best;
+}
+const settle = () => { closeAll(); };
+function closeAll() { for (let i = 0; i < 9 && game.ui && game.ui.kind !== 'combat'; i++) closeDialog(game); }
+function use(e, far = flood()) {
+  const spot = stand(e, far); if (!spot) return false;
+  // The steps are the clock of what grows back.
+  clock.walk += spot.d; game.steps += Math.round(spot.d); game.x = spot.x; game.y = spot.y; interact(game);
+  if (game.ui && game.ui.kind !== 'combat') clock.talks++;
+  return true;
+}
+
+// --- Fighting -------------------------------------------------------------------
+// WAY=braisier|passeur|carrier|courlis|ronceur|horloger, or nothing for a traveller without one.
+if (process.env.WAY) E.choosePath(game, process.env.WAY);
+// SETS=1: a collector, who goes down for the missing piece and wears a whole set as soon as it is not much weaker.
+const COLLECTS = !!process.env.SETS, TRADING = !process.env.NOTRADES, PIECES_AT = region => madeAt(region).filter(piece => !piece.master);
+function dressing() {
+  const top = kind => Math.max(...Object.keys(game.bag).filter(id => game.bag[id] > 0 && ITEMS[id]?.kind === kind).map(id => E.powerOf(game, id)));
+  const force = set => { const arm = set.pieces.find(id => ITEMS[id].kind === 'weapon'), coat = set.pieces.find(id => ITEMS[id].kind === 'armor'); return arm ? Math.min(E.powerOf(game, arm) / top('weapon'), E.powerOf(game, coat) / top('armor')) : 0; };
+  return SETS.filter(set => heldOf(set, game.bag).length === set.pieces.length && force(set) >= 0.8).sort((a, b) => force(b) - force(a))[0] || null;
+}
+function outfit() {
+  E.spendForMe(game);
+  const best = COLLECTS && dressing(); if (best) { if (!setsWorn(E.wornItems(game)).some(one => one.set === best && one.whole)) { E.wearSet(game, best.id); if (LOG) say(`     panoplie : ${best.name} (niv ${game.player.level})`); } return; }
+  for (const kind of ['weapon', 'armor']) { const best = Object.keys(game.bag).filter(id => game.bag[id] > 0 && ITEMS[id]?.kind === kind).sort((a, b) => E.powerOf(game, b) - E.powerOf(game, a) || !!ITEMS[b].trait - !!ITEMS[a].trait)[0];
+    if (best && E.powerOf(game, best) > E.powerOf(game, game.player[kind])) equip(game, best); }
+}
+function ready() {
+  if (!E.canPrepare(game)) return;
+  const order = ['ardente', 'entaille', 'parade', 'soufflet'], known = knownTechniques(game).map(t => t.id), want = [...order.filter(id => known.includes(id)), ...known.filter(id => !order.includes(id))].slice(0, 4);
+  // On a way: its six best spells, and the two techniques that heal and shield it.
+  if (game.path) want.splice(0, 9, ...knownSpells(game).sort((a, b) => (game.path.ranks[b.id] + (b.blade || b.ember ? 1 : 0)) - (game.path.ranks[a.id] + (a.blade || a.ember ? 1 : 0))).slice(0, 6).map(t => t.id), ...['sangclair', 'souffle', ...order].filter(id => known.includes(id)).slice(0, 2));
+  for (const id of [...game.techniques.ready]) if (!want.includes(id)) E.prepareTechnique(game, id);
+  for (const id of want) if (!game.techniques.ready.includes(id)) E.prepareTechnique(game, id);
+}
+function battle() {
+  const foe = combatEnemy(game), id = game.ui.entityId, level = game.player.level, before = game.player.xp, s = stats(game); let n = 0; clock.fights++;
+  const strong = foe.boss || !game.ui.minor;
+  while (game.ui?.kind === 'combat' && n++ < 200) { if (LOG && (n > 30 && n < 37 || process.env.TRACE && new RegExp(process.env.TRACE).test(id))) say('     tour ' + n + ' : ' + game.ui.text.join(' // ') + ' ' + JSON.stringify([game.player.hp, game.player.mana, E.foesOf(game).map(f => [f.hp, f.role])])); combatAction(game, HOW === 'wise' && strong ? wise(game, id, 2) || 'attack' : (HOW === 'novice' ? novice : plain)(game)); }
+  clock.turns += n; const won = game.defeated.includes(id) || game.strays.home.includes(id) || game.campaign.expedition.defeated.includes(id) || id.startsWith('bounty.');
+  if (game.ui?.kind === 'combat') { trouble('combat sans fin : ' + foe.name); combatAction(game, 'flee'); }
+  if (!won) { losses[id] ||= 1; say(`   X perdu contre ${foe.name} (niv ${level}, ${n} tours)`); } else if (LOG && strong) say(`     ${foe.name} : ${n} tours, ${Math.round(game.player.hp / s.maxHp * 100)} % (niv ${level})`);
+  closeAll(); return won;
+}
+const hurt = () => game.player.hp < stats(game).maxHp * 0.6;
+function heal() { while (hurt() && E.potionInfo(game).count > 2 && E.usePotion(game)) { /* one more */ } }
+
+// --- Talking --------------------------------------------------------------------
+const STOCK = 4;
+function useful(c) {
+  const g = game, q = c.quest && (QUESTS[c.quest] || null);
+  switch (c.action) {
+    case 'quest-accept': return true; case 'quest-claim': { const s = questStatus(g, q); return s.ready && !s.completed; }
+    case 'town-quest': return true; case 'herbquest': return true; case 'story-choice': return c.answer === 0; case 'region-puzzle': return c.answer === REGION_BY_ID[c.region].answer;
+    case 'world-ending': return c.answer === 0; case 'ending': return c.ending === 'give'; case 'face-kovak': return true; case 'keeper': return true;
+    case 'rune': return c.rune === ['root', 'moon', 'flame'][g.flags.runeStep]; case 'saga': return c.answer !== 1;
+    case 'device': { const e = areaFor(g).entities.find(x => x.id === c.device); return c.answer === e.answer; }
+    case 'craft': { const r = RECIPES[c.recipe], item = ITEMS[r.output]; if (item.kind === 'consumable') return false; return !g.bag[r.output] && (COLLECTS && SET_OF[r.output] || item.power > E.powerOf(g, g.player[item.kind]) || g.townQuests.accepted.some(id => !g.townQuests.completed.includes(id) && JSON.stringify(ALL_ERRANDS.find(q => q.id === id).needs).includes(r.output))) && (g.bag[r.region + '.material'] || 0) >= r.cost && g.player.gold >= r.gold; }
+    case 'rise': return c.say === GUEST_OF[c.guest].right; case 'temper': return true; case 'learn': return true;
+    case 'buy': { const item = ITEMS[c.item]; if (c.item === 'elixir' || (c.item === 'tonic' && g.player.level < 14)) return (g.bag[c.item] || 0) < STOCK + (c.item === 'tonic' ? 2 : 0) && g.player.gold > item.price * 2; if (g.bag[c.item]) return false; return ['weapon', 'armor'].includes(item.kind) && g.player.level < 10 && item.power > E.powerOf(g, g.player[item.kind]); }
+    // The trades: what was gathered goes to the piece of the country first, then to the orders.
+    case 'trade-bench': return COLLECTS && TRADING; case 'trade-batch': return (g.bag.elixir || 0) < STOCK;
+    case 'trade-piece': return tradeLevel(g, PIECES[c.item].trade) >= PIECES[c.item].need && !lacking(g, PIECES[c.item]).length;
+    case 'trade-order': { const land = COUNTRY_BY_ID[c.land], keep = c.item === 'moonleaf' ? 3 : land.rank && c.item === land.material ? 9 : 0, own = PIECES_AT(c.land).some(p => !g.bag[p.item]), makers = g.ui.choices.filter(o => o.action === 'trade-order');
+      // The jeweller first while a jewel waits, then whichever is behind.
+      const first = own ? makers.find(o => o.trade === 'bijou') : null, next = first && tradeLevel(g, 'bijou') < needAt(land.rank) ? first : [...makers].sort((a, b) => tradeLevel(g, a.trade) - tradeLevel(g, b.trade))[0];
+      return (g.bag[c.item] || 0) >= keep + 3 && c.trade === next.trade; }
+    case 'bounty': return true; case 'bounty-supply': return true; case 'board': return g.ui.title !== 'Le tableau des contrats'; default: return false;
+  }
+}
+function talk() {
+  const spent = new Set();
+  for (let i = 0; i < 40 && game.ui && game.ui.kind !== 'combat'; i++) {
+    const at = (game.ui.choices || []).findIndex(c => !spent.has(JSON.stringify(c)) && useful(c)); if (at < 0) break;
+    const c = game.ui.choices[at], mark = JSON.stringify(c); if (choose(game, at) === false || !['rune', 'buy', 'trade-order', 'trade-batch'].includes(c.action)) spent.add(mark);
+  }
+  if (game.ui?.kind === 'combat') battle();
+  closeAll(); outfit();
+}
+// --- The rhythm: when something new happens ------------------------------------------
+// RHYTHM=1 prints, hour by hour, how many new things came, and the longest waits.
+const beats = [], pulseWas = {};
+function pulse() {
+  const now = { niveau: game.player.level, lieu: game.visited.filter(id => !/^rift/.test(id)).length, equipement: Object.keys(game.bag).filter(id => game.bag[id] > 0 && ['weapon', 'armor', 'ring', 'charm'].includes(ITEMS[id]?.kind)).length,
+    technique: knownTechniques(game).length, quete: game.townQuests.completed.length + game.campaign.completed.length, gardien: game.defeated.filter(id => ENEMIES[E.foeOf?.(id) || id]?.boss || /boss|warden|sentinel/.test(id)).length,
+    merveille: game.wonders.length, convive: game.table.guests.length, brasero: game.table.fires.length, bete: game.strays.home.length, exploit: game.deeds.length, scene: game.saga.seen.length, objet: game.reserve.found.length };
+  for (const [kind, count] of Object.entries(now)) { if (count > (pulseWas[kind] ?? count)) beats.push({ t: minutes(), c: { ...clock }, kind, area: game.area, level: game.player.level }); pulseWas[kind] = count; }
+}
+function after() { pulse(); const news = E.takeStock(game); void news; for (let i = 0; i < 3 && !game.ui && E.listen(game); i++) { clock.talks++; talk(); } }
+
+// --- One place ------------------------------------------------------------------
+const levelOf = e => e.minor?.level || e.level || ENEMIES[e.enemy]?.tier || 1;
+const FOLK = new Set(['elder', 'smith', 'healer', 'townsfolk', 'questgiver', 'workshop', 'market', 'innkeeper', 'keeper', 'mirrorsmith', 'worldguide', 'farguide', 'bard']);
+const ONCE = new Set(['chest', 'resource', 'herb', 'lore', 'puzzle', 'storychoice', 'runes', 'notice', 'lever', 'brazier', 'inscription', 'wonder', 'sitter', 'worldending', 'delve-altar', 'delve-echo', 'delve-trap']);
+const seen = new Set();
+const touched = e => (e.type === 'device' ? game.looted.includes(e.id) : seen.has(e.id));
+function openGate(e) { return e.type === 'gate' && e.needs && game.bag[e.needs]; }
+function wanted(e, g = game) {
+  if (e.type === 'device') return ['once', 'riddle'].includes(e.kind) && !g.looted.includes(e.id);
+  if (e.type === 'leftthing') return true;
+  if (e.type === 'portal' && /^court\.s/.test(e.to)) return !process.env.NOEVENINGS && !g.visited.includes(e.to);
+  // Beaten once, one comes back at least once more, even without having grown.
+  if (e.type === 'enemy') return !losses[e.id] || losses[e.id].at !== g.player.level || losses[e.id].times < 3;
+  if (e.type === 'gate') return !!(e.needs && g.bag[e.needs]) || !!(e.discovery && g.campaign.discoveries.includes(e.discovery));
+  if (e.type === 'sitter') return g.defeated.includes(GUEST_OF[e.guest].area + '.boss');
+  if (e.type === 'stray') return !process.env.NOBEASTS && STRAY_OF[e.stray].level <= g.player.level + 1 && (!losses[e.id] || losses[e.id].at !== g.player.level);
+  if (e.type === 'crop') { if (!COLLECTS || !TRADING || !canPick(g, e)) return false; const { rank, id } = COUNTRY_BY_ID[e.land], held = g.bag[e.item] || 0;
+    return tradeLevel(g, e.trade) < topAt(rank) || held < (e.fine ? PIECES_AT(id).some(p => !g.bag[p.item]) ? 6 : 3 : 12); }
+  if (e.type === 'roadfire') return fireReady(g, e.region);
+  return ONCE.has(e.type) && !seen.has(e.id) || e.id === 'kovak';
+}
+// The nearest thing first, as one walks: a fight is put off a little, the strong ones for later.
+const far4 = ({ e, spot }) => spot.d + (e.type === 'enemy' ? 10 + Math.max(0, levelOf(e) - game.player.level) * 25 : e.type === 'stray' ? 12 : 0) + (ENEMIES[e.enemy]?.boss ? 1e4 : 0);
+// What only turning things round can open: tries levers and mirrors on copies.
+function puzzle(open) {
+  const here = areaFor(game), copy = g => structuredClone({ ...g, ui: null }), state = g => [...g.looted].sort().join() + '|' + Math.min(...flood(g).keys());
+  const known = new Set([state(game)]), queue = [[copy(game), []]];
+  for (let i = 0; i < queue.length && i < 1500; i++) { const [g, way] = queue[i], far = flood(g);
+    for (const e of entities(g)) { if (!(e.type === 'device' && !['once', 'riddle'].includes(e.kind)) && !(e.type === 'portal' && e.to === here.id)) continue;
+      const spot = stand(e, far, g); if (!spot) continue; const n = copy(g); n.x = spot.x; n.y = spot.y; interact(n); n.ui = null; if (n.area !== here.id) continue;
+      const k = state(n); if (known.has(k)) continue; known.add(k); const path = [...way, e.id], reach = flood(n);
+      if (entities(n).some(x => open(x, n) && stand(x, reach, n))) return path; queue.push([n, path]); } }
+  return null;
+}
+function clear(limit) {
+  for (let guard = 0; guard < 400; guard++) {
+    after(); heal();
+    const far = flood(), place = game.area, list = entities(game).filter(e => wanted(e) && !(e.type === 'enemy' && levelOf(e) > limit)).map(e => ({ e, spot: stand(e, far) }));
+    const camp = entities(game).find(e => e.type === 'camp' && stand(e, far));
+    const next = list.filter(o => o.spot).sort((a, b) => far4(a) - far4(b))[0];
+    if (!next) { const way = list.length || areaFor(game).evening && !game.looted.includes(game.area + '.laisse') ? puzzle((x, g) => wanted(x, g) && !(x.type === 'enemy' && levelOf(x) > limit)) : null; if (!way) { list.forEach(({ e }) => { if (e.type !== 'gate') trouble('hors d atteinte : ' + e.id); }); return; }
+      for (const id of way) { use(entities(game).find(e => e.id === id)); closeAll(); } continue; }
+    if (next.e.type === 'enemy' && (ENEMIES[next.e.enemy]?.boss || game.player.hp < stats(game).maxHp * 0.7 || game.player.mana < stats(game).maxMana * 0.3) && camp) { use(camp, far); closeAll(); ready(); }
+    const s = next.e; use(s); seen.add(s.id);
+    if (s.type === 'portal') { closeAll(); clear(limit); use(entities(game).find(e => e.id.endsWith('.out'))); closeAll(); continue; }
+    if (s.type === 'stray' && game.ui?.choices?.length) choose(game, STRAY_OF[s.stray].right);
+    if (game.ui?.kind === 'combat') { const times = (losses[s.id]?.times || 0) + 1; if (!battle()) { losses[s.id] = Object.assign(new Number(1), { at: game.player.level, times }); if (game.area !== place) return 'fallen'; } } else talk();
+    if (game.area !== place) return 'moved';
+  }
+  trouble('zone sans fin');
+}
+function service() { const done = new Set(); for (let i = 0; i < 60; i++) { const far = flood(), e = entities(game).filter(x => FOLK.has(x.type) && !done.has(x.id)).map(x => ({ x, s: stand(x, far) })).filter(o => o.s).sort((a, b) => a.s.d - b.s.d)[0]; if (!e) break; done.add(e.x.id); use(e.x, far); talk(); after(); } }
+
+// --- From place to place ----------------------------------------------------------
+const doorsOf = id => { const a = WORLD[id]; return a ? [...a.entities, ...(a.doors || [])].filter(e => (e.type === 'portal' || e.type === 'door') && e.to !== id) : []; };
+function route(goal) { const from = new Map([[game.area, null]]), queue = [game.area]; for (const id of queue) { if (id === goal) break; for (const e of doorsOf(id)) if (WORLD[e.to] && !from.has(e.to) && !shut.has(e.id)) { from.set(e.to, [id, e.id]); queue.push(e.to); } }
+  if (!from.has(goal)) return null; const way = []; for (let at = goal; from.get(at); at = from.get(at)[0]) way.unshift(from.get(at)[1]); return way; }
+let shut = new Set();
+function go(goal) {
+  shut = new Set();
+  for (let guard = 0; guard < 60 && game.area !== goal; guard++) {
+    closeAll();
+    if (E.fastTravel(game, goal)) break;
+    const court = id => /^court\./.test(id);
+    if (court(goal) && !court(game.area)) {
+      if (game.area !== 'isle.cursed') { if (!go('isle.cursed')) return false; continue; }
+      use(entities(game).find(e => e.id === 'isle.cursed.court')); const c = game.ui?.choices?.findIndex(o => o.action === 'frame') ?? -1; if (c >= 0) choose(game, c); closeAll(); continue; }
+    if (!court(goal) && court(game.area)) { const smith = entities(game).find(e => e.type === 'mirrorsmith'); if (smith && use(smith)) { choose(game, game.ui.choices.findIndex(o => o.action === 'frame' && o.to === 0)); closeAll(); continue; } }
+    if (/^isle\./.test(goal) || /^isle\./.test(game.area)) { const boat = entities(game).find(e => e.type === 'ferry'); if (boat && use(boat)) { const c = game.ui.choices.findIndex(o => o.to === (/^isle\./.test(goal) ? goal : 'coast.town')); if (c >= 0) { choose(game, c); continue; } closeAll(); } if (game.area === 'coast.town') return trouble('pas de barque vers ' + goal); if (/^isle\./.test(goal) && !/^isle\./.test(game.area) && !/^court/.test(game.area)) { if (!go('coast.town')) return false; continue; } }
+    const way = route(goal); if (!way) { trouble('aucune route vers ' + goal); return false; }
+    const door = entities(game).find(e => e.id === way[0]), at = game.area;
+    if (!door) { shut.add(way[0]); continue; }
+    if (!use(door)) { // Something stands in the way: a foe, a mirror, a lever.
+      const foes = entities(game).filter(e => e.type === 'enemy' && stand(e, flood())); const path = puzzle(x => x.id === door.id);
+      if (path) { for (const id of path) { use(entities(game).find(e => e.id === id)); closeAll(); } continue; }
+      if (foes.length) { use(foes[0]); if (game.ui?.kind === 'combat') battle(); continue; } shut.add(door.id); trouble('porte hors d atteinte : ' + door.id + ' depuis ' + game.x + ',' + game.y + ' cases ' + flood().size); continue; }
+    closeAll(); if (game.area === at) { shut.add(door.id); }
+  }
+  if (game.area !== goal) trouble('jamais arrive à ' + goal); return game.area === goal;
+}
+
+// --- The great journey -------------------------------------------------------------
+const inside = town => (WORLD[town].doors || []).map(d => d.to).filter(id => WORLD[id]?.interior);
+// A town is walked again only if something happened since, its halls only for the first visits and once the region is put right.
+const tours = {};
+function towns(list) { for (const town of list) {
+  const tour = tours[town] ??= { count: 0, was: '', done: -1 }, now = [game.defeated.length, game.looted.length, game.townQuests.completed.length, game.townQuests.accepted.length, game.campaign.completed.length, game.townQuests.events?.length, game.player.level > 30 ? 0 : game.player.gold].join();
+  const due = ALL_ERRANDS.some(q => {
+    if (game.townQuests.completed.includes(q.id)) return false;
+    const taken = game.townQuests.accepted.includes(q.id), ready = taken && townQuestStatus(game, q).ready;
+    return q.town === town ? ready || !taken && questOpen(game, q) : taken && !ready && !!q.deliverTo?.startsWith(town + '.');
+  });
+  if (tour.was === now && !due) continue;
+  const halls = tour.count < 2 || tour.done !== game.campaign.completed.length; tour.count++; tour.done = game.campaign.completed.length;
+  if (!go(town)) continue; clear(-1); service(); const camp = entities(game).find(e => e.type === 'camp'); if (camp && use(camp)) closeAll(); ready(); if (halls) for (const hall of inside(town)) { if (go(hall)) { clear(-1); service(); ready(); } } go(town);
+  tour.was = [game.defeated.length, game.looted.length, game.townQuests.completed.length, game.townQuests.accepted.length, game.campaign.completed.length, game.townQuests.events?.length, game.player.level > 30 ? 0 : game.player.gold].join(); } }
+const errandsLeft = place => ALL_ERRANDS.filter(q => q.town.startsWith(place)).filter(q => !game.townQuests.completed.includes(q.id));
+function delve(region) {
+  const town = region + '.town'; if (!go(town)) return false; const rift = entities(game).find(e => e.type === 'rift'); if (!rift || !use(rift)) return trouble('faille hors d atteinte ' + region);
+  choose(game, 0);
+  for (let depth = 1; depth <= 3 && areaFor(game).generated; depth++) { const at = game.area; const how = clear(999); if (how) return false; const stairs = entities(game).find(e => e.type === 'rift-stairs'); if (!stairs || !use(stairs)) return trouble('escalier hors d atteinte'); closeAll(); if (game.area === at) return trouble('escalier ferme'); }
+  after(); return true;
+}
+function descend() { // The Reserve, at the shelf made for this level.
+  const past = game.reserve.best; if (!go('village')) return false; const tine = entities(game).find(e => e.type === 'lostkeeper'); if (!tine || !use(tine)) { trouble('Tine hors d atteinte'); return false; }
+  const pick = f => { const at = game.ui.choices.findIndex(f); return at >= 0 && choose(game, at) !== false; };
+  const shelves = game.ui.choices.filter(c => c.mode === 'look' && 30 + (c.shelf - 1) * 5 <= game.player.level), shelf = shelves[0]?.shelf; if (!shelf) return false;
+  pick(c => c.mode === 'look' && c.shelf === shelf); const porter = game.player.gold > 6000; pick(c => c.mode === 'go' && !!c.porter === porter);
+  for (let depth = 1; depth <= 3 && areaFor(game).generated; depth++) { seen.forEach(id => /^rift-/.test(id) && seen.delete(id)); const at = game.area; if (clear(999)) return false; const stairs = entities(game).find(e => e.type === 'rift-stairs'); if (!stairs || !use(stairs)) { trouble('monte-charge hors d atteinte'); return false; } closeAll(); if (game.area === at) { trouble('étage bloque'); return false; } ready(); }
+  after(); descents++; return true;
+}
+let descents = 0;
+// Once all six trades are known: round the countries again for what is missing, then to the four benches.
+function masterpieces() {
+  const want = {}, since = minutes(); for (const one of MASTERPIECES) for (const [item, count] of Object.entries(one.cost)) want[item] = (want[item] || 0) + count;
+  for (const [item, count] of Object.entries(want)) for (let pass = 0; pass < 4 && (game.bag[item] || 0) < count; pass++) { const { wild } = COUNTRIES.find(land => land.fine.id === item); if (!go(wild)) break;
+    for (const crop of entities(game).filter(e => e.type === 'crop' && e.item === item && canPick(game, e))) { const spot = stand(crop, flood()); if (spot) use(crop); if (game.ui) talk(); if ((game.bag[item] || 0) >= count) break; } if ((game.bag[item] || 0) < count) game.steps += REGROWTH; }
+  for (const one of MASTERPIECES) if (go(one.region + '.town')) service();
+  say(`   chefs-d'oeuvre : ${MASTERPIECES.filter(one => game.bag[one.item]).length} sur 4, en ${Math.round(minutes() - since)} min`);
+}
+const units = [
+  { id: 'valombre', from: 1, to: 10, towns: ['village'], wilds: ['forest', 'abbey'] },
+  ...ALL_REGIONS.map(r => ({ id: r.id, ...regionBand(r.rank), region: r, towns: [r.id + '.town', ...(WORLD[r.id + '.hamlet'] ? [r.id + '.hamlet'] : [])], wilds: [r.id + '.wild', r.id + '.lair', ...(WORLD[r.id + '.lair2'] ? [r.id + '.lair2'] : [])], rift: r.id })),
+  ...Object.keys(WORLD).filter(id => /^isle\./.test(id)).map(id => { const [from, to] = WORLD[id].levels.split(' à ').map(Number); return { id, from, to, towns: [], wilds: [id] }; }),
+  ...Array.from({ length: 24 }, (_, i) => ({ id: 'court.h' + (i + 1), from: 79 + i * 5, to: 84 + i * 5, towns: [], wilds: ['court.h' + (i + 1)] })),
+  { id: 'court.well', from: 199, to: 200, towns: [], wilds: ['court.well'] },
+].sort((a, b) => a.from - b.from);
+// SAVE=file writes the state before a unit; LOAD=file starts from it.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { encode, decode } from '../../src/save.mjs';
+if (process.env.LOAD) { closeAll(); const kept = JSON.parse(readFileSync(process.env.LOAD, 'utf8')); Object.assign(game, decode(kept.save).game); Object.assign(clock, kept.clock); kept.seen.forEach(id => seen.add(id)); units.splice(0, units.findIndex(u => u.id === kept.next)); }
+let mark = minutes();
+closeAll();
+for (const unit of units) {
+  // Several places, separated by commas: one file each, named after the place.
+  const spots = (process.env.AT || 'isle.cursed').split(',');
+  if (process.env.SAVE && spots.includes(unit.id)) { closeAll(); writeFileSync(spots.length > 1 ? process.env.SAVE.replace(/\.json$/, `-${unit.id}.json`) : process.env.SAVE, JSON.stringify({ save: encode(game), clock, seen: [...seen], next: unit.id })); say('état garde avant ' + unit.id); if (unit.id === spots.at(-1)) break; }
+  const enter = game.player.level, gold = game.player.gold;
+  // Level too low for what comes: the depths of the best known region.
+  let runs = 0; const rifts = units.filter(u => u.rift && u.to <= game.player.level + 3 && game.visited.includes(u.rift + '.town'));
+  while (game.campaign.finale && game.player.level < unit.from && game.player.level >= 40 && runs < 14) { runs++; if (!descend()) runs++; }
+  while (!game.campaign.finale && game.player.level < unit.from - 1 && rifts.length && runs < 30) { runs++; if (!delve(rifts.at(-1).rift)) runs += 2; }
+  for (let pass = 0, was = ''; pass < 6; pass++) {
+    const now = JSON.stringify([game.defeated.length, game.looted.length, game.townQuests.completed.length, game.campaign.completed.length, game.townQuests.accepted.length, game.townQuests.events?.length]); if (now === was) break; was = now;
+    towns(unit.towns); if (pass === 1 && unit.rift && errandsLeft(unit.id + '.').some(q => q.needs.some(n => String(n.event).startsWith('rift')))) delve(unit.rift);
+    if (COLLECTS && pass === 1 && unit.rift && leftIn(unit.id) && !game.bag[leftIn(unit.id).id]) delve(unit.rift);
+    for (const wild of unit.wilds) for (let again = 0; again < 3; again++) { if (!go(wild)) break; const how = clear(unit.to + 3); if (game.area === wild) service(); if (!how) break; }
+    if (unit.towns.length) towns(unit.towns);
+    if (unit.id === 'veil' && !game.defeated.includes('last-king')) { go('citadel'); clear(99); seen.delete('world-ending'); clear(99); if (!game.campaign.finale) trouble('épilogue non joue'); }
+  }
+  if (COLLECTS && TRADING && unit.id === 'feast') masterpieces();
+  // The braziers of the Crossroads and of the Relay, for what has just been put right.
+  for (const hub of ['crossroads', 'outlands']) if (game.visited.includes(hub) && (WORLD[hub].crew || []).some(e => e.type === 'roadfire' && fireReady(game, e.region)) && go(hub)) clear(-1);
+  const left = errandsLeft(unit.id === 'valombre' ? 'village' : unit.id + '.').map(q => q.id + (game.townQuests.accepted.includes(q.id) ? ' [' + townQuestStatus(game, q).requirements.filter(r => !r[1]).map(r => r[0]).join(' ; ') + ']' : questOpen(game, q) ? ' (jamais prise)' : ' (fermee)'));
+  const main = unit.region && !game.campaign.completed.includes(unit.id + '.main') ? ' HISTOIRE NON FINIE ' + questStatus(game, QUESTS[unit.id + '.main']).requirements.filter(r => !r[1]).map(r => r[0]).join(' ; ') : '';
+  const t = minutes(); say(`${unit.id.padEnd(12)} conseil ${unit.from}-${unit.to}  joue ${enter}${runs ? ' (+' + runs + ' exp.)' : ''} -> ${game.player.level}  ${Math.round(t - mark)} min (total ${(t / 60).toFixed(1)} h)  or ${gold} -> ${game.player.gold}${COLLECTS ? '  metiers ' + TRADES.map(t => tradeLevel(game, t.id)).join('/') : ''}${main}${left.length ? '\n     quêtes restantes : ' + left.join(', ') : ''}`); mark = t;
+  try { validateState(snapshot(game)); } catch (error) { say('   SAUVEGARDE REFUSEE : ' + error.message); process.exit(1); }
+  if (UNTIL === unit.id) break;
+}
+after(); say(`${process.env.WAY ? PATH_BY_ID[process.env.WAY].name + ' ' : ''}fin : niveau ${game.player.level}, ${(minutes() / 60).toFixed(1)} h estimees, ${clock.fights} combats, ${clock.turns} tours, exploits ${game.deeds.length}, metiers ${TRADES.map(t => tradeLevel(game, t.id)).join('/')}, ${game.steps} pas, soirs d'avant ${game.looted.filter(id => /^court\.s\d+\.laisse$/.test(id)).length}, fin "${game.saga.ending}", ${descents} descentes, rayon ${game.reserve.best}, objets ${game.reserve.found.length}`);
+say('Ennuis (' + troubles.length + ') :\n' + troubles.filter(t => !/hors d atteinte : /.test(t) || process.env.ALL).slice(0, 60).join('\n'));
+if (process.env.RHYTHM) {
+  const hours = Math.ceil(minutes() / 60), kinds = [...new Set(beats.map(b => b.kind))];
+  say('\nheure  ' + kinds.map(k => k.slice(0, 9).padStart(10)).join('') + '     total');
+  for (let hour = 0; hour < hours; hour++) { const own = beats.filter(b => b.t >= hour * 60 && b.t < (hour + 1) * 60); say(String(hour + 1).padStart(5) + '  ' + kinds.map(k => String(own.filter(b => b.kind === k).length).padStart(10)).join('') + String(own.length).padStart(10)); }
+  for (const [title, list] of [['toutes nouveautes', beats], ['hors niveaux et objets rendus', beats.filter(b => !['niveau', 'objet'].includes(b.kind))]]) {
+    const gaps = list.slice(1).map((b, i) => ({ wait: b.t - list[i].t, from: list[i], to: b })).sort((a, b) => b.wait - a.wait);
+    say(`\nAttentes, ${title} : moyenne ${(gaps.reduce((s, g) => s + g.wait, 0) / gaps.length).toFixed(1)} min, au-dessus de 6 min : ${gaps.filter(g => g.wait > 6).length}`);
+    for (const g of gaps.slice(0, 14)) say(`  ${g.wait.toFixed(1)} min avant ${g.to.kind} (niv ${g.to.level}, ${g.from.area} -> ${g.to.area}, heure ${(g.to.t / 60).toFixed(1)}) : marche ${Math.round((g.to.c.walk - g.from.c.walk) / WALK_SPEED / 60)} min, combats ${g.to.c.fights - g.from.c.fights}, dialogues ${g.to.c.talks - g.from.c.talks}`);
+  }
+}

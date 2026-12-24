@@ -1,0 +1,4 @@
+interface:
+  display_name: "ASCII local"
+  short_description: "Convertir images et animations ASCII hors ligne"
+  default_prompt: "Utilise $ascii-local pour convertir localement mes images en ASCII colore."

@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "status": "published-local",
+  "coordinateSystem": "logical-tile-footprint",
+  "conversion": {
+    "width": 96,
+    "height": 64,
+    "background": "black",
+    "blackCutoff": 4,
+    "charset": "detailed",
+    "dither": "none"
+  },
+  "assets": {
+    "cottage": {
+      "label": "Chaumiere",
+      "source": "assets/real-assets/vaeloria-houses/cottage.glb",
+      "sourceSha256": "9747d091260243e16a7b3a6c7a0f67f1736fc25a1dc3aad16ac30db67b5adfcb",
+      "renderDir": "artifacts/real-assets/vaeloria-houses/cottage-prefab-20261105",
+      "asciiManifest": "artifacts/ascii-house-cottage-20261105c/manifest.json",
+      "suggestedScale": 0.25,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "placementStatus": "activated-in-game-2026-11-04"
+    },
+    "townhouse": {
+      "label": "Maison de ville",
+      "source": "assets/real-assets/vaeloria-houses/townhouse.glb",
+      "sourceSha256": "7c2314c8e1d811f0800f4bbfa277d856f0af954bf89e9e43fec45e206fa74f44",
+      "renderDir": "artifacts/real-assets/vaeloria-houses/townhouse-prefab-20261105",
+      "asciiManifest": "artifacts/ascii-house-townhouse-20261105c/manifest.json",
+      "suggestedScale": 0.25,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "placementStatus": "activated-in-game-2026-11-04"
+    },
+    "forge": {
+      "label": "Forge",
+      "source": "assets/real-assets/vaeloria-houses/forge.glb",
+      "sourceSha256": "65b49915bf936c32a1459dbe9a4aa3b93f744fa15d1dcd89a87570daf51be756",
+      "renderDir": "artifacts/real-assets/vaeloria-houses/forge-prefab-20261105",
+      "asciiManifest": "artifacts/ascii-house-forge-20261105c/manifest.json",
+      "suggestedScale": 0.25,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "placementStatus": "activated-in-game-2026-11-04"
+    },
+    "herbalist": {
+      "label": "Herboristerie",
+      "source": "assets/real-assets/vaeloria-houses/herbalist.glb",
+      "sourceSha256": "bc78a178315d17b0906dbb823c89537bd93311b4fc04da2ec409a53349acaf38",
+      "renderDir": "artifacts/real-assets/vaeloria-houses/herbalist-prefab-20261105",
+      "asciiManifest": "artifacts/ascii-house-herbalist-20261105c/manifest.json",
+      "suggestedScale": 0.25,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "placementStatus": "activated-in-game-2026-11-04"
+    }
+  }
+}

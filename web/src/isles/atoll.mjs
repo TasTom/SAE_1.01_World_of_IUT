@@ -1,0 +1,63 @@
+// L'Atoll des perles: a ring of sand around a lagoon that looks back.
+export default {
+  id: 'atoll', name: 'L\'Atoll des perles', subtitle: 'On y voit le fond, et le fond vous voit', level: 26, size: [116, 88],
+  land: [[56, 42, 44, 34], [100, 76, 9, 7]],
+  ground: ['sand', 'sand'], shore: 'sand',
+  pools: [{ at: [[56, 42, 31, 22]] }],
+  patches: [{ ground: 'grass', at: [[22, 26, 7, 6], [92, 28, 7, 6], [22, 60, 8, 6], [78, 70, 9, 4]] }],
+  look: {
+    biome: { grass: [96, 150, 86], moss: [88, 140, 90], sand: [226, 202, 150], rock: [206, 170, 160], wall: [230, 206, 190], path: [206, 176, 124], water: [28, 138, 158], wood: [170, 128, 84], leaf: [110, 180, 100],
+      corals: [[236, 112, 112], [244, 168, 92], [160, 112, 212], [104, 196, 190]], trees: ['coral', 'willow'], far: ['coral', 'rock', 'coral', 'bush'], scatter: [['tuft', 0.02], ['rock', 0.012], ['flowers', 0.012]], air: 'bubbles', mist: 0.14 },
+    foes: [{ body: 'wreckcrab', tall: 1.4, tint: '#e07a6a', glow: '#fff0c0' }, { model: 'skeleton', tall: 2, tint: '#7ac0c0' }],
+    boss: { body: 'angler', tall: 3, tint: '#c86a8a', glow: '#bff4ff', light: [0.6, 1.5, 1.8], emitter: 'spark' },
+  },
+  ember: { name: 'La branche de Nacre', text: 'Deuxième braise des Veilleurs. Quand on l\'approche de l\'oreille, elle se tait, par politesse.' },
+  dock: [16, 42], landing: [2, 0],
+  camp: { at: [20, 36], name: 'Le feu de bois flotté', text: 'Le bois flotté brûle bleu. Dans l\'eau du lagon, un autre feu brûle, à l\'envers, un tout petit peu en retard.' },
+  ways: [
+    { width: 1.1, points: [[17, 42], [20, 28], [36, 14], [56, 10], [78, 14], [93, 28], [96, 42], [92, 58], [78, 70], [56, 74], [34, 70], [20, 58], [17, 42]] },
+    { width: 0.9, points: [[56, 10], [56, 34]] }, { width: 0.9, points: [[92, 60], [100, 76]] },
+  ],
+  marks: [
+    { id: 'pearl-1', at: [88, 20], name: 'La perle blanche', text: ['Vous la portez à l\'oreille. Une voix de femme : "Je n\'ai jamais aimé la mer. J\'ai dit le contraire pendant quarante ans."', 'La perle devient tiède. Un secret qu\'on a entendu pèse moins lourd.'] },
+    { id: 'pearl-2', at: [99, 77], name: 'La perle grise', text: ['Une voix d\'homme : "C\'est moi qui ai cassé la lanterne. J\'ai laissé punir le petit. Il s\'appelait Marin. Il est devenu passeur."', 'Vous connaissez un passeur qui s\'appelle Marin. Vous choisissez de ne rien savoir. C\'est aussi cela, garder un secret.'] },
+    { id: 'pearl-3', at: [30, 66], name: 'La perle noire', text: ['Celle-ci ne parle pas. Elle écoute. C\'est très gênant.', 'Au milieu du lagon, l\'eau se creuse, comme si l\'on retirait un bouchon.'] },
+  ],
+  foes: [
+    { name: 'Crabe à perle', pattern: ['attack', 'heavy', 'sunder'], at: [[30, 18, 0], [70, 12, 1], [96, 36, 1], [66, 73, 2], [22, 52, 0]], bestiary: ['Il porte une perle dans chaque pince, et n\'en est pas plus aimable.', 'Il annonce son coup lourd en levant la pince gauche.', 'Lame'] },
+    { name: 'Pêcheur noyé', pattern: ['attack', 'drain', 'attack', 'venom'], at: [[46, 12, 0], [94, 54, 1], [44, 73, 2], [84, 66, 2]], bestiary: ['Il cherche encore la perle qui valait la peine. Il a oublié de remonter.', 'Son venin dure ; gardez une fiole pour la fin.', 'Feu'] },
+  ],
+  boss: { name: 'Le Regard du lagon', at: [56, 32], pattern: ['attack', 'drain', 'gather', 'crush'], rage: ['drain', 'heavy', 'gather', 'crush'],
+    bestiary: ['Tout au fond, une lampe, et derrière la lampe, une bouche. Il connaît le secret de chacun, et les trouve tous fades.', 'Quand il prend son élan, frappez de toutes vos forces ou gardez.', 'Lumiere'],
+    fall: ['La lampe s\'éteint. Le lagon devient de l\'eau, tout simplement. On n\'y voit plus que ses propres pieds.', 'Cela fait un bien fou.'] },
+  monuments: [
+    { model: 'oyster', blocks: [3, 2], wide: 3.6, tall: 2.6, even: true, at: [[84, 16], [28, 62], [103, 74], [40, 16]] },
+    { model: 'coral', wide: 2, tall: 2.6, at: [[26, 25], [74, 16], [98, 48], [86, 61], [60, 77], [17, 52], [104, 80], [37, 15], [80, 70]] },
+    { model: 'conch', wide: 1.8, tall: 1.2, at: [[60, 9], [100, 40], [48, 77], [14, 34]] },
+    { model: 'crate', wide: 1, tall: 0.9, at: [[16, 47], [16, 46]] }, { model: 'barrel', wide: 1, tall: 1, at: [[17, 49]] },
+  ],
+  growth: { kinds: ['coral', 'rock', 'coral', 'bush'], thickets: 0.14, lone: 0.05 },
+  chests: [{ id: 'chest-reef', at: [104, 78], name: 'Un casier remonte trop tard', loot: { elixir: 1 }, gold: 120 }, { id: 'chest-sand', at: [78, 72], name: 'Un coffre à moitié bu par le sable', loot: { elixir: 1, tonic: 1 }, gold: 84 }],
+  signs: [
+    { id: 'sign-lagoon', at: [22, 40], name: 'La pancarte du lagon', text: ['"Baignade autorisée. Confidences déconseillées."'] },
+    { id: 'stele', at: [54, 12], name: 'La pierre de Nacre, deuxième Veilleuse', text: ['"Moi, Nacre, j\'ai posé ma branche au milieu de l\'eau, sur une pierre. Les gens sont venus voir. Ils m\'ont parlé. On parle bien, devant un feu."', '"J\'ai entendu tant de secrets que je n\'en pouvais plus. Je les ai enfermés dans des perles, pour les rendre un jour."', '"Je n\'ai pas eu le temps. Si vous en trouvez une : écoutez-la, puis laissez-la partir."'] },
+  ],
+  folk: [
+    { id: 'folk-perlette', at: [24, 32], name: 'Perlette, pêcheuse sans filet', art: 'lys', text: ['Perlette a les cheveux blancs de sel et huit ans, peut-être neuf.', '"Je plonge. Les grands ne veulent plus. Ils ont trop de choses à cacher, et l\'eau est trop claire."'] },
+    { id: 'folk-gontran', at: [58, 14], name: 'Gontran, gardien du silence', art: 'orren', text: ['Gontran parle très peu, avec beaucoup de soin.', '"Ici, tout ce qu\'on dit reste. Au sens propre. Il y a une phrase de mon oncle, sur cette plage, contre laquelle je me cogne tous les matins."'] },
+  ],
+  errands: [
+    { id: 'pearls', giver: 'folk-perlette', ember: true, name: 'Ce que l\'eau a entendu',
+      offer: ['"Il y a trois vieilles perles qui font du bruit la nuit. Ce sont des secrets de gens morts. Ils ne servent plus à personne, et ils ont peur du noir."', '"Écoutez-les. C\'est tout ce qu\'ils demandent. Après, le Regard du lagon sera furieux : c\'est lui qui les gardait."'],
+      reminder: 'Trois perles : au nord-est de l\'anneau, sur l\'îlot du sud-est, et au sud-ouest. Le Regard sort ensuite au bout de la jetée, au nord du lagon.',
+      complete: ['Perlette écoute l\'eau. "Rien", dit-elle, ravie. "Rien du tout. Juste des vagues."', 'Elle plonge, et remonte avec une braise dans les mains. Elle n\'est pas mouillée. "C\'est la branche de Nacre. Elle m\'a dit que c\'était votre tour."'],
+      after: '"Je vous ai confié un secret à l\'oreille du lagon. N\'essayez pas de savoir. C\'est un bon."',
+      needs: [{ kind: 'looted', marks: true, label: 'Perles écoutées' }, { kind: 'slain', boss: true, label: 'Regard du lagon fermé' }] },
+    { id: 'drowned', giver: 'folk-gontran', name: 'Les dire tout haut',
+      offer: ['"Quatre pêcheurs. Mes cousins. Ils remontent, le soir, et ils cherchent encore."', '"Couchez-les. Doucement, si c\'est possible. Si ce n\'est pas possible, fermement."'],
+      reminder: 'Les pêcheurs noyés marchent sur l\'anneau, au nord, à l\'est et au sud.',
+      complete: ['Gontran dit quatre prénoms, à voix haute, face à la mer. C\'est la plus longue phrase de sa vie.'],
+      after: '"Il y a quatre mots de plus sur la plage. On fait le tour. On salue."',
+      needs: [{ kind: 'slain', roam: 1, count: 4, label: 'Pêcheurs noyés couchés' }], reward: { item: 'elixir', count: 2 } },
+  ],
+};

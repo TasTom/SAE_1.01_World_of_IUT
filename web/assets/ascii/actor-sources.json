@@ -1,0 +1,13 @@
+{
+  "hero": {
+    "label": "Voyageur de Valombre",
+    "scale": 0.28,
+    "colorGamma": 0.45,
+    "directions": {
+      "down": "traveler-down-1793051080676",
+      "up": "traveler-up-1793051224157",
+      "right": "traveler-right-1793051457227",
+      "left": "traveler-left-1793051442023"
+    }
+  }
+}

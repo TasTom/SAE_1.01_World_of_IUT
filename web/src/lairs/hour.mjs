@@ -1,0 +1,91 @@
+// The dungeon of la Ville arretee: the works under the belfry. A great dial has
+// two hands; three hours and three minutes to choose from. Each door waits for its
+// own time, and the last one for the minute that never came.
+const already = ["L'aiguille est déjà là. Elle vibre un peu, de fierté."];
+const hour = (id, at, name, line) => ({ id, kind: 'flame', group: 'heures', skin: 'dial', at, name, tint: [1, 0.78, 0.4], already, text: ["La grande aiguille des heures traverse la salle au-dessus de vous et s'arrête.", line] });
+const minute = (id, at, name, line) => ({ id, kind: 'flame', group: 'minutes', skin: 'dial', at, name, tint: [0.6, 0.85, 1], already, text: ["L'aiguille des minutes fait un demi-tour, très vite, et se plante.", line] });
+export default {
+  name: "Les Rouages du beffroi", subtitle: "Prière d'être à l'heure", walls: 'block', floor: 'flagstone',
+  door: [64, 76], size: [104, 78], out: [51, 74], entry: [51, 71], exit: [63, 8],
+  sign: { name: "Une plaque de laiton", text: ["\"Beffroi. Entretien des rouages : sonner. Sonnette en panne depuis quatre heures dix.\"", "Derrière la porte, quelque chose de très lourd fait un pas, attend, fait un pas.", "Même les automates n'y descendent qu'à trois."] },
+  tone: { wall: [150, 122, 100], rock: [120, 100, 96], paving: [132, 110, 96], metal: [206, 150, 74] }, light: [2, 1.4, 0.6],
+  rooms: [
+    { name: "Le Porche", shape: [41, 61, 21, 15] },
+    { name: "La Salle du cadran", shape: [38, 30, 27, 19] },
+    { name: "La Chambre des réveils", shape: [6, 31, 22, 16], floor: 'plank' },
+    { name: "Le Grenier des secondes", shape: [6, 6, 22, 15], floor: 'plank' },
+    { name: "La Cuisine du gardien", shape: [75, 31, 22, 16], floor: 'cobble' },
+    { name: "La Chambre du balancier", shape: [75, 6, 22, 15], floor: 'cobble' },
+    { name: "Le Cœur du carillon", shape: [35, 4, 33, 18] },
+  ],
+  halls: [[49, 49, 5, 12], [28, 37, 10, 4], [65, 37, 10, 4], [15, 21, 4, 10], [84, 21, 4, 10], [48, 22, 7, 8]],
+  floors: [{ color: 'gold', at: [{ round: [51, 39, 7, 5], even: true }] }, { color: 'gold', at: [{ round: [51, 12, 8, 5], even: true }] }],
+  runners: [[[51, 72], [51, 45]], [[39, 39], [44, 39]], [[58, 39], [63, 39]]],
+  columns: [[40, 8], [61, 8], [40, 16], [61, 16], [44, 64], [57, 64], [44, 71], [57, 71]],
+  monuments: [
+    { model: 'clocktower', blocks: [3, 2], wide: 2.8, tall: 5, even: true, light: [2, 1.4, 0.6], at: [[45, 32], [58, 32]] },
+    { model: 'shelf', wide: 3, tall: 2.4, blocks: [3, 1], at: [[10, 32], [14, 32], [24, 32], [80, 32], [91, 32], [10, 7], [24, 7]] },
+    { model: 'crate', wide: 1, tall: 0.9, at: [[8, 44], [9, 45], [26, 45], [77, 45], [94, 34], [8, 18], [25, 19], [78, 19]] },
+    { model: 'barrel', wide: 1, tall: 1, at: [[78, 44], [95, 44], [95, 45], [94, 18], [42, 62], [60, 62]] },
+    { model: 'stoneB', paint: 'metal', blocks: [2, 2], wide: 2, tall: 1.2, at: [[80, 11], [92, 15], [38, 12], [65, 13]] },
+  ],
+  torches: [[43, 67], [60, 67], [48, 55], [54, 55], [39, 47], [63, 47], [39, 31], [63, 31], [7, 39], [26, 34], [17, 26], [8, 12], [26, 12], [76, 40], [95, 38], [86, 26], [77, 13], [95, 10], [37, 6], [66, 6], [37, 19], [66, 19]],
+
+  passages: [{ id: 'chute', at: [23, 16], to: [46, 68], skin: 'pit', name: "La gaine des contrepoids", text: "Vous descendez le long d'une corde, très vite, puis moins vite. Le Porche. On ne remonte pas par là." }],
+  devices: [
+    hour('quatre', [41, 34], "Le pupitre de quatre heures", "Quatre heures. Toute la ville retient son souffle, par habitude."),
+    hour('sept', [41, 39], "Le pupitre de sept heures", "Sept heures. Quelque part, un coq de fer-blanc ouvre le bec."),
+    hour('midi', [41, 44], "Le pupitre de midi", "Midi. Une odeur de soupe, sans soupe."),
+    minute('pile', [61, 34], "Le pupitre de l'heure pile", "Pile. C'est net, c'est propre."),
+    minute('quart', [61, 39], "Le pupitre du quart", "Et quart. L'heure des gens qui ont un peu de retard."),
+    minute('onze', [61, 44], "Le pupitre sans étiquette", "Onze. L'aiguille n'est jamais allée là. Elle a l'air étonnée du paysage."),
+    { ...hour('midi-2', [12, 42], "Un réveil gros comme une armoire", "Midi. Derrière vous, la porte de sept heures se referme, très ponctuelle."), drives: 'midi' },
+    { id: 'poids', skin: 'weight', at: [12, 11], name: "Le contrepoids", tint: [0.7, 0.55, 0.35], text: ["Vous décrochez la cale. Le contrepoids descend d'un cran, et tout le beffroi se redresse.", "Il manque encore le balancier."], done: ["Le contrepoids et le balancier tirent ensemble. Tic, dit le beffroi. Il attend l'autre moitié."] },
+    { id: 'balancier', skin: 'bell', at: [86, 11], name: "Le balancier", tint: [0.85, 0.62, 0.3], text: ["Vous le poussez du plat de la main. Il part, il revient, il repart.", "Il manque encore le contrepoids."], done: ["Le contrepoids et le balancier tirent ensemble. Tic, dit le beffroi. Il attend l'autre moitié."] },
+    { id: 'sable', skin: 'brazier', weakens: true, at: [92, 42], name: "Le fourneau du gardien", text: ["Vous y jetez un sac de sable fin. La fumée file dans les rouages.", "Le Grand Carillon aura du sable dans les dents."] },
+  ],
+  gates: [
+    { id: 'porte-sept', box: [33, 37, 1, 4], skin: 'gears', name: "La porte des lève-tôt", when: { set: { sept: true, quart: true } }, text: ["Une plaque : \"Réveils. Ouverture à sept heures et quart.\"", "Les deux rouages attendent que le cadran soit d'accord."] },
+    { id: 'porte-midi', box: [69, 37, 1, 4], skin: 'gears', name: "La porte de la cuisine", when: { set: { midi: true, pile: true } }, text: ["Une plaque : \"Cuisine. Midi pile. Pas midi et quart.\"", "Les deux rouages attendent que le cadran soit d'accord."] },
+    { id: 'porte-grenier', box: [15, 26, 4, 1], skin: 'gears', name: "La porte du grenier", when: { set: { midi: true } }, text: ["Une plaque : \"Les secondes déjeunent à midi.\"", "Peu importe la minute, apparemment. Ce sont des secondes."] },
+    { id: 'remontoir', box: [84, 26, 4, 1], name: "La grille du balancier", text: ["Une grille de laiton, fermée par une serrure en forme de papillon.", "Il faudrait une clé de remontage. On les range avec les secondes."] },
+    { id: 'porte-onze', box: [48, 25, 7, 1], skin: 'gears', name: "La porte de l'heure qui manque", when: { done: ['poids', 'balancier'], set: { quatre: true, onze: true } }, text: ["Pas de plaque. Un trou, là où quelqu'un l'a arrachée avec les ongles.", "Un contrepoids, un balancier, et une heure. La ville dit quatre heures dix. Ce n'est pas celle-là. C'est la suivante."] },
+  ],
+  key: { name: "Clé de remontage", text: "Un papillon de laiton, grand comme deux mains. Elle remonte ce qu'on veut bien lui présenter." },
+  foes: [[51, 56, 0], [47, 42, 1], [55, 36, 1], [17, 38, 0], [22, 42, 1, 1], [20, 10, 1, 1], [11, 15, 0, 1], [80, 41, 0, 1], [85, 24, 1, 1], [91, 11, 0, 1], [81, 16, 1, 1]],
+  warden: { name: "Le Remonteur", at: [86, 38], pattern: ['attack', 'mend', 'heavy', 'sunder'], look: { body: 'golem', tall: 2.8, tint: '#c89048', glow: '#ff9a50', light: [1.6, 1, 0.4], emitter: 'spark' },
+    bestiary: ["Il remonte tout ce qu'il trouve : les horloges, les portes, les visiteurs.", "Il se remonte lui-même au deuxième temps ; votre meilleur coup doit tomber juste avant.", "Eau"] },
+  boss: { name: "Le Grand Carillon", at: [51, 11], art: 'colossus', pattern: ['attack', 'heavy', 'attack', 'sunder', 'heavy'], rage: ['heavy', 'heavy', 'attack', 'sunder'],
+    look: { body: 'clock', tall: 4, tint: '#c8924a', glow: '#ffe6a0', light: [2.1, 1.5, 0.7], emitter: 'spark' },
+    bestiary: ["Il est descendu de sa tour pour demander l'heure. Personne n'a su lui répondre.", "Il frappe à intervalles réguliers : lourd au deuxième temps, lourd au cinquième. Comptez.", "Sable"],
+    fall: ["Le Grand Carillon tangue, s'arrête, et lève ses deux aiguilles ensemble.", "Tac. C'est tout petit, comme bruit. Dehors, dans toute la ville, une goutte de pluie touche enfin le sol."] },
+  prize: { slot: 'weapon', name: "Grande aiguille", text: "Elle avance toute seule. Il suffit d'être devant au bon moment.", trait: { patience: 0.5, attack: 0.08 } },
+  chests: [
+    { id: 'coffre-cle', key: true, at: [24, 11], name: "Le tiroir des secondes", loot: { elixir: 1 }, gold: 72 },
+    { id: 'coffre-reveils', at: [8, 34], name: "Un réveil creux", loot: { tonic: 3 }, gold: 60 },
+    { id: 'coffre-balancier', at: [94, 8], name: "La paie du gardien", loot: { elixir: 1 }, material: 3, gold: 76 },
+  ],
+  keepsakes: [{ id: 'boite', at: [78, 35], name: "Une petite boîte de velours", text: ["Elle a roulé jusque dans la cuisine du beffroi, il y a vingt ans, à quatre heures dix.", "Dedans, une bague. Et un papier plié : \"Dis oui, ou dis non, mais dis-le vite.\""] }],
+  camps: [{ id: 'feu-porche', at: [47, 72], name: "Le brasero du portier", text: "Vous fermez les yeux une minute. C'est une façon de parler." }, { id: 'feu-cadran', at: [51, 34], name: "Une lampe d'horloger", text: "La flamme ne bouge pas. Vous dormez au milieu d'un instant, très bien." }],
+  signs: [
+    { id: 'notice', at: [53, 52], name: "Le mode d'emploi du cadran", text: ["\"À gauche les heures, à droite les minutes. Chaque porte a son horaire, écrit dessus.\"", "\"Le pupitre sans étiquette ne sert à rien. Ne pas y toucher. Vraiment.\""] },
+    { id: 'registre', at: [82, 34], name: "Le carnet du gardien", text: ["\"4 h 10. Un jeune homme s'agenouille au pied du beffroi. Il lâche quelque chose. Ça roule sous la porte.\"", "\"4 h 10. Je me baisse pour le ramasser.\" Le carnet s'arrête là."] },
+  ],
+  quest: {
+    giver: 'folk1', name: "La réponse de Lucette",
+    offer: ["Lucette pose son chiffon. Elle ne regarde pas la lampe, elle regarde plus loin.", "\"Baptistin allait me demander quelque chose. La boîte lui a échappé, elle a roulé sous la porte du beffroi, dans les Rues figées. J'ai vu ça, et puis plus rien n'a bougé.\"", "\"Retrouvez la boîte. Et si vous croisez l'horloge, dites-lui que j'aimerais bien répondre.\""],
+    reminder: "L'entrée du beffroi est au sud des Rues figées. La boîte a roulé jusqu'à la cuisine du gardien.",
+    needs: [{ take: 'boite', label: "Boîte de velours retrouvée" }, { read: 'registre', label: "Carnet du gardien lu" }],
+    complete: ["Lucette remet la boîte dans la main de Baptistin, referme ses doigts dessus, et se rassoit en face.", "Très loin, l'horloge fait \"tac\". Baptistin cligne des yeux. Une fois.", "\"OUI !\" crie Lucette. Il lui reste vingt ans pour finir son geste. Elle dit que ça ne presse plus."],
+    after: "Lucette a allumé toutes les lampes de la rue, même celles qui brûlaient déjà. Elle porte une bague.",
+  },
+  steps: [
+    { until: { done: ['poids'] }, text: "Régler le cadran sur l'heure de la porte de l'ouest, puis atteindre le Grenier des secondes." },
+    { until: { has: ['key'] }, text: "Prendre la clé de remontage dans le grenier." },
+    { until: { slain: ['warden'] }, text: "Revenir par la gaine des contrepoids. À l'est, la cuisine a son heure, elle aussi." },
+    { until: { opened: 'remontoir' }, text: "Ouvrir la grille du balancier avec la clé, au nord de la cuisine." },
+    { until: { done: ['balancier'] }, text: "Remettre le balancier en marche." },
+    { until: { opened: 'porte-onze' }, text: "Donner au cadran l'heure qui n'est jamais venue." },
+    { until: { slain: ['boss'] }, text: "La porte du nord est ouverte. Vaincre le Grand Carillon." },
+  ],
+};

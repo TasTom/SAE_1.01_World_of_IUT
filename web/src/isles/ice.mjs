@@ -1,0 +1,62 @@
+// Les Dents de givre: three mountains of ice that never drift.
+export default {
+  id: 'ice', name: 'Les Dents de givre', subtitle: 'Quelque chose les tient par en dessous', level: 32, size: [122, 84],
+  land: [[26, 46, 20, 24], [62, 32, 22, 24], [98, 48, 19, 26], [62, 70, 14, 9]],
+  ground: ['snowground', 'snowground'], shore: 'ice', beach: 0.2, bridge: 'wood',
+  patches: [{ ground: 'ice', at: [[62, 34, 9, 7], [96, 40, 6, 8], [28, 34, 6, 5]] }],
+  look: {
+    biome: { grass: [140, 166, 190], snow: [186, 204, 232], ice: [138, 186, 224], path: [150, 162, 188], paving: [140, 156, 190], rock: [142, 176, 214], wall: [170, 194, 226], water: [24, 58, 104], crystal: [140, 200, 244], wood: [132, 108, 92], leaf: [150, 190, 206],
+      trees: ['pine', 'dead'], far: ['rock', 'pine', 'rock', 'rock'], scatter: [['rock', 0.012], ['crystal', 0.004]], air: 'snow', mist: 0.4 },
+    foes: [{ model: 'wolf', tall: 1.5, tint: '#d8ecff' }, { body: 'snowman', tall: 2.2, tint: '#e4eefc', glow: '#7ad0ff' }],
+    boss: { body: 'worm', tall: 3.4, tint: '#8a5a86', glow: '#a0f0ff', light: [0.5, 1.2, 1.9], emitter: 'spark' },
+  },
+  ember: { name: 'La branche de Blanche', text: 'Troisième braise des Veilleurs. Elle ne chauffe bien que ceux qui marchent.' },
+  dock: [6, 47], landing: [2, 0],
+  camp: { at: [20, 42], name: 'Le feu sous la voile', text: 'Une vieille voile sert de toit. Le feu ne fond pas la glace : ils se sont mis d\'accord.' },
+  ways: [
+    { width: 1.2, points: [[7, 47], [28, 48], [40, 42], [48, 38], [62, 36], [78, 40], [88, 46], [100, 50]] },
+    { width: 1, points: [[28, 48], [26, 30], [27, 26]] }, { width: 1, points: [[62, 36], [62, 14]] },
+    { width: 1, points: [[62, 36], [62, 56], [62, 70]] }, { width: 1, points: [[98, 48], [100, 28]] }, { width: 1, points: [[98, 50], [98, 66]] },
+  ],
+  marks: [
+    { id: 'hearth-1', at: [27, 25], skin: 'hearth', tint: [0.5, 0.85, 1], name: 'Le foyer de la dent ouest', text: ['Vous posez une braise. Le foyer hésite, puis se souvient.', 'La montagne craque de haut en bas, comme un dos qu\'on redresse.'] },
+    { id: 'hearth-2', at: [62, 13], skin: 'hearth', tint: [0.5, 0.85, 1], name: 'Le foyer de la dent du milieu', text: ['Quelqu\'un avait laissé trois bûches sèches, sous une pierre, avec un mot : "au cas où".', 'Au cas où, c\'est aujourd\'hui.'] },
+    { id: 'hearth-3', at: [100, 27], skin: 'hearth', tint: [0.5, 0.85, 1], name: 'Le foyer de la dent est', text: ['La flamme est bleue, puis blanche, puis simplement chaude.'], done: ['Les trois foyers brûlent. En dessous, une chose immense desserre une mâchoire, et décide de monter voir. Elle attend au sud de la dent du milieu.'] },
+  ],
+  foes: [
+    { name: 'Loup de banquise', pattern: ['attack', 'attack', 'heavy'], at: [[34, 44, 0], [54, 28, 1], [70, 44, 1], [92, 42, 2], [98, 60, 2]], bestiary: ['Il attend au bord des trous. Il n\'a jamais rien attrapé, mais il a une patience admirable.', 'Deux coups de dents, puis le bond ; gardez au troisième temps.', 'Feu'] },
+    { name: 'Guetteur de neige', pattern: ['attack', 'sunder', 'mend'], at: [[28, 60, 0], [70, 22, 1], [67, 66, 2], [104, 38, 2]], bestiary: ['Des enfants l\'avaient fait pour surveiller le large. Ils ont grandi. Il surveille.', 'Il se répare avec la neige du sol ; achevez-le d\'un coup fort.', 'Feu'] },
+  ],
+  boss: { name: 'Celui qui tient', at: [62, 72], pattern: ['attack', 'heavy', 'sunder', 'heavy'], rage: ['gather', 'crush', 'attack', 'sunder'],
+    bestiary: ['Il serre les trois montagnes entre ses dents depuis le premier hiver, pour qu\'elles ne se perdent pas. Il a une crampe.', 'Lent et terrible. Gardez aux temps pairs, et brisez son élan quand il enrage.', 'Chaleur'],
+    fall: ['La mâchoire s\'ouvre. Pour la première fois, les trois dents bougent, chacune de son côté, d\'un doigt.', 'En dessous, un très long soupir remonte en bulles. Cela ressemble beaucoup à "merci".'] },
+  monuments: [
+    { model: 'iceberg', blocks: [4, 3], wide: 7, tall: 9, at: [[34, 32], [54, 20], [72, 26], [106, 44], [20, 56], [104, 62]] },
+    { model: 'crystal', paint: 'crystal', wide: 1.2, tall: 2.6, at: [[24, 34], [42, 48], [58, 44], [76, 34], [92, 54], [56, 70], [68, 72], [96, 30], [104, 30]] },
+    { model: 'crate', wide: 1, tall: 0.9, at: [[17, 51], [18, 51]] },
+  ],
+  growth: { kinds: ['pine', 'rock', 'rock', 'dead'], thickets: 0.16, lone: 0.035 },
+  chests: [{ id: 'chest-sled', at: [98, 67], name: 'Un traîneau pris dans la glace', loot: { elixir: 2 }, gold: 130 }, { id: 'chest-ice', at: [28, 36], name: 'Un coffre vu à travers la glace', loot: { elixir: 1 }, gold: 110 }],
+  signs: [
+    { id: 'sign-teeth', at: [18, 49], name: 'Un piquet peint en rouge', text: ['"Ici était la mer, l\'an dernier." Le piquet n\'a pas bougé. La mer non plus. On sent une déception.'] },
+    { id: 'stele', at: [64, 40], name: 'La pierre de Blanche, troisième Veilleuse', text: ['"Moi, Blanche, je suis allée là où le feu ne sert à rien, pour voir. Il sert. Il sert surtout là."', '"J\'ai allumé trois foyers. Entre deux, il faut marcher. C\'est en marchant qu\'on se réchauffe, le feu n\'est qu\'un prétexte."', '"Si les foyers sont morts, ne pleurez pas : les larmes gèlent. Rallumez."'] },
+  ],
+  folk: [
+    { id: 'folk-ragne', at: [22, 51], name: 'Ragne, sourcière de glace', art: 'nelle', text: ['Ragne tient une baguette au-dessus de la neige. La baguette tremble. Ragne aussi.', '"Ça serre. En bas. Ça serre depuis toujours. Quand j\'étais petite, je croyais que c\'était mon cœur."'] },
+    { id: 'folk-piet', at: [66, 34], name: 'Piet, marchand de froid', art: 'bard', text: ['"J\'exporte. De la glace, premier choix. Elle part en bloc et elle arrive en flaque. J\'ai beaucoup de réclamations."'] },
+  ],
+  errands: [
+    { id: 'hearths', giver: 'folk-ragne', ember: true, name: 'Desserrer les dents',
+      offer: ['"Quelque chose nous tient. Il ne nous veut pas de mal. Il a juste peur de nous laisser aller."', '"Rallumez les trois foyers de Blanche, un sur chaque dent. La chaleur descend. Il finira par ouvrir la bouche. Et là, il faudra courir. Ou se battre. Je vous laisse voir."'],
+      reminder: 'Trois foyers éteints : dent ouest, dent du milieu et dent est, tout au nord de chacune. Celui qui tient monte ensuite au sud de la dent du milieu.',
+      complete: ['La baguette de Ragne ne tremble plus. Elle la regarde, elle la casse en deux, et elle la met au feu.', '"La branche de Blanche. Elle était dans le premier foyer, sous la cendre, depuis le début. Elle est encore plus chaude que vous."'],
+      after: '"On dérive ! Un doigt par jour ! Dans mille ans on sera ailleurs. J\'ai déjà fait mon sac."',
+      needs: [{ kind: 'looted', marks: true, label: 'Foyers rallumés' }, { kind: 'slain', boss: true, label: 'Celui qui tient a lâché' }] },
+    { id: 'snowmen', giver: 'folk-piet', name: 'Fin de garde',
+      offer: ['"Les bonshommes. C\'est mon frère et moi. On avait dix ans. On leur a dit : surveillez, on revient."', '"On n\'est pas revenus. Ils surveillent toujours. Dites-leur que c\'est fini. Trois suffiront, ils se passent le mot."'],
+      reminder: 'Les guetteurs de neige se tiennent face au large, sur chaque dent.',
+      complete: ['Piet pose trois carottes sur le comptoir, en rang. Il renifle. "Le froid", dit-il.'],
+      after: '"J\'ai recommencé à vendre. J\'écris \'peut fondre\' sur les caisses. C\'est plus honnête."',
+      needs: [{ kind: 'slain', roam: 1, count: 3, label: 'Guetteurs relevés' }], reward: { item: 'elixir', count: 2 } },
+  ],
+};

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "status": "activated-by-user-2026-11-04",
+  "decision": "The user selected house prefab activation for this session.",
+  "sourceCandidates": "assets/lowpoly/house-placement-candidates.json",
+  "sourceAudit": "assets/lowpoly/house-activation-audit.json",
+  "placements": "assets/lowpoly/house-placement.json",
+  "collisionPolicy": "houses may only cover cells that are already blocked; every entrance cell stays walkable",
+  "saveMigrationRequired": false,
+  "counts": {
+    "candidates": 22,
+    "activated": 44,
+    "housesPerFacade": 2
+  },
+  "visualPolicy": "Each 8x3 facade is covered by two 4x3 house sprites at scale 0.66; the old facade glyphs are cleared behind them."
+}

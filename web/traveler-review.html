@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./traveler-review.css">
+  <title>Kavok World / comparaison du voyageur</title>
+</head>
+<body>
+  <main>
+    <header>
+      <span>KAVOK WORLD / ATELIER ASCII</span>
+      <h1>Le voyageur dans Clairval</h1>
+      <p>Ancien candidat ASCII Quaternius : les directions, la position de repos et le placement des accessoires ont ete identifies comme incorrects. Ne pas utiliser cette version pour valider la nouvelle animation. <a href="./artifacts/real-assets/quaternius/man-fixed-final-20261101/review.html">Voir les nouvelles poses PNG corrigees</a>. Cette comparaison historique reste independante du jeu.</p>
+    </header>
+    <div class="controls" role="group" aria-label="Direction et animation">
+      <button data-facing="down" aria-pressed="true">Face</button>
+      <button data-facing="right" aria-pressed="false">Droite</button>
+      <button data-facing="up" aria-pressed="false">Dos</button>
+      <button data-facing="left" aria-pressed="false">Gauche</button>
+      <button id="motion" aria-pressed="false">Demarrer la marche</button>
+      <button id="light" aria-pressed="false">Passer au jour</button>
+    </div>
+    <div class="controls" role="group" aria-label="Taille de la proposition">
+      <span>Taille de la proposition :</span>
+      <button data-scale="0.28" aria-pressed="true">Proche du jeu</button>
+      <button data-scale="0.34" aria-pressed="false">Intermediaire</button>
+      <button data-scale="0.4" aria-pressed="false">Agrandie</button>
+    </div>
+    <p id="status" role="status">Chargement de la comparaison...</p>
+    <div class="views">
+      <section><h2>Voyageur actuel</h2><canvas id="current" role="img" aria-label="Voyageur actuel sur la carte de Clairval"></canvas></section>
+      <section><h2>Quaternius avec capuche et cape</h2><canvas id="candidate" role="img" aria-label="Voyageur Quaternius avec capuche et cape, en ASCII, sur la carte de Clairval"></canvas></section>
+    </div>
+    <details class="pose-details">
+      <summary>Voir les poses converties</summary>
+      <p class="legend">Ces anciennes cases proviennent des exports Image to ASCII ; leurs etiquettes de direction et leur pose de repos sont erronees.</p>
+      <div class="pose-grid" id="pose-grid"></div>
+    </details>
+    <footer>
+      <p>Comparaison independante : aucune sauvegarde n'est lue ou modifiee. Le candidat reste une proposition non integree.</p>
+      <a href="./">Revenir au jeu</a>
+    </footer>
+  </main>
+  <script type="module" src="./src/traveler-review.mjs"></script>
+</body>
+</html>

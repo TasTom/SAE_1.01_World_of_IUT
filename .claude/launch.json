@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "vaeloria-audit",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["-e", "process.env.PORT='4190';import('file:///C:/Users/tomta/Desktop/projet_git/SAE_1.01_World_of_IUT/web/tools/serve.mjs')"],
+      "port": 4190
+    }
+  ]
+}

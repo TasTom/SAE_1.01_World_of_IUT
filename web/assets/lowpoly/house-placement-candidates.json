@@ -1,0 +1,523 @@
+{
+  "schemaVersion": 1,
+  "status": "candidate-pending-user-approval",
+  "collisionPolicy": "footprint covers only cells already blocked in the current map",
+  "houses": {
+    "cottage": {
+      "label": "Chaumiere",
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "source": "assets/real-assets/vaeloria-houses/cottage.glb",
+      "sourceSha256": "9747d091260243e16a7b3a6c7a0f67f1736fc25a1dc3aad16ac30db67b5adfcb"
+    },
+    "townhouse": {
+      "label": "Maison de ville",
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "source": "assets/real-assets/vaeloria-houses/townhouse.glb",
+      "sourceSha256": "7c2314c8e1d811f0800f4bbfa277d856f0af954bf89e9e43fec45e206fa74f44"
+    },
+    "forge": {
+      "label": "Forge",
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "source": "assets/real-assets/vaeloria-houses/forge.glb",
+      "sourceSha256": "65b49915bf936c32a1459dbe9a4aa3b93f744fa15d1dcd89a87570daf51be756"
+    },
+    "herbalist": {
+      "label": "Herboristerie",
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "source": "assets/real-assets/vaeloria-houses/herbalist.glb",
+      "sourceSha256": "bc78a178315d17b0906dbb823c89537bd93311b4fc04da2ec409a53349acaf38"
+    }
+  },
+  "candidates": [
+    {
+      "id": "house-plan-village-cottage",
+      "area": "village",
+      "house": "cottage",
+      "x": 10,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 11,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-village-townhouse",
+      "area": "village",
+      "house": "townhouse",
+      "x": 40,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 41,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-village-forge",
+      "area": "village",
+      "house": "forge",
+      "x": 9,
+      "y": 22,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 10,
+        "y": 25
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-village-herbalist",
+      "area": "village",
+      "house": "herbalist",
+      "x": 41,
+      "y": 22,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 42,
+        "y": 25
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-fen-town-cottage",
+      "area": "fen.town",
+      "house": "cottage",
+      "x": 8,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-fen-town-townhouse",
+      "area": "fen.town",
+      "house": "townhouse",
+      "x": 45,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-peaks-town-cottage",
+      "area": "peaks.town",
+      "house": "cottage",
+      "x": 8,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-peaks-town-townhouse",
+      "area": "peaks.town",
+      "house": "townhouse",
+      "x": 45,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-coast-town-cottage",
+      "area": "coast.town",
+      "house": "cottage",
+      "x": 8,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-coast-town-townhouse",
+      "area": "coast.town",
+      "house": "townhouse",
+      "x": 45,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-dunes-town-cottage",
+      "area": "dunes.town",
+      "house": "cottage",
+      "x": 8,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-dunes-town-townhouse",
+      "area": "dunes.town",
+      "house": "townhouse",
+      "x": 45,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-frost-town-cottage",
+      "area": "frost.town",
+      "house": "cottage",
+      "x": 8,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-frost-town-townhouse",
+      "area": "frost.town",
+      "house": "townhouse",
+      "x": 45,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-wild-town-cottage",
+      "area": "wild.town",
+      "house": "cottage",
+      "x": 8,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-wild-town-townhouse",
+      "area": "wild.town",
+      "house": "townhouse",
+      "x": 45,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-ash-town-cottage",
+      "area": "ash.town",
+      "house": "cottage",
+      "x": 8,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-ash-town-townhouse",
+      "area": "ash.town",
+      "house": "townhouse",
+      "x": 45,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-veil-town-cottage",
+      "area": "veil.town",
+      "house": "cottage",
+      "x": 8,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-veil-town-townhouse",
+      "area": "veil.town",
+      "house": "townhouse",
+      "x": 45,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-moor-town-cottage",
+      "area": "moor.town",
+      "house": "cottage",
+      "x": 8,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    },
+    {
+      "id": "house-plan-moor-town-townhouse",
+      "area": "moor.town",
+      "house": "townhouse",
+      "x": 45,
+      "y": 6,
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "collision": "already-blocked",
+      "status": "candidate-pending-user-approval"
+    }
+  ]
+}

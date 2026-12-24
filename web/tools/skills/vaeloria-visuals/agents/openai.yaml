@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vaeloria - rendu et assets"
+  short_description: "Comparer et ameliorer les rendus de Vaeloria"
+  default_prompt: "Utilise $vaeloria-visuals pour ameliorer le rendu de Vaeloria avec des comparaisons visuelles a Ansenjeo."

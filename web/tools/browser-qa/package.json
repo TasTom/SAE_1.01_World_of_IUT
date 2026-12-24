@@ -1,0 +1,8 @@
+{
+  "name": "vaeloria-browser-qa",
+  "private": true,
+  "description": "Outils de verification visuelle, separes du jeu distribue.",
+  "devDependencies": {
+    "@playwright/cli": "0.1.23"
+  }
+}

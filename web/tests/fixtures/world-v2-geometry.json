@@ -1,0 +1,202 @@
+{
+  "village": {
+    "blocked": "f1844df09e33a737022af3936a96456d52c250ae6159b306ea49f6533bf6a824",
+    "entities": "fd410e1d48653f3fc59de5e36be86c9b1a2006f285db9889b33c5b244dc282d3"
+  },
+  "forest": {
+    "blocked": "2e07aff17e259694b93284220efb6fe2b1f07f0892a6c8460ee26606a2525ecd",
+    "entities": "524c7a764ca44fb2f1dcba98d4db2e4a412008f352f1cb44a38047ad7afc3021"
+  },
+  "abbey": {
+    "blocked": "e6b453e66d077053f17accad148aeb4210e6e62f23cea79c2bc8b5afd0db280a",
+    "entities": "4c8b29b759576c20c4b9777129310920870c62192f428bc2d927d7ee18f4ad76"
+  },
+  "fen.town": {
+    "blocked": "3ec5e17a49bb582d582a587dc314a1efa234abb829d0479424a171281bd26f7f",
+    "entities": "d7c32183f59ff0738b369215bec187253003a9216aa83c3d8038dc13b1bfacc9"
+  },
+  "fen.wild": {
+    "blocked": "ef264c3ff07f98351f030480d1700182cb9adc66eb685a376bdee7dc9e2f0b53",
+    "entities": "105e3e679ea645951c333ca3b28bbfea4344b2c5fad374aa2a70338cd3c2ecf2"
+  },
+  "fen.shrine": {
+    "blocked": "6a53849423de39fcb9b733868324326fed1411d281d2f80ad044d85e0df76384",
+    "entities": "852ac3088be9c4b23f0eaa52d2813677aa8de3fb87faff0d42d846865006a380"
+  },
+  "fen.crypt": {
+    "blocked": "e5e091bf3c182d7b8355b19b068d9e75d9d81172db04d9f3f5358f7672487860",
+    "entities": "b9c3135e7303bc5bdd0e6b4d2b5e0ff5f247f93738f2ff9d1711428e85cf5107"
+  },
+  "fen.keep": {
+    "blocked": "230e0f4ceabf934014287603d16eafc1aafc46f07c91b38965312ca4d54c64c5",
+    "entities": "6ace424cd348add547dd4286f147d86c04f603b16faecbe74b837c08679113a0"
+  },
+  "peaks.town": {
+    "blocked": "3ec5e17a49bb582d582a587dc314a1efa234abb829d0479424a171281bd26f7f",
+    "entities": "86b9e10780f291cf4a548fb1b196da72d28e80cc1782fcc3a00ab3f7a576a90e"
+  },
+  "peaks.wild": {
+    "blocked": "a564b8cc1b66657468cddbaac6d4a2c32297caab5dd9714759d98caf3ead04a4",
+    "entities": "587e35054691ec9f3116a0e82df73473ade4826cf019ee8f6335ea04a93f75ff"
+  },
+  "peaks.shrine": {
+    "blocked": "23f1a27d769143c0882564b8eb3ef459c752fcab10b85d244d14e5b194fe7d80",
+    "entities": "511c30f9257a1c5ae8adda5fb673599369d9cad21173aab118e4286d1f6fc372"
+  },
+  "peaks.crypt": {
+    "blocked": "f30c45e4b2d7eb23c46d305c21726038cc130eeaf0ce52d1ee34aa752e125e55",
+    "entities": "5f651db5424c8565accd2c271b03b49b33941691c2917c5b062662b806eba24b"
+  },
+  "peaks.keep": {
+    "blocked": "1f8ea7e32c7a1bf0a8906fa134b686ce5b486da7d03806579cf934aa7bca48d6",
+    "entities": "d78265dcacc8b26fcfebfbbc69eb68b4abbe26a9c992fa66bc421ccfe4abdb1f"
+  },
+  "coast.town": {
+    "blocked": "3ec5e17a49bb582d582a587dc314a1efa234abb829d0479424a171281bd26f7f",
+    "entities": "6279b93127ac0666587ebc98165ce50e58353ef370f716b1e578c03109c52ea0"
+  },
+  "coast.wild": {
+    "blocked": "2a4cbf2de6190fe884e508bcf7aab89d75cf7ac33378f71b85d2413281ea250f",
+    "entities": "14ec76d18711b5f347915f5d7cf96909670afffa6e340882633cbf2143ca28bf"
+  },
+  "coast.shrine": {
+    "blocked": "a3e63adc96c7ffdd0f7c85bea39cf5c4f186c95b0f30fb82b652b32ef0fe23ea",
+    "entities": "0a0709ac751d337b5a11e6e983d76c094e428b1452aedd2222caf401de3481c6"
+  },
+  "coast.crypt": {
+    "blocked": "21521515d270991b1a46cb50a72462185732b341c7b031e46e99add075a3e8fd",
+    "entities": "53189a6a15742133276075d596ab99cdc5041f15d321095d7850cd1fd4193bf7"
+  },
+  "coast.keep": {
+    "blocked": "e67d1674491af05965c91c0aa02b121fde0ce1a25251e57dd4bca1dec2194efb",
+    "entities": "7fdbb723f02a84c52f9968c9e39d82904f49c3bb36db7d43724edd35229d118a"
+  },
+  "dunes.town": {
+    "blocked": "3ec5e17a49bb582d582a587dc314a1efa234abb829d0479424a171281bd26f7f",
+    "entities": "fb4eb31c058a5c96571a3302e7385ea73c99da70a00bf46ab7d9f724100cd1a2"
+  },
+  "dunes.wild": {
+    "blocked": "2a4cbf2de6190fe884e508bcf7aab89d75cf7ac33378f71b85d2413281ea250f",
+    "entities": "a02b8252c2ba1ee3fad119dc75955f3e5908c8e708a0503fd9297a88a2af8bd3"
+  },
+  "dunes.shrine": {
+    "blocked": "a3e63adc96c7ffdd0f7c85bea39cf5c4f186c95b0f30fb82b652b32ef0fe23ea",
+    "entities": "a14a70c2b5177dd64d5d7acb45b9dba83cde45d695a659ff7dc3fd2c6671ffe9"
+  },
+  "dunes.crypt": {
+    "blocked": "21521515d270991b1a46cb50a72462185732b341c7b031e46e99add075a3e8fd",
+    "entities": "98402a53d85533441319dd66371d0aa521789d60fc563e9d27380d4e07771072"
+  },
+  "dunes.keep": {
+    "blocked": "e67d1674491af05965c91c0aa02b121fde0ce1a25251e57dd4bca1dec2194efb",
+    "entities": "0527b82749d8747bf57e8a44e9d4f53e682447fdb1eeeab10b0a8e8a0e1fdd0b"
+  },
+  "frost.town": {
+    "blocked": "3ec5e17a49bb582d582a587dc314a1efa234abb829d0479424a171281bd26f7f",
+    "entities": "74ff71fdffc3b544e54485d04b0eda4fe7e58b7aa96cd9d2a0cdb538574859cb"
+  },
+  "frost.wild": {
+    "blocked": "2f0af118d2b5d5853323c43c5849634db26a4b21c10904322e12ec38209c1893",
+    "entities": "e2e750bb858d920236af9b963d736fca18d628da194eee0a5fe5dd3d3519c3dd"
+  },
+  "frost.shrine": {
+    "blocked": "93dad95b0c7cc6ff88bf3cf18ff78f0528d4a5efddb7dfd4d6ef11c3c5678948",
+    "entities": "b5037e2520976bfd0bba24e6c671553c04c73857814c0a4bdce602b14e29d140"
+  },
+  "frost.crypt": {
+    "blocked": "b2a8a3d7dbe24bfaba57496af299e6be797a70bbd4fa0d836a593a645bde794b",
+    "entities": "ecc44cf8256beda9b21bd755357c493f8563f4af3b3482eb7d08f483c909288d"
+  },
+  "frost.keep": {
+    "blocked": "8087adaebda4ed77f78d59b31d7db36a65b8dd3cfee111ed0c4ec2afa0713e9b",
+    "entities": "52c3627fd2488e0cbb52b33c1d8ef54c17055fc157d96d2be7289297fd490640"
+  },
+  "wild.town": {
+    "blocked": "3ec5e17a49bb582d582a587dc314a1efa234abb829d0479424a171281bd26f7f",
+    "entities": "aa813207eaa328413a021120facade56c6415a8e84a311b88998e519eb3a31d3"
+  },
+  "wild.wild": {
+    "blocked": "ef264c3ff07f98351f030480d1700182cb9adc66eb685a376bdee7dc9e2f0b53",
+    "entities": "1321a21c98f3b60fd8293f731bd0b119faa4e47b99996e34482ec36c3634af15"
+  },
+  "wild.shrine": {
+    "blocked": "6a53849423de39fcb9b733868324326fed1411d281d2f80ad044d85e0df76384",
+    "entities": "34423744d9aff8f3bb21113fdc4c1a067f8d56caa74449e4ad66c56146210e99"
+  },
+  "wild.crypt": {
+    "blocked": "e5e091bf3c182d7b8355b19b068d9e75d9d81172db04d9f3f5358f7672487860",
+    "entities": "697b15d7b8be77290d5a8376f4ef90149241e80d8d12efd8e6ce539dfeb907ce"
+  },
+  "wild.keep": {
+    "blocked": "230e0f4ceabf934014287603d16eafc1aafc46f07c91b38965312ca4d54c64c5",
+    "entities": "ab38b527187018d4105ed310777d8b955ad3c7b4c2cef9b09d37e9bf86b74cf6"
+  },
+  "ash.town": {
+    "blocked": "3ec5e17a49bb582d582a587dc314a1efa234abb829d0479424a171281bd26f7f",
+    "entities": "be458d64902f2de53c0cdb01ebd73d36119faacfb0c4f26e13ee20e98d789139"
+  },
+  "ash.wild": {
+    "blocked": "8e3a7edb5b2c6cd3e823f2d357d5d692b46ba82628d7181a363eedd148e017ee",
+    "entities": "301ec4d8b64ba79d0b45df6c198690612cfa626f0357520b60bd8aa0b60b3995"
+  },
+  "ash.shrine": {
+    "blocked": "aabbee65e10c1900128022ee56113254c62f43aff083ac752840049d4f892aff",
+    "entities": "527f67a0d9c04af63eb8b8d3aa3fac802c9b355aca183b71369c78d89390e1fa"
+  },
+  "ash.crypt": {
+    "blocked": "a7f52c3028843477751b0562c16432b70ee01d156076caecda36afe9158c4d24",
+    "entities": "fab646302867da91c2229d4b105af52d8f7e02a8bcc1a179e6b8d5e3085964ac"
+  },
+  "ash.keep": {
+    "blocked": "5feb5b33114e0bcd231780baabd56ae5375074a5bb10fcccb14f315ae8ad5e1c",
+    "entities": "4642da6bd131a19a2d5124c360fa0a34fecaa85462bc6e217f115a6abd408f82"
+  },
+  "veil.town": {
+    "blocked": "3ec5e17a49bb582d582a587dc314a1efa234abb829d0479424a171281bd26f7f",
+    "entities": "dc0d8cf5a437f658610876b3218e9dafa397d1905599d188082752ba40e0c91b"
+  },
+  "veil.wild": {
+    "blocked": "83fc3c8cb940b641fc9862f2b89a801ffae662fe73e11e29ddf51e731072d083",
+    "entities": "935db74f5ec5b84fc66f48abb3259888441b8e331f71f74fde0b4184af079510"
+  },
+  "veil.shrine": {
+    "blocked": "061cd0fa736ee6bdab2dd535b2b8de441bc4b1e53657121432b7849ce243d885",
+    "entities": "26a35ed5125f9f685ff242cb5d323c616e1175dbebb08da46a314bdc935551e7"
+  },
+  "veil.crypt": {
+    "blocked": "41e8ea52f5d6b59212ce2241d4803be99cc28d03cbca22fbccd349aea386d048",
+    "entities": "cf735a6fce8a9c9eef86c47c7f8860e7ab243bc80fe724063bba7e28a8a3128c"
+  },
+  "veil.keep": {
+    "blocked": "bff6e33808b609218a86ac0fc97f28ca2de0bc5b673e4b9aa43c59eea1e777b1",
+    "entities": "ae928cefac3aeccca633cc18740de6082b731263fce63eb4aea4985848cbd2ed"
+  },
+  "crossroads": {
+    "blocked": "9f592964ca114982a78b6f362175ddafd6914fd1dc0556ca523914e6ed753a73",
+    "entities": "2dc4d022e162950967f144a10ade182ed4086606b60c321cce14764f15758163"
+  },
+  "citadel": {
+    "blocked": "e31e795dda25e13a87a235702ff6352cbc7f498dc4d3c89720c211bd4cbc0ceb",
+    "entities": "4056bd6a3db7a29977be54129fce93f6f48fd091a6a1daa1dd1d7c47110d6617"
+  },
+  "moor.town": {
+    "blocked": "3ec5e17a49bb582d582a587dc314a1efa234abb829d0479424a171281bd26f7f",
+    "entities": "2526c74a50a04752996d1a8d37e720ed9e593d476035aba6a0b47f20ef985df5"
+  },
+  "moor.wild": {
+    "blocked": "5d8fa4163bfdeb95e7c517d6f0865f5e573ce1ccb8b9f1d8d7a852e95f7c55ad",
+    "entities": "bf4038568d3edce8f4537a46ec0202975c09fc0dc3e36f3bcb1c223eceaffe75"
+  },
+  "moor.shrine": {
+    "blocked": "18a1d2cefd0876f19ad928eb70c55a5be830dd573dbb90e75f2cbcacec29464e",
+    "entities": "425b7892aadf60faa59761beb38b88bc15c71223c3ae205b12a5646f3c87a402"
+  },
+  "moor.crypt": {
+    "blocked": "595aec4a78b57fa4bf527eea427a1f8318abb42d29a4079b21433b0db73db08b",
+    "entities": "08ed11987a1d444553ea5239beaa4c1c8d6627f6354bacb8daf21abac502c79b"
+  },
+  "moor.keep": {
+    "blocked": "01ddbe18144de7f04c1183c73e428a3945c34613498a42e00406def61aba366e",
+    "entities": "5a4e05d26041db4f38adc834bbd9dfd37b703be386d0e075be04b2163d41a412"
+  }
+}

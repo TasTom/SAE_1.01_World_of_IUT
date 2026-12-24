@@ -1,0 +1,92 @@
+// The first dungeon of la Table des Geants: a larder. The oven, lit, melts the caramel;
+// put out, it lets its own fire die. Two rooms have no door at all, only a dumbwaiter,
+// and three service bells call the dough to table.
+const lift = (id, at, to, text) => ({ id, at, to, skin: 'pit', name: "Un monte-plats", tint: [1, 0.8, 0.5], text });
+const bell = (id, at, text) => ({ id, group: 'service', skin: 'bell', at, name: "Une cloche de service", tint: [1, 0.85, 0.5], text, done: ["Trois cloches, et le silence. Au sud de la Cuisine, une porte battante a cessé de battre."] });
+const oven = (id, drives, at) => ({ id, kind: 'toggle', ...(drives ? { drives } : {}), skin: 'hearth', at, name: "Le tirage du four", tint: [1, 0.5, 0.2],
+  text: ["Vous ouvrez le tirage. Le four rugit comme un lion qu'on félicite.", "À l'est, le caramel mollit. À l'ouest, les flammes sortent dans le couloir."],
+  off: ["Vous fermez le tirage. Le four grogne et se couche.", "À l'ouest, les flammes rentrent. À l'est, le caramel durcit d'un coup : cric."] });
+export default {
+  name: "Le Garde-Manger", subtitle: "Mille ans de provisions, dont une a bougé", walls: 'block', floor: 'plank',
+  door: [226, 112], size: [110, 80], out: [8, 14], entry: [11, 14], exit: [72, 71],
+  sign: { name: "Une ardoise de cuisine", text: ["\"Penser à : éteindre le four. Sortir le pain. Revenir.\"", "Seul le deuxième est barré, et la craie a sauté.", "Il fait chaud. Il fait bon. Quelque chose lève."] },
+  tone: { wall: [206, 168, 130], rock: [168, 122, 84], paving: [206, 172, 134], wood: [170, 116, 70] }, light: [2.2, 1.3, 0.6],
+  rooms: [
+    { name: "L'Office", shape: [6, 6, 26, 17] },
+    { name: "La Cuisine", shape: [40, 27, 30, 22], floor: 'stonefloor' },
+    { name: "La Laiterie", shape: [5, 32, 23, 17], floor: 'china' },
+    { name: "La Souillarde", shape: [5, 59, 26, 14], floor: 'stonefloor' },
+    { name: "La Boulange", shape: [80, 30, 24, 18] },
+    { name: "Le Cellier aux épices", shape: [78, 6, 26, 15], floor: 'cloth4' },
+    { name: "Le Pétrin", shape: [38, 59, 38, 17], floor: 'linen' },
+  ],
+  halls: [[32, 12, 20, 5], [48, 17, 5, 10], [28, 38, 12, 4], [70, 37, 10, 4], [53, 49, 7, 10]],
+  partitions: [[94, 30, 1, 8], [94, 41, 1, 7]],
+  floors: [{ color: 'cloth4', at: [{ round: [57, 67, 9, 5], even: true }] }],
+  runners: [[[8, 14], [50, 14]], [[50, 14], [50, 30]], [[56, 42], [56, 62]]],
+  columns: [[44, 31], [64, 31], [44, 44], [64, 44], [42, 62], [70, 62]],
+  monuments: [
+    { model: 'cup', blocks: [3, 3], wide: 2.8, tall: 3, even: true, at: [[9, 35], [24, 46], [83, 9]] },
+    { model: 'cake', paint: 'cloth1', blocks: [3, 2], wide: 3, tall: 2.6, even: true, at: [[84, 33], [90, 45], [41, 73]] },
+    { model: 'knife', wide: 1, tall: 4.4, at: [[42, 37], [67, 39], [72, 61], [10, 8]] },
+    { model: 'barrel', wide: 1, tall: 1.2, at: [[8, 20], [9, 21], [29, 8], [28, 20], [8, 61], [9, 62], [28, 71], [101, 18]] },
+    { model: 'rockB', paint: 'wheat', wide: 1.4, tall: 1, at: [[20, 9], [44, 40], [83, 44], [88, 38], [48, 72], [66, 73]] },
+    { model: 'shelf', wide: 3, tall: 2.4, blocks: [3, 1], at: [[16, 7], [24, 7], [90, 7], [98, 7], [18, 60], [25, 60], [54, 28], [60, 28]] },
+  ],
+  torches: [[7, 10], [30, 18], [40, 13], [42, 29], [68, 29], [42, 46], [68, 46], [34, 39], [7, 40], [26, 34], [7, 66], [29, 62], [82, 40], [101, 32], [101, 45], [80, 13], [102, 12], [40, 66], [74, 66], [54, 54], [58, 54]],
+
+  passages: [
+    lift('monte-laiterie', [8, 46], [12, 66], "Vous vous pliez en quatre. Ça descend, en couinant, vers une odeur d'eau de vaisselle."),
+    lift('monte-souillarde', [29, 68], [46, 35], "Vous montez avec les assiettes propres. Vous vous sentez, très vaguement, propre aussi."),
+    lift('monte-boulange', [101, 39], [90, 17], "Vous montez. Ça sent la cannelle, puis le poivre, puis la peur, puis non, c'était le clou de girofle."),
+    lift('monte-cellier', [80, 18], [62, 35], "La corde file. Le plateau s'arrête pile à la hauteur du plan de travail. C'est du beau matériel."),
+  ],
+  devices: [
+    oven('four', null, [55, 31]),
+    bell('cloche-lait', [16, 34], ["Ding. Un son blanc, un peu crème. Au loin, une pâte dresse l'oreille qu'elle n'a pas."]),
+    bell('cloche-eau', [22, 63], ["Dong. Ça fait des ronds dans l'évier."]),
+    bell('cloche-epices', [97, 11], ["Ding, et vous éternuez. Ça compte."]),
+    { id: 'rouleau', skin: 'lever', weakens: true, at: [9, 70], name: "Un sac de farine froide", text: ["Vous l'éventrez au-dessus de la bonde. La farine file sous les murs.", "Quelque part, une pâte qui collait partout colle déjà beaucoup moins."] },
+  ],
+  gates: [
+    { id: 'flammes', box: [34, 38, 1, 4], skin: 'fire', name: "Une langue de feu", when: { set: { four: false } }, text: ["Le four souffle jusque dans le couloir. Il faudrait fermer le tirage.", "On voit la Laiterie, derrière, qui transpire."] },
+    { id: 'caramel', box: [75, 37, 1, 4], skin: 'sugar', name: "Un rideau de caramel", when: { set: { four: true } }, text: ["Il a coulé, puis il a pris. Vous pourriez le lécher jusqu'à jeudi.", "Un four bien chaud ferait plus vite."] },
+    { id: 'grille', box: [94, 38, 1, 3], name: "La grille aux épices", text: ["Une grille, un cadenas, et une odeur qui coûte cher.", "Le cuisinier gardait la clé avec ce qu'il détestait le plus : la vaisselle."] },
+    { id: 'battante', box: [53, 53, 7, 1], skin: 'slab', name: "La porte battante", when: { done: ['cloche-lait', 'cloche-eau', 'cloche-epices'], slain: ['warden'] }, text: ["Elle bat toute seule, si vite qu'on y laisserait le nez.", "Trois cloches appellent au service. Et rien ne sort de cette cuisine sans l'avis de la Cheffe."] },
+  ],
+  key: { name: "Clé grasse", text: "Elle glisse. Elle sent l'oignon. Elle ouvre ce qu'il y a de meilleur." },
+  foes: [[24, 14, 0], [40, 15, 0], [50, 22, 1], [48, 40, 0], [62, 38, 1], [20, 42, 1, 1], [14, 40, 0, 1], [18, 68, 0, 1], [25, 66, 1, 1], [84, 40, 1, 1], [90, 35, 0, 1], [86, 14, 1, 1], [94, 15, 0, 1]],
+  warden: { name: "La Cheffe de partie", at: [56, 45], pattern: ['attack', 'gather', 'crush', 'sunder'], look: { human: { variant: 'guard', hood: false, colors: ['#d8a888', '#f4f0e8', '#f0ece4', '#ffffff', '#4a4a54', '#e8e4dc', '#c84848', '#ffe0a0'] }, tall: 3, glow: '#ffc060', light: [1.8, 1.1, 0.5], emitter: 'spark' },
+    bestiary: ["\"Chaud devant !\" Elle est toujours devant.", "Elle prend son élan dès le deuxième temps : gardez votre coup le plus fort pour ce moment-là.", "Eau froide"] },
+  boss: { name: "Le Bonhomme de pâte", at: [57, 69], art: 'colossus', pattern: ['attack', 'gather', 'crush', 'mend', 'heavy'], rage: ['attack', 'gather', 'crush', 'heavy'],
+    look: { body: 'golem', tall: 4, tint: '#e8c890', glow: '#ff9040', light: [2.2, 1.2, 0.5], emitter: 'spark' },
+    bestiary: ["On lui avait dit de lever une heure. On n'est jamais venu lui dire d'arrêter.", "Il regonfle au quatrième temps. Coupez-lui l'élan au deuxième et il perd toute sa ronde.", "Farine froide"],
+    fall: ["La pâte retombe, avec un long soupir de brioche. Dans la cuisine, pour la première fois en mille ans, le four s'éteint.", "Loin au nord-ouest, un mur de caramel se souvient qu'il est liquide."] },
+  prize: { slot: 'armor', name: "Tablier de fonte émaillée", text: "Rien n'accroche. Ni les griffes, ni les reproches.", trait: { brace: 0.35, hp: 0.06 } },
+  chests: [
+    { id: 'coffre-vaisselle', key: true, at: [27, 61], name: "Une pile d'assiettes sales", loot: { elixir: 1 }, gold: 118 },
+    { id: 'coffre-epices', at: [102, 9], name: "Le tiroir aux épices", loot: { elixir: 1 }, material: 3, gold: 132 },
+    { id: 'coffre-creme', at: [24, 35], name: "Un pot de crème", loot: { tonic: 3 }, gold: 92 },
+  ],
+  keepsakes: [{ id: 'carnet', at: [92, 11], name: "Un carnet de recettes", text: ["Des pages collées par le miel. À la fin : \"Soupe pour quand Rosemonde est triste. Mettre du sel. Non, moins. Là, voilà.\"", "Il y a une empreinte de petit pouce dans la marge. On a fait goûter."] }],
+  camps: [{ id: 'feu-office', at: [14, 18], name: "Un réchaud d'office", text: "Vous dormez dans un moule à brioche. Vous vous réveillez doré sur les bords." }, { id: 'feu-cuisine', at: [60, 45], name: "Un coin du fourneau", text: "Le carrelage est tiède. Quelque chose ronronne dans le mur, et c'est peut-être la tuyauterie." }],
+  signs: [
+    { id: 'tirage', at: [58, 32], name: "Une consigne de four", text: ["\"Tirage ouvert : le caramel fond, le couloir de la Laiterie brûle. Tirage fermé : l'inverse.\"", "\"Oui, c'est mal conçu. Non, on ne demande pas au patron.\""] },
+    { id: 'service', at: [18, 12], name: "Le tableau de service", text: ["\"Trois cloches : Laiterie, Souillarde, Cellier. Quand les trois ont sonné, on envoie.\"", "\"Les monte-plats ne sont pas faits pour les personnes.\" C'est barré."] },
+  ],
+  quest: {
+    giver: 'folk1', name: "Où sont mes notes ?",
+    offer: ["Rosemonde pose son ciseau et se frotte les yeux. Il y a du sel, évidemment.", "\"Ma mère faisait une soupe, quand j'étais triste. J'essaie depuis vingt ans. C'est trop salé, ou pas assez. Elle notait tout, dans un carnet. Le carnet est resté au Garde-Manger, au Cellier, sûrement. Elle cachait tout au Cellier.\"", "\"C'est au sud-est des Miettes. Je ne vous demande pas la recette. Je vous demande son écriture.\""],
+    reminder: "Le Garde-Manger s'ouvre au sud-est des Miettes. Le carnet doit être au Cellier aux épices.",
+    needs: [{ take: 'carnet', label: "Carnet de recettes retrouvé" }],
+    complete: ["Rosemonde ouvre à la fin, comme si elle savait. Elle lit la ligne. Elle pose son pouce sur l'empreinte. Il déborde de partout.", "\"C'est moi qui goûtais. C'est moi qui disais : là, voilà.\"", "Elle rit, et comme elle pleure aussi, elle tend un bol sous son menton. \"Voilà le sel\", dit-elle. \"C'est ça que j'oubliais.\""],
+    after: "Rosemonde vous garde toujours un bol. Quelquefois c'est trop salé. Elle dit que ça dépend des jours, et que c'est normal.",
+  },
+  steps: [
+    { until: { done: ['cloche-lait'] }, text: "Fermer le tirage du four pour passer à l'ouest, et sonner la cloche de la Laiterie." },
+    { until: { done: ['cloche-eau'], has: ['key'] }, text: "Prendre le monte-plats de la Laiterie : une cloche et une clé, à la Souillarde." },
+    { until: { done: ['cloche-epices'] }, text: "Ouvrir le tirage pour fondre le caramel, puis la grille au fond de la Boulange, et monter au Cellier." },
+    { until: { slain: ['warden'] }, text: "Obtenir l'avis de la Cheffe de partie, dans la Cuisine." },
+    { until: { slain: ['boss'] }, text: "La porte battante est calme. Affronter le Bonhomme de pâte." },
+  ],
+};

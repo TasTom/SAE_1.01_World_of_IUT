@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./interior-review.css">
+  <title>Kavok World - revue des profondeurs</title>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">REVUE INTERNE / HORS SAUVEGARDE</p>
+      <h1>Profondeurs — génération et événements</h1>
+      <p class="lede">Chaque étage généré garde six salles reliées, cinq gardiens et une cache, et porte maintenant un événement de salle écrit à la main : autel, marchand errant, dalle ancienne ou gravure effacée. Le type tourne avec la profondeur, si bien qu'une expédition de trois étages montre toujours trois événements différents. Les textes changent avec la région, la graine décide de la place et du marchand. Cette page rend les cartes réelles avec le moteur du jeu ; rien n'est sauvegardé.</p>
+    </header>
+    <section class="controls" aria-label="Sélection de l'étage">
+      <label>Région <select id="region"></select></label>
+      <label>Profondeur <select id="depth">
+        <option value="1">Étage 1</option>
+        <option value="2">Étage 2</option>
+        <option value="3">Étage 3</option>
+      </select></label>
+      <label>Graine <input id="seed" type="number" min="0" max="999999" step="1" value="40"></label>
+      <label>Vue
+        <select id="view">
+          <option value="game">À l'échelle du jeu</option>
+          <option value="overview">Ensemble de l'étage</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="night" checked> Crépuscule (comme en jeu)</label>
+      <span id="status" role="status" aria-live="polite"></span>
+    </section>
+    <figure class="scene">
+      <figcaption><strong>Vue du dessus</strong><span id="caption"></span></figcaption>
+      <canvas id="scene" width="1100" height="620"></canvas>
+    </figure>
+    <aside id="details" aria-live="polite"></aside>
+    <p class="foot"><a href="./">Retour au jeu</a> · <a href="./interior-review.html">Revue des intérieurs</a> · <a href="./townsfolk-review.html">Revue des habitants</a></p>
+  </main>
+  <script type="module" src="./src/delve-review.mjs"></script>
+</body>
+</html>

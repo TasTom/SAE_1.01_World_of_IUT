@@ -1,3 +1,10 @@
 *.o
 *.exe
 .vscode
+web/artifacts/
+web/tools/browser-qa/node_modules/
+web/tools/art-tools.local.json
+.playwright-cli/
+output/playwright/
+__pycache__/
+*.pyc

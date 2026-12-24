@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./interior-review.css">
+  <title>Kavok World - revue des interieurs</title>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">REVUE INTERNE / HORS SAUVEGARDE</p>
+      <h1>Intérieurs — revue des salles</h1>
+      <p class="lede">Vingt bâtiments nommés des neuf villes ont une salle. Chaque façade garde ses deux portes : les deux mènent au même hall, et la sortie ramène sur le trottoir devant le bâtiment. Chaque salle a son gardien ; un aubergiste remet les PV, la braise et le point de repos, et les artisans rendent chacun un service écrit propre à leur métier. Cette page rend les cartes réelles avec le moteur du jeu ; elle ne modifie ni collision ni sauvegarde.</p>
+    </header>
+    <section class="controls" aria-label="Sélection de la salle">
+      <label>Salle <select id="hall"></select></label>
+      <label>Vue
+        <select id="view">
+          <option value="game">À l'échelle du jeu</option>
+          <option value="overview">Ensemble de la salle</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="night" checked> Crépuscule (comme en jeu)</label>
+      <span id="status" role="status" aria-live="polite"></span>
+    </section>
+    <figure class="scene">
+      <figcaption><strong>Vue du dessus</strong><span id="caption"></span></figcaption>
+      <canvas id="scene" width="1100" height="620"></canvas>
+    </figure>
+    <aside id="details" aria-live="polite"></aside>
+    <p class="foot"><a href="./">Retour au jeu</a> · <a href="./house-placement-review.html">Comparaison des maisons</a></p>
+  </main>
+  <script type="module" src="./src/interior-review.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,577 @@
+{
+  "schemaVersion": 1,
+  "projection": "orthographic-elevated-topdown",
+  "reviewStatus": "pending-visual-review",
+  "conversion": {
+    "width": 64,
+    "height": 64,
+    "background": "black",
+    "blackCutoff": 4,
+    "charset": "detailed",
+    "dither": "none"
+  },
+  "assets": {
+    "tree1": {
+      "label": "Arbre de Clairval",
+      "category": "nature",
+      "tags": [
+        "arbre",
+        "foret",
+        "valombre"
+      ],
+      "source": "assets/real-assets/quaternius-scenery/nature/Tree1.fbx",
+      "sourceSha256": "9f3514873c2116d0b14032eecb00236657aec7d515166cedc737dcf97faf4abd",
+      "sourceUrl": "https://github.com/beep2bleep/FreeAssetsByKenneyNLandQuaternius",
+      "license": "CC0",
+      "pack": "Nature Pack Essentials vol.3 - Dec 2016",
+      "renderDir": "artifacts/real-assets/quaternius-scenery/tree1-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-tree1-20261105c/manifest.json",
+      "suggestedScale": 0.28
+    },
+    "bush2": {
+      "label": "Buisson dense",
+      "category": "nature",
+      "tags": [
+        "buisson",
+        "foret",
+        "sous-bois"
+      ],
+      "source": "assets/real-assets/quaternius-scenery/nature/Bush2.fbx",
+      "sourceSha256": "ce2b27cb2cb81809997bb8382a66c2c0c0fdd2a1852e8ba21ee20986c77bc0f5",
+      "sourceUrl": "https://github.com/beep2bleep/FreeAssetsByKenneyNLandQuaternius",
+      "license": "CC0",
+      "pack": "Nature Pack Essentials vol.3 - Dec 2016",
+      "renderDir": "artifacts/real-assets/quaternius-scenery/bush2-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-bush2-20261105c/manifest.json",
+      "suggestedScale": 0.2
+    },
+    "rock1": {
+      "label": "Rocher moussu",
+      "category": "nature",
+      "tags": [
+        "rocher",
+        "montagne",
+        "ruine"
+      ],
+      "source": "assets/real-assets/quaternius-scenery/nature/Rock1.fbx",
+      "sourceSha256": "869eef6b5cddd4228e3e0acefe6ce4d307da132708c7cf7c1b819a9ccd788ff0",
+      "sourceUrl": "https://github.com/beep2bleep/FreeAssetsByKenneyNLandQuaternius",
+      "license": "CC0",
+      "pack": "Nature Pack Essentials vol.3 - Dec 2016",
+      "renderDir": "artifacts/real-assets/quaternius-scenery/rock1-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-rock1-20261105c/manifest.json",
+      "suggestedScale": 0.18
+    },
+    "well": {
+      "label": "Puits de village",
+      "category": "prop",
+      "tags": [
+        "puits",
+        "clairval",
+        "place"
+      ],
+      "source": "assets/real-assets/quaternius-scenery/props/Well.fbx",
+      "sourceSha256": "b5aa5b3f77a9eeba740a4ac4d58bac1ae08b7073424cbfcee0c215cbbd79210c",
+      "sourceUrl": "https://github.com/beep2bleep/FreeAssetsByKenneyNLandQuaternius",
+      "license": "CC0",
+      "pack": "Farm Buildings - Sept 2018",
+      "renderDir": "artifacts/real-assets/quaternius-scenery/well-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-well-20261105c/manifest.json",
+      "suggestedScale": 0.24
+    },
+    "fence": {
+      "label": "Barriere de bois",
+      "category": "prop",
+      "tags": [
+        "barriere",
+        "champ",
+        "route"
+      ],
+      "source": "assets/real-assets/quaternius-scenery/props/Fence.fbx",
+      "sourceSha256": "bc5b6c5afc48cc5b0bed12a57a98c0d2c2984b16fe4805f4a9c7196061854123",
+      "sourceUrl": "https://github.com/beep2bleep/FreeAssetsByKenneyNLandQuaternius",
+      "license": "CC0",
+      "pack": "Farm Buildings - Sept 2018",
+      "renderDir": "artifacts/real-assets/quaternius-scenery/fence-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-fence-20261105c/manifest.json",
+      "suggestedScale": 0.25
+    },
+    "chest": {
+      "label": "Coffre de bois",
+      "category": "prop",
+      "tags": [
+        "coffre",
+        "butin",
+        "donjon"
+      ],
+      "source": "assets/real-assets/quaternius-scenery/props/Chest.fbx",
+      "sourceSha256": "9f31e6bfa318626c4cc935e8629e65c3327dd6f4b28b134a08cb7c35b6638de8",
+      "sourceUrl": "https://github.com/beep2bleep/FreeAssetsByKenneyNLandQuaternius",
+      "license": "CC0",
+      "pack": "Updated Modular Dungeon - May 2019",
+      "renderDir": "artifacts/real-assets/quaternius-scenery/chest-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-chest-20261105c/manifest.json",
+      "suggestedScale": 0.17
+    },
+    "torch": {
+      "label": "Torche de pierre",
+      "category": "prop",
+      "tags": [
+        "torche",
+        "abbaye",
+        "donjon",
+        "lumiere"
+      ],
+      "source": "assets/real-assets/quaternius-scenery/props/Torch.fbx",
+      "sourceSha256": "affa1946fe42bc20a97143bc00eb8106295229c9f9f7a53f959edc42ec410c62",
+      "sourceUrl": "https://github.com/beep2bleep/FreeAssetsByKenneyNLandQuaternius",
+      "license": "CC0",
+      "pack": "Updated Modular Dungeon - May 2019",
+      "renderDir": "artifacts/real-assets/quaternius-scenery/torch-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-torch-20261105c/manifest.json",
+      "suggestedScale": 0.16
+    },
+    "column": {
+      "label": "Colonne de pierre",
+      "category": "architecture",
+      "tags": [
+        "colonne",
+        "abbaye",
+        "ruine"
+      ],
+      "source": "assets/real-assets/quaternius-scenery/props/Column.fbx",
+      "sourceSha256": "925268868c90edc9840cf96a46af602fce8b7976a0d32092f7eac93d328d9909",
+      "sourceUrl": "https://github.com/beep2bleep/FreeAssetsByKenneyNLandQuaternius",
+      "license": "CC0",
+      "pack": "Updated Modular Dungeon - May 2019",
+      "renderDir": "artifacts/real-assets/quaternius-scenery/column-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-column-20261105c/manifest.json",
+      "suggestedScale": 0.2
+    },
+    "arch": {
+      "label": "Arche de pierre",
+      "category": "architecture",
+      "tags": [
+        "arche",
+        "donjon",
+        "abbaye"
+      ],
+      "source": "assets/real-assets/quaternius-scenery/props/Arch.fbx",
+      "sourceSha256": "58f2a4a1868058ca9d8a09c0b910571cae33de6799ae6671cbb71d428bd3b7ab",
+      "sourceUrl": "https://github.com/beep2bleep/FreeAssetsByKenneyNLandQuaternius",
+      "license": "CC0",
+      "pack": "Updated Modular Dungeon - May 2019",
+      "renderDir": "artifacts/real-assets/quaternius-scenery/arch-prop-padded-20261105",
+      "asciiManifest": "artifacts/ascii-prop-arch-20261105c/manifest.json",
+      "suggestedScale": 0.26
+    },
+    "grass-tuft": {
+      "label": "Touffe d herbe",
+      "category": "ground",
+      "tags": [
+        "herbe",
+        "sol",
+        "prairie"
+      ],
+      "source": "assets/real-assets/vaeloria-ground/grass-tuft.glb",
+      "sourceSha256": "248d3359dc3ee5521f7ae353c661b6c11e3561cda6d1f2fc448566b70daff2e2",
+      "sourceUrl": "local://vaeloria-ground/grass-tuft.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade ground props",
+      "renderDir": "artifacts/real-assets/vaeloria-ground/grass-tuft-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-grass-tuft-20261105c/manifest.json",
+      "suggestedScale": 0.11
+    },
+    "flower-cluster": {
+      "label": "Fleurs basses",
+      "category": "ground",
+      "tags": [
+        "fleur",
+        "sol",
+        "clairiere"
+      ],
+      "source": "assets/real-assets/vaeloria-ground/flower-cluster.glb",
+      "sourceSha256": "f085038398c42eea106b4f3ad5bc0eefa268e1d0d42a1e7d40acd09fa3c327a7",
+      "sourceUrl": "local://vaeloria-ground/flower-cluster.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade ground props",
+      "renderDir": "artifacts/real-assets/vaeloria-ground/flower-cluster-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-flower-cluster-20261105c/manifest.json",
+      "suggestedScale": 0.115
+    },
+    "mushroom-cluster": {
+      "label": "Champignons",
+      "category": "ground",
+      "tags": [
+        "champignon",
+        "sous-bois",
+        "crypte"
+      ],
+      "source": "assets/real-assets/vaeloria-ground/mushroom-cluster.glb",
+      "sourceSha256": "2efed4fcaec4e065faaceb70db54df921727ce18a4fd95adf8a3c6732c89025f",
+      "sourceUrl": "local://vaeloria-ground/mushroom-cluster.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade ground props",
+      "renderDir": "artifacts/real-assets/vaeloria-ground/mushroom-cluster-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-mushroom-cluster-20261105c/manifest.json",
+      "suggestedScale": 0.12
+    },
+    "old-stump": {
+      "label": "Souche moussue",
+      "category": "ground",
+      "tags": [
+        "souche",
+        "foret",
+        "ruine"
+      ],
+      "source": "assets/real-assets/vaeloria-ground/old-stump.glb",
+      "sourceSha256": "900cf19857720431884cbab04d0326c55a55b46136e9bdce0235dede64b1659d",
+      "sourceUrl": "local://vaeloria-ground/old-stump.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade ground props",
+      "renderDir": "artifacts/real-assets/vaeloria-ground/old-stump-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-old-stump-20261105c/manifest.json",
+      "suggestedScale": 0.145
+    },
+    "barrel": {
+      "label": "Tonneau",
+      "category": "furniture",
+      "tags": [
+        "tonneau",
+        "atelier",
+        "taverne"
+      ],
+      "source": "assets/real-assets/vaeloria-town/barrel.glb",
+      "sourceSha256": "f35ae67280cd94ba4bbaf2ad0c8ec3751f7980841984eddb1504467dd6ab0c59",
+      "sourceUrl": "local://vaeloria-town/barrel.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade town furniture",
+      "renderDir": "artifacts/real-assets/vaeloria-town/barrel-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-barrel-20261105c/manifest.json",
+      "suggestedScale": 0.13
+    },
+    "crate": {
+      "label": "Caisse",
+      "category": "furniture",
+      "tags": [
+        "caisse",
+        "marche",
+        "reserve"
+      ],
+      "source": "assets/real-assets/vaeloria-town/crate.glb",
+      "sourceSha256": "2f4c2874fef49b9e03689d5fb3303e23c7062929097600d5f235b658a8d7b39c",
+      "sourceUrl": "local://vaeloria-town/crate.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade town furniture",
+      "renderDir": "artifacts/real-assets/vaeloria-town/crate-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-crate-20261105c/manifest.json",
+      "suggestedScale": 0.13
+    },
+    "bench": {
+      "label": "Banc de bois",
+      "category": "furniture",
+      "tags": [
+        "banc",
+        "place",
+        "repos"
+      ],
+      "source": "assets/real-assets/vaeloria-town/bench.glb",
+      "sourceSha256": "3f6f00b06f1a5a3c9115200780dfec54ed146e92598d6e31972369ea9db7ae3e",
+      "sourceUrl": "local://vaeloria-town/bench.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade town furniture",
+      "renderDir": "artifacts/real-assets/vaeloria-town/bench-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-bench-20261105c/manifest.json",
+      "suggestedScale": 0.14
+    },
+    "signpost": {
+      "label": "Panneau de bois",
+      "category": "furniture",
+      "tags": [
+        "panneau",
+        "carrefour",
+        "route"
+      ],
+      "source": "assets/real-assets/vaeloria-town/signpost.glb",
+      "sourceSha256": "db4ed3b4c68c4b2c36b9e2b71d462ee9bf7c41e9a00049efbc7ec0eb503c06cc",
+      "sourceUrl": "local://vaeloria-town/signpost.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade town furniture",
+      "renderDir": "artifacts/real-assets/vaeloria-town/signpost-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-signpost-20261105c/manifest.json",
+      "suggestedScale": 0.12
+    },
+    "broken-wall": {
+      "label": "Mur brise",
+      "category": "ruins",
+      "tags": [
+        "mur",
+        "ruine",
+        "crypte"
+      ],
+      "source": "assets/real-assets/vaeloria-ruins/broken-wall.glb",
+      "sourceSha256": "dc5dcfcc1de459a9f276dad377f2f957cb38b42809a7f372f131bdabc671f8c8",
+      "sourceUrl": "local://vaeloria-ruins/broken-wall.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade ruin modules",
+      "renderDir": "artifacts/real-assets/vaeloria-ruins/broken-wall-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-broken-wall-20261105c/manifest.json",
+      "suggestedScale": 0.28
+    },
+    "ruined-corner": {
+      "label": "Angle de ruine",
+      "category": "ruins",
+      "tags": [
+        "angle",
+        "ruine",
+        "enceinte"
+      ],
+      "source": "assets/real-assets/vaeloria-ruins/ruined-corner.glb",
+      "sourceSha256": "1f53d54d9b85b9320554ab3987016b26fb802ade453f6250c8d6acab9e641cbb",
+      "sourceUrl": "local://vaeloria-ruins/ruined-corner.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade ruin modules",
+      "renderDir": "artifacts/real-assets/vaeloria-ruins/ruined-corner-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-ruined-corner-20261105c/manifest.json",
+      "suggestedScale": 0.27
+    },
+    "broken-arch": {
+      "label": "Arche effondree",
+      "category": "ruins",
+      "tags": [
+        "arche",
+        "porte",
+        "sanctuaire"
+      ],
+      "source": "assets/real-assets/vaeloria-ruins/broken-arch.glb",
+      "sourceSha256": "ef0698f41bd0fd9b9dcc6e15925514a99f73ab97c0a511511635458688104aac",
+      "sourceUrl": "local://vaeloria-ruins/broken-arch.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade ruin modules",
+      "renderDir": "artifacts/real-assets/vaeloria-ruins/broken-arch-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-broken-arch-20261105c/manifest.json",
+      "suggestedScale": 0.28
+    },
+    "rubble-pile": {
+      "label": "Gravats",
+      "category": "ruins",
+      "tags": [
+        "gravats",
+        "pierres",
+        "ruine"
+      ],
+      "source": "assets/real-assets/vaeloria-ruins/rubble-pile.glb",
+      "sourceSha256": "e293a6252ca1b275937437a18db3cea64216f24a25309617de6261c7fc9e2d19",
+      "sourceUrl": "local://vaeloria-ruins/rubble-pile.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade ruin modules",
+      "renderDir": "artifacts/real-assets/vaeloria-ruins/rubble-pile-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-rubble-pile-20261105c/manifest.json",
+      "suggestedScale": 0.13
+    },
+    "plank-bridge": {
+      "label": "Passerelle de bois",
+      "category": "bridge",
+      "tags": [
+        "pont",
+        "bois",
+        "ponton"
+      ],
+      "source": "assets/real-assets/vaeloria-bridges/plank-bridge.glb",
+      "sourceSha256": "ba43b3ea722f0ca6abe01e96e36459f910969bf4bfbf298305d0555105c39bf5",
+      "sourceUrl": "local://vaeloria-bridges/plank-bridge.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade bridge modules",
+      "renderDir": "artifacts/real-assets/vaeloria-bridges/plank-bridge-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-plank-bridge-20261105c/manifest.json",
+      "suggestedScale": 0.29
+    },
+    "stone-bridge": {
+      "label": "Pont de pierre",
+      "category": "bridge",
+      "tags": [
+        "pont",
+        "pierre",
+        "citadelle"
+      ],
+      "source": "assets/real-assets/vaeloria-bridges/stone-bridge.glb",
+      "sourceSha256": "5a336721d26631584be3b06ddab443121acc92f443954e32a5ded34ad8530794",
+      "sourceUrl": "local://vaeloria-bridges/stone-bridge.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade bridge modules",
+      "renderDir": "artifacts/real-assets/vaeloria-bridges/stone-bridge-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-stone-bridge-20261105c/manifest.json",
+      "suggestedScale": 0.29
+    },
+    "rope-bridge": {
+      "label": "Passerelle de corde",
+      "category": "bridge",
+      "tags": [
+        "pont",
+        "corde",
+        "marais"
+      ],
+      "source": "assets/real-assets/vaeloria-bridges/rope-bridge.glb",
+      "sourceSha256": "e41b83ce863777e4992538cf9867a80e499a8532f15260d9389e551a377a5ea6",
+      "sourceUrl": "local://vaeloria-bridges/rope-bridge.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade bridge modules",
+      "renderDir": "artifacts/real-assets/vaeloria-bridges/rope-bridge-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-rope-bridge-20261105c/manifest.json",
+      "suggestedScale": 0.27
+    },
+    "broken-bridge": {
+      "label": "Pont rompu",
+      "category": "bridge",
+      "tags": [
+        "pont",
+        "ruine",
+        "passage"
+      ],
+      "source": "assets/real-assets/vaeloria-bridges/broken-bridge.glb",
+      "sourceSha256": "4ff6b2a7a371bcc05f5b1b7efa1fed6a85e004e111bb4099c73e52915f7739b9",
+      "sourceUrl": "local://vaeloria-bridges/broken-bridge.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade bridge modules",
+      "renderDir": "artifacts/real-assets/vaeloria-bridges/broken-bridge-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-broken-bridge-20261105c/manifest.json",
+      "suggestedScale": 0.27
+    },
+    "pine-tree": {
+      "label": "Pin des hauteurs",
+      "category": "nature",
+      "tags": [
+        "arbre",
+        "conifere",
+        "montagne"
+      ],
+      "source": "assets/real-assets/vaeloria-trees/pine-tree.glb",
+      "sourceSha256": "faacac9484e63a3ff58c9742a619a30f87a929c257ca1ac975bb030c266f3588",
+      "sourceUrl": "local://vaeloria-trees/pine-tree.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade biome trees",
+      "renderDir": "artifacts/real-assets/vaeloria-trees/pine-tree-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-pine-tree-20261105c/manifest.json",
+      "suggestedScale": 0.42
+    },
+    "willow-tree": {
+      "label": "Saule des rives",
+      "category": "nature",
+      "tags": [
+        "arbre",
+        "marais",
+        "cote"
+      ],
+      "source": "assets/real-assets/vaeloria-trees/willow-tree.glb",
+      "sourceSha256": "32648d8985a58097fd4b2f266d03c4d8906e66922588791b15b30b2778c03ff5",
+      "sourceUrl": "local://vaeloria-trees/willow-tree.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade biome trees",
+      "renderDir": "artifacts/real-assets/vaeloria-trees/willow-tree-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-willow-tree-20261105c/manifest.json",
+      "suggestedScale": 0.4
+    },
+    "ancient-tree": {
+      "label": "Arbre ancien",
+      "category": "nature",
+      "tags": [
+        "arbre",
+        "foret",
+        "ancien"
+      ],
+      "source": "assets/real-assets/vaeloria-trees/ancient-tree.glb",
+      "sourceSha256": "f0c5159a3e5ae37c4d369882ae2a6c615041c7d7084b763559941f87faa0d07a",
+      "sourceUrl": "local://vaeloria-trees/ancient-tree.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade biome trees",
+      "renderDir": "artifacts/real-assets/vaeloria-trees/ancient-tree-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-ancient-tree-20261105c/manifest.json",
+      "suggestedScale": 0.46
+    },
+    "dead-tree": {
+      "label": "Arbre mort",
+      "category": "nature",
+      "tags": [
+        "arbre",
+        "mort",
+        "scories"
+      ],
+      "source": "assets/real-assets/vaeloria-trees/dead-tree.glb",
+      "sourceSha256": "e9c2a70ce3d51326ff8ca3278f029675b0fb53225cedb9a55371d511a4fc6631",
+      "sourceUrl": "local://vaeloria-trees/dead-tree.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade biome trees",
+      "renderDir": "artifacts/real-assets/vaeloria-trees/dead-tree-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-dead-tree-20261105c/manifest.json",
+      "suggestedScale": 0.4
+    },
+    "market-awning": {
+      "label": "Auvent de marche",
+      "category": "building",
+      "tags": [
+        "auvent",
+        "marche",
+        "etal"
+      ],
+      "source": "assets/real-assets/vaeloria-buildings/market-awning.glb",
+      "sourceSha256": "05cce9354aba840e7184bd134c480a1970bab6d68a106943296e673ac93658c8",
+      "sourceUrl": "local://vaeloria-buildings/market-awning.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade modular buildings",
+      "renderDir": "artifacts/real-assets/vaeloria-buildings/market-awning-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-market-awning-20261105c/manifest.json",
+      "suggestedScale": 0.26
+    },
+    "porch-roof": {
+      "label": "Porche de bois",
+      "category": "building",
+      "tags": [
+        "toit",
+        "porche",
+        "maison"
+      ],
+      "source": "assets/real-assets/vaeloria-buildings/porch-roof.glb",
+      "sourceSha256": "3976174bfe1f414f517044c2d16f11cf5ae82a477e727991ac2273850f265ee0",
+      "sourceUrl": "local://vaeloria-buildings/porch-roof.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade modular buildings",
+      "renderDir": "artifacts/real-assets/vaeloria-buildings/porch-roof-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-porch-roof-20261105c/manifest.json",
+      "suggestedScale": 0.24
+    },
+    "timber-wall": {
+      "label": "Mur a colombages",
+      "category": "building",
+      "tags": [
+        "mur",
+        "colombage",
+        "jardin"
+      ],
+      "source": "assets/real-assets/vaeloria-buildings/timber-wall.glb",
+      "sourceSha256": "d5cee488e81d115595342d9ae6258298c8d357f6b23d4fc2852c6194cdbc39ab",
+      "sourceUrl": "local://vaeloria-buildings/timber-wall.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade modular buildings",
+      "renderDir": "artifacts/real-assets/vaeloria-buildings/timber-wall-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-timber-wall-20261105c/manifest.json",
+      "suggestedScale": 0.26
+    },
+    "town-gate": {
+      "label": "Porte de ville",
+      "category": "building",
+      "tags": [
+        "porte",
+        "ville",
+        "seuil"
+      ],
+      "source": "assets/real-assets/vaeloria-buildings/town-gate.glb",
+      "sourceSha256": "a81dc29dbd7d0eef21d6a7a191272161d77cb57c837f4aad693f973ab15b4567",
+      "sourceUrl": "local://vaeloria-buildings/town-gate.glb",
+      "license": "CC0",
+      "pack": "Vaeloria handmade modular buildings",
+      "renderDir": "artifacts/real-assets/vaeloria-buildings/town-gate-prop-20261105",
+      "asciiManifest": "artifacts/ascii-prop-town-gate-20261105c/manifest.json",
+      "suggestedScale": 0.22
+    }
+  }
+}

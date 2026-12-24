@@ -1,0 +1,222 @@
+laisse le feu|allume||allumé
+four est reste|allume||allumé
+le coup|annonce|passe|annoncé
+souffleurs|arretes||arrêtés
+de ronde|arretes||arrêtés
+un peu|assoiffe||assoiffé
+|affame||affamé
+manteau|borde|de fil|bordé
+ourlet|brode||brodé
+emploi|brode||brodé
+metier|casse||cassé
+juste|cesse|d|cessé
+ecaille|chasses||chassés
+a pain|chasses||chassés
+moissons|chasses||chassés
+mats|chasses||chassés
+glands|chasses||chassés
+chapitre|coupe||coupé
+panier|coupe|en deux|coupé
+ascii|colore||coloré
+tres|concentre||concentré
+donjon|conseille|aux|conseillé
+etang|cuivre||cuivré
+mon|degrade||dégradé
+veilleur|desseche||desséché
+veilleurs|desseches||desséchés
+mineur|petrifie||pétrifié
+reveillez|dore||doré
+marque place|dore||doré
+bras|ecartes||écartés
+navire|echoue||échoué
+radeau|echoue||échoué
+fossoyeur|efface||effacé
+tres|embarrasse||embarrassé
+observatoire|ensable||ensablé
+sac|eventre||éventré
+du carrefour|examine||examiné
+passeur|exile||exilé
+objet|fabrique||fabriqué
+suis pas|fache||fâché
+air|fache||fâché
+tres|fache||fâché
+freres|faches||fâchés
+gens|faches||fâchés
+courtisan|fane||fané
+bras|fatigue||fatigué
+pas|fatigue||fatigué
+voyez|fatigue||fatigué
+air|fatigue||fatigué
+passage|ferme||fermé
+musee|ferme||fermé
+lagon|ferme||fermé
+tiroir|ferme||fermé
+contremaitre|fige||figé
+passant|fige||figé
+sucre|file||filé
+cristal|fixe|a votre|fixé
+bois|flotte||flotté
+sonneurs|forge||forgé
+un matin|garde|n en|gardé
+un peu|gene||gêné
+un peu|genes||gênés
+jardin|glace||glacé
+nom|grave||gravé
+baton|grave||gravé
+moule|grave||gravé
+mieux|frequente||fréquenté
+bien|installe||installé
+nom|invente||inventé
+roi|momifie||momifié
+bois|mouille||mouillé
+coin|mouille||mouillé
+baiser|mouille||mouillé
+violet|mouille||mouillé
+fil|noue|au poignet|noué
+facteur|obstine||obstiné
+avis|placarde||placardé
+papier|plie||plié
+un mot|plie|dans une|plié
+restent|proteges||protégés
+ouvert|pose|sur un|posé
+rayon bien|range||rangé
+de vent|rapporte||rapporté
+absentes|rapporte||rapporté
+feu|rallume||rallumé
+|refugies||réfugiés
+reves|relaches||relâchés
+livre|retire||retiré
+ouvrage|retire||retiré
+moulin|renverse||renversé
+traineau|renverse||renversé
+chariot|renverse||renversé
+lutrin|renverse||renversé
+bouton|remplace||remplacé
+parapluie|retourne||retourné
+a coudre|retourne||retourné
+berger|retraite||retraité
+air|soulage||soulagé
+bac|supprime||supprimé
+le nom|sauve|de l|sauvé
+tintement|scandalise||scandalisé
+chapeau|taille|en pancarte|taillé
+auvent|troue||troué
+manteau|use||usé
+un k|use||usé
+plomb|use||usé
+haut|voile||voilé
+miroir|voile||voilé
+profondeurs|touche||touché
+encore|vexe||vexé
+air|vexe||vexé
+|de|a coudre|dé
+son|de||dé
+les|pres||prés
+descendre|a|terre|à
+descend|a|terre|à
+les|a|usage|à
+evenements|a|usage|à
+enfonce|a|peine|à
+presque|a|terre|à
+genou|a|terre|à
+tout|a|fait|à
+tout|a|coup|à
+tout|a|la|à
+tout|a|l|à
+moules|a|verre|à
+|a|verre|à
+|a|poivre|à
+|a|sucre|à
+couche|a|la surface|à
+couchez vous|a|plat|à
+frappe|a|la porte|à
+cogne|a|la porte|à
+bouge|a|la fenetre|à
+galerie|a|ne|à
+apprend|a|ne|à
+cercle|a|la corne|à
+puis|a|la vague|à
+porte|a|la vague|à
+porte|a|la corne|à
+pese|a|peu|à
+grave|a|la pointe|à
+parlez|a|la lampe|à
+parle|a|la meule|à
+glane|a|la lune|à
+liees|a|la meule|à
+frappez|a|la lame|à
+epingle|a|la lampe|à
+devinettes|a|tout|à
+lui|a|ma place|à
+barre|a|tout|à
+rage|a|la vanille|à
+raccordes|a|un livre|à
+suspendues|a|des fils|à
+pendent|a|des bouees|à
+ecrites|a|meme|à
+assise|a|trois pas|à
+personne|a|guider|à
+|a|t il|a
+|a|t elle|a
+vous voyez|ou|frapper|où
+montre|ou|l on|où
+du cote|ou||où
+bois noir|ou|chaque|où
+la fois|ou||où
+nouveau|ou|dormir|où
+apprend|ou|poser|où
+savent|ou||où
+instant|ou||où
+la page|ou||où
+le matin|ou||où
+toujours|ou|il va|où
+montre|ou|frapper|où
+parchemin|ou|manquent|où
+marche|ou|les roseaux|où
+sais plus|ou||où
+savais pas|ou||où
+sais|ou|ils|où
+au cas|ou||où
+du temps|ou||où
+qui reste|ou|il|où
+dans l ordre|ou||où
+quelque part|ou||où
+nulle part|ou||où
+exactement|ou||où
+endroit exact|ou||où
+des gants|ou||où
+flaque|ou||où
+un voile|ou||où
+dire|ou|dort|où
+a tous|ou|dort|où
+n importe|ou||où
+les annees|ou||où
+l annee|ou|l hiver|où
+les jours|ou||où
+on voit|ou||où
+ne dit|ou||où
+histoire|ou|personne|où
+la butte|ou|marche|où
+dira pas|ou||où
+lanterne|ou|trois|où
+c est la|ou|les|où
+la dalle|ou||où
+|ou|elle rangeait|où
+|ou|il n|où
+|ou|il ne|où
+|ou|le capitaine viendra|où
+meme|cote||côté
+quel|cote||côté
+|cote|d|côté
+|cote|interdit|cote
+par un|cote||côté
+main sur une|cote||côte
+|cote|des|côte
+les|cotes|du nord|côtes
+deux|cotes||côtés
+sang|dore||doré
+c est|louche||louche
+c est|pratique||pratique
+passeur|protege||protégé
+passeur|nomme||nommé
+|meme|a ca|même

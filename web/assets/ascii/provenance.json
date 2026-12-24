@@ -1,0 +1,362 @@
+{
+  "hero": {
+    "sourceFolder": "traveler-1793048999673",
+    "sourceSha256": "b4f4f8204bca1dc09d111f9b48507e7caa1f3db02a114033fe42b74103bea68c",
+    "model": "flux-2-klein-4b-fp8.safetensors",
+    "textEncoder": "qwen_3_4b_fp4_flux2.safetensors",
+    "seed": 627,
+    "generatedAt": "2026-10-26T21:11:14.418Z",
+    "prompt": "Dark fantasy bestiary and environment illustration for a character-based game. Portrait of one young adult androgynous traveler of Valombre, chest-up three-quarter view. A distinctive calm weathered human face with short dark hair, bright attentive eyes and a small scar on one eyebrow. A deep blue-grey hood frames the face without hiding it. A worn blue wool traveling cloak fastened by a large simple copper clasp, a diagonal brown leather satchel strap and a linen collar. One plain sheathed sword hilt appears beside the shoulder. No armor, no crown and no staff, an ordinary resourceful traveler without a profession or class uniform. Face, hood, clasp and strap are large separate brightly lit shapes. Entire hood and both shoulders inside the frame with generous black margins. Dramatic dark fantasy woodcut illustration with a limited palette of luminous ivory, weathered silver, moss green and warm amber. Strong chiaroscuro: broad pale highlights alternating with deep black shadow shapes. Distinct carved bands of texture large enough to remain visible in a small thumbnail. Crisp outlines, strong readable silhouette. The subject is well lit against a completely flat pure black background. No fog, no soft focus, no low-contrast grey wash. No text, no letters, no typography, no watermark, no frame. Draw an ordinary illustration; characters will be added in a later conversion step.",
+    "style": "carved",
+    "conversion": {
+      "provider": "https://imagetoascii.app/",
+      "detail": 100,
+      "charset": "Classic 10",
+      "alphabet": " #%*+-.:=@",
+      "invert": false,
+      "color": true
+    },
+    "colorAdjustment": {
+      "gamma": 0.62,
+      "paletteStep": 17
+    },
+    "visualReview": {
+      "reviewer": "Codex",
+      "status": "selected-for-prototype",
+      "notes": "Portrait source ComfyUI puis export reel du site : visage, capuche bleue, col et bandouliere distincts. Apparence proposee pour la fiche du voyageur, sans classe imposee. Silhouettes animees de carte encore provisoires."
+    },
+    "width": 100,
+    "height": 42
+  },
+  "smith": {
+    "sourceFolder": "smith-1793048996829",
+    "sourceSha256": "6eee6d5b237ecc5fa78149740f5cedee009931bab71bfecc7596d38a04ec67fd",
+    "model": "flux-2-klein-4b-fp8.safetensors",
+    "textEncoder": "qwen_3_4b_fp4_flux2.safetensors",
+    "seed": 628,
+    "generatedAt": "2026-10-26T21:10:47.443Z",
+    "prompt": "Dark fantasy bestiary and environment illustration for a character-based game. Portrait of Orren the village blacksmith, a broad-shouldered adult man in his forties, chest-up three-quarter view. Thick short copper-red beard and short swept-back copper hair, square face, strong brow, kind determined eyes and a few soot marks. Worn dark brown leather apron with broad stitched seams and brass rivets over an ivory linen shirt with rolled sleeves. One large gloved hand holds an iron forging hammer upright beside his face, its square metal head fully visible. Face, beard, apron and hammer have clearly separated silhouettes and bright broad highlights. No helmet, no hood, no bell, no armor. Complete head, shoulders and hammer fit inside the frame with generous black margins. Dramatic dark fantasy woodcut illustration with a limited palette of luminous ivory, weathered silver, moss green and warm amber. Strong chiaroscuro: broad pale highlights alternating with deep black shadow shapes. Distinct carved bands of texture large enough to remain visible in a small thumbnail. Crisp outlines, strong readable silhouette. The subject is well lit against a completely flat pure black background. No fog, no soft focus, no low-contrast grey wash. No text, no letters, no typography, no watermark, no frame. Draw an ordinary illustration; characters will be added in a later conversion step.",
+    "style": "carved",
+    "conversion": {
+      "provider": "https://imagetoascii.app/",
+      "detail": 120,
+      "charset": "Classic 10",
+      "alphabet": " #%*+-.:=@",
+      "invert": false,
+      "color": true
+    },
+    "colorAdjustment": {
+      "gamma": 0.62,
+      "paletteStep": 17
+    },
+    "visualReview": {
+      "reviewer": "Codex",
+      "status": "selected-for-prototype",
+      "notes": "Source ComfyUI puis export reel Image to ASCII : visage adulte, barbe rousse, tablier rivete et marteau clairement separes. Portrait de dialogue ; validation artistique utilisateur encore ouverte."
+    },
+    "width": 120,
+    "height": 50
+  },
+  "healer": {
+    "sourceFolder": "healer-1793049003976",
+    "sourceSha256": "2736c4e697751bc124962ae231ec07db2316c49d4d325a546789e8738bb7d2b8",
+    "model": "flux-2-klein-4b-fp8.safetensors",
+    "textEncoder": "qwen_3_4b_fp4_flux2.safetensors",
+    "seed": 629,
+    "generatedAt": "2026-10-26T21:12:33.667Z",
+    "prompt": "Dark fantasy bestiary and environment illustration for a character-based game. Portrait of Lys the village herbalist, an adult woman in her thirties, chest-up three-quarter view. A warm attentive human face with freckles and two long thick brown braids, green eyes, a pale linen collar under a moss-green wool overdress with embroidered leaf shapes. One raised hand holds a large clear glass vial with luminous pale mint liquid beside her face; a small tied bundle of broad moonleaf herbs is visible in the other hand. Face, two braids, glass vial and leaves are distinct brightly lit large shapes. No hood, no hat, no staff and no lantern. Entire head, shoulders, vial and herbs fit inside the frame with generous black margins. Dramatic dark fantasy woodcut illustration with a limited palette of luminous ivory, weathered silver, moss green and warm amber. Strong chiaroscuro: broad pale highlights alternating with deep black shadow shapes. Distinct carved bands of texture large enough to remain visible in a small thumbnail. Crisp outlines, strong readable silhouette. The subject is well lit against a completely flat pure black background. No fog, no soft focus, no low-contrast grey wash. No text, no letters, no typography, no watermark, no frame. Draw an ordinary illustration; characters will be added in a later conversion step.",
+    "style": "carved",
+    "conversion": {
+      "provider": "https://imagetoascii.app/",
+      "detail": 120,
+      "charset": "Classic 10",
+      "alphabet": " #%*+-.:=@",
+      "invert": false,
+      "color": true
+    },
+    "colorAdjustment": {
+      "gamma": 0.62,
+      "paletteStep": 17
+    },
+    "visualReview": {
+      "reviewer": "Codex",
+      "status": "selected-for-prototype",
+      "notes": "Source ComfyUI puis export reel Image to ASCII : visage, deux tresses, fiole pale et feuilles reconnaissables. Portrait de dialogue, pas une silhouette animee de carte. Validation artistique utilisateur encore ouverte."
+    },
+    "width": 120,
+    "height": 50
+  },
+  "cinder-guardian": {
+    "sourceFolder": "sentinel-1793031832606",
+    "sourceSha256": "4cff95e442db8a924947928259af07af3d5981f82fba15ec85ed0989a555ffa3",
+    "model": "flux-2-klein-4b-fp8.safetensors",
+    "textEncoder": "qwen_3_4b_fp4_flux2.safetensors",
+    "seed": 526,
+    "generatedAt": "2026-10-26T16:24:29.382Z",
+    "prompt": "Dark fantasy bestiary and environment illustration for a character-based game. One ancient hollow knight called the Guardian of Cinder, complete standing armored figure in a readable frontal three-quarter view. Tall pointed gothic closed helmet with a narrow amber visor, broad angular silver pauldrons, ribbed pale iron breastplate surrounding one glowing amber ember in the sternum, articulated arms and two separate armored legs. One hand holds a large kite shield beside the body, the other rests a long sword pointing down. Pale silver plate armor, dark slate joints, restrained bronze trim and ivory highlights. Strong continuous readable silhouette and large separate armor plates. Both feet, helmet tip, complete shield and sword fully inside the frame with generous black margins. Pure black background, no floor, no scenery, no text, no letters. Dramatic dark fantasy woodcut illustration with a limited palette of luminous ivory, weathered silver, moss green and warm amber. Strong chiaroscuro: broad pale highlights alternating with deep black shadow shapes. Distinct carved bands of texture large enough to remain visible in a small thumbnail. Crisp outlines, strong readable silhouette. The subject is well lit against a completely flat pure black background. No fog, no soft focus, no low-contrast grey wash. No text, no letters, no typography, no watermark, no frame. Draw an ordinary illustration; characters will be added in a later conversion step.",
+    "style": "carved",
+    "conversion": {
+      "provider": "https://imagetoascii.app/",
+      "detail": 100,
+      "charset": "Classic 10",
+      "alphabet": " #%*+-.:=@",
+      "invert": false,
+      "color": true
+    },
+    "colorAdjustment": {
+      "gamma": 0.62,
+      "paletteStep": 17
+    },
+    "visualReview": {
+      "reviewer": "Codex",
+      "status": "selected-for-prototype",
+      "notes": "Image generee dans ComfyUI puis deux exports reels Image to ASCII. Heaume, epaulieres, bouclier, epee et deux jambes separes. Portrait et sprite de carte selectionnes pour comparaison en jeu ; validation artistique utilisateur encore ouverte."
+    },
+    "width": 100,
+    "height": 50,
+    "mapConversion": {
+      "provider": "https://imagetoascii.app/",
+      "file": "website-map.json",
+      "sourceSha256": "4cff95e442db8a924947928259af07af3d5981f82fba15ec85ed0989a555ffa3",
+      "width": 60,
+      "height": 30,
+      "detail": 60,
+      "charset": "Classic 10",
+      "alphabet": " #%*+-.:=@",
+      "invert": false,
+      "color": true
+    }
+  },
+  "wolf": {
+    "sourceFolder": "wolf-1792931594491",
+    "sourceSha256": "0a84b3121a6efaff56f456613c9ba56f26162c9cffdbf4828fcc9e248d2492ef",
+    "model": "flux-2-klein-4b-fp8.safetensors",
+    "textEncoder": "qwen_3_4b_fp4_flux2.safetensors",
+    "seed": 123,
+    "generatedAt": "2026-10-25T12:33:24.653Z",
+    "prompt": "Dark fantasy bestiary and environment illustration for a character-based game. One grey wolf, entire body in strict side profile facing left. Long canine muzzle, two pointed ears, four separate legs, bushy tail. Standing alert. The complete animal fits inside the frame with generous empty margins. Dramatic dark fantasy woodcut illustration with a limited palette of luminous ivory, weathered silver, moss green and warm amber. Strong chiaroscuro: broad pale highlights alternating with deep black shadow shapes. Distinct carved bands of texture large enough to remain visible in a small thumbnail. Crisp outlines, strong readable silhouette. The subject is well lit against a completely flat pure black background. No fog, no soft focus, no low-contrast grey wash. No text, no letters, no typography, no watermark, no frame. Draw an ordinary illustration; characters will be added in a later conversion step.",
+    "style": "carved",
+    "conversion": {
+      "provider": "https://imagetoascii.app/",
+      "detail": 100,
+      "charset": "Standard",
+      "alphabet": " #+,-.08:;=@SXx",
+      "invert": false,
+      "color": true
+    },
+    "colorAdjustment": {
+      "gamma": 0.62,
+      "paletteStep": 17
+    },
+    "visualReview": {
+      "reviewer": "Codex",
+      "status": "selected-for-prototype",
+      "notes": "Silhouette canine, museau, pelage et queue reconnaissables en combat. Selection pour le prototype ; direction artistique encore ajustable."
+    },
+    "width": 100,
+    "height": 33
+  },
+  "mira": {
+    "sourceFolder": "keeper-1792931604742",
+    "sourceSha256": "ea3a437e867b17f4d5ba9c61abadb7ac2ac36695428420d97c6193f5831bbc84",
+    "model": "flux-2-klein-4b-fp8.safetensors",
+    "textEncoder": "qwen_3_4b_fp4_flux2.safetensors",
+    "seed": 123,
+    "generatedAt": "2026-10-25T12:33:34.873Z",
+    "prompt": "Dark fantasy bestiary and environment illustration for a character-based game. Portrait of Mira, an elderly woman who tends the village fire. Chest-up view, three-quarter angle, weathered face under a dark green hood, silver hair and kind determined eyes. Her raised hand holds a large bright amber lantern beside her face. A wooden staff is visible on the opposite side. Distinct lit face, hood, hand and lantern, all contained within the frame with empty margins. Dramatic dark fantasy woodcut illustration with a limited palette of luminous ivory, weathered silver, moss green and warm amber. Strong chiaroscuro: broad pale highlights alternating with deep black shadow shapes. Distinct carved bands of texture large enough to remain visible in a small thumbnail. Crisp outlines, strong readable silhouette. The subject is well lit against a completely flat pure black background. No fog, no soft focus, no low-contrast grey wash. No text, no letters, no typography, no watermark, no frame. Draw an ordinary illustration; characters will be added in a later conversion step.",
+    "style": "carved",
+    "conversion": {
+      "provider": "https://imagetoascii.app/",
+      "detail": 120,
+      "charset": "Classic 10",
+      "alphabet": " #%*+-.:=@",
+      "invert": false,
+      "color": true
+    },
+    "colorAdjustment": {
+      "gamma": 0.62,
+      "paletteStep": 17
+    },
+    "visualReview": {
+      "reviewer": "Codex",
+      "status": "selected-for-prototype",
+      "notes": "Visage age et lanterne lisibles, eclairage ambre distinct de la capuche. Portrait reserve a Mira, sans remplacer les autres anciens."
+    },
+    "width": 120,
+    "height": 50
+  },
+  "abbey": {
+    "sourceFolder": "abbey-1792931614952",
+    "sourceSha256": "23198ec5befb772718c22996d98309100f8e0e53327dd366284a31017957487b",
+    "model": "flux-2-klein-4b-fp8.safetensors",
+    "textEncoder": "qwen_3_4b_fp4_flux2.safetensors",
+    "seed": 123,
+    "generatedAt": "2026-10-25T12:33:49.112Z",
+    "prompt": "Dark fantasy bestiary and environment illustration for a character-based game. A single ruined gothic abbey seen from the front, dark fantasy architecture. Broken bell tower on the left, a large rose window, pointed entrance arch, crumbling pale stone buttresses on the right. Clearly separated architectural masses, complete silhouette inside the frame, very sparse ground rubble. Dramatic dark fantasy woodcut illustration with a limited palette of luminous ivory, weathered silver, moss green and warm amber. Strong chiaroscuro: broad pale highlights alternating with deep black shadow shapes. Distinct carved bands of texture large enough to remain visible in a small thumbnail. Crisp outlines, strong readable silhouette. The subject is well lit against a completely flat pure black background. No fog, no soft focus, no low-contrast grey wash. No text, no letters, no typography, no watermark, no frame. Draw an ordinary illustration; characters will be added in a later conversion step.",
+    "style": "carved",
+    "conversion": {
+      "provider": "https://imagetoascii.app/",
+      "detail": 120,
+      "charset": "Classic 10",
+      "alphabet": " #%*+-.:=@",
+      "invert": false,
+      "color": true
+    },
+    "colorAdjustment": {
+      "gamma": 0.62,
+      "paletteStep": 17
+    },
+    "visualReview": {
+      "reviewer": "Codex",
+      "status": "selected-for-prototype",
+      "notes": "Facade gothique, tour asymetrique et rosace reconnaissables. Illustration d'accueil et croquis de l'abbaye."
+    },
+    "width": 120,
+    "height": 45
+  },
+  "forest": {
+    "sourceFolder": "forest-1792931726010",
+    "sourceSha256": "940dc6d9941ef2aea266b004f687f15f5dfb37ef06921081f0b9cf26c32484cc",
+    "model": "flux-2-klein-4b-fp8.safetensors",
+    "textEncoder": "qwen_3_4b_fp4_flux2.safetensors",
+    "seed": 123,
+    "generatedAt": "2026-10-25T12:35:36.164Z",
+    "prompt": "Dark fantasy bestiary and environment illustration for a character-based game. A flat cartographic plan of a forest clearing, camera pointing straight vertically down at the ground. Only the tops of tree crowns are visible as irregular leaf rosettes: trunks and the sides of trees are completely hidden by the canopy. A narrow pale winding path enters from the bottom left and reaches a circular stone altar seen as concentric circles near the upper right. Three asymmetric groups of tree crowns frame the dark open clearing. The altar has no visible side walls. Clear walkable ground and empty space. Two-dimensional dark fantasy cartographic ink drawing. Strict orthographic plan view, all horizontal surfaces seen from directly above. Pale stone circles, moss-green circular foliage and a warm ivory narrow path on pure black ground. Crisp high-contrast shapes and large readable features. Flat map symbols without labels, zero perspective, zero isometric depth. No tree trunks, no horizon, no side walls. No text, no letters, no typography, no watermark, no frame. Draw an ordinary illustration; characters will be added in a later conversion step.",
+    "style": "map",
+    "conversion": {
+      "provider": "https://imagetoascii.app/",
+      "detail": 100,
+      "charset": "Classic 10",
+      "alphabet": " #%*+-.:=@",
+      "invert": false,
+      "color": true
+    },
+    "colorAdjustment": {
+      "gamma": 0.62,
+      "paletteStep": 17
+    },
+    "visualReview": {
+      "reviewer": "Codex",
+      "status": "selected-for-prototype",
+      "notes": "Vue strictement du dessus, cimes et sanctuaire circulaire distincts. Croquis illustratif ; ne definit pas les trajets de la carte jouable."
+    },
+    "width": 100,
+    "height": 42
+  },
+  "nelle": {
+    "sourceFolder": "nelle-1792958347850",
+    "sourceSha256": "cc14a8eab8e28d7125a4ae7d8e3b6c64eb4d37830508ce04db16ceab0926d00c",
+    "model": "flux-2-klein-4b-fp8.safetensors",
+    "textEncoder": "qwen_3_4b_fp4_flux2.safetensors",
+    "seed": 421,
+    "generatedAt": "2026-10-25T19:59:22.744Z",
+    "prompt": "Dark fantasy bestiary and environment illustration for a character-based game. A single chest-up portrait of Nelle, the middle-aged woman who guards the marsh sluices. Three-quarter view, a determined weathered face, a long pale braid, a broad flat woven reed hat fully visible, a moss-green rain coat and thick rope across one shoulder. Her gloved hand raises one large iron sluice key beside her face. The key has a clear circular bow, thick shaft and large square teeth. Bright face, hat brim, braid and key are distinct large shapes. Entire hat and key fit inside the frame with wide black margins. No hood and no lantern. Dramatic dark fantasy woodcut illustration with a limited palette of luminous ivory, weathered silver, moss green and warm amber. Strong chiaroscuro: broad pale highlights alternating with deep black shadow shapes. Distinct carved bands of texture large enough to remain visible in a small thumbnail. Crisp outlines, strong readable silhouette. The subject is well lit against a completely flat pure black background. No fog, no soft focus, no low-contrast grey wash. No text, no letters, no typography, no watermark, no frame. Draw an ordinary illustration; characters will be added in a later conversion step.",
+    "style": "carved",
+    "conversion": {
+      "provider": "https://imagetoascii.app/",
+      "detail": 120,
+      "charset": "Classic 10",
+      "alphabet": " #%*+-.:=@",
+      "invert": false,
+      "color": true
+    },
+    "colorAdjustment": {
+      "gamma": 0.62,
+      "paletteStep": 17
+    },
+    "visualReview": {
+      "reviewer": "Codex",
+      "status": "selected-for-prototype",
+      "notes": "Chapeau de roseaux, visage, tresse et grande cle d'ecluse distincts. Portrait propre aux dialogues de Nelle ; proposition pour le prototype."
+    },
+    "width": 120,
+    "height": 50
+  },
+  "doran": {
+    "sourceFolder": "doran-1792958378906",
+    "sourceSha256": "b84cf696f50ceb4e42a23f23e26cdad331551b5800b95b278750eaf9c5cb1eb3",
+    "model": "flux-2-klein-4b-fp8.safetensors",
+    "textEncoder": "qwen_3_4b_fp4_flux2.safetensors",
+    "seed": 422,
+    "generatedAt": "2026-10-25T19:59:55.239Z",
+    "prompt": "Dark fantasy bestiary and environment illustration for a character-based game. A single chest-up portrait of Doran, an elderly burly mountain bell keeper. Three-quarter view, broad bald head, heavy grey eyebrows, short square silver beard, a soot-marked face and a worn dark leather apron over a simple tunic. One hand raises a large weathered bronze handbell beside his face. The flared bell has a thick chipped rim and a visible clapper beneath it. Face, beard, hand and bell are clearly separated, brightly lit large shapes. The entire bell and head fit inside the frame with wide black margins. No helmet, no hood and no lantern. Dramatic dark fantasy woodcut illustration with a limited palette of luminous ivory, weathered silver, moss green and warm amber. Strong chiaroscuro: broad pale highlights alternating with deep black shadow shapes. Distinct carved bands of texture large enough to remain visible in a small thumbnail. Crisp outlines, strong readable silhouette. The subject is well lit against a completely flat pure black background. No fog, no soft focus, no low-contrast grey wash. No text, no letters, no typography, no watermark, no frame. Draw an ordinary illustration; characters will be added in a later conversion step.",
+    "style": "carved",
+    "conversion": {
+      "provider": "https://imagetoascii.app/",
+      "detail": 120,
+      "charset": "Classic 10",
+      "alphabet": " #%*+-.:=@",
+      "invert": false,
+      "color": true
+    },
+    "colorAdjustment": {
+      "gamma": 0.62,
+      "paletteStep": 17
+    },
+    "visualReview": {
+      "reviewer": "Codex",
+      "status": "selected-for-prototype",
+      "notes": "Tete chauve, barbe courte, tablier et cloche de bronze lisibles. Portrait propre aux dialogues de Doran ; proposition pour le prototype."
+    },
+    "width": 120,
+    "height": 50
+  },
+  "leech": {
+    "sourceFolder": "leech-1792958394705",
+    "sourceSha256": "259af86357f5284a6db13fa3f82720b1afd7f24989729e031ce602a4f3e58c40",
+    "model": "flux-2-klein-4b-fp8.safetensors",
+    "textEncoder": "qwen_3_4b_fp4_flux2.safetensors",
+    "seed": 423,
+    "generatedAt": "2026-10-25T20:00:13.462Z",
+    "prompt": "Dark fantasy bestiary and environment illustration for a character-based game. One giant marsh leech, entire creature shown alone in a strong side-three-quarter view. A thick muscular limbless segmented worm body curves into a broad S, with a tapering rear sucker on the right. On the left its raised front opens into one round suction mouth, a large clearly defined circular rosette with blunt ivory ridges. Wet moss-green and pale olive segmented hide, bright broad bands of highlights along the back. Distinct round mouth, thick curved body and tapering tail. No legs, no wings, no external eyes, no blood. The entire body fits inside the frame with wide empty black margins. Dramatic dark fantasy woodcut illustration with a limited palette of luminous ivory, weathered silver, moss green and warm amber. Strong chiaroscuro: broad pale highlights alternating with deep black shadow shapes. Distinct carved bands of texture large enough to remain visible in a small thumbnail. Crisp outlines, strong readable silhouette. The subject is well lit against a completely flat pure black background. No fog, no soft focus, no low-contrast grey wash. No text, no letters, no typography, no watermark, no frame. Draw an ordinary illustration; characters will be added in a later conversion step.",
+    "style": "carved",
+    "conversion": {
+      "provider": "https://imagetoascii.app/",
+      "detail": 100,
+      "charset": "Classic 10",
+      "alphabet": " #%*+-.:=@",
+      "invert": false,
+      "color": true
+    },
+    "colorAdjustment": {
+      "gamma": 0.62,
+      "paletteStep": 17
+    },
+    "visualReview": {
+      "reviewer": "Codex",
+      "status": "selected-for-prototype",
+      "notes": "Corps annelé sans membres et bouche circulaire reconnaissables. Illustration reservee a la Sangsue de tourbe, sans remplacer les autres ennemis."
+    },
+    "width": 100,
+    "height": 33
+  },
+  "colossus": {
+    "sourceFolder": "colossus-1792958410801",
+    "sourceSha256": "ec2732ed7c9db250eb2ee89f6a2771904090f1f82ad33b2aedcada0577a65fee",
+    "model": "flux-2-klein-4b-fp8.safetensors",
+    "textEncoder": "qwen_3_4b_fp4_flux2.safetensors",
+    "seed": 424,
+    "generatedAt": "2026-10-25T20:00:33.107Z",
+    "prompt": "Dark fantasy bestiary and environment illustration for a character-based game. One enormous ancient mining colossus, complete standing humanoid figure seen from the front. Built from broad blocks of pale weathered granite and heavy riveted bronze joints. Broad square shoulders, two massive separated arms with closed stone fists, two thick separated legs and huge feet. A small smooth sealed bronze head with no visible ears. Its chest contains one large cracked circular bell resonator, clearly distinct from the blocky torso. Strong monumental silhouette, broad ivory lit planes, copper joints and a dark round chest cavity. Entire head, both hands and both feet are fully inside the frame with wide black margins. No weapon, no scenery and no letters. Dramatic dark fantasy woodcut illustration with a limited palette of luminous ivory, weathered silver, moss green and warm amber. Strong chiaroscuro: broad pale highlights alternating with deep black shadow shapes. Distinct carved bands of texture large enough to remain visible in a small thumbnail. Crisp outlines, strong readable silhouette. The subject is well lit against a completely flat pure black background. No fog, no soft focus, no low-contrast grey wash. No text, no letters, no typography, no watermark, no frame. Draw an ordinary illustration; characters will be added in a later conversion step.",
+    "style": "carved",
+    "conversion": {
+      "provider": "https://imagetoascii.app/",
+      "detail": 100,
+      "charset": "Classic 10",
+      "alphabet": " #%*+-.:=@",
+      "invert": false,
+      "color": true
+    },
+    "colorAdjustment": {
+      "gamma": 0.62,
+      "paletteStep": 17
+    },
+    "visualReview": {
+      "reviewer": "Codex",
+      "status": "selected-for-prototype",
+      "notes": "Silhouette de pierre entiere, articulations de bronze et resonateur circulaire de poitrine distincts. Illustration reservee au boss des Monts de Fer."
+    },
+    "width": 100,
+    "height": 42
+  }
+}

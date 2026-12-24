@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./interior-review.css">
+  <title>Kavok World - revue des habitants</title>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">REVUE INTERNE / HORS SAUVEGARDE</p>
+      <h1>Villes — revue des habitants</h1>
+      <p class="lede">Chaque ville a deux habitants nommés, écrits à la main, posés hors de la grand-route et à l'écart des façades. Neuf d'entre eux confient une petite besogne, une par ville et de forme différente à chaque fois ; les autres ne parlent que du lieu. Chaque ville garde aussi une échelle de rumeurs qui suit la campagne : le feu rallumé, la région libérée, la décision prise, la besogne achevée. Ils ne rejoignent pas la liste historique des objets : ni collision, ni quête de campagne, ni sauvegarde existante ne changent. Cette page rend les cartes réelles avec le moteur du jeu.</p>
+    </header>
+    <section class="controls" aria-label="Sélection de la ville">
+      <label>Ville <select id="town"></select></label>
+      <label>Vue
+        <select id="view">
+          <option value="game">À l'échelle du jeu</option>
+          <option value="overview">Ensemble de la ville</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="night" checked> Crépuscule (comme en jeu)</label>
+      <span id="status" role="status" aria-live="polite"></span>
+    </section>
+    <figure class="scene">
+      <figcaption><strong>Vue du dessus</strong><span id="caption"></span></figcaption>
+      <canvas id="scene" width="1100" height="620"></canvas>
+    </figure>
+    <aside id="details" aria-live="polite"></aside>
+    <p class="foot"><a href="./">Retour au jeu</a> · <a href="./interior-review.html">Revue des intérieurs</a></p>
+  </main>
+  <script type="module" src="./src/townsfolk-review.mjs"></script>
+</body>
+</html>

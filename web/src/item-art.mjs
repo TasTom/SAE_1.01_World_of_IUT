@@ -1,0 +1,1555 @@
+// One small coloured drawing per object. Each entry: the colour of its lines, the
+// colours of some characters, then the drawing itself, in ASCII only.
+// How to add one: docs/EQUIPMENT.md.
+const art = {};
+const draw = (id, base, tint, raw) => {
+  const lines = raw.replace(/^\n/, '').replace(/\n$/, '').split('\n');
+  art[id] = { base, tint, lines };
+};
+const r = String.raw;
+
+// --- Start of the road
+draw('rustblade', 'copper', { '=': 'wood', '|': 'wood' }, r`
+        /
+      _/
+    _/
+ =_/
+ |=
+`);
+draw('ironblade', 'steel', { '=': 'gold', '#': 'wood' }, r`
+     /\
+     ||
+     ||
+   ==++==
+     ##
+`);
+draw('cinderblade', 'grey', { '*': 'orange', '=': 'red', '#': 'wood', "'": 'gold' }, r`
+   ' /\ '
+     |*|
+   '|*|
+   ==*==
+     #
+`);
+draw('coat', 'wood', { ':': 'grey', o: 'gold' }, r`
+   _/--\_
+  / : o  \
+ /| : o  |\
+  | :    |
+  |_/\/\_|
+`);
+draw('mail', 'steel', { o: 'grey' }, r`
+   _/  \_
+  /ooooooo\
+ /|ooooooo|\
+  |ooooooo|
+  |_______|
+`);
+draw('tonic', 'ice', { '~': 'red', '+': 'white', '=': 'wood' }, r`
+     ==
+     ||
+    /  \
+   /~~~~\
+   \_+__/
+`);
+draw('elixir', 'gold', { '~': 'violet', '*': 'white', '=': 'wood' }, r`
+    _==_
+    \  /
+    /~~\
+   |~~*~|
+   |~*~~|
+    \__/
+`);
+draw('abbeykey', 'gold', { '+': 'white' }, r`
+   .--.
+  | ++ |
+   '--'
+    ||
+    ||=
+    ||==
+`);
+draw('key', 'wood', { '*': 'green', o: 'ice' }, r`
+   _.--._
+  / *  * \
+ |  \oo/  |
+ |  /oo\  |
+  \_*__*_/
+`);
+draw('moonleaf', 'green', { '(': 'white', '.': 'ice' }, r`
+       /\
+      / /
+   . ( / .
+    \(/
+     | .
+`);
+draw('ember', 'orange', { '*': 'gold', '.': 'red', '#': 'grey' }, r`
+   . .
+    * .
+   (**)
+  (****)
+  ##..##
+`);
+draw('coast.lair.key', 'steel', { '~': 'blue', o: 'gold' }, r`
+   __
+  /o \___
+  \__/-+-+
+   ~~  ' '
+  ~~~~
+`);
+draw('bone.lair.key', 'bone', { '#': 'wood', '.': 'grey' }, r`
+   ####
+   |  |
+   | .|
+    \ .\
+     \  \
+      '-.\
+`);
+draw('hour.lair.key', 'gold', { '*': 'white' }, r`
+  /\    /\
+ (  \**/  )
+  \_/||\_/
+     ||
+     []
+`);
+
+// --- Prizes of the dungeons
+draw('fen.lair.prize', 'green', { '~': 'blue', '|': 'wood', o: 'copper' }, r`
+  _/|  |\_
+ /~o|  |o~\
+ \~~|~~|~~/
+  |~|~~|~|
+  |_|__|_|
+`);
+draw('peaks.lair.prize', 'copper', { '|': 'wood', '*': 'gold', "'": 'gold' }, r`
+ ' ______ '
+  |  **  |
+  |__**__|
+ '   ||   '
+     ||
+     ||
+`);
+draw('coast.lair.prize', 'blue', { o: 'gold', '#': 'steel', '~': 'sea' }, r`
+   /####\
+  /| oo |\
+ / | oo | \
+ \ | oo | /
+   |~~~~|
+`);
+draw('dunes.lair.prize', 'dark', { '.': 'white', '=': 'gold', '#': 'wood' }, r`
+        /)
+      /./
+    / /
+  / ./
+ =\/
+ #=
+`);
+draw('frost.lair.prize', 'ice', { v: 'green', '*': 'white', '"': 'green' }, r`
+    \  /
+   _|--|_
+  / *v * \
+ |  \|/ * |
+ |*  |  " |
+  \_"|"__/
+`);
+draw('wild.lair.prize', 'wood', { '*': 'pink', o: 'green' }, r`
+   *o  /*
+    \ / o
+   o \/
+  *-_/
+     \
+      \
+`);
+draw('ash.lair.prize', 'grey', { x: 'red', o: 'orange' }, r`
+   _/xx\_
+  /oxoxoxo\
+ |xo o  xox|
+  |xo xoxo|
+   \oxoxo/
+`);
+draw('veil.lair.prize', 'steel', { '"': 'violet', '=': 'violet', o: 'gold' }, r`
+      /|
+     / |
+    / /  ""
+   /_/   "
+  =o=   ""
+   =
+`);
+draw('moor.lair.prize', 'violet', { '^': 'white', '*': 'gold', '#': 'red' }, r`
+   ^^^^^^
+  ^^/**\^^
+  /#|  |#\
+ /##|  |##\
+ ^^^^  ^^^^
+`);
+draw('gold.lair.prize', 'wood', { o: 'steel', '#': 'gold' }, r`
+     oo____
+    o     |
+   ##     |
+   ##     |
+   ##     |
+          |
+`);
+draw('bone.lair.prize', 'bone', { '|': 'grey', o: 'white' }, r`
+   __oo__
+  /==||==\
+ /==(oo)==\
+  \==||==/
+   ==oo==
+    -||-
+`);
+draw('spore.lair.prize', 'wood', { '(': 'blue', '<': 'blue', ')': 'violet', '>': 'violet', '.': 'white' }, r`
+  . (( )) .
+   ((<>))
+     ||
+     ||
+     ||
+     ''
+`);
+draw('rust.lair.prize', 'orange', { '|': 'wood', J: 'wood', '.': 'ice', '*': 'red' }, r`
+  .  *  .
+   /\*/\
+  /  *  \
+ '-'-|-'-'
+     |
+     J
+`);
+draw('reef.lair.prize', 'sea', { '(': 'pink', ')': 'pink', '~': 'blue', o: 'white' }, r`
+  _\ ~~ /_
+ ( ( o  ) )
+ (( (oo) ))
+  \( ~~ )/
+   \_~~_/
+`);
+draw('hour.lair.prize', 'gold', { '|': 'steel', '/': 'steel', '\\': 'steel', o: 'white' }, r`
+     /\
+    /  \
+    \||/
+     ||
+    (oo)
+     ||
+`);
+
+// --- Marches noyees
+draw('fen.material', 'dark', { '"': 'green', '@': 'wood' }, r`
+   "    "
+  _"____"_
+ /@)______)
+ \@)______)
+`);
+draw('fen.relic', 'wood', { '~': 'blue', o: 'gold' }, r`
+    .-|-.
+   / \|/ \
+  |---o---|
+   \ /|\ /
+  ~~'-|-'~~
+`);
+draw('fen.weapon', 'sea', { '=': 'wood', '#': 'wood', '~': 'blue' }, r`
+     ___
+    |  /
+    | /
+    |/~
+   ==~
+    #
+`);
+draw('fen.armor', 'green', { '=': 'wood', '"': 'gold' }, r`
+   "" ""
+  /||||||\
+  |======|
+  ||||||||
+  |======|
+  ''''''''
+`);
+// --- Monts de Fer
+draw('peaks.material', 'grey', { '*': 'copper', '+': 'orange' }, r`
+     __
+   _/* \_
+  / +  * \
+ /_*__+___\
+`);
+draw('peaks.relic', 'copper', { o: 'gold' }, r`
+     __
+    (  )
+     ||
+     ||
+    /oo\
+    \__/
+`);
+draw('peaks.weapon', 'steel', { '|': 'wood', '#': 'copper' }, r`
+   ____##
+  |    ##|
+  |____##|
+     ||
+     ||
+`);
+draw('peaks.armor', 'copper', { o: 'gold', '-': 'orange' }, r`
+   __  __
+  /o \/ o\
+ / ------ \
+  |------|
+   \o__o/
+`);
+// --- Cote des lanternes
+draw('coast.material', 'sea', { '.': 'white', '#': 'green' }, r`
+   __
+  /. \  _
+  \__/ /#\
+    _  \_/
+   (.)
+`);
+draw('coast.relic', 'ice', { '*': 'gold', '=': 'copper' }, r`
+   =====
+  /  *  \
+ |  ***  |
+  \  *  /
+   =====
+`);
+draw('coast.weapon', 'steel', { ')': 'gold', '#': 'wood', '*': 'gold' }, r`
+      _.-'
+    .' /
+   / /
+  //  *
+ #))
+`);
+draw('coast.armor', 'blue', { '~': 'white', '.': 'ice' }, r`
+   .\__/.
+  /  ||  \
+ / ~ || ~ \
+ |~ ~||~ ~|
+ '~~~''~~~'
+`);
+// --- Sables de verre
+draw('dunes.material', 'gold', { '.': 'white', '/': 'amber' }, r`
+     /|
+    /.| /\
+   / .|/. \
+  /___\____\
+`);
+draw('dunes.relic', 'red', { '*': 'gold', '_': 'amber' }, r`
+      *
+     /|
+    / |
+   /  |
+  (o  /
+ __'-'____
+`);
+draw('dunes.weapon', 'amber', { '|': 'wood', '.': 'white' }, r`
+   .-----.
+  /  .--.|
+ /_-'    |
+         |
+         |
+         |
+`);
+draw('dunes.armor', 'amber', { v: 'red', V: 'gold' }, r`
+   _/  \_
+  /VvVvVv\
+  |vVvVvV|
+  |VvVvVv|
+   \VvVv/
+`);
+// --- Couronne de givre
+draw('frost.material', 'ice', { '*': 'white' }, r`
+    \ | /
+   --\*/--
+   --/*\--
+    / | \
+`);
+draw('frost.relic', 'wood', { '*': 'white', v: 'green' }, r`
+      v
+     (|
+    /  \
+   | *  |
+    \__/
+`);
+draw('frost.weapon', 'ice', { '|': 'bone', '~': 'green', '=': 'violet' }, r`
+     /\
+    /  \
+    \  /~
+   ==||==
+   ~ ||
+     ||
+`);
+draw('frost.armor', 'ice', { '~': 'green', '=': 'violet', o: 'white' }, r`
+   _/oo\_
+  /~~~~~~\
+ / ====== \
+  |~~~~~~|
+  |======|
+`);
+// --- Sylve des geants
+draw('wild.material', 'wood', { '~': 'amber', '|': 'copper' }, r`
+   /|~~|\
+  / |~ | \
+  | |~~| |
+  \ | ~| /
+   \|__|/
+`);
+draw('wild.relic', 'amber', { a: 'wood', '.': 'white' }, r`
+    ____
+   /.   \
+  | aAa  |
+  |  a a |
+   \____/
+`);
+draw('wild.weapon', 'wood', { '|': 'white', '/': 'steel', '\\': 'steel' }, r`
+    /)
+   / |)
+  <  | )>
+   \ |)
+    \)
+`);
+draw('wild.armor', 'copper', { o: 'green', '(': 'wood', ')': 'wood' }, r`
+  o_/  \_o
+  /(()())\
+ | )(())( |
+  |(())()|o
+  o\_)(_/
+`);
+// --- Terres de scories
+draw('ash.material', 'dark', { '.': 'orange', '/': 'violet' }, r`
+     /\_
+   _/ / \
+  / .\ . \
+  \__/\__/
+    . .
+`);
+draw('ash.relic', 'grey', { o: 'orange', '=': 'orange' }, r`
+  ._______.
+  | (o)== |
+  |    '' |
+  | (o)=  |
+  '-------'
+`);
+draw('ash.weapon', 'dark', { '*': 'orange', '#': 'wood', '=': 'red' }, r`
+    /\_
+   <*  \
+    \ * >
+    /* <
+    \==/
+     ##
+`);
+draw('ash.armor', 'grey', { '~': 'orange', '#': 'dark' }, r`
+  /##\/##\
+ |##~##~##|
+  |~##~##|
+  |##~##~|
+   \~##~/
+`);
+// --- Hautes brumes
+draw('veil.material', 'violet', { '(': 'ice', ')': 'ice' }, r`
+      /\
+  (( /  \ ))
+  (( \  / ))
+      \/
+`);
+draw('veil.relic', 'bone', { '~': 'dark', o: 'violet', '|': 'gold' }, r`
+   ______
+  |~~ ~o|\
+  |~~~~ o|
+  |~ ~~~o|
+  |______|
+`);
+draw('veil.weapon', 'ice', { ')': 'violet', '=': 'violet', '#': 'dark' }, r`
+    /\ ) )
+    || ) )
+    || ) )
+   ==== )
+    ##
+`);
+draw('veil.armor', 'violet', { '"': 'ice', o: 'white' }, r`
+   _/""\_
+  / " o" \
+ |  "" "  |
+  | o  " |
+  '-.,.,-'
+`);
+// --- Hautes-Landes
+draw('moor.material', 'wood', { '~': 'grey', '.': 'orange' }, r`
+    ~  ~
+   ~  ~
+  _[__]__
+ [._][__.]
+ [__][._]
+`);
+draw('moor.relic', 'orange', { '^': 'ice', '>': 'ice', '<': 'ice', v: 'ice', '*': 'gold' }, r`
+      ^
+    .***.
+  < *(@)* >
+    '***'
+      v
+`);
+draw('moor.weapon', 'steel', { '|': 'wood', '-': 'wood', '"': 'green' }, r`
+ __.--''|
+'--''   |
+       -|
+     " -|
+   " " "|
+`);
+draw('moor.armor', 'violet', { '*': 'pink', '"': 'green' }, r`
+    _/\_
+   /*"" \
+  / " *" \
+ / *"  "* \
+ '-"-*-"--'
+`);
+// --- Terrasses blondes
+draw('gold.material', 'gold', { '|': 'green' }, r`
+    \\//
+    \\//
+    \\//
+     ||
+     ||
+`);
+draw('gold.relic', 'amber', { '*': 'white', '.': 'gold' }, r`
+   . | .
+    .-.
+ - ( * ) -
+    '-'
+   . | .
+`);
+draw('gold.weapon', 'wood', { o: 'grey', '=': 'gold' }, r`
+  o======
+  o
+  |
+  |
+  |
+`);
+draw('gold.armor', 'gold', { X: 'amber', '|': 'wood' }, r`
+   _    _
+  |X\__/X|
+  |XX||XX|
+  |XX||XX|
+  |XX||XX|
+`);
+// --- Grand Ossuaire
+draw('bone.material', 'bone', { '.': 'grey' }, r`
+  _
+ ( )___
+  \_  ./
+    \./_
+     '( )
+`);
+draw('bone.relic', 'red', { '~': 'orange', '.': 'gold' }, r`
+    ~  ~
+    ____
+   / .. \
+   \ .. /
+    \  /
+     \/
+`);
+draw('bone.weapon', 'bone', { '=': 'red', '|': 'grey' }, r`
+      _
+     / )
+    / /
+   ==/
+   ||
+   ||
+`);
+draw('bone.armor', 'red', { U: 'copper', '=': 'bone' }, r`
+   _=  =_
+  /UUUUUU\
+  \UUUUUU/
+   |UUUU|
+    \UU/
+`);
+// --- Lueurs profondes
+draw('spore.material', 'blue', { o: 'white', '|': 'bone', '.': 'ice' }, r`
+   . __ .
+   _/o \_
+  /o   o \
+  '--||--'
+     ||
+`);
+draw('spore.relic', 'violet', { '*': 'white', '.': 'blue' }, r`
+    . .  .
+  .  (**) .
+   .(****)
+  .  (**) .
+   .  .  .
+`);
+draw('spore.weapon', 'blue', { '#': 'bone', '.': 'violet' }, r`
+    .--.
+  .'  . \
+      | |
+     .//
+    ##
+   ##
+`);
+draw('spore.armor', 'blue', { '.': 'white', '=': 'violet' }, r`
+   ./==\.
+  /. || .\
+ / . ||.  \
+ |.  || . |
+ '-='''=--'
+`);
+// --- Futaie rousse
+draw('rust.material', 'orange', { '|': 'copper', '-': 'copper' }, r`
+     /\
+   /\||/\
+  <--||-->
+   \/||\/
+     ||
+`);
+draw('rust.relic', 'wood', { v: 'green', '(': 'pink', ')': 'pink', '*': 'white' }, r`
+     ()
+    (**)
+    v()v
+     ||
+  ---''---
+`);
+draw('rust.weapon', 'steel', { '|': 'wood', '*': 'orange' }, r`
+   __||
+  /  ||
+ (   ||
+  \__||
+   * ||
+     ||*
+`);
+draw('rust.armor', 'orange', { v: 'red', w: 'gold', '-': 'wood' }, r`
+    _--_
+   /vwvw\
+  /wvwvwv\
+ /vwvwvwvw\
+ 'v'w'v'w''
+`);
+// --- Mer partie
+draw('reef.material', 'pink', { o: 'white' }, r`
+  o  o  o
+  \_ | _/
+ o_ \|/ _o
+   \_|_/
+     |
+`);
+draw('reef.relic', 'blue', { '*': 'white', '~': 'sea' }, r`
+     /\
+    /  \
+   / *  \
+  | ~~~~ |
+   \_~~_/
+`);
+draw('reef.weapon', 'white', { '|': 'pink', '=': 'sea' }, r`
+     /\
+    /||\
+   ' || '
+    '||'
+    ==
+     ||
+`);
+draw('reef.armor', 'pink', { ')': 'white', '~': 'sea' }, r`
+   _/~~\_
+  /)))))))\
+  |)))))))|
+  |)))))))|
+   \_~~~_/
+`);
+// --- Ville arretee
+draw('hour.material', 'gold', { o: 'dark', '#': 'copper' }, r`
+    _#_#_
+   #/ _ \#
+  #| (o) |#
+   #\___/#
+     # #
+`);
+draw('hour.relic', 'ice', { '|': 'gold', '*': 'white' }, r`
+    _____
+   ( .|  )
+  (  .*-- )
+   ( ... )
+    '---'
+`);
+draw('hour.weapon', 'steel', { o: 'gold', '#': 'gold' }, r`
+      /
+     //
+    //
+   (o)
+   ##
+  #
+`);
+draw('hour.armor', 'dark', { S: 'steel', o: 'gold' }, r`
+   _\\//_
+  / S||S \
+ /| So|S |\
+  | So|S |
+  |_/ \__|
+`);
+
+// --- Rings
+draw('ronce', 'green', { '*': 'red', "'": 'bone' }, r`
+   '.*-.'
+  '/   \
+  *     *'
+  '\   /
+   '-*-'
+`);
+draw('fondeur', 'copper', { '#': 'orange', '~': 'red' }, r`
+    ~~~
+   .###.
+  / ### \
+  \     /
+   '---'
+`);
+draw('cachet', 'gold', { '@': 'red', o: 'white' }, r`
+   .@@@.
+   @@o@@
+   '@@@'
+  /     \
+  \_____/
+`);
+draw('chaine', 'grey', { '=': 'steel', '.': 'copper' }, r`
+    ____
+ ==/ .. \
+ ==| .. |==
+   \____/==
+`);
+draw('ecuyer', 'steel', { '+': 'blue', '|': 'white' }, r`
+   ._|_.
+   | + |
+   '\|/'
+  /     \
+  \_____/
+`);
+draw('dent', 'bone', { '=': 'red' }, r`
+   .===.
+  /     \
+  \     /
+   '=.='
+     \\
+      '
+`);
+draw('mousse', 'wood', { '"': 'green', '*': 'violet' }, r`
+   ""*"".
+  "/   \"
+  |     "
+  "\   /
+   '-""'
+`);
+draw('perle', 'steel', { '(': 'pink', ')': 'pink', '.': 'white' }, r`
+     __
+    (. )
+   .-''-.
+  /      \
+   '----'
+`);
+draw('etain', 'grey', { u: 'red' }, r`
+   .---.
+  / uUu \
+ |       |
+  \     /
+   '---'
+`);
+draw('mineur', 'copper', { '<': 'steel', '>': 'steel', '-': 'steel', '*': 'gold' }, r`
+   <-+->
+   . | .
+  /  *  \
+  \     /
+   '===' 
+`);
+draw('usurier', 'gold', { S: 'dark', '$': 'dark', o: 'amber' }, r`
+   _____
+  [ $S$ ]
+  [_____]
+  /     \
+  \ooooo/
+`);
+draw('pecheur', 'sea', { '>': 'steel', '<': 'steel', '~': 'white' }, r`
+   ><(~>
+   .---.
+  /     \
+  \~~~~~/
+`);
+draw('vide', 'dark', { '.': 'violet', '#': 'violet' }, r`
+   .-#-.
+  /. . .\
+ # . . . #
+  \. . ./
+   '-#-'
+`);
+draw('affame', 'red', { v: 'white', '^': 'white', o: 'gold' }, r`
+   .o-o.
+  /vvvvv\
+  |     |
+  \^^^^^/
+   '---'
+`);
+draw('jumeau', 'gold', { ')': 'steel', ']': 'steel' }, r`
+   .--.--.
+  /  ) \  )
+ (  (   ) ]
+  \  ) /  )
+   '--'--'
+`);
+draw('passeur', 'steel', { '~': 'blue', '_': 'wood', '|': 'wood' }, r`
+      |
+   \__|__/
+  ~~~~~~~~
+  /      \
+   '----'
+`);
+
+// --- Charms
+draw('plume', 'white', { '/': 'bone', '.': 'blue' }, r`
+       _.
+     .//'
+    ///'
+   //'
+  / ...
+`);
+draw('oeuf', 'grey', { '.': 'white', '~': 'dark' }, r`
+     __
+    / .\
+   / .  \
+  | ~  ~ |
+   \_~~_/
+`);
+draw('boucle', 'gold', { o: 'ice', J: 'steel' }, r`
+     _J
+    ( 
+     |
+    /o\
+    \o/
+     '
+`);
+draw('grelot', 'gold', { '=': 'red', o: 'dark', ')': 'white', '(': 'white' }, r`
+    ====
+    .--.
+ ( /    \ )
+ ( |-oo-| )
+    \__/
+`);
+draw('miel', 'amber', { '.': 'white', '|': 'wood' }, r`
+     |
+     |
+    / \
+   / . \
+  | .   |
+   \___/
+`);
+draw('marquepage', 'red', { '/': 'steel', '\\': 'steel', '=': 'gold' }, r`
+   _==_
+   |  |
+   |  |
+   |/\|
+   /  \
+   \  /
+`);
+draw('poids', 'copper', { '?': 'white', '=': 'gold' }, r`
+     ()
+   .====.
+   | 1? |
+   /    \
+  /______\
+`);
+draw('graine', 'wood', { v: 'green', '.': 'gold' }, r`
+    v v
+     v
+    .|.
+   ( : )
+    '-'
+`);
+draw('montre', 'gold', { '|': 'red', '-': 'red', '.': 'white', o: 'steel' }, r`
+     oo
+    .==.
+   /.| .\
+  (. '--.)
+   \.  ./
+    '=='
+`);
+draw('medaille', 'steel', { '#': 'blue', '?': 'white' }, r`
+   \#  #/
+    \##/
+    .--.
+   ( ?? )
+    '--'
+`);
+draw('mitaine', 'red', { '*': 'white', '=': 'white' }, r`
+   _____
+  |  *  |_
+  | *** | )
+  |  *  |/
+  |=====|
+`);
+draw('epi', 'gold', { X: 'amber', '=': 'red' }, r`
+   \\|//
+    \X/
+     X
+    /X\
+    === 
+`);
+draw('filtre', 'white', { ':': 'grey', '"': 'violet' }, r`
+  _______
+  \:::::/
+   \:::/
+    \"/
+    " "
+`);
+draw('gauche', 'wood', { '|': 'bone', '=': 'red' }, r`
+   _||||
+  | ||||_
+  \     /
+   |   |
+   =====
+`);
+draw('oeil', 'white', { '#': 'violet', '@': 'dark', '~': 'red' }, r`
+   ~.--.~
+  ~/ ## \~
+  | #@@# |
+  ~\ ## /~
+   ~'--'~
+`);
+draw('bougie', 'dark', { '*': 'red', '(': 'orange', ')': 'orange', '~': 'grey' }, r`
+     (
+    (*)
+    _|_
+   |~  |
+   | ~ |
+  _|___|_
+`);
+draw('craie', 'white', { '.': 'grey', '/': 'bone' }, r`
+   _   _
+  / \_/ \
+  \  /  /
+   \ \ /
+  . \_/ .
+   . .  .
+`);
+
+// --- Left at the heart of the depths, one per region that lacked a piece
+draw('battant', 'copper', { 'O': 'gold', '|': 'wood', '.': 'grey' }, r`
+     _
+    (_)
+     |
+     |
+    (O)
+   . ' .
+`);
+draw('verrier', 'amber', { '*': 'white', '~': 'orange' }, r`
+     *
+    /~\
+   _\~/_
+  /  _  \
+  \_/ \_/
+`);
+draw('bourgeon', 'wood', { '^': 'green', '%': 'green', '.': 'ice' }, r`
+   .  ^  .
+     (%)
+   ___|__
+  /  __  \
+  \__\/__/
+`);
+draw('alveole', 'gold', { '.': 'amber', '=': 'copper' }, r`
+     ____
+    / .. \
+   /  ..  \
+   \  ..  /
+    \____/
+    =\__/=
+`);
+draw('parjure', 'bone', { '~': 'dark', '*': 'red', '\\': 'grey' }, r`
+   _______
+  |\  ~  /|
+  | \ ~ / |
+  |  \*/  |
+  |___V___|
+`);
+draw('souffleur', 'violet', { ')': 'white', '"': 'pink' }, r`
+    "  "
+     )))
+   __))__
+  /  __  \
+  \  \/  /
+   \____/
+`);
+draw('bouillotte', 'red', { '=': 'gold', '~': 'pink', 'w': 'bone' }, r`
+     ==
+    _||_
+   / ww \
+  |  ~~  |
+  |  ~~  |
+   \____/
+`);
+draw('gerbe', 'gold', { '=': 'wood', "'": 'amber' }, r`
+   ' ' ' '
+    \\|//
+    =====
+    //|\\
+   / / \ \
+`);
+draw('osselet', 'bone', { '.': 'grey', '-': 'white' }, r`
+   _      _
+  ( )----( )
+   )  ..  (
+  (_)----(_)
+      .
+`);
+draw('feuille', 'orange', { '|': 'wood', '-': 'red', '@': 'copper' }, r`
+     /\
+    /-|\
+   <--|->
+    \-|/
+   __@|@__
+   \_____/
+`);
+draw('coquillage', 'pink', { '@': 'sea', '~': 'white' }, r`
+    ____
+   / ~~ \__
+  | ~@@~   \
+  | ~@~   _/
+   \____~/
+`);
+draw('remontoir', 'steel', { 'o': 'gold', '#': 'violet' }, r`
+   __   __
+  (  )o(  )
+   ~~ | ~~
+     _|_
+    |###|
+    |___|
+`);
+
+// --- Le Pays Cousu
+draw('quilt.material', 'white', { '#': 'steel', '=': 'wood', '~': 'steel' }, r`
+   ______
+   =====
+    ###~~
+    ###  ~
+   =====~
+`);
+draw('quilt.relic', 'steel', { '*': 'gold', '~': 'red' }, r`
+        __
+      _/ /
+    _/ _/~~
+  _/ _/   ~
+ /_/     ~
+ *
+`);
+draw('quilt.weapon', 'steel', { O: 'red', '+': 'gold' }, r`
+   \    /
+    \  /
+     +
+   _/ \_
+  O     O
+`);
+draw('quilt.armor', 'bone', { '#': 'red', '%': 'blue', '&': 'green', ':': 'gold' }, r`
+   __ __
+  /##:%%\
+ /_|&:#|_\
+   |:::|
+   |%:&|
+`);
+draw('quilt.lair.prize', 'violet', { o: 'gold' }, r`
+   _\ /_
+  /  o  \
+ |_|oo|_|
+   |oo|
+   |oo|
+`);
+draw('quilt.lair.key', 'gold', { '~': 'pink', '&': 'pink' }, r`
+  ~&~ __
+   ~ /  \
+  ___\__/
+  | |
+  ~
+`);
+draw('quilt.lair2.prize', 'steel', { '~': 'ice', '*': 'white' }, r`
+ *
+  \\
+   \\
+    \\ ~~
+     \O  ~
+       ~~
+`);
+draw('de', 'steel', { '.': 'grey', '=': 'gold' }, r`
+    ____
+   /.  .\
+  | .  . |
+  |. .. .|
+  =======
+`);
+draw('bouton', 'pink', { o: 'dark', '~': 'white' }, r`
+    ____
+  /      \
+ |  o~~o  |
+ |  o~~o  |
+  \ ____ /
+`);
+draw('epingle', 'steel', { O: 'gold', '#': 'red' }, r`
+   ______
+  /      )
+ O_____##)
+  \
+   '---
+`);
+
+// --- Le Delta d'Encre
+draw('ink.material', 'dark', { '*': 'blue', "'": 'white' }, r`
+    _____
+   /'  */|
+  /____/ |
+  | *  | /
+  |____|/
+`);
+draw('ink.relic', 'bone', { K: 'gold', '-': 'grey' }, r`
+   ______
+  / ---- \
+  |  K-  |
+  | ---- |
+  |___ __|
+      V
+`);
+draw('ink.weapon', 'white', { '#': 'dark', '*': 'blue', '=': 'steel' }, r`
+      ,//
+     ////
+    ///'
+   =/
+  ##
+ *
+`);
+draw('ink.armor', 'wood', { '=': 'gold', '#': 'bone' }, r`
+   __ __
+  /=| |=\
+  | |#| |
+  |=|#|=|
+   \|#|/
+`);
+draw('ink.lair.prize', 'steel', { K: 'dark', V: 'dark', O: 'dark', A: 'dark', '#': 'wood' }, r`
+  _________
+ |K|O|V|A|K
+ |_|_|_|_|_
+      ##
+      ##
+`);
+draw('ink.lair2.prize', 'red', { '=': 'gold', ':': 'bone' }, r`
+    ______
+   /=    /|
+  /=____/:|
+  |=    |:|
+  |=____|/
+`);
+draw('buvard', 'wood', { '~': 'blue', '#': 'bone' }, r`
+      ()
+   ___||___
+  (________)
+   \ #~#~ /
+    '----'
+`);
+draw('signet', 'gold', { '|': 'red', v: 'red' }, r`
+    ____
+   / __ \
+  ( (  ) )
+   \ -- /
+    '||'
+     vv
+`);
+draw('plumier', 'wood', { '/': 'white', '-': 'steel', '*': 'gold' }, r`
+     / /
+  __/_/___
+ |  - -   |
+ |___*____|
+`);
+
+// --- La Table des Geants
+draw('feast.material', 'white', { '*': 'ice', ':': 'grey' }, r`
+     /\
+  /\/ *\
+ / *\  :\
+ \ : \_ /
+  \__/ '
+`);
+draw('feast.relic', 'gold', { '*': 'white', '~': 'amber' }, r`
+    .--.
+   / *~ \
+  ( ~  ~ )
+   \ ~~ /
+    '--'
+`);
+draw('feast.weapon', 'steel', { '#': 'wood', '=': 'gold' }, r`
+   | | | |
+   | | | |
+    \_=_/
+      #
+      #
+`);
+draw('feast.armor', 'grey', { '*': 'gold', "'": 'white' }, r`
+   __   __
+  /  \*/  \
+ |_|' * |_|
+   \  *  /
+    '---'
+`);
+draw('feast.lair.prize', 'dark', { o: 'steel', '~': 'white' }, r`
+    \   /
+    _\_/_
+   |~    |
+  =|~ oo |=
+   |_____|
+`);
+draw('feast.lair.key', 'amber', { '%': 'gold', '.': 'bone' }, r`
+   .  __
+     (%%)
+   ___()
+  |_|_. .
+`);
+draw('feast.lair2.prize', 'steel', { '#': 'bone', '*': 'pink' }, r`
+     /\
+    /* \
+   /____\
+     ##
+     ##
+     ##
+`);
+draw('saliere', 'dark', { '.': 'white', '=': 'steel' }, r`
+   .====.
+    \. /
+   .|  |
+   /_. _\
+  . .  . .
+`);
+draw('rond', 'steel', { '~': 'white', '@': 'gold' }, r`
+   ~~  ~~~
+   _\~~/__
+  (___@___)
+   ~/  \~
+  ~~    ~~
+`);
+draw('bavoir', 'white', { '^': 'gold', o: 'dark', '~': 'red' }, r`
+   ~\  /~
+  /  ''  \
+ |  _o^   |
+ |  \_)   |
+  \~~~~~~/
+`);
+
+// --- The isles and the Court of Kovak
+draw('isle.turtle.ember', 'green', { '*': 'orange', '~': 'amber', 'o': 'dark' }, r`
+   .---.
+ _/_|*|_\_
+(o_|_~_|__)>
+  ''   ''
+`);
+draw('isle.atoll.ember', 'ice', { '*': 'orange', '@': 'white', '~': 'pink' }, r`
+   .-~~-.
+  / *@   \
+  \~____~/
+   \\__//
+`);
+draw('isle.ice.ember', 'ice', { '*': 'orange', '|': 'wood', '.': 'white' }, r`
+  .  *  .
+    /|\
+  . \|/ .
+   __|__
+  /_____\
+`);
+draw('isle.wrecks.ember', 'copper', { '*': 'orange', 'O': 'dark', '=': 'steel' }, r`
+     O
+   .===.
+   |\*/|
+   |_*_|
+   '==='/
+`);
+draw('isle.tree.ember', 'wood', { '*': 'orange', '"': 'green', '~': 'amber' }, r`
+   "  *
+  "\ /~  "
+    Y___/
+    |
+   _|_
+`);
+draw('isle.furnace.ember', 'dark', { '*': 'orange', '^': 'red', '#': 'grey' }, r`
+     *
+    /^\
+   /^*^\
+  /_###_\
+ ##########
+`);
+draw('court.material', 'ice', { '*': 'white', '/': 'violet' }, r`
+    /|
+  /* |___
+  \  *  /
+   \ | /
+    \|/
+`);
+draw('court.dawn', 'gold', { 'o': 'orange', '_': 'pink', '.': 'amber' }, r`
+   . \|/ .
+  -- (o) --
+   __/_\__
+  _________
+    _____
+`);
+draw('court.blade', 'steel', { '#': 'violet', '=': 'gold', '*': 'white' }, r`
+       /*
+      //
+    =//
+   /#=
+  /#
+`);
+draw('court.coat', 'violet', { '.': 'grey', 'o': 'gold', '~': 'dark' }, r`
+   __.-.__
+  / |o  | \
+ /_/|o  |\_\
+    |o_~|
+    |/ \|
+`);
+draw('court.shear', 'steel', { 'O': 'gold', '*': 'violet' }, r`
+  \\   //
+   \\*//
+    )X(
+   // \\
+  (O) (O)
+`);
+draw('court.mail', 'ice', { '@': 'violet', '.': 'white' }, r`
+   _/\_/\_
+  |.\@@/. |
+   \ .@  /
+    |  . |
+     \__/
+`);
+draw('nageoire', 'green', { '~': 'sea', 'o': 'gold' }, r`
+    __o__
+   / ~|~ \
+  ( ~ | ~ )
+   \~_|_~/
+`);
+draw('secret', 'ice', { '?': 'pink', '@': 'gold' }, r`
+    .@@.
+   /_??_\
+  (  ..  )
+   \_..._/
+    '..'
+`);
+draw('glacon', 'ice', { '*': 'white', '!': 'blue' }, r`
+    ____
+   /*  /|
+  /___/ |
+  | *| !/
+  |__|/
+    !
+`);
+draw('boussole', 'copper', { 'N': 'red', '|': 'dark', '*': 'gold' }, r`
+     (*)
+   .--^--.
+  ( N |   )
+  (   /   )
+   '--v--'
+`);
+draw('gland', 'wood', { '"': 'green', '=': 'gold' }, r`
+     ""|
+   .=""=.
+  /  /\  \
+ (  (__)  )
+  \_____ /
+`);
+draw('scorie', 'dark', { '*': 'orange', '%': 'grey' }, r`
+    %%*%
+   % __ %
+  * /  \ *
+  % \__/ %
+   %%_*%%
+`);
+draw('parapluie', 'wood', { '~': 'dark', 'o': 'gold' }, r`
+     ~~
+     ||
+     ||
+  (o_||
+   \__/
+`);
+draw('etiquette', 'bone', { 'o': 'dark', '~': 'pink', '-': 'grey' }, r`
+  ~~.
+    \o----.
+    /     |
+   | ---- |
+    \_____|
+`);
+draw('the', 'white', { '~': 'grey', '@': 'amber' }, r`
+    ~  ~
+   .----. _
+   |@@@@|/ \
+    \  /\_/
+    .--.
+`);
+draw('epoussette', 'grey', { '*': 'pink', '|': 'wood' }, r`
+   \*|*/
+  \\*|*//
+    \|/
+     |
+     |
+`);
+draw('chaussette', 'red', { '=': 'white', '.': 'pink' }, r`
+    ____
+   |====|
+   | .  |__
+   |  .   =)
+    \____=/
+`);
+
+// --- The finest of each country (trades.mjs)
+draw('valombre.fine', 'grey', { '*': 'orange', '~': 'amber' }, r`
+    ____
+   / ~  \
+  | ~** ~|
+   \__~_/
+`);
+draw('fen.fine', 'sea', { 'O': 'white', '.': 'grey' }, r`
+     .  .
+    ( O )
+  ~~~\_/~~~
+  ~ ~~~~~ ~
+`);
+draw('peaks.fine', 'dark', { '*': 'white', '|': 'green' }, r`
+   \ | /
+  -- * --
+   / | \
+     |
+     |
+`);
+draw('coast.fine', 'green', { '~': 'sea', '.': 'white' }, r`
+   \|/\|/
+    \|/|
+  __.|_|.__
+  ~~~~~~~~~
+`);
+draw('dunes.fine', 'violet', { '|': 'wood', '.': 'dark' }, r`
+      |
+     /|\
+    / .  \
+   ( . .  )
+    \____/
+`);
+draw('frost.fine', 'blue', { '|': 'green', '*': 'white' }, r`
+    .--.
+   (    \
+    \/\/ |
+   *     |
+  * * *  |*
+`);
+draw('wild.fine', 'amber', { 'x': 'dark', '"': 'white' }, r`
+    /\
+   / "\
+  |  x |
+  | ~x~|
+   \__/
+`);
+draw('ash.fine', 'red', { '*': 'orange', '_': 'dark', "'": 'gold' }, r`
+   '  *  '
+   * ' * '
+  (*(*)*)*)
+  _________
+`);
+draw('veil.fine', 'violet', { 'o': 'ice', '~': 'white' }, r`
+    o ~
+     o  ~~
+  (~)(~)(~)
+   \_\|/_/
+`);
+draw('moor.fine', 'green', { 'o': 'white' }, r`
+   o  o  o
+  o|o/ \o|o
+   |/ o |/
+    \_|_/
+      |
+`);
+draw('gold.fine', 'gold', { '=': 'wood', '*': 'white' }, r`
+     __ *
+    /  \_
+   ( .   )
+  ==\___/==
+  =========
+`);
+draw('bone.fine', 'white', { '|': 'green', '-': 'bone' }, r`
+    \*/
+   \*|*/
+    \|/
+     |
+  ---|---
+`);
+draw('spore.fine', 'grey', { '<': 'blue', '>': 'violet', '*': 'white' }, r`
+    _____
+   / <|> \
+  ( <<*>> )
+   \ <|> /
+    -----
+`);
+draw('rust.fine', 'red', { '.': 'orange', '~': 'wood' }, r`
+  ~~~~~~~~~
+    /\/\
+   / . .\
+   \ .  /
+    \__/
+`);
+draw('reef.fine', 'dark', { 'o': 'violet', ')': 'sea', '(': 'sea' }, r`
+    _____
+   (( ( ))
+  (( ( ) ))
+   \\ o //
+    \___/
+`);
+draw('hour.fine', 'green', { 'o': 'copper', '-': 'gold' }, r`
+   12 ~<>
+   o--.<>
+  <>  |  <>
+   <>~o~<>
+     <>
+`);
+draw('quilt.fine', 'dark', { ':': 'white', '~': 'red' }, r`
+   .---.
+  /     \
+ |  : :  |~
+ |  : :  | ~
+  \_____/ ~
+`);
+draw('ink.fine', 'green', { '/': 'bone', '.': 'blue', '~': 'blue' }, r`
+      \  //
+       \//
+       //
+      //
+  ~~ .~~~~
+`);
+draw('feast.fine', 'orange', { '|': 'red', '.': 'gold' }, r`
+   \  |  /
+    \ | /
+     \|/
+   . .| . .
+    . . .
+`);
+draw('oeuvre.lame', 'white', { '=': 'gold', '#': 'wood', '~': 'copper', 'o': 'red' }, r`
+         _/
+       _/~
+     _/~/
+  =_/~/
+   #=/
+  o#
+`);
+draw('oeuvre.habit', 'gold', { '#': 'red', '%': 'blue', '+': 'green', ':': 'white' }, r`
+   __/:\__
+  /##|:|%%\
+  |#+|:|+%|
+   |%%:##|
+   |++:%%|
+   |_/ \_|
+`);
+draw('oeuvre.anneau', 'gold', { 'a': 'red', 'o': 'blue', 'e': 'green', '*': 'violet' }, r`
+    a*o
+   /---\
+  e     e
+  |     |
+   \_o_/
+`);
+draw('oeuvre.fiole', 'ice', { '~': 'violet', '.': 'white', '#': 'wood', 'v': 'dark' }, r`
+     [#]
+     | |
+    / . \
+   / ~~~ \
+   \  v  /
+    \ v /
+`);
+
+export const ITEM_ART = art;
+// The drawing cut into runs of one colour: [[text, colour], ...] per line.
+export function paintedLines({ base, tint, lines }) {
+  return lines.map(line => {
+    const runs = [];
+    for (const char of line) {
+      const colour = tint[char] || base;
+      if (char === ' ' && runs.length) runs.at(-1)[0] += char;
+      else if (runs.at(-1)?.[1] === colour) runs.at(-1)[0] += char;
+      else runs.push([char, colour]);
+    }
+    return runs;
+  });
+}

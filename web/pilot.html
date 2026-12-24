@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1312">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./pilot.css">
+  <link rel="stylesheet" href="./pilot-actors.css">
+  <title>Clairval / Etude du monde ASCII - Kavok World</title>
+</head>
+<body>
+  <main id="scene-top">
+    <header>
+      <div class="identity"><span>KAVOK WORLD / ETUDE VISUELLE</span><h1>Clairval</h1></div>
+      <nav aria-label="Affichage">
+        <div class="modes" role="group" aria-label="Comparer les rendus">
+          <button id="fine" aria-pressed="true">Vue detaillee</button>
+          <button id="classic" aria-pressed="false">Vue classique</button>
+        </div>
+        <a href="./">Revenir au jeu</a>
+      </nav>
+    </header>
+    <section class="scene" aria-label="Exploration de Clairval">
+      <div class="scene-caption"><span id="mood-label">La derniere lumiere du soir</span><span id="location">Pres du feu</span></div>
+      <div id="viewport" tabindex="0" aria-label="Exploration visuelle de Clairval. Fleches ou ZQSD pour marcher ; combinez deux directions pour aller en diagonale. E pour observer.">
+        <canvas id="world" role="img" aria-label="Carte ASCII animee de Clairval"></canvas>
+        <pre id="old-map" role="img" aria-label="Carte ASCII classique de Clairval" hidden></pre>
+      </div>
+      <div class="encounter" role="status"><span id="nearby">Le dernier feu de la vallee.</span><button id="look">[E] Observer</button></div>
+    </section>
+    <div class="toolbar">
+      <p>Fleches / ZQSD : marcher, diagonales comprises <span class="desktop-hint">&nbsp; E : observer</span></p>
+      <div class="options">
+        <button id="zoom-out" aria-label="Eloigner la camera">[-]</button>
+        <button id="zoom-in" aria-label="Rapprocher la camera">[+]</button>
+        <button id="overview">Vue d'ensemble</button>
+        <button id="mood">Passer au jour</button>
+        <button id="motion" aria-pressed="true">Animation active</button>
+        <button id="show-actors" aria-controls="characters">Personnages</button>
+      </div>
+    </div>
+    <div class="touch" role="group" aria-label="Commandes tactiles">
+      <button data-dir="up-left" aria-label="Aller au nord-ouest">\</button>
+      <button data-dir="up" aria-label="Aller au nord">^</button>
+      <button data-dir="up-right" aria-label="Aller au nord-est">/</button>
+      <button data-dir="left" aria-label="Aller a l ouest">&lt;</button>
+      <button data-dir="right" aria-label="Aller a l est">&gt;</button>
+      <button data-dir="down-left" aria-label="Aller au sud-ouest">/</button>
+      <button data-dir="down" aria-label="Aller au sud">v</button>
+      <button data-dir="down-right" aria-label="Aller au sud-est">\</button>
+    </div>
+    <section id="characters" class="characters" aria-labelledby="characters-heading">
+      <div class="characters-heading"><h2 id="characters-heading">Les visages de Clairval</h2><p>Tenues, equipement et silhouettes</p></div>
+      <div class="actor-choices" role="group" aria-label="Choisir un personnage">
+        <button data-actor="hero" aria-pressed="true">Voyageur</button><button data-actor="mira" aria-pressed="false">Mira</button><button data-actor="orren" aria-pressed="false">Orren</button><button data-actor="lys" aria-pressed="false">Lys</button><button data-actor="bard" aria-pressed="false">Le musicien</button>
+      </div>
+      <div class="actor-study">
+        <div class="actor-drawing"><canvas id="actor-preview" width="290" height="480" role="img" aria-label="Voyageur en ASCII colore, de face"></canvas></div>
+        <div class="actor-notes"><h3 id="actor-name">Voyageur</h3><p id="actor-title"></p><p id="actor-description"></p><ul id="actor-details"></ul>
+          <div class="actor-angles" role="group" aria-label="Orientation du personnage"><button data-facing="down" aria-pressed="true">De face</button><button data-facing="right" aria-pressed="false">Profil droit</button><button data-facing="up" aria-pressed="false">De dos</button><button data-facing="left" aria-pressed="false">Profil gauche</button></div>
+          <button id="actor-motion" aria-pressed="false">Voir la marche</button>
+          <p class="actor-caption">La carte utilise ces memes dessins a une taille adaptee au village.</p>
+          <a href="#scene-top">Revenir a la carte</a>
+        </div>
+      </div>
+    </section>
+    <footer><p>Une scene d'exploration pour comparer les rendus de la carte.</p><details><summary>Qualite et fluidite</summary><p id="metrics">Mesure en cours.</p><p>La grille de jeu conserve les passages de Clairval. L'essai ne lit ni n'ecrit les sauvegardes.</p></details></footer>
+  </main>
+  <noscript>JavaScript est necessaire pour explorer cette scene.</noscript>
+  <script type="module" src="./src/pilot.mjs"></script>
+</body>
+</html>

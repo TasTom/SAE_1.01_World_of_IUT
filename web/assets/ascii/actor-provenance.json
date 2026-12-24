@@ -1,0 +1,203 @@
+{
+  "hero": {
+    "sources": {
+      "down": {
+        "sourceFolder": "traveler-down-1793051080676",
+        "sourceSha256": "ccfd8bd90093920a76e1801b0dac019fe541e3d5617090d783ade260d2c3de10",
+        "referenceSha256": "b4f4f8204bca1dc09d111f9b48507e7caa1f3db02a114033fe42b74103bea68c",
+        "model": "flux-2-klein-4b-fp8.safetensors",
+        "textEncoder": "qwen_3_4b_fp4_flux2.safetensors",
+        "seed": 730,
+        "prompt": "Create a horizontal three-frame full-body walking sprite strip of the SAME traveler from the reference image. Exactly THREE evenly spaced copies in one row on a completely pure black background. Three equal invisible panels, each character centered in its own third, same head height, same foot baseline and identical body proportions. All three figures are shown in FRONT view, facing the viewer. Left panel: neutral standing pose, feet together. Middle panel: walking contact pose with left leg forward, right leg back, opposite arm swing. Right panel: opposite walking contact pose with right leg forward, left leg back, opposite arm swing. Every figure has the entire head, hands, cloak and both boots inside its own panel, with generous black margins. Same blue-grey hooded short traveling cloak, copper throat clasp, diagonal leather satchel strap, belted pale tunic, brown trousers, separate brown boots and plain sheathed sword in all frames. Ordinary resourceful adult traveler without a class uniform. Slight elevated game camera looking down at the head and shoulders, readable full-body silhouette. Preserve the reference character's face and outfit. High-contrast dark fantasy woodcut illustration, large luminous ivory highlights, muted blue cloth and warm brown leather, crisp contours and broad carved texture. No ground, no floor, no cast shadow, no scenery, no border, no grid, no text, no numbers, no typography. This is an illustration to convert to ASCII later, no characters or letters.",
+        "generatedAt": "2026-10-26T21:46:39.740Z",
+        "conversion": {
+          "provider": "https://imagetoascii.app/",
+          "file": "website-poses.html",
+          "htmlSha256": "2028e7e3d0cdab9edf214c5aee10fba5e7ac01b34edf92b19bc3fa7c3f1ce2c9",
+          "detail": 180,
+          "charset": "Dense",
+          "invert": false,
+          "color": true,
+          "width": 180,
+          "height": 40
+        },
+        "frames": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 60,
+            "height": 40,
+            "glyphSha256": "c622a704c9fd5681c1f1d1f800269ae8b28482bf9b5e93242344017cb494c6e3",
+            "rgbSha256": "524deee31dbe93196018d23cc51b2743a4014d2267ccb82b55a8394f25df16a7"
+          },
+          {
+            "x": 60,
+            "y": 0,
+            "width": 60,
+            "height": 40,
+            "glyphSha256": "def35f9c60bb987076d765ada335c0e156f04770575c3992b2aa3af2da87dec2",
+            "rgbSha256": "21686f3106477ac600eec9b4b766187dbbad1e6b7a6c74a24ca7b8c177ef7918"
+          },
+          {
+            "x": 120,
+            "y": 0,
+            "width": 60,
+            "height": 40,
+            "glyphSha256": "0323056a9fcc91832506279ac233d3158859dc7f0f785e414b32b346faf30253",
+            "rgbSha256": "ea7e48860d420f321bae0e8cfc8654bd764e9f6f826a1c9a6fadebcea7eaadf8"
+          }
+        ]
+      },
+      "right": {
+        "sourceFolder": "traveler-right-1793051457227",
+        "sourceSha256": "1866035f48fc64d2d41a51a7700f1ab217950b38390635f238d423772c473a13",
+        "referenceSha256": "b4f4f8204bca1dc09d111f9b48507e7caa1f3db02a114033fe42b74103bea68c",
+        "model": "flux-2-klein-4b-fp8.safetensors",
+        "textEncoder": "qwen_3_4b_fp4_flux2.safetensors",
+        "seed": 835,
+        "prompt": "Create a horizontal three-frame full-body walking sprite strip of the SAME traveler from the reference image. Exactly THREE evenly spaced copies in one row on a completely pure black background. Three equal invisible panels, each character centered in its own third, same head height, same foot baseline and identical body proportions. All three figures are shown in strict RIGHT-facing side profile, nose and toes point to the right. Left panel: neutral standing pose, feet together. Middle panel: walking contact pose with left leg forward, right leg back, opposite arm swing. Right panel: opposite walking contact pose with right leg forward, left leg back, opposite arm swing. Every figure has the entire head, hands, cloak and both boots inside its own panel, with generous black margins. Same blue-grey hooded short traveling cloak, copper throat clasp, diagonal leather satchel strap, belted pale tunic, brown trousers, separate brown boots and plain sheathed sword in all frames. Ordinary resourceful adult traveler without a class uniform. Slight elevated game camera looking down at the head and shoulders, readable full-body silhouette. Preserve the reference character's face and outfit. High-contrast dark fantasy woodcut illustration, large luminous ivory highlights, muted blue cloth and warm brown leather, crisp contours and broad carved texture. No ground, no floor, no cast shadow, no scenery, no border, no grid, no text, no numbers, no typography. This is an illustration to convert to ASCII later, no characters or letters.",
+        "generatedAt": "2026-10-26T21:53:48.454Z",
+        "conversion": {
+          "provider": "https://imagetoascii.app/",
+          "file": "website-poses.html",
+          "htmlSha256": "c1a96608da86fb07c9b675f580f98ade4270b4c582fd0a04ec8a5a66a75a93fe",
+          "detail": 180,
+          "charset": "Dense",
+          "invert": false,
+          "color": true,
+          "width": 180,
+          "height": 40
+        },
+        "frames": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 60,
+            "height": 40,
+            "glyphSha256": "d4be4dbd0c7d09e3d943cdb6fbb77eb4939cc1f39e146d75c8b15d90668d4b13",
+            "rgbSha256": "f9b23f57b4beb323675f0be7be29b8b98d8a3ac1c4721d9588034898cb881305"
+          },
+          {
+            "x": 60,
+            "y": 0,
+            "width": 60,
+            "height": 40,
+            "glyphSha256": "95d1ad0376b16ad6635235beeae99e939b95b57cd89afcac72098dd9b1b881be",
+            "rgbSha256": "c417821077a58e53845e7edbd882335ea21be1573fd92ce48f0082856464373e"
+          },
+          {
+            "x": 120,
+            "y": 0,
+            "width": 60,
+            "height": 40,
+            "glyphSha256": "ee849119e86b2fd25059873e76438046e5af1601fc43ffb9516d93ac07157159",
+            "rgbSha256": "0a67ceee3be18f24222e3332e492a849bc842b1dd2fcfceeec397ea140811f31"
+          }
+        ]
+      },
+      "up": {
+        "sourceFolder": "traveler-up-1793051224157",
+        "sourceSha256": "67c32ab0c8cef7f1f14980695137791a98dec4f8da691666df9854eb2e3fcbf8",
+        "referenceSha256": "ccfd8bd90093920a76e1801b0dac019fe541e3d5617090d783ade260d2c3de10",
+        "model": "flux-2-klein-4b-fp8.safetensors",
+        "textEncoder": "qwen_3_4b_fp4_flux2.safetensors",
+        "seed": 731,
+        "prompt": "Create a horizontal three-frame full-body walking sprite strip of the SAME traveler from the reference image. Exactly THREE evenly spaced copies in one row on a completely pure black background. Three equal invisible panels, each character centered in its own third, same head height, same foot baseline and identical body proportions. All three figures are shown in BACK view, facing away from the viewer, face completely hidden. Left panel: neutral standing pose, feet together. Middle panel: walking contact pose with left leg forward, right leg back, opposite arm swing. Right panel: opposite walking contact pose with right leg forward, left leg back, opposite arm swing. Every figure has the entire head, hands, cloak and both boots inside its own panel, with generous black margins. Same blue-grey hooded short traveling cloak, copper throat clasp, diagonal leather satchel strap, belted pale tunic, brown trousers, separate brown boots and plain sheathed sword in all frames. Ordinary resourceful adult traveler without a class uniform. Slight elevated game camera looking down at the head and shoulders, readable full-body silhouette. Preserve the reference character's face and outfit. High-contrast dark fantasy woodcut illustration, large luminous ivory highlights, muted blue cloth and warm brown leather, crisp contours and broad carved texture. No ground, no floor, no cast shadow, no scenery, no border, no grid, no text, no numbers, no typography. This is an illustration to convert to ASCII later, no characters or letters.",
+        "generatedAt": "2026-10-26T21:48:02.799Z",
+        "conversion": {
+          "provider": "https://imagetoascii.app/",
+          "file": "website-poses.html",
+          "htmlSha256": "64032627446cc1b6453ef1f1b94613766018bf1a922e5cc25244a39ddced16e1",
+          "detail": 180,
+          "charset": "Dense",
+          "invert": false,
+          "color": true,
+          "width": 180,
+          "height": 40
+        },
+        "frames": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 60,
+            "height": 40,
+            "glyphSha256": "02b82e536ef9a6ce0bdac0d0c11c29559aa3cbe89d174508725320b0bb395332",
+            "rgbSha256": "ab3ae05ff99160ef1f5da3bb2dc078c786ac72e896eabfdb5b11bc2cf0890328"
+          },
+          {
+            "x": 60,
+            "y": 0,
+            "width": 60,
+            "height": 40,
+            "glyphSha256": "4128d422c3b4ac02b2e16a804505f8be895a155434db9893cd59e102930f5d3b",
+            "rgbSha256": "2488af9ab9e300ef7f4eae372cd09c6c83ecbbe9d589f67e9f4a7b557a804474"
+          },
+          {
+            "x": 120,
+            "y": 0,
+            "width": 60,
+            "height": 40,
+            "glyphSha256": "5c2398666750c596d70a00a5ef4ad3b191e42cc2b161a50198176a2f3a0d910e",
+            "rgbSha256": "0827e5f1bb1a04ebab4952f5572be44388af403f9f02e7bdde1823352e415591"
+          }
+        ]
+      },
+      "left": {
+        "sourceFolder": "traveler-left-1793051442023",
+        "sourceSha256": "936393544b9aa7ca78a485c4c2e21365fdb52774c012adaa0c4045069593083c",
+        "referenceSha256": "b4f4f8204bca1dc09d111f9b48507e7caa1f3db02a114033fe42b74103bea68c",
+        "model": "flux-2-klein-4b-fp8.safetensors",
+        "textEncoder": "qwen_3_4b_fp4_flux2.safetensors",
+        "seed": 834,
+        "prompt": "Create a horizontal three-frame full-body walking sprite strip of the SAME traveler from the reference image. Exactly THREE evenly spaced copies in one row on a completely pure black background. Three equal invisible panels, each character centered in its own third, same head height, same foot baseline and identical body proportions. All three figures are shown in strict LEFT-facing side profile, nose and toes point to the left. Left panel: neutral standing pose, feet together. Middle panel: walking contact pose with left leg forward, right leg back, opposite arm swing. Right panel: opposite walking contact pose with right leg forward, left leg back, opposite arm swing. Every figure has the entire head, hands, cloak and both boots inside its own panel, with generous black margins. Same blue-grey hooded short traveling cloak, copper throat clasp, diagonal leather satchel strap, belted pale tunic, brown trousers, separate brown boots and plain sheathed sword in all frames. Ordinary resourceful adult traveler without a class uniform. Slight elevated game camera looking down at the head and shoulders, readable full-body silhouette. Preserve the reference character's face and outfit. High-contrast dark fantasy woodcut illustration, large luminous ivory highlights, muted blue cloth and warm brown leather, crisp contours and broad carved texture. No ground, no floor, no cast shadow, no scenery, no border, no grid, no text, no numbers, no typography. This is an illustration to convert to ASCII later, no characters or letters.",
+        "generatedAt": "2026-10-26T21:51:26.489Z",
+        "conversion": {
+          "provider": "https://imagetoascii.app/",
+          "file": "website-poses.html",
+          "htmlSha256": "459780a1d38a40c8683a0dd817a024fd480528f299e743f68d37817468364968",
+          "detail": 180,
+          "charset": "Dense",
+          "invert": false,
+          "color": true,
+          "width": 180,
+          "height": 40
+        },
+        "frames": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 60,
+            "height": 40,
+            "glyphSha256": "bf5dc70c793b2688d21a3cb21efc252d1d9c7947852ee94e21f5e41e7ebe59ba",
+            "rgbSha256": "1d63b349fb3048c729bebfddc3b7da75a382a02159a67f120a05a6731df80ab3"
+          },
+          {
+            "x": 60,
+            "y": 0,
+            "width": 60,
+            "height": 40,
+            "glyphSha256": "92d05f1f045222741265ce254b41538a1cb010878a8cf7cb4b8767a664b44298",
+            "rgbSha256": "3355bf2f5baf167397bd9d84ccdfc59c6887e7c36beb1b7760cd8cafdfdf9ca8"
+          },
+          {
+            "x": 120,
+            "y": 0,
+            "width": 60,
+            "height": 40,
+            "glyphSha256": "f69b93f3a4f9f7e5baedf47202c4a435e4ec6a0c15976d121085ede906b95c4a",
+            "rgbSha256": "36bd71b1effc993439cbe5e8d6644ae4490e9098d30a89e6ce5c643bb5358a7d"
+          }
+        ]
+      }
+    },
+    "colorAdjustment": {
+      "gamma": 0.45,
+      "paletteStep": 17
+    },
+    "visualReview": {
+      "reviewer": "Codex",
+      "status": "selected-for-prototype",
+      "notes": "Quatre planches ComfyUI avec reference, exportees individuellement sur le vrai site en Dense. Trois cadres extraits de chaque grille, sans redessiner les glyphes. Luminosite relevee pour la petite taille de carte. Les details de tenue varient encore entre certaines poses ; cycle court encore a evaluer artistiquement."
+    }
+  }
+}

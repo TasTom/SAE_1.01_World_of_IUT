@@ -1,0 +1,60 @@
+:root {
+  color-scheme: dark;
+  --bg: #08100e;
+  --panel: #101c18;
+  --line: #31463e;
+  --ink: #e8e0cf;
+  --muted: #9eafa1;
+  --gold: #e4bd73;
+  --blue: #8dd4db;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(circle at 70% 0%, #18271f, var(--bg) 58%);
+  color: var(--ink);
+  font: 16px/1.55 system-ui, sans-serif;
+}
+main { max-width: 1280px; margin: auto; padding: 28px; }
+.eyebrow { margin: 0 0 8px; color: var(--gold); font-size: 12px; letter-spacing: .14em; }
+h1 { margin: 0; color: #f2dfb1; font: 38px Georgia, serif; }
+.lede { max-width: 980px; color: #bdcbbb; }
+.controls {
+  display: flex; flex-wrap: wrap; align-items: end; gap: 16px;
+  margin: 22px 0; padding: 14px; border: 1px solid var(--line); background: var(--panel);
+}
+.controls label { display: grid; gap: 5px; color: var(--muted); font-size: 13px; }
+select {
+  min-width: 250px; padding: 8px; border: 1px solid #527365; background: #0a1511;
+  color: var(--ink); font: inherit;
+}
+.controls .check {
+  display: flex; align-items: center; gap: 8px; padding-bottom: 9px;
+  color: var(--ink); font-size: 14px;
+}
+.controls .check input { width: 16px; height: 16px; accent-color: var(--gold); }
+#status { color: var(--gold); font-size: 13px; padding-bottom: 8px; }
+figure { margin: 0; padding: 12px; border: 1px solid var(--line); background: var(--panel); }
+figcaption { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 8px; }
+figcaption span { color: var(--muted); font-size: 12px; }
+canvas {
+  display: block; width: 100%; height: auto;
+  image-rendering: auto; background: #080f0e; border: 1px solid #243a31;
+}
+#details {
+  margin-top: 18px; padding: 14px 16px; color: #c9d4c6;
+  border-left: 3px solid var(--gold); background: #14231d;
+}
+#details strong { color: #f2dfb1; }
+#details p { margin: 6px 0; }
+#details .quote { color: var(--blue); }
+#details .service { color: var(--gold); }
+.foot { margin-top: 22px; color: var(--muted); }
+a { color: var(--gold); }
+@media (max-width: 620px) {
+  main { padding: 16px; }
+  h1 { font-size: 30px; }
+  .controls { align-items: stretch; }
+  select { min-width: 0; width: 100%; }
+  #status { padding-bottom: 0; }
+}

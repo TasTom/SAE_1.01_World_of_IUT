@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "projection": "orthographic-elevated-topdown",
+  "assets": {
+    "traveler": {
+      "label": "Voyageur de Valombre - essai cadre et eclaire",
+      "template": "traveler",
+      "frameWidth": 240,
+      "frameHeight": 160,
+      "columns": 3,
+      "directions": { "down": 0, "right": 270, "up": 180, "left": 90 },
+      "camera": {
+        "orthographicScale": 1.95,
+        "elevationDegrees": 72,
+        "targetHeight": 0.88
+      },
+      "lighting": {
+        "exposure": 0.35,
+        "keyEnergy": 260,
+        "keySize": 5.0,
+        "fillEnergy": 145,
+        "fillSize": 4.5,
+        "rimEnergy": 170,
+        "rimSize": 4.0
+      },
+      "ascii": {
+        "detail": 240,
+        "charset": "Dense",
+        "frameWidth": 80,
+        "frameHeight": 27,
+        "invert": false,
+        "color": true
+      },
+      "palette": {
+        "skin": "#c79672",
+        "skinShadow": "#80543f",
+        "hair": "#32251f",
+        "cloak": "#416b82",
+        "cloakDark": "#244554",
+        "tunic": "#c9bfa2",
+        "trousers": "#493a32",
+        "leather": "#79563d",
+        "leatherDark": "#4d3429",
+        "copper": "#bd7547",
+        "steel": "#c5d1d1",
+        "ivory": "#e9ddbd"
+      }
+    }
+  }
+}

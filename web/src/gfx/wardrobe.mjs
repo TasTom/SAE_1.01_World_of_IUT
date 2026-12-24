@@ -1,0 +1,157 @@
+// What a traveller wears, built on the skeleton exported by tools/export-hero.py.
+// An outfit is a list of small solids, each fixed to a bone; they are baked, pose by
+// pose, into one model with the clips of the human figure. Nothing here knows the
+// rules: outfits.mjs says what each object looks like.
+import { CLS } from './materials.mjs';
+
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const unit = v => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+const quad = (a, b, c, d) => [[a, b, c], [a, c, d]];
+
+// --- Solids of its own, on top of those of the library ----------------------------
+// Everything stands on y = 0, one unit high unless it says otherwise.
+const ringOf = (n, r, y, squash = 1) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [Math.cos(a) * r, y, Math.sin(a) * r * squash]; });
+const skin = (a, b) => a.flatMap((p, i) => { const j = (i + 1) % a.length; return quad(p, a[j], b[j], b[i]); });
+const lathe = (profile, n = 8, squash = 1) => profile.slice(1).flatMap(([y, r], i) => skin(ringOf(n, profile[i][1], profile[i][0], squash), ringOf(n, r, y, squash)));
+// A flat shape cut in a plate: points in (y, z), thick in x.
+function plate(points, thick = 1) {
+  const near = points.map(([y, z]) => [thick / 2, y, z]), far = points.map(([y, z]) => [-thick / 2, y, z]), middle = points.reduce((s, p) => [s[0] + p[0] / points.length, s[1] + p[1] / points.length], [0, 0]);
+  return points.flatMap((_, i) => { const j = (i + 1) % points.length; return [[near[i], near[j], [thick / 2, ...middle]], [far[j], far[i], [-thick / 2, ...middle]], ...quad(near[i], far[i], far[j], near[j])]; });
+}
+// A curved blade: from angle a to b around the origin, widest in the middle.
+function sickle(a, b, r, wide, steps = 9) {
+  const faces = [];
+  const at = i => { const k = i / steps, t = a + (b - a) * k, w = wide * Math.sin(Math.PI * (0.18 + k * 0.82)) ; return [r + w * 0.25, r - w * 0.75].map(q => [Math.cos(t) * q, Math.sin(t) * q]); };
+  for (let i = 0; i < steps; i++) { const [p, q] = at(i), [s, u] = at(i + 1); for (const x of [0.5, -0.5]) faces.push(...quad([x, ...p], [x, ...q], [x, ...u], [x, ...s])); faces.push(...quad([0.5, ...p], [-0.5, ...p], [-0.5, ...s], [0.5, ...s]), ...quad([0.5, ...q], [-0.5, ...q], [-0.5, ...u], [0.5, ...u])); }
+  return faces;
+}
+const SOLIDS = {
+  // A skirt or a shawl: narrow at the waist, wide at the hem.
+  gown: lathe([[0, 0.5], [0.06, 0.52], [0.55, 0.39], [1, 0.26], [1.001, 0]], 10),
+  // A blade with a point: wide along z, thin along x.
+  blade: plate([[0, -0.5], [0.8, -0.42], [1, 0], [0.8, 0.42], [0, 0.5]]),
+  sabre: plate([[0, -0.4], [0.45, -0.62], [0.8, -0.5], [1, 0.3], [0.7, 0.32], [0.35, 0.2], [0, 0.4]]),
+  shard: plate([[0, -0.4], [0.3, -0.62], [0.55, -0.3], [0.78, -0.5], [1, 0.1], [0.62, 0.55], [0.4, 0.28], [0.15, 0.6], [0, 0.42]]),
+  leafy: plate([[0, 0], [0.25, -0.5], [0.6, -0.42], [1, 0], [0.6, 0.42], [0.25, 0.5]]),
+  tube: lathe([[0, 0.5], [1, 0.5]], 7),
+  cone: lathe([[0, 0.5], [1, 0.02]], 8),
+  bell: lathe([[0, 0.5], [0.12, 0.46], [0.5, 0.3], [0.85, 0.24], [1, 0.05]], 9),
+  ball: lathe([[0, 0.05], [0.15, 0.36], [0.5, 0.5], [0.85, 0.36], [1, 0.05]], 8),
+  helm: lathe([[0, 0.5], [0.45, 0.52], [0.8, 0.38], [1, 0.06]], 9),
+  brim: lathe([[0, 0.5], [0.1, 0.5], [0.16, 0.05]], 10),
+  hoop: Array.from({ length: 12 }, (_, i) => { const p = k => { const a = k / 12 * Math.PI * 2; return [[Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5], [Math.cos(a) * 0.5, 1, Math.sin(a) * 0.5]]; }; const [a, b] = p(i), [c, d] = p(i + 1); return quad(a, c, d, b); }).flat(),
+  scythe: sickle(-0.1, 1.9, 1, 0.42), hook: sickle(-0.4, 2.4, 1, 0.34), moon: sickle(-1.25, 1.25, 1, 0.75),
+  bowlimb: sickle(-1.2, 1.2, 1, 0.3, 10),
+  canopy: lathe([[0, 0.12], [0.75, 0.3], [0.92, 0.2], [1, 0.03]], 8),
+};
+const trianglesOf = (library, name) => {
+  if (SOLIDS[name]) return SOLIDS[name];
+  const model = library.get(name); if (!model) throw new Error('Solide inconnu : ' + name);
+  const { vertices, quantum } = model.meta, at = i => [0, 1, 2].map(a => model.positions[i * 3 + a] * quantum);
+  return Array.from({ length: vertices / 3 }, (_, i) => [at(i * 3), at(i * 3 + 1), at(i * 3 + 2)]);
+};
+
+// --- Where a piece is fixed -------------------------------------------------------
+// Each frame gives an origin and three axes: x to the left of the body, y along the
+// bone, z to its front. Bones of the trunk hang upwards, those of the limbs downwards.
+const read = (rig, bone, f) => { const row = rig.bones[bone], i = f * 9; return { at: row.slice(i, i + 3), y: row.slice(i + 3, i + 6), z: row.slice(i + 6, i + 9) }; };
+const framed = (at, y, z) => { const Y = unit(y), Z = unit(sub(z, Y.map(v => v * dot(z, Y)))); return { at, x: cross(Y, Z), y: Y, z: Z }; };
+const clipOf = (rig, f) => Object.keys(rig.clips).find(name => f >= rig.clips[name][0] && f < rig.clips[name][0] + rig.clips[name][1]);
+
+// How an arm is held while nothing happens: standing, then running.
+export const HOLDS = {
+  blade: { idle: [-0.5, 0.64, 0.58], run: [-0.45, 0.8, -0.35] },
+  heavy: { idle: [0.05, 0.86, -0.5], run: [0.05, 0.75, -0.65] },
+  long: { idle: [-0.05, 1, 0.12], run: [-0.1, 0.75, 0.55] },
+};
+function gripAt(rig, f, hold) {
+  const hand = read(rig, 'RightHand', f), clip = clipOf(rig, f);
+  const aim = unit(rig.aim[f] || HOLDS[hold][clip === 'run' ? 'run' : 'idle']);
+  // Long arms are lifted by the same gestures, only less thrown about.
+  const at = hand.at.map((v, i) => v + hand.y[i] * 0.3), side = Math.abs(aim[0]) > 0.94 ? [0, 0, 1] : [1, 0, 0];
+  return framed(at, aim, cross(side, aim));
+}
+function bowAt(rig, f) {
+  const hand = read(rig, 'LeftHand', f), clip = clipOf(rig, f), at = hand.at.map((v, i) => v + hand.y[i] * 0.3);
+  // Upright in front while shooting, slanting beside the leg the rest of the time.
+  const up = clip === 'shoot' ? [0.12, 1, 0] : clip === 'run' ? [0.2, 0.7, -0.6] : [-0.12, 1, 0.1];
+  return framed(at, up, clip === 'shoot' ? [0.1, 0, 1] : [0.95, 0.1, 0.3]);
+}
+const PLACES = {
+  grip: (rig, f, hold) => gripAt(rig, f, hold), bow: bowAt,
+  offhand: (rig, f) => { const h = read(rig, 'LeftHand', f), aim = unit(rig.aim[f] ? [-rig.aim[f][0], rig.aim[f][1], rig.aim[f][2]] : [0.25, 0.4, 0.88]); return framed(h.at.map((v, i) => v + h.y[i] * 0.3), aim, cross([1, 0, 0], aim)); },
+};
+for (const [place, bone] of Object.entries({ head: 'Head', chest: 'Spine2', hips: 'Hips', rshoulder: 'RightArm', lshoulder: 'LeftArm', rarm: 'RightForeArm', larm: 'LeftForeArm', rhand: 'RightHand', lhand: 'LeftHand', rthigh: 'RightUpLeg', lthigh: 'LeftUpLeg', rshin: 'RightLeg', lshin: 'LeftLeg' }))
+  PLACES[place] = (rig, f) => { const b = read(rig, bone, f); return framed(b.at, b.y, b.z); };
+export const PLACE_IDS = Object.keys(PLACES);
+
+const spin = ([x, y, z], [ax = 0, ay = 0, az = 0]) => {
+  const r = Math.PI / 180;
+  let c = Math.cos(ax * r), s = Math.sin(ax * r); [y, z] = [y * c - z * s, y * s + z * c];
+  c = Math.cos(ay * r); s = Math.sin(ay * r); [x, z] = [x * c + z * s, z * c - x * s];
+  c = Math.cos(az * r); s = Math.sin(az * r); return [x * c - y * s, x * s + y * c, z];
+};
+const channel = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+
+/** One model out of many pieces: { on, shape, at, size, turn, color, cls }. */
+export function bake(library, pieces, hold = 'blade') {
+  const { rig } = library, solid = [], colors = [], places = [];
+  for (const { on, shape, at = [0, 0, 0], size = [1, 1, 1], turn = [0, 0, 0], color, cls = CLS.METAL } of pieces) {
+    const [r, g, b] = channel(color);
+    for (const triangle of trianglesOf(library, shape)) for (const p of triangle) {
+      const q = spin([p[0] * size[0], p[1] * size[1], p[2] * size[2]], turn);
+      solid.push([q[0] + at[0], q[1] + at[1], q[2] + at[2]]); places.push(on);
+      // A little light from above, so that a small thing keeps its volume.
+      const lit = 0.86 + 0.2 * p[1]; colors.push(Math.min(255, r * lit), Math.min(255, g * lit), Math.min(255, b * lit), cls);
+    }
+  }
+  const quantum = 14 / 32000, positions = new Int16Array(solid.length * 3 * rig.frames), wanted = [...new Set(places)];
+  let low = [9, 9, 9], high = [-9, -9, -9];
+  for (let f = 0; f < rig.frames; f++) {
+    const frames = Object.fromEntries(wanted.map(place => [place, PLACES[place](rig, f, hold)]));
+    for (let i = 0; i < solid.length; i++) {
+      const a = frames[places[i]], p = places[i] === 'head' ? solid[i].map(v => v * HEAD) : solid[i];
+      for (let k = 0; k < 3; k++) {
+        const v = a.at[k] + a.x[k] * p[0] + a.y[k] * p[1] + a.z[k] * p[2];
+        positions[(f * solid.length + i) * 3 + k] = Math.round(v / quantum);
+        if (!f) { low[k] = Math.min(low[k], v); high[k] = Math.max(high[k], v); }
+      }
+    }
+  }
+  return { meta: { vertices: solid.length, frames: rig.frames, quantum, clips: rig.clips, min: low, max: high, kind: 'gear', yaw: 0 }, colors: new Uint8Array(colors), positions };
+}
+
+// Seen from above at a dozen characters tall, a head of true size has no face. Those of
+// the figures are a little larger than life, and what is worn on them follows.
+export const HEAD = 1.18;
+const near = v => { const t = Math.max(0, Math.min(1, (v + 0.12) / 0.3)); return t * t * (3 - 2 * t); };
+/** Swells the head of a model of the figure, pose by pose, from the neck upwards. */
+export function swollen(rig, model) {
+  const { meta, positions } = model, n = meta.vertices, quantum = meta.quantum * 1.12, out = new Int16Array(positions.length);
+  // Told once, on the resting pose: a hand raised beside the ear later is not a head.
+  const rest = read(rig, 'Head', 0), share = Float32Array.from({ length: n }, (_, i) => {
+    const d = [0, 1, 2].map(k => positions[i * 3 + k] * meta.quantum - rest.at[k]), up = dot(d, rest.y);
+    return Math.hypot(...sub(d, rest.y.map(v => v * up))) < 0.95 ? near(up) : 0;
+  });
+  for (let f = 0; f < meta.frames; f++) {
+    const { at } = read(rig, 'Head', f);
+    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) {
+      const j = (f * n + i) * 3 + k, v = positions[j] * meta.quantum;
+      out[j] = Math.round((v + (v - at[k]) * (HEAD - 1) * share[i]) / quantum);
+    }
+  }
+  return { ...model, meta: { ...meta, quantum }, positions: out };
+}
+
+// Outfits are kept as long as they may come back: the last few of them.
+const KEPT = 24;
+export function dressed(library, key, pieces, hold) {
+  const name = 'gear:' + key;
+  if (!library.get(name)) {
+    library.models.set(name, bake(library, pieces(), hold));
+    const old = [...library.models.keys()].filter(id => id.startsWith('gear:')); for (const id of old.slice(0, Math.max(0, old.length - KEPT))) library.models.delete(id);
+  }
+  return name;
+}

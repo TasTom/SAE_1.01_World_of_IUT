@@ -1,0 +1,123 @@
+{
+  "format": "vaeloria-traveler-appearances-v1",
+  "approvedByUser": "2026-11-01",
+  "defaultAppearance": "traveler",
+  "cosmeticOnly": true,
+  "appearances": {
+    "traveler": {
+      "sourceModelSha256": "edd4fde3a73afe2a22ddb5a10a215373a0880d9a4ee32a0815879a260b8e8445",
+      "sourcePack": "RPG Character Pack - Animated Human",
+      "author": "Quaternius",
+      "license": "CC0",
+      "sourceUrl": "https://quaternius.com/packs/rpgcharacters.html",
+      "variant": "original",
+      "outfit": "quaternius-traveler",
+      "directions": {
+        "down": 0,
+        "right": 90,
+        "up": 180,
+        "left": 270
+      },
+      "idleCycle": {
+        "type": "balanced-breathing",
+        "frames": 8,
+        "durationMs": 3200,
+        "spine2RotationRadians": 0.035,
+        "headRotationRadians": -0.012,
+        "axis": "local X"
+      },
+      "walkReport": "../artifacts/real-assets/quaternius/man-fixed-final-20261101/report.json",
+      "idleReport": "../artifacts/real-assets/quaternius/man-idle-20261101/report.json"
+    },
+    "scout": {
+      "sourceModelSha256": "edd4fde3a73afe2a22ddb5a10a215373a0880d9a4ee32a0815879a260b8e8445",
+      "sourcePack": "RPG Character Pack - Animated Human",
+      "author": "Quaternius",
+      "license": "CC0",
+      "sourceUrl": "https://quaternius.com/packs/rpgcharacters.html",
+      "variant": "scout",
+      "outfit": "quaternius-traveler",
+      "bodyScale": [
+        0.91,
+        0.84,
+        0.96
+      ],
+      "directions": {
+        "down": 0,
+        "right": 90,
+        "up": 180,
+        "left": 270
+      },
+      "idleCycle": {
+        "type": "balanced-breathing",
+        "frames": 8,
+        "durationMs": 3200,
+        "spine2RotationRadians": 0.035,
+        "headRotationRadians": -0.012,
+        "axis": "local X"
+      },
+      "walkReport": "../artifacts/real-assets/quaternius/variant-scout-full-20261101/report.json",
+      "idleReport": "../artifacts/real-assets/quaternius/variant-scout-idle-20261101/report.json"
+    },
+    "guard": {
+      "sourceModelSha256": "edd4fde3a73afe2a22ddb5a10a215373a0880d9a4ee32a0815879a260b8e8445",
+      "sourcePack": "RPG Character Pack - Animated Human",
+      "author": "Quaternius",
+      "license": "CC0",
+      "sourceUrl": "https://quaternius.com/packs/rpgcharacters.html",
+      "variant": "guard",
+      "outfit": "quaternius-traveler",
+      "bodyScale": [
+        1.12,
+        1.25,
+        0.97
+      ],
+      "directions": {
+        "down": 0,
+        "right": 90,
+        "up": 180,
+        "left": 270
+      },
+      "idleCycle": {
+        "type": "balanced-breathing",
+        "frames": 8,
+        "durationMs": 3200,
+        "spine2RotationRadians": 0.035,
+        "headRotationRadians": -0.012,
+        "axis": "local X"
+      },
+      "walkReport": "../artifacts/real-assets/quaternius/variant-guard-full-20261101/report.json",
+      "idleReport": "../artifacts/real-assets/quaternius/variant-guard-idle-20261101/report.json"
+    },
+    "mystic": {
+      "sourceModelSha256": "edd4fde3a73afe2a22ddb5a10a215373a0880d9a4ee32a0815879a260b8e8445",
+      "sourcePack": "RPG Character Pack - Animated Human",
+      "author": "Quaternius",
+      "license": "CC0",
+      "sourceUrl": "https://quaternius.com/packs/rpgcharacters.html",
+      "variant": "mystic",
+      "outfit": "quaternius-traveler",
+      "bodyScale": [
+        0.94,
+        0.94,
+        1.06
+      ],
+      "directions": {
+        "down": 0,
+        "right": 90,
+        "up": 180,
+        "left": 270
+      },
+      "idleCycle": {
+        "type": "balanced-breathing",
+        "frames": 8,
+        "durationMs": 3200,
+        "spine2RotationRadians": 0.035,
+        "headRotationRadians": -0.012,
+        "axis": "local X"
+      },
+      "walkReport": "../artifacts/real-assets/quaternius/variant-mystic-full-20261101/report.json",
+      "idleReport": "../artifacts/real-assets/quaternius/variant-mystic-idle-20261101/report.json"
+    }
+  }
+}

@@ -1,0 +1,629 @@
+{
+  "schemaVersion": 1,
+  "status": "audit-pending-manual-approval",
+  "collisionPolicy": "activation may not block any cell that is currently walkable",
+  "summary": {
+    "candidates": 22,
+    "collisionNeutral": 22,
+    "needsReview": 0,
+    "saveMigrationRequired": 0
+  },
+  "candidates": [
+    {
+      "id": "house-plan-village-cottage",
+      "area": "village",
+      "house": "cottage",
+      "origin": {
+        "x": 10,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 11,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-village-townhouse",
+      "area": "village",
+      "house": "townhouse",
+      "origin": {
+        "x": 40,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 41,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-village-forge",
+      "area": "village",
+      "house": "forge",
+      "origin": {
+        "x": 9,
+        "y": 22
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 10,
+        "y": 25
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-village-herbalist",
+      "area": "village",
+      "house": "herbalist",
+      "origin": {
+        "x": 41,
+        "y": 22
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 42,
+        "y": 25
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-fen-town-cottage",
+      "area": "fen.town",
+      "house": "cottage",
+      "origin": {
+        "x": 8,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-fen-town-townhouse",
+      "area": "fen.town",
+      "house": "townhouse",
+      "origin": {
+        "x": 45,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-peaks-town-cottage",
+      "area": "peaks.town",
+      "house": "cottage",
+      "origin": {
+        "x": 8,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-peaks-town-townhouse",
+      "area": "peaks.town",
+      "house": "townhouse",
+      "origin": {
+        "x": 45,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-coast-town-cottage",
+      "area": "coast.town",
+      "house": "cottage",
+      "origin": {
+        "x": 8,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-coast-town-townhouse",
+      "area": "coast.town",
+      "house": "townhouse",
+      "origin": {
+        "x": 45,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-dunes-town-cottage",
+      "area": "dunes.town",
+      "house": "cottage",
+      "origin": {
+        "x": 8,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-dunes-town-townhouse",
+      "area": "dunes.town",
+      "house": "townhouse",
+      "origin": {
+        "x": 45,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-frost-town-cottage",
+      "area": "frost.town",
+      "house": "cottage",
+      "origin": {
+        "x": 8,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-frost-town-townhouse",
+      "area": "frost.town",
+      "house": "townhouse",
+      "origin": {
+        "x": 45,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-wild-town-cottage",
+      "area": "wild.town",
+      "house": "cottage",
+      "origin": {
+        "x": 8,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-wild-town-townhouse",
+      "area": "wild.town",
+      "house": "townhouse",
+      "origin": {
+        "x": 45,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-ash-town-cottage",
+      "area": "ash.town",
+      "house": "cottage",
+      "origin": {
+        "x": 8,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-ash-town-townhouse",
+      "area": "ash.town",
+      "house": "townhouse",
+      "origin": {
+        "x": 45,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-veil-town-cottage",
+      "area": "veil.town",
+      "house": "cottage",
+      "origin": {
+        "x": 8,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-veil-town-townhouse",
+      "area": "veil.town",
+      "house": "townhouse",
+      "origin": {
+        "x": 45,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-moor-town-cottage",
+      "area": "moor.town",
+      "house": "cottage",
+      "origin": {
+        "x": 8,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 9,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    },
+    {
+      "id": "house-plan-moor-town-townhouse",
+      "area": "moor.town",
+      "house": "townhouse",
+      "origin": {
+        "x": 45,
+        "y": 6
+      },
+      "footprint": {
+        "width": 3,
+        "height": 3,
+        "entrance": {
+          "x": 1,
+          "y": 3
+        }
+      },
+      "door": {
+        "x": 46,
+        "y": 9
+      },
+      "newlyBlockedCells": [],
+      "existingEntityConflicts": [],
+      "incomingPortalConflicts": [],
+      "doorBlocked": false,
+      "collisionNeutral": true,
+      "saveMigrationRequired": false,
+      "status": "collision-neutral-pending-activation"
+    }
+  ]
+}
