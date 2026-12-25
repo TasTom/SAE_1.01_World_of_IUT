@@ -155,6 +155,9 @@ const LIST = [
   ['stillblank', 'savoir.wild', 'La page blanche', { by: 'bigslate', near: [150, 146] }, 'Au sud du pays, près d\'un grand tableau noir.', [
     'Derrière le grand tableau, une page est restée dans l\'herbe. Les deux côtés sont blancs. Aucune étiquette, ni dessus ni dessous.',
     'Vous restez un moment à ne pas savoir ce qu\'il y aura dessus. C\'est la chose la plus reposante du pays.']],
+  ['halfhop', 'bravo.wild', 'La marelle inachevée', { by: 'bigdie', near: [96, 160] }, 'Au sud du pays, près d\'un grand dé.', [
+    'Une marelle à la craie, dans la terre battue. Elle s\'arrête à la case cinq. Le ciel n\'a jamais été tracé.',
+    'Un caillou est resté sur la trois. Quelqu\'un comptait revenir, ou avait le droit de rater.']],
   // --- The isles
   ['turtleeye', 'isle.turtle', 'L\'œil de l\'île', { by: 'eye', near: [98, 38] }, 'Tout au bout, du côté de la tête.', [
     'Il s\'ouvre une fois par génération, regarde qui est là, et se rendort.',

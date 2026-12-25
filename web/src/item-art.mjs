@@ -2142,6 +2142,87 @@ draw('savoir.fine', 'amber', { '*': 'white' }, r`
   (   *   )
    '.___.'
 `);
+// The country where everybody wins: rosettes, silks, and one wooden spoon.
+draw('bravo.material', 'red', { '@': 'gold', '~': 'blue' }, r`
+    .-~-.
+   ( (@) )
+    '-~-'
+     /|\
+`);
+draw('bravo.relic', 'red', { o: 'white', '~': 'wood' }, r`
+        __
+     __/o |
+  ~~|   __|
+    |_  _|
+    |_||_|
+`);
+draw('bravo.weapon', 'wood', { '#': 'red', '=': 'blue' }, r`
+   __
+  |#=|__
+  |#=| /
+    //
+   //
+`);
+draw('bravo.armor', 'red', { '#': 'gold', '1': 'white' }, r`
+    __ __
+   /##V  \
+  /| [1]#|\
+   |##  ##|
+   |__##__|
+`);
+draw('bravo.lair.prize', 'gold', { '|': 'wood', '*': 'white', '=': 'red' }, r`
+   \_**_/
+   (\__/)
+     ||
+     =|
+     ||
+`);
+draw('bravo.lair.key', 'gold', { o: 'white', '=': 'wood' }, r`
+      __
+     (oo)
+      ||
+      |=
+      |=
+`);
+draw('bravo.lair2.key', 'gold', { o: 'white', '~': 'bone' }, r`
+     __
+    (o )~~
+     ||
+     |=
+     |
+`);
+draw('bravo.lair2.prize', 'white', { '*': 'gold', v: 'grey' }, r`
+     __*__
+    /vv*vv\
+   /|vvvvv|\
+    |vvvvv|
+    ^vvvvv^
+`);
+draw('dernier', 'wood', { '=': 'bone', '.': 'white' }, r`
+     ___
+   .=====.
+  (  ...  )
+   '.___.'
+`);
+draw('pionbois', 'grey', { '_': 'wood', '.': 'white' }, r`
+      ( )
+      ) (
+     /.  \
+    (_____)
+`);
+draw('bonpoint', 'gold', { '*': 'red', '-': 'blue' }, r`
+    .-----.
+   |  *    |
+   |  ***  |
+   |-------|
+`);
+draw('bravo.fine', 'wood', { '.': 'bone' }, r`
+     ___
+    / . \
+    \___/
+      |
+      |
+`);
 // --- Le Ciel par terre
 draw('lune.material', 'gold', { '.': 'amber', '*': 'white' }, r`
      /\

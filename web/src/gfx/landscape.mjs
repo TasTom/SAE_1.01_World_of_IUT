@@ -322,6 +322,15 @@ export function portal(region) {
         rod(0,1.2,0,1.62,.07,[150,100,66],W); stud(0,1.64,.13,[255,200,90],CLS.EMISSIVE);
         rod(0,1.82,0,1.96,.09,[255,208,100],CLS.EMISSIVE); rod(0,1.96,.26,2.16,.09,[255,208,100],CLS.EMISSIVE); rod(.26,2.16,0,2.38,.09,[255,208,100],CLS.EMISSIVE); rod(0,2.38,-.26,2.2,.09,[255,208,100],CLS.EMISSIVE);
         break;
+      case 'bravo':
+        // A striped fairground roof with its bunting out, and a golden cup on the ridge.
+        pitch([214,96,70],1.04,CLS.ROOF);
+        for(let i=-3;i<=3;i++) stud(.5*i,.33,.17,i%2?[255,238,196]:[244,188,70],W);
+        for(const s of sides) { rod(1.66*s,-.2,1.7*s,-.86,.05,[190,140,90],W); stud(1.7*s,-1.02,.26,s<0?[220,70,60]:[70,130,200],W); }
+        rod(0,1.2,0,1.6,.07,[150,100,66],W); stud(0,1.66,.12,[255,205,80],CLS.EMISSIVE);
+        rod(0,1.74,0,1.92,.09,[255,208,90],CLS.EMISSIVE); stud(0,2.14,.3,[255,208,90],CLS.EMISSIVE); rod(-.3,2.36,.3,2.36,.07,[255,240,170],CLS.EMISSIVE);
+        rod(-.46,2.3,-.3,2.02,.06,[240,188,70],CLS.EMISSIVE); rod(.46,2.3,.3,2.02,.06,[240,188,70],CLS.EMISSIVE);
+        break;
       case 'housse':
         // A roof under its sheet, tied down at the four corners; a paper lantern at each end, unlit no more.
         pitch([206,100,130],1.04,CLS.ROOF);

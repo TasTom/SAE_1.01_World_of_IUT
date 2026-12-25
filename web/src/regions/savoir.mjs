@@ -265,6 +265,7 @@ export default {
 
     barrier: { id: 'blackboard', y: 51, from: 208, to: 219, skin: 'slate', name: "Le grand tableau noir", text: ["Un tableau noir barre l'entrée du plateau, d'un mur à l'autre. Il est couvert de réponses serrées, à la craie, sans une seule question.", "Vous en effacez un coin avec la manche : ça se récrit derrière. Au bout du chemin, à l'est, un carnet n'a que des questions."] },
     passes: [{ id: 'bridge', x: 106, from: 122, to: 136, after: 'lair.boss', skin: 'leaves', name: "Le pont, sous ses étiquettes", text: ["Le pont disparaît sous les étiquettes, du parapet aux pierres. \"Vous le traverserez jeudi.\" Nous sommes lundi.", "Dès que vous posez le pied, elles vous retiennent par la manche. Il faudrait que la machine qui les imprime se calme."] }],
+    onward: { at: [4, 118], land: [7, 118], to: 'bravo', name: "Vers un pays où tout le monde gagne (niveaux 143 à 151)", after: { slain: ['savoir.keep.foe'] } },
   },
 
   errands: [

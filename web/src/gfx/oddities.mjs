@@ -22,6 +22,8 @@ export function swung(parts, [x, y, z], angles, move = [0, 0, 0]) {
     return { ...part, dx: dx + x + move[0], y: dy + y + move[1], dz: dz + z + move[2], turn: t ? [...turned(m, t[0], t[1], t[2]), ...turned(m, t[3], t[4], t[5]), ...turned(m, t[6], t[7], t[8])] : m };
   });
 }
+// A figure that grew past its frame, brought back inside it.
+const shrunk = (parts, f) => parts.map(part => ({ ...part, dx: part.dx * f, y: part.y * f, dz: part.dz * f, scale: part.scale.map(v => v * f) }));
 // What `draw` adds to the kit hangs from the hinge.
 const hinge = (k, pivot, angles, draw, move) => { const from = k.parts.length; draw(); k.parts.push(...swung(k.parts.splice(from), pivot, angles, move)); };
 // Two eyes with a pupil that wanders, slowly.
@@ -1297,6 +1299,144 @@ export const ODDITIES = {
     });
     both(s => { const e = [s * (0.74 - hot * 0.24), 0.48 + hot * 0.36 - min(0, hit) * 0.28 + sin(t * 1.0 + s) * 0.03, 0.2 + hot * 0.4]; chain(k, [[s * 0.2, 0.6, 0.02], [s * 0.52, 0.5, 0.08], e], 0.07, 0.06, brass, 1, METAL); k.lump(e, [0.16, 0.16, 0.14], dark, 1.1, WOOD); for (let i = 0; i < 3; i++) k.limb(e, [e[0] + (i - 1) * 0.08, e[1] - 0.12, e[2] + 0.08], 0.04, brass, 1.15, METAL, 'cone'); });
     for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + t * 0.3; k.lump([cos(a) * 0.78, 0.84 + sin(a * 3 + t) * 0.14 + sin(a) * 0.2, sin(a) * 0.36 - 0.1], [0.05, 0.05, 0.05], '#ffe890', 1.2, CRYSTAL); } return k.parts; },
+  // --- The country where everybody wins --------------------------------------------------------
+  // A show rosette that has walked off its marrow, on its two ribbon tails.
+  hoprosette: (skin, glow, p) => { const k = kit(), { t = 0 } = p, hit = p.hit || 0, hot = clampHit(p), hurt = p.hurt || 0, cream = '#fff0cc', gold = '#f8c850', ink = '#3a1c24', tail = '#b83c40', up = abs(sin(t * 2)) * 0.06;
+    both(s => { const f = [s * (0.2 + hot * 0.06), 0.07, 0.08]; chain(k, [[s * 0.12, 0.4 + up, 0], [s * 0.24, 0.24 + up * 0.5, -0.02], f], 0.13, 0.1, tail, 1, CLOTH); k.lump([f[0], 0.04, 0.12], [0.17, 0.07, 0.22], tail, 0.8, CLOTH); });
+    hinge(k, [0, 0.42, 0], [hot * 0.36 + min(0, hit) * 0.3 - hurt * 0.12, sin(t * 0.7) * 0.12, sin(t * 1.3) * 0.07], () => {
+      for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, r = 0.33 + hot * 0.03; k.lump([cos(a) * r, 0.7 + up + sin(a) * r, -0.04], [0.21, 0.21, 0.09], skin, i % 2 ? 1.14 : 0.92, CLOTH); }
+      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + 0.26; k.lump([cos(a) * 0.23, 0.7 + up + sin(a) * 0.23, 0.02], [0.13, 0.13, 0.08], gold, i % 2 ? 1.1 : 0.9, METAL); }
+      k.lump([0, 0.7 + up, 0.05], [0.46, 0.46, 0.1], cream, 1, SNOW);
+      stare(k, [0, 0.76 + up, 0.12], 0.095, 0.11, glow, t); both(s => k.limb([s * 0.04, 0.85 + up - hot * 0.04, 0.13], [s * 0.17, 0.86 + up + hot * 0.03, 0.12], 0.028, ink, 1, SOIL, 'tube'));
+      chain(k, [[-0.1, 0.62 + up, 0.12], [0, 0.585 + up - hot * 0.05, 0.13], [0.1, 0.62 + up, 0.12]], 0.03, 0.028, ink, 1, SOIL);
+      both(s => { const e = [s * (0.56 - hot * 0.18), 0.62 + up + hot * 0.24 - min(0, hit) * 0.24 + sin(t * 1.6 + s) * 0.05, 0.1 + hot * 0.36]; chain(k, [[s * 0.34, 0.68 + up, 0], [s * 0.48, 0.55 + up, 0.04], e], 0.06, 0.05, tail, 1.1, CLOTH); k.lump(e, [0.13, 0.13, 0.1], cream, 1.05, SNOW); });
+    });
+    for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + t * 0.5; k.lump([cos(a) * 0.6, 0.72 + sin(a * 3 + i) * 0.3, sin(a) * 0.24 - 0.08], [0.055, 0.04, 0.02], ['#ffd060', '#7ab45c', '#f06858'][i % 3], 1.1, CLOTH); } return k.parts; },
+  // The pawn that gets home first. Its arms went up before it set off.
+  proudpawn: (skin, glow, p) => { const k = kit(), { t = 0 } = p, hit = p.hit || 0, hot = clampHit(p), hurt = p.hurt || 0, deep = '#b87830', leaf = '#6a9a48', ink = '#3a2418', br = sin(t * 1.2) * 0.012;
+    k.lump([0, 0.07, 0], [0.68, 0.14, 0.62], deep, 1, WOOD); k.lump([0, 0.16, 0], [0.56, 0.11, 0.52], skin, 0.96, WOOD);
+    hinge(k, [0, 0.18, 0], [hot * 0.34 + min(0, hit) * 0.3 - hurt * 0.14, sin(t * 0.5) * 0.14, sin(t * 0.9) * 0.05], () => {
+      k.lump([0, 0.28, 0], [0.46, 0.24, 0.44], skin, 0.92, WOOD); k.lump([0, 0.42, 0], [0.34, 0.26, 0.32], skin, 1, WOOD); k.lump([0, 0.56, 0], [0.26, 0.22, 0.24], skin, 1.04, WOOD);
+      k.lump([0, 0.66, 0], [0.42, 0.09, 0.4], deep, 1.1, WOOD); k.lump([0, 0.87 + br, 0], [0.46, 0.42, 0.42], skin, 1.1, WOOD);
+      stare(k, [0, 0.9 + br, 0.18], 0.095, 0.1, glow, t); both(s => k.limb([s * 0.03, 1.0 + br + hot * 0.0, 0.2], [s * 0.17, 0.985 + br + hot * 0.04, 0.18], 0.03, ink, 1, SOIL, 'tube'));
+      chain(k, [[-0.11, 0.8 + br, 0.19], [0, 0.765 + br - hot * 0.04, 0.215], [0.11, 0.8 + br, 0.19]], 0.032, 0.03, ink, 1, SOIL);
+      for (let i = 0; i < 9; i++) { const a = -0.25 + i / 8 * 3.64; k.limb([cos(a) * 0.25, 0.93 + br + sin(a) * 0.22, 0], [cos(a) * 0.33, 0.95 + br + sin(a) * 0.3, 0.02], [0.08, 0.05], leaf, i % 2 ? 1.15 : 0.9, GRASS, 'cone'); }
+      // Both arms in the air, fists shut on a victory.
+      both(s => { const e = [s * (0.52 - hot * 0.16), 0.9 + sin(t * 3 + s) * 0.04 - hot * 0.3 - min(0, hit) * 0.14, 0.08 + hot * 0.4]; chain(k, [[s * 0.16, 0.54, 0.02], [s * 0.42, 0.58, 0.05], e], 0.1, 0.085, deep, 1.05, WOOD); k.lump(e, [0.17, 0.17, 0.15], skin, 1.12, WOOD); });
+    });
+    for (let i = 0; i < 5; i++) { const a = i * TAU / 5 - t * 0.6; k.lump([cos(a) * 0.62, 1.04 + sin(a * 2 + i * 2) * 0.16, sin(a) * 0.3 - 0.06], [0.05, 0.05, 0.03], ['#f06858', '#fff0cc', '#7ab45c'][i % 3], 1.15, CLOTH); } return k.parts; },
+  // A die that only ever falls on six, and is sick of being congratulated.
+  sixdie: (skin, glow, p) => { const k = kit(), { t = 0 } = p, hit = p.hit || 0, hot = clampHit(p), hurt = p.hurt || 0, pip = '#3a1c2c', edge = '#e8c8a0', red = '#d8483c', br = sin(t * 1.3) * 0.012;
+    both(s => { foot(k, s, 0.19, 0.08, 0.17, pip, t, WOOD); k.limb([s * 0.17, 0.24, 0], [s * 0.19, 0.07, 0.04], 0.065, pip, 1, WOOD, 'tube'); });
+    hinge(k, [0, 0.22, 0], [hot * 0.3 + min(0, hit) * 0.34 - hurt * 0.14, sin(t * 0.55) * 0.16 + 0.12, sin(t * 0.85) * 0.06], () => {
+      k.limb([0, 0.22 + br, 0], [0, 0.9 + br, 0], [0.66, 0.6], skin, 1, SNOW, 'block'); k.limb([0, 0.9 + br, 0], [0, 0.94 + br, 0], [0.62, 0.56], edge, 1.06, SNOW, 'block'); k.limb([0, 0.19 + br, 0], [0, 0.23 + br, 0], [0.62, 0.56], edge, 0.9, SNOW, 'block');
+      stare(k, [0, 0.7 + br, 0.31], 0.14, 0.14, glow, t); both(s => k.limb([s * 0.04, 0.8 + br - hot * 0.05, 0.33], [s * 0.25, 0.83 + br + hot * 0.04, 0.32], 0.04, pip, 1, SOIL, 'tube'));
+      for (let i = 0; i < 6; i++) { const u = (i % 3 - 1) * 0.16, v = i < 3 ? 0.48 : 0.35; k.lump([u, v + br - abs(i % 3 - 1) * (-0.02) - (i < 3 ? 0 : hot * 0.04), 0.315], [0.11, 0.09, 0.05], red, 1, CRYSTAL); }
+      both(s => { for (let i = 0; i < 3; i++) k.lump([s * 0.335, 0.4 + i * 0.18 + br, (i - 1) * 0.16 * s], [0.04, 0.11, 0.11], pip, 1, SOIL); });
+      for (let i = 0; i < 4; i++) k.lump([(i % 2 ? 0.15 : -0.15), 0.945 + br, (i < 2 ? 0.14 : -0.14)], [0.12, 0.04, 0.12], pip, 1, SOIL);
+      both(s => { const e = [s * (0.6 - hot * 0.2), 0.42 + hot * 0.32 - min(0, hit) * 0.28 + sin(t * 1.2 + s) * 0.04, 0.14 + hot * 0.4]; chain(k, [[s * 0.33, 0.55, 0.06], [s * 0.5, 0.4, 0.1], e], 0.065, 0.055, pip, 1.1, WOOD); k.lump(e, [0.17, 0.16, 0.14], '#fff8ea', 1.08, SNOW); });
+    });
+    return k.parts; },
+  // A cup of warm lemonade, poured for every winner in the country. It will not empty.
+  brimcup: (skin, glow, p) => { const k = kit(), { t = 0 } = p, hit = p.hit || 0, hot = clampHit(p), hurt = p.hurt || 0, deep = '#b88430', wood = '#8a5634', juice = '#f8e070', foam = '#fffbe8', ink = '#402818';
+    k.limb([0, 0.02, 0], [0, 0.15, 0], [0.46, 0.4], wood, 1, WOOD, 'block'); k.lump([0, 0.085, 0.205], [0.24, 0.07, 0.03], foam, 1, SNOW);
+    hinge(k, [0, 0.16, 0], [hot * 0.34 + min(0, hit) * 0.3 - hurt * 0.14, sin(t * 0.6) * 0.12, sin(t * 1.4) * 0.06 + hit * 0.05], () => {
+      k.limb([0, 0.15, 0], [0, 0.34, 0], 0.11, deep, 1, METAL, 'tube'); k.lump([0, 0.24, 0], [0.2, 0.11, 0.2], skin, 1.1, METAL);
+      k.lump([0, 0.5, 0], [0.62, 0.42, 0.52], skin, 0.94, METAL); k.limb([0, 0.5, 0], [0, 0.92, 0], [0.62, 0.52], skin, 1.02, METAL, 'tube'); k.limb([0, 0.91, 0], [0, 0.97, 0], [0.72, 0.6], skin, 1.2, METAL, 'tube');
+      k.limb([0, 0.95, 0], [0, 0.99, 0], [0.6, 0.5], juice, 1.1, CRYSTAL, 'tube');
+      for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; k.lump([cos(a) * 0.26, 1.0 + sin(t * 2.2 + i * 1.7) * 0.028 + hot * 0.06, sin(a) * 0.21], [0.13, 0.09, 0.12], foam, 1.05, SNOW); }
+      both(s => { k.lump([s * 0.31, 0.86, 0.12], [0.07, 0.12, 0.07], juice, 1, CRYSTAL); k.lump([s * 0.31, 0.74 + sin(t * 1.5 + s) * 0.04, 0.17], [0.055, 0.075, 0.055], juice, 1.1, CRYSTAL); });
+      stare(k, [0, 0.72, 0.26], 0.13, 0.12, glow, t); both(s => k.limb([s * 0.05, 0.83 - hot * 0.04, 0.27], [s * 0.22, 0.815 + hot * 0.04, 0.25], 0.032, ink, 1, SOIL, 'tube'));
+      chain(k, [[-0.1, 0.56, 0.27], [0, 0.585 + hot * 0.0, 0.28], [0.1, 0.56, 0.27]], 0.03, 0.028, ink, 1, SOIL); k.lump([0, 0.55 - hot * 0.03, 0.27], [0.11, 0.02 + hot * 0.1, 0.03], ink, 0.8, SOIL);
+      // Its handles serve as arms.
+      both(s => { const e = [s * (0.62 - hot * 0.2), 0.48 + hot * 0.34 - min(0, hit) * 0.26, 0.04 + hot * 0.42]; chain(k, [[s * 0.3, 0.84, 0], [s * 0.54, 0.8, 0.02], e], 0.075, 0.065, deep, 1.1, METAL); k.lump(e, [0.15, 0.15, 0.13], skin, 1.14, METAL); });
+    });
+    for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + t * 0.8; k.lump([cos(a) * 0.56, 1.1 + sin(a * 2 + i) * 0.1, sin(a) * 0.24], [0.05, 0.07, 0.05], juice, 1.2, CRYSTAL); } return k.parts; },
+  // Every medal, cup and first prize in the country, piled up under one sash.
+  bigwinner: (skin, glow, p) => { const k = kit(), { t = 0 } = p, hit = p.hit || 0, hot = clampHit(p), hurt = p.hurt || 0, gold = '#f8c850', silver = '#dce4ec', bronze = '#c88850', cream = '#fff0cc', leaf = '#6a9a48', ink = '#3a1420', blue = '#3c70b8', br = sin(t * 0.9) * 0.014;
+    both(s => { const x = s * 0.24; k.lump([x, 0.05, 0.02], [0.34, 0.1, 0.34], bronze, 1, METAL); k.limb([x, 0.08, 0], [x, 0.2, 0], 0.09, gold, 0.9, METAL, 'tube'); k.lump([x, 0.29, 0], [0.3, 0.2, 0.3], gold, 1, METAL); });
+    hinge(k, [0, 0.34, 0], [hot * 0.24 + min(0, hit) * 0.24 - hurt * 0.1, sin(t * 0.4) * 0.09, sin(t * 0.65) * 0.035], () => {
+      k.lump([0, 0.62 + br, 0], [0.82, 0.62, 0.56], skin, 0.96, CLOTH); k.lump([0, 0.42 + br, 0], [0.7, 0.24, 0.52], skin, 0.84, CLOTH);
+      // The sash across, and a clutch of medals on their ribbons.
+      for (let i = 0; i < 11; i++) { const u = i / 10; k.lump([-0.34 + u * 0.68, 0.84 - u * 0.42 + br, 0.27 - abs(u - 0.5) * 0.14], [0.13, 0.11, 0.05], cream, i % 2 ? 1.06 : 0.96, SNOW); }
+      for (const [x, y, c] of [[-0.24, 0.55, gold], [-0.08, 0.48, silver], [0.22, 0.72, bronze], [0.28, 0.54, gold], [-0.3, 0.72, silver]]) { k.limb([x, y + 0.11 + br, 0.27], [x + sin(t + x * 9) * 0.008, y + 0.02 + br, 0.3], [0.045, 0.02], blue, 1, CLOTH, 'block'); k.lump([x, y - 0.02 + br, 0.31], [0.11, 0.11, 0.04], c, 1.15, METAL); }
+      for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; k.lump([0.16 + cos(a) * 0.075, 0.6 + br + sin(a) * 0.075, 0.31], [0.055, 0.055, 0.03], '#e8584c', i % 2 ? 1.15 : 0.9, CLOTH); } k.lump([0.16, 0.6 + br, 0.34], [0.07, 0.07, 0.03], gold, 1.1, METAL);
+      // The head: a golden ball with a laurel nobody has to earn.
+      k.lump([0, 1.08 + br, 0.02], [0.46, 0.4, 0.4], gold, 1.04, METAL); stare(k, [0, 1.11 + br, 0.2], 0.1, 0.11, glow, t); both(s => k.limb([s * 0.03, 1.2 + br - hot * 0.05, 0.21], [s * 0.19, 1.22 + br + hot * 0.03, 0.19], 0.034, ink, 1, SOIL, 'tube'));
+      chain(k, [[-0.11, 1.0 + br, 0.2], [0, 0.97 + br - hot * 0.05, 0.22], [0.11, 1.0 + br, 0.2]], 0.032, 0.03, ink, 1, SOIL);
+      for (let i = 0; i < 11; i++) { const a = -0.3 + i / 10 * 3.74; k.limb([cos(a) * 0.26, 1.12 + br + sin(a) * 0.22, 0], [cos(a) * 0.37, 1.14 + br + sin(a) * 0.33, 0.02], [0.09, 0.055], leaf, i % 2 ? 1.2 : 0.92, GRASS, 'cone'); }
+      k.limb([0, 1.33 + br, 0], [0, 1.42 + br, 0], 0.07, gold, 1, METAL, 'tube'); k.lump([0, 1.48 + br, 0], [0.22, 0.14, 0.2], gold, 1.14, METAL);
+      // Arms of ribbon, a cup held high in one hand, a bouquet of rosettes in the other.
+      both(s => { const e = [s * (0.8 - hot * 0.22), 0.7 + (s > 0 ? 0.24 : 0) - min(0, hit) * 0.2 - hot * 0.14 + sin(t * 1.1 + s) * 0.03, 0.12 + hot * 0.44]; chain(k, [[s * 0.38, 0.78 + br, 0], [s * 0.64, 0.62, 0.05], e], 0.11, 0.085, skin, 1.08, CLOTH); k.lump(e, [0.18, 0.17, 0.15], cream, 1.05, SNOW);
+        if (s > 0) { k.limb(e, [e[0], e[1] + 0.14, e[2]], 0.05, gold, 1, METAL, 'tube'); k.lump([e[0], e[1] + 0.25, e[2]], [0.26, 0.22, 0.22], gold, 1.18, METAL); }
+        else for (let i = 0; i < 3; i++) k.lump([e[0] + (i - 1) * 0.11, e[1] + 0.14 + (i === 1 ? 0.08 : 0), e[2] + 0.03], [0.14, 0.14, 0.07], [blue, '#e8584c', leaf][i], 1.12, CLOTH); });
+    });
+    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + t * 0.3; k.lump([cos(a) * 0.86, 0.94 + sin(a * 3 + t) * 0.16 + sin(a) * 0.22, sin(a) * 0.34 - 0.1], [0.055, 0.045, 0.03], [gold, '#e8584c', cream][i % 3], 1.2, CLOTH); } return shrunk(k.parts, 0.9); },
+  // The timekeeper: a stopwatch on two thin legs, a whistle in one hand.
+  timekeeper: (skin, glow, p) => { const k = kit(), { t = 0 } = p, hit = p.hit || 0, hot = clampHit(p), hurt = p.hurt || 0, face = '#fff4d8', ink = '#3a2030', red = '#d8483c', deep = '#8a5a30', tick = sin(t * 4) > 0.9 ? 0.012 : 0;
+    both(s => { foot(k, s, 0.19, 0.08, 0.18, ink, t, WOOD); chain(k, [[s * 0.13, 0.36, 0], [s * 0.18, 0.2, 0.05], [s * 0.19, 0.07, 0.03]], 0.06, 0.05, deep, 1, METAL); });
+    hinge(k, [0, 0.34, 0], [hot * 0.3 + min(0, hit) * 0.3 - hurt * 0.12, sin(t * 0.45) * 0.12, sin(t * 0.75) * 0.04], () => {
+      const y = 0.74 + tick; for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; k.lump([cos(a) * 0.38, y + sin(a) * 0.38, 0], [0.15, 0.15, 0.24], skin, i % 2 ? 1.1 : 0.94, METAL); }
+      k.lump([0, y, -0.02], [0.7, 0.7, 0.18], skin, 0.84, METAL); k.lump([0, y, 0.07], [0.62, 0.62, 0.08], face, 1, SNOW);
+      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; k.limb([cos(a) * 0.245, y + sin(a) * 0.245, 0.12], [cos(a) * 0.29, y + sin(a) * 0.29, 0.12], 0.028, ink, 1, SOIL, 'tube'); }
+      const long = PI / 2 - t * 1.4, short = PI / 2 - t * 0.2; k.limb([0, y - 0.05, 0.14], [cos(long) * 0.22, y - 0.05 + sin(long) * 0.22, 0.14], 0.026, red, 1.1, CLOTH, 'tube'); k.limb([0, y - 0.05, 0.135], [cos(short) * 0.13, y - 0.05 + sin(short) * 0.13, 0.135], 0.035, ink, 1, SOIL, 'tube'); k.lump([0, y - 0.05, 0.16], [0.07, 0.07, 0.04], deep, 1.1, METAL);
+      stare(k, [0, y + 0.1, 0.14], 0.11, 0.1, glow, t); both(s => k.limb([s * 0.04, y + 0.19 - hot * 0.05, 0.16], [s * 0.19, y + 0.215 + hot * 0.03, 0.14], 0.03, ink, 1, SOIL, 'tube'));
+      // The crown button, the side button, the loop to hang it by.
+      k.limb([0, y + 0.4, 0], [0, y + 0.5, 0], 0.09, deep, 1, METAL, 'tube'); k.lump([0, y + 0.54 - tick * 3, 0], [0.22, 0.1, 0.16], red, 1.1, CLOTH); ring(k, [0, y + 0.66, 0], 0.09, 0.035, skin, 1.2, METAL, 10, PI / 2); k.limb([0.3, y + 0.28, 0], [0.4, y + 0.38, 0], 0.08, deep, 1.1, METAL, 'tube');
+      both(s => { const e = [s * (0.66 - hot * 0.2), y - 0.2 + (s > 0 ? hot * 0.36 + 0.14 : 0) - min(0, hit) * 0.26, 0.14 + hot * 0.4]; chain(k, [[s * 0.38, y - 0.04, 0], [s * 0.58, y - 0.24, 0.06], e], 0.06, 0.05, deep, 1.05, METAL); k.lump(e, [0.13, 0.13, 0.11], face, 1.02, SNOW);
+        if (s > 0) { k.lump([e[0] + 0.02, e[1] + 0.1, e[2] + 0.02], [0.13, 0.1, 0.09], '#dce4ec', 1.15, METAL); k.limb([e[0] + 0.07, e[1] + 0.1, e[2] + 0.02], [e[0] + 0.18, e[1] + 0.11, e[2] + 0.02], 0.045, '#dce4ec', 1, METAL, 'tube'); } });
+    });
+    return shrunk(k.parts, 0.94); },
+  // One cup melted out of all the others: it has been given to everybody and remembers every name.
+  cupgiant: (skin, glow, p) => { const k = kit(), { t = 0 } = p, hit = p.hit || 0, hot = clampHit(p), hurt = p.hurt || 0, silver = '#dce4ec', bronze = '#c88850', deep = '#a87428', juice = '#f8e070', paper = '#fff4d8', ink = '#3a2414';
+    k.limb([0, 0.0, 0], [0, 0.14, 0], [0.86, 0.66], '#7a4a2c', 1, WOOD, 'block'); k.lump([0, 0.07, 0.335], [0.4, 0.08, 0.03], paper, 1, SNOW);
+    hinge(k, [0, 0.16, 0], [hot * 0.24 + min(0, hit) * 0.24 - hurt * 0.1, sin(t * 0.4) * 0.08, sin(t * 0.7) * 0.035 + hit * 0.04], () => {
+      k.limb([0, 0.14, 0], [0, 0.4, 0], 0.22, deep, 1, METAL, 'tube'); k.lump([0, 0.27, 0], [0.38, 0.17, 0.34], skin, 1.1, METAL);
+      k.lump([0, 0.62, 0], [0.92, 0.54, 0.7], skin, 0.9, METAL); k.limb([0, 0.62, 0], [0, 1.14, 0], [0.92, 0.7], skin, 1, METAL, 'tube'); k.limb([0, 1.13, 0], [0, 1.21, 0], [1.04, 0.8], skin, 1.2, METAL, 'tube'); k.limb([0, 1.19, 0], [0, 1.23, 0], [0.88, 0.66], juice, 1.1, CRYSTAL, 'tube');
+      // Other cups, half melted into its sides.
+      for (const [x, y, z, c] of [[-0.36, 0.56, 0.24, silver], [0.34, 0.5, 0.26, bronze], [0.4, 0.86, 0.2, silver], [-0.42, 0.84, 0.16, bronze], [0.02, 0.44, 0.36, silver]]) { k.lump([x, y, z], [0.19, 0.15, 0.14], c, 1.04, METAL); k.limb([x, y - 0.13, z], [x, y - 0.06, z], 0.05, c, 0.9, METAL, 'tube'); k.lump([x, y - 0.14, z], [0.12, 0.045, 0.1], c, 0.94, METAL); }
+      for (let i = 0; i < 7; i++) { const u = (i - 3) * 0.15; k.lump([u, 1.3 + (i % 2) * 0.05 + sin(t * 1.8 + i) * 0.012, 0.12 - abs(u) * 0.2], [0.13, 0.12, 0.11], i % 2 ? silver : skin, 1.15, METAL); }
+      stare(k, [0, 0.9, 0.37], 0.18, 0.17, glow, t); both(s => k.limb([s * 0.06, 1.06 - hot * 0.07, 0.39], [s * 0.34, 1.03 + hot * 0.05, 0.34], 0.055, ink, 1, SOIL, 'tube'));
+      k.lump([0, 0.7 - hot * 0.03, 0.37], [0.28 - hot * 0.06, 0.035 + hot * 0.16, 0.05], ink, 0.8, SOIL); both(s => k.limb([s * 0.13, 0.705, 0.39], [s * 0.21, 0.74, 0.37], 0.035, ink, 1, SOIL, 'tube'));
+      both(s => { k.lump([s * 0.48, 1.08, 0.14], [0.1, 0.17, 0.1], juice, 1, CRYSTAL); k.lump([s * 0.47, 0.9 + sin(t * 1.3 + s) * 0.05, 0.22], [0.08, 0.11, 0.08], juice, 1.1, CRYSTAL);
+        const e = [s * (0.94 - hot * 0.3), 0.54 + hot * 0.44 - min(0, hit) * 0.3, 0.06 + hot * 0.5]; chain(k, [[s * 0.46, 1.04, 0], [s * 0.82, 0.98, 0.02], e], 0.12, 0.1, deep, 1.1, METAL); k.lump(e, [0.26, 0.26, 0.22], skin, 1.14, METAL); });
+    });
+    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + t * 0.28; k.lump([cos(a) * 0.98, 1.0 + sin(a * 3 + t) * 0.18 + sin(a) * 0.2, sin(a) * 0.38 - 0.1], [0.07, 0.05, 0.02], paper, 1.1, SNOW); } return k.parts; },
+  // The gaoler of square fifty-two: nobody has stayed in his cell for six years.
+  jailer: (skin, glow, p) => { const k = kit(), { t = 0 } = p, hit = p.hit || 0, hot = clampHit(p), hurt = p.hurt || 0, coat = '#6a4a58', brass = '#f0c060', cream = '#f8e4c0', ink = '#2c1a20', hair = '#e8e0d0', br = sin(t) * 0.014;
+    both(s => { foot(k, s, 0.2, 0.08, 0.22, ink, t, WOOD); k.limb([s * 0.17, 0.34, 0], [s * 0.2, 0.09, 0.02], 0.14, coat, 0.8, CLOTH, 'tube'); });
+    hinge(k, [0, 0.32, 0], [hot * 0.3 + min(0, hit) * 0.28 - hurt * 0.12, sin(t * 0.4) * 0.11, sin(t * 0.7) * 0.035], () => {
+      k.lump([0, 0.56 + br, 0], [0.76, 0.56, 0.52], coat, 1, CLOTH); k.lump([0, 0.74 + br, 0], [0.66, 0.32, 0.46], coat, 1.1, CLOTH);
+      k.limb([-0.37, 0.42 + br, 0.18], [0.37, 0.42 + br, 0.18], [0.09, 0.1], ink, 1.1, SOIL, 'block'); k.lump([0, 0.42 + br, 0.27], [0.13, 0.11, 0.04], brass, 1.15, METAL);
+      for (let i = 0; i < 3; i++) both(s => k.lump([s * 0.1, 0.54 + i * 0.12 + br, 0.275 - i * 0.012], [0.055, 0.055, 0.035], brass, 1.1, METAL));
+      k.lump([0, 1.02 + br, 0.03], [0.44, 0.4, 0.38], skin, 1.25, SNOW); stare(k, [0, 1.06 + br, 0.19], 0.095, 0.1, glow, t);
+      both(s => { k.limb([s * 0.03, 1.15 + br - hot * 0.05, 0.21], [s * 0.18, 1.16 + br + hot * 0.03, 0.18], 0.036, hair, 0.9, SNOW, 'tube'); chain(k, [[0, 0.975 + br, 0.23], [s * 0.13, 0.95 + br, 0.22], [s * 0.24, 1.0 + br, 0.16]], 0.075, 0.04, hair, 1.05, SNOW); });
+      k.lump([0, 1.0 + br, 0.24], [0.11, 0.1, 0.09], cream, 1, SNOW);
+      k.limb([0, 1.2 + br, 0], [0, 1.34 + br, 0], [0.42, 0.38], coat, 0.9, CLOTH, 'tube'); k.limb([0, 1.19 + br, 0.14], [0, 1.2 + br, 0.3], [0.34, 0.035], ink, 1, SOIL, 'block'); k.lump([0, 1.28 + br, 0.2], [0.1, 0.09, 0.04], brass, 1.15, METAL);
+      // A ring of keys that no longer open anything, and a staff.
+      both(s => { const e = [s * (0.62 - hot * 0.2), 0.48 + hot * 0.34 - min(0, hit) * 0.26 + (s < 0 ? 0.04 : 0), 0.14 + hot * 0.4]; chain(k, [[s * 0.36, 0.74 + br, 0], [s * 0.56, 0.56, 0.05], e], 0.12, 0.09, coat, 1.05, CLOTH); k.lump(e, [0.15, 0.15, 0.13], skin, 1.3, SNOW);
+        if (s < 0) { const sway = sin(t * 1.8) * 0.04; ring(k, [e[0] + sway, e[1] - 0.16, e[2] + 0.02], 0.11, 0.03, brass, 1.1, METAL, 10, PI / 2); for (let i = 0; i < 3; i++) { const x = e[0] + sway + (i - 1) * 0.08; k.limb([x, e[1] - 0.26, e[2] + 0.03], [x, e[1] - 0.42 + (i % 2) * 0.04, e[2] + 0.03], 0.03, brass, 1.2, METAL, 'tube'); k.lump([x + 0.025, e[1] - 0.4 + (i % 2) * 0.04, e[2] + 0.03], [0.06, 0.04, 0.03], brass, 1, METAL); } }
+        else { k.limb([e[0], 0.22, e[2]], [e[0], 1.24, e[2]], 0.055, '#8a5a38', 1, WOOD, 'tube'); k.lump([e[0], 1.3, e[2]], [0.14, 0.14, 0.14], brass, 1.12, METAL); } });
+    });
+    return k.parts; },
+  // The golden goose of the last square, hemmed in by the eggs of six years of victories.
+  goldgoose: (skin, glow, p) => { const k = kit(), { t = 0 } = p, hit = p.hit || 0, hot = clampHit(p), hurt = p.hurt || 0, pale = '#fff0b0', deep = '#c8902c', beak = '#f08838', straw = '#d8a848', ink = '#3a2008', br = sin(t * 1.0) * 0.014;
+    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + 0.35; k.lump([cos(a) * 0.62, 0.09, sin(a) * 0.4], [0.17, 0.2, 0.16], i % 3 ? skin : pale, i % 2 ? 1.12 : 0.96, METAL); }
+    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; k.limb([cos(a) * 0.5, 0.03, sin(a) * 0.34], [cos(a + 0.62) * 0.66, 0.07, sin(a + 0.62) * 0.46], 0.035, straw, i % 2 ? 1.1 : 0.85, SOIL, 'tube'); }
+    both(s => { k.limb([s * 0.17, 0.3, 0.02], [s * 0.2, 0.08, 0.14], 0.07, beak, 0.9, WOOD, 'tube'); for (let i = 0; i < 3; i++) k.limb([s * 0.2, 0.06, 0.16], [s * 0.2 + (i - 1) * 0.09, 0.02, 0.32], [0.05, 0.035], beak, 1.05, WOOD, 'cone'); });
+    hinge(k, [0, 0.3, 0], [hot * 0.22 + min(0, hit) * 0.26 - hurt * 0.1, sin(t * 0.4) * 0.1, sin(t * 0.7) * 0.03], () => {
+      k.lump([0, 0.52 + br, -0.06], [0.82, 0.54, 0.66], skin, 1, METAL); k.lump([0, 0.46 + br, 0.12], [0.6, 0.42, 0.44], pale, 1.02, SNOW);
+      for (let i = 0; i < 5; i++) k.limb([(i - 2) * 0.09, 0.6, -0.3], [(i - 2) * 0.17, 0.82 - abs(i - 2) * 0.06 + hot * 0.06, -0.52], [0.12, 0.05], skin, i % 2 ? 1.18 : 0.9, METAL, 'cone');
+      // The long neck, drawn back before it strikes.
+      const head = [sin(t * 0.55) * 0.05, 1.28 + br - hot * 0.22 - min(0, hit) * 0.12, 0.16 + hot * 0.44 + min(0, hit) * 0.2];
+      chain(k, [[0, 0.66 + br, 0.16], [0, 0.86, 0.36], [0, 1.08, 0.24], [head[0], head[1] - 0.06, head[2] - 0.03]], 0.27, 0.17, skin, 1.06, METAL);
+      k.lump(head, [0.32, 0.28, 0.32], skin, 1.14, METAL); stare(k, [head[0], head[1] + 0.05, head[2] + 0.14], 0.085, 0.09, glow, t); both(s => k.limb([head[0] + s * 0.02, head[1] + 0.13 - hot * 0.05, head[2] + 0.16], [head[0] + s * 0.16, head[1] + 0.15 + hot * 0.03, head[2] + 0.11], 0.028, ink, 1, SOIL, 'tube'));
+      k.limb([head[0], head[1] - 0.02, head[2] + 0.13], [head[0], head[1] - 0.07, head[2] + 0.36], [0.17, 0.08], beak, 1.1, WOOD, 'cone'); k.limb([head[0], head[1] - 0.09, head[2] + 0.12], [head[0], head[1] - 0.14 - hot * 0.08, head[2] + 0.3], [0.13, 0.05], beak, 0.85, WOOD, 'cone');
+      // A little crown, won without asking.
+      for (let i = 0; i < 3; i++) k.limb([head[0] + (i - 1) * 0.07, head[1] + 0.13, head[2]], [head[0] + (i - 1) * 0.1, head[1] + 0.25 + (i === 1 ? 0.05 : 0), head[2]], [0.06, 0.05], '#e8584c', 1.1, CRYSTAL, 'cone');
+      both(s => { const lift = hot * 0.6 - min(0, hit) * 0.3 + sin(t * 1.3) * 0.03; for (let i = 0; i < 5; i++) k.limb([s * 0.34, 0.66 - i * 0.03 + br, -0.04 - i * 0.045], [s * (0.62 + lift * 0.4 + i * 0.03), 0.36 + lift * 0.9 + i * 0.05, -0.12 - i * 0.07 + hot * 0.3], [0.16, 0.055], skin, 0.84 + i * 0.07, METAL, 'cone'); });
+    });
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + t * 0.35; k.lump([cos(a) * 0.86, 0.9 + sin(a * 2 + t) * 0.2 + sin(a) * 0.18, sin(a) * 0.34 - 0.08], [0.045, 0.045, 0.045], pale, 1.25, CRYSTAL); } return shrunk(k.parts, 0.85); },
 };
 // Those whose whole face is on one side: a fight shows them three quarters on.
-export const FACED = new Set(['scissors', 'pincushion', 'mannequin', 'machine', 'blot', 'scribble', 'octopus', 'index', 'cutlery', 'pudding', 'cake', 'snowman', 'stump', 'toadstool', 'bellows', 'clock', 'book', 'wave', 'falsedoor', 'fallencloud', 'straystairs', 'tryhouse', 'coatrack', 'firsttry', 'sulkstar', 'comet', 'oldmoon', 'moonbearer', 'stepladder', 'stamp', 'hoosheet', 'sneakbox', 'shoecurtain', 'hideout', 'broomer', 'underbed', 'trunkjaw', 'nevergift', 'snapcase', 'brolly', 'waver', 'ticketman', 'trolley', 'luggager', 'bassdrum', 'welcomer', 'locomotive', 'pillow', 'sandman', 'sleepbear', 'leadsleep', 'alarmclock', 'racket', 'greathush', 'boomerang', 'crayfish', 'parcel', 'lostloaf', 'lastword', 'trough', 'leaven', 'tureen', 'slamdoor', 'dustsheet', 'teacup', 'cork', 'shoe', 'occasion', 'fitting', 'hopechest', 'butler', 'tiered', 'flytag', 'scholowl', 'chatglobe', 'upfinger', 'allanswer', 'bureaucrat', 'labeller', 'stargazer', 'greatscope']);
+export const FACED = new Set(['hoprosette', 'proudpawn', 'sixdie', 'brimcup', 'bigwinner', 'timekeeper', 'cupgiant', 'jailer', 'goldgoose', 'scissors', 'pincushion', 'mannequin', 'machine', 'blot', 'scribble', 'octopus', 'index', 'cutlery', 'pudding', 'cake', 'snowman', 'stump', 'toadstool', 'bellows', 'clock', 'book', 'wave', 'falsedoor', 'fallencloud', 'straystairs', 'tryhouse', 'coatrack', 'firsttry', 'sulkstar', 'comet', 'oldmoon', 'moonbearer', 'stepladder', 'stamp', 'hoosheet', 'sneakbox', 'shoecurtain', 'hideout', 'broomer', 'underbed', 'trunkjaw', 'nevergift', 'snapcase', 'brolly', 'waver', 'ticketman', 'trolley', 'luggager', 'bassdrum', 'welcomer', 'locomotive', 'pillow', 'sandman', 'sleepbear', 'leadsleep', 'alarmclock', 'racket', 'greathush', 'boomerang', 'crayfish', 'parcel', 'lostloaf', 'lastword', 'trough', 'leaven', 'tureen', 'slamdoor', 'dustsheet', 'teacup', 'cork', 'shoe', 'occasion', 'fitting', 'hopechest', 'butler', 'tiered', 'flytag', 'scholowl', 'chatglobe', 'upfinger', 'allanswer', 'bureaucrat', 'labeller', 'stargazer', 'greatscope']);

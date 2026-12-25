@@ -692,7 +692,7 @@ function rhythm(path) {
   return h('p', { class: 'rhythm', style: `--way:${path.tint}`, title: path.gauge.text }, h('strong', {}, name + ' '), h('span', { class: 'pips' }, '●'.repeat(lit) + '○'.repeat(of - lit)), h('span', { class: 'muted' }, ' ' + word));
 }
 const SCHOOLS = { blade: 'Lame', ember: 'Braise', guard: 'Garde' };
-const PLAN_NAMES = { attack: 'attaque', heavy: 'coup lourd', drain: 'drain', mend: 'régénération', tend: 'soin', venom: 'venin', sunder: 'brise-garde', drape: 'sous housse', guess: 'devinette', bind: 'couture', erase: 'rature', gather: 'élan', crush: 'écrasement', copy: 'copie de votre coup', hang: 'étoile accrochée', hide: 'cachette', load: 'bagage', lull: 'berceuse', rewind: 'rebours' };
+const PLAN_NAMES = { attack: 'attaque', heavy: 'coup lourd', drain: 'drain', mend: 'régénération', tend: 'soin', venom: 'venin', sunder: 'brise-garde', drape: 'sous housse', guess: 'devinette', concede: 'bon perdant', bind: 'couture', erase: 'rature', gather: 'élan', crush: 'écrasement', copy: 'copie de votre coup', hang: 'étoile accrochée', hide: 'cachette', load: 'bagage', lull: 'berceuse', rewind: 'rebours' };
 const roman = rank => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][rank - 1];
 // How to learn what is not known yet, without spoiling who guards it.
 function lessonHint(t) {
@@ -1195,7 +1195,7 @@ function restore(result) {
 }
 
 const foeGesture = one => ({ index: one.index, clip: 'strike', element: one.element, fx: ['lost', 'reel', 'broken'].includes(one.act) ? 'smoke' : FOE_FX[one.plan] || 'slash', hits: 1, dealt: one.damage });
-const FOE_FX = { mend: 'heal', tend: 'heal', gather: 'aura', hang: 'aura', drape: 'smoke', guess: 'aura', hide: 'smoke', load: 'smoke', lull: 'smoke', rewind: 'heal', drain: 'drain', crush: 'burst', venom: 'mud', heavy: 'spikes' };
+const FOE_FX = { mend: 'heal', tend: 'heal', gather: 'aura', hang: 'aura', drape: 'smoke', guess: 'aura', concede: 'aura', hide: 'smoke', load: 'smoke', lull: 'smoke', rewind: 'heal', drain: 'drain', crush: 'burst', venom: 'mud', heavy: 'spikes' };
 // A hard spell waits for the hand; the turn is only played once the gesture is done.
 function tryGesture(choice, trial) {
   const { t } = techniqueState(game, choice.slice(5)), first = !trialsSeen.includes(trial.form), battle = game.ui;
@@ -1240,7 +1240,7 @@ function fight(choice, grade) {
   }
   changed();
 }
-const QUIET_PLANS = ['mend', 'gather', 'tend', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess'];
+const QUIET_PLANS = ['mend', 'gather', 'tend', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess', 'concede'];
 
 function walk(direction, distance) {
   if (!DIRECTION_VECTORS[direction]) return;

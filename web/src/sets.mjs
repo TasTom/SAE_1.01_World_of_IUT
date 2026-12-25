@@ -62,6 +62,8 @@ export const SETS = [
     ['housse.lair.prize', 'housse.lair2.prize', 'ecrin', 'boutonniere'], { hp: 0.06 }, { patience: 0.12 }, { mint: 0.25 }),
   set('savoir', 'savoir', 'Le Cahier des questions', 'Quatre pièces de qui ne sait pas encore. On les porte bien quand on n\'est jamais tout à fait là où l\'on est attendu.',
     ['savoir.lair.prize', 'savoir.lair2.prize', 'loupe', 'bille'], { hp: 0.06 }, { opener: 0.12 }, { varied: 0.2 }),
+  set('bravo', 'bravo', 'La Boîte de petits chevaux', 'Quatre pièces d\'une boîte que l\'on n\'ouvrait plus. On les porte bien quand on n\'a pas peur d\'arriver deuxième.',
+    ['bravo.lair.prize', 'bravo.lair2.prize', 'dernier', 'pionbois'], { hp: 0.06 }, { patience: 0.12 }, { lead: 0.2 }),
   set('visite', null, 'Le Visiteur attendu', 'On vous débarrasse ? On vous sert ? Prenez le temps, il n\'y a que cela ici.',
     ['court.blade', 'court.coat', 'the', 'etiquette'], { hp: 0.05 }, { attack: 0.05, magic: 0.05 }, { respite: 0.06 }),
   set('minuit', null, 'Le Dernier Coup de minuit', 'Il n\'y en a jamais eu treize. Quelqu\'un s\'arrange.',

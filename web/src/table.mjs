@@ -207,6 +207,7 @@ const FIRES = {
   quai: ['Vous l\'allumez. Au loin, quelqu\'un vérifie l\'heure.', 'On s\'assied autour, les valises d\'abord. On dit que l\'on ne reste pas. On ôte son manteau. On demande ce qu\'il y a dans la marmite.'],
   housse: ['Vous le découvrez : le feu attendait sous un drap, en boule, tout prêt.', 'On s\'assied sur les chaises neuves, pour une fois. Quelqu\'un sort la belle soupière et y met une soupe de tous les jours. Elle lui va très bien.'],
   savoir: ['Vous le découvrez : quelque chose cuit sous un couvercle, et personne ne sait quoi. Gervais non plus.', 'On soulève le couvercle tous ensemble. Ce sont des lentilles. Tout le monde applaudit comme pour un miracle.'],
+  bravo: ['Vous le découvrez : un gâteau, et une seule fève dedans. Arsène coupe les parts les yeux fermés.', 'Quelqu\'un croque la fève. Ce n\'est pas vous. Vous êtes très déçu, et cela vous fait le plus grand bien.'],
   rebours: ['Vous lui tournez le dos. Il prend aussitôt, vexé.', 'On s\'assied autour à l\'envers, les pieds vers le feu et le nez vers la nuit. Quelqu\'un fait griller une tranche, qui redevient du pain frais. Personne ne se plaint.'],
   murmure: ['Vous soufflez dessus sans souffler. Il prend quand même.', 'On s\'assied autour en chaussettes. Quelqu\'un raconte une histoire drôle, avec les mains. On rit par les épaules. Puis une bûche craque, et tout le monde la regarde sévèrement.'],
 };

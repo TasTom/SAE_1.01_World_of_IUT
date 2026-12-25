@@ -42,6 +42,7 @@ const PACT_LIST = [
   ['murmure.keep.foe', 'Marius, crieur public', 'Toute la nuit.', 'Kovak a demandé, au matin, si l\'on pouvait ouvrir les volets. Tout un pays lui a fait chut. Il a bien vu que l\'on tenait à cette nuit. Il l\'a gardée.'],
   ['housse.keep.foe', 'Victorine, couturière', 'Un jour assez beau.', 'Kovak en a gardé un de côté. Tous les matins, il le lui propose. Elle répond qu\'il y aura mieux. Il a fini par le dire lui aussi, et il n\'aime pas l\'entendre.'],
   ['savoir.keep.foe', 'Gervais, cordonnier', 'Savoir répondre.', 'Kovak connaissait la réponse aux oiseaux. Il voulait seulement entendre quelqu\'un dire : je ne sais pas.'],
+  ['bravo.keep.foe', 'Arsène, facteur à la retraite', 'Qu\'elle gagne.', 'Kovak a joué contre lui-même, cette nuit-là. Il a gagné. Il n\'a pas trouvé cela drôle.'],
   ['rebours.keep.foe', 'Gaston, boulanger', 'Reprenez tout.', 'Kovak a demandé deux fois quel mot. Il n\'aime pas le travail à peu près. On lui a dit "tout" : il a pris beaucoup de soin à tout.'],
 ];
 export const PACTS = PACT_LIST.map(([foe, who, wanted, price], i) => ({ id: 'pact-' + (i + 1), foe, who, wanted, price }));

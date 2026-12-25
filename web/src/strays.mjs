@@ -304,6 +304,24 @@ const LIST = [
     ways: ['Exiger qu\'elle se décide', 'Frapper trois coups sur sa carapace', 'Lui dire qu\'elle n\'est pas obligée de répondre'], right: 2, yes: 'Elle reste un long moment sans rien dire. Personne ne la presse. Puis elle sort la tête tout entière, ce qui ne s\'était pas vu depuis des mois.',
     calm: ['Elle se pose à côté de vous, de la taille d\'une soupière, puis d\'un bol.', 'Peut-Être, dites-vous. Elle cligne des yeux. Cela veut dire ce que vous voudrez.'],
     home: ['Peut-Être vit dans le jardin de Margot. Margot ne lui demande plus rien.', '"Hier elle est venue sur mes genoux", dit Margot. "D\'elle-même. Je n\'avais rien demandé. Je crois que c\'était ça, la réponse, mais je ne demande pas."'] }],
+  ['lanterne', 'bravo.wild', [61, 122], 145, ['bravo.town', 0], 'Lanterne', 'Le chien qui arrivait après tout le monde', { body: 'dog', tint: '#d8a060', glow: '#ffe8a0' }, ['attack', 'concede', 'attack', 'heavy', 'sunder'], { patience: 0.08 }, {
+    lost: ['"PERDU. Un chien. Il arrive toujours le dernier, à la soupe, à la porte, partout."', '"Ici, on lui a donné une médaille de premier arrivé. Il est resté devant sans la comprendre, et le soir il n\'était plus là."'],
+    meet: ['Un chien grand comme une grange porte à son cou une médaille minuscule. Il marche à reculons pour qu\'on le dépasse.', 'Il vous voit et s\'écarte du chemin, pour vous laisser passer devant.'],
+    ways: ['Le féliciter d\'être arrivé premier', 'Partir devant, sans l\'attendre trop', 'Lui retirer sa médaille de force'], right: 1, yes: 'Vous partez devant. Vous ne courez pas. Au bout d\'un moment, derrière vous, un pas, puis un autre, qui ne cherchent pas à vous rattraper. Il est heureux.',
+    calm: ['Il rapetisse en trottant, et reste juste derrière votre talon.', 'Lanterne, dites-vous. La dernière de la file. Il remue la queue, un peu après.'],
+    home: ['Lanterne est chez Arsène. Il arrive à table quand tout le monde a fini.', '"Je lui garde sa soupe au chaud", dit Arsène. "Ça fait quelqu\'un à attendre."'] }],
+  ['tricheuse', 'bravo.wild', [130, 152], 147, ['bravo.hamlet', 0], 'Tricheuse', 'La chèvre qui déplaçait les pions', { body: 'goat', tint: '#c8c0b0', glow: '#ffd890' }, ['attack', 'attack', 'concede', 'heavy', 'venom'], { opener: 0.08 }, {
+    lost: ['"PERDU. Une chèvre. Elle déplaçait les pions avec le museau, quand on ne regardait pas."', '"Depuis que tout le monde gagne, elle n\'a plus rien à tricher. Elle s\'ennuyait tant qu\'elle a mangé le plateau et qu\'elle est partie."'],
+    meet: ['Une chèvre haute comme un clocher mâche un morceau de plateau, un pion entre les dents. Elle vous regarde par-dessus.', 'Elle avance son propre sabot d\'une case, l\'air de rien.'],
+    ways: ['La laisser gagner', 'La surveiller du coin de l\'oeil, ostensiblement', 'Lui reprendre le pion'], right: 1, yes: 'Vous faites semblant de regarder ailleurs, puis pas du tout. Elle se fait prendre. Elle en bêle de bonheur : enfin quelqu\'un à qui on ne la fait pas.',
+    calm: ['Elle rétrécit d\'un air innocent, le pion toujours dans la joue.', 'Tricheuse, dites-vous. Elle ne proteste pas. Elle vous rend le pion, moins la peinture.'],
+    home: ['Tricheuse vit près de Marcellin. Ils jouent tous les soirs.', '"Elle triche", dit Marcellin, ravi. "Je perds. Je râle. Elle bêle. Je n\'avais pas si bien dormi depuis six ans."'] }],
+  ['dodue', 'bravo.wild', [206, 118], 149, ['bravo.hamlet', 1], 'Dodue', 'La poule qui ne pondait que des oeufs ordinaires', { body: 'hen', tint: '#f0e0c0', glow: '#fff0b0' }, ['heavy', 'concede', 'attack', 'gather', 'crush'], { brace: 0.08 }, {
+    lost: ['"PERDU. Une poule. Elle pond des oeufs tout à fait ordinaires."', '"Les autres pondent de l\'or, depuis quelque temps. On s\'est un peu moqué de la coquille grise. Gentiment. Elle a compris quand même."'],
+    meet: ['Une poule large comme une maison couve quelque chose au pied d\'un piquet. Elle cache son oeuf sous l\'aile.', 'Elle se soulève à peine : dessous, un oeuf gris, ordinaire, énorme.'],
+    ways: ['Lui promettre qu\'elle pondra de l\'or', 'Lui demander si on peut avoir cet oeuf-là pour le manger', 'Peindre son oeuf en doré'], right: 1, yes: 'Un oeuf qu\'on mange. Elle n\'y avait plus pensé : ceux d\'or cassent les dents. Elle se lève toute fière, et le pousse vers vous du bout du bec.',
+    calm: ['Elle reprend la taille d\'une poule, avec l\'importance d\'une cuisinière.', 'Dodue, dites-vous. Elle glousse, et vérifie que vous avez bien pris l\'oeuf.'],
+    home: ['Dodue est chez Fanny. Le matin, un oeuf gris attend dans la paille.', '"Je l\'ai raté, en omelette", dit Fanny. "Complètement raté." Elle en a mangé jusqu\'au bout, en riant.'] }],
 ];
 
 const spare = level => Math.max(1, Math.round(tierAt(level)));

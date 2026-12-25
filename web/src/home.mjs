@@ -78,6 +78,7 @@ const KEEPSAKES = {
   murmure: ['Le réveil de Solange', 'Elle vous l\'a donné : elle n\'en a plus besoin, elle a une fille qui parle fort. Il est réglé sur sept heures. Il sonne vers neuf heures et demie, tout doucement, quand il voit que vous bougez.', 'alarm', 'metal'],
   housse: ['La pince à linge d\'Aimée', 'Elle vous l\'a donnée. Elle tenait un drap, depuis le jour de sa naissance. Il n\'y a plus de drap. Il lui faut un nouveau métier.', 'peg', 'wood'],
   savoir: ['L\'étiquette blanche', 'Gervais vous l\'a donnée. Il a cherché longtemps quoi écrire dessus. Il a fini par dire qu\'il ne savait pas. Il avait l\'air très content.', 'tag', 'linen'],
+  bravo: ['Le cheval rouge', 'Arsène vous le prête, "jusqu\'à la revanche". La peinture est partie sur le nez, là où un pouce l\'a tenu six mille soirs. Posé sur l\'étagère, il a l\'air d\'attendre qu\'on fasse un six.', 'horse', 'cloth1'],
   rebours: ['La boîte à miettes de Louis', 'Neuf ans de brioche, miette après miette, dans une boîte de fer. Il vous la donne : il n\'en a plus besoin, il la mange chaude, le dimanche, à côté de son frère.', 'box', 'gold'],
 };
 const ISLE_KEEPSAKES = {
@@ -98,9 +99,10 @@ export const SOUVENIRS = [
   ...ALL_REGIONS.filter(region => !THIRD_REGIONS.includes(region)).map(kept),
   ...Object.entries(ISLE_KEEPSAKES).map(([id, [name, words, show, paint]]) => ({ id: 'isle-' + id, name, words, show, paint, has: game => game.defeated.includes('isle.' + id + '.boss') })),
 ].map((souvenir, i) => ({ ...souvenir, ...slot(i) }));
-// The three shelves are full: what comes from the land without a name has its own, by the south wall.
-const THIRD_ROW = 15;
-THIRD_REGIONS.forEach((region, i) => SOUVENIRS.push({ ...kept(region), x: SLOT_X + i, y: THIRD_ROW }));
+// The three shelves are full: what comes from the land without a name has its own, by the south wall,
+// and since a ninth thing came back from it, another one above that.
+const THIRD_ROW = 15, FOURTH_ROW = 11;
+THIRD_REGIONS.forEach((region, i) => SOUVENIRS.push({ ...kept(region), x: SLOT_X + i % 8, y: [THIRD_ROW, FOURTH_ROW][Math.floor(i / 8)] }));
 export const souvenirsHome = game => (homeOpen(game) ? SOUVENIRS.filter(s => s.has(game)) : []);
 
 // --- Who comes to dinner ----------------------------------------------------------
@@ -207,7 +209,7 @@ export function buildHome() {
   const entity = (id, [x, y], type, glyph, name, extra = {}) => area.entities.push({ id: HOME + '.' + id, x, y, type, glyph, name, ...extra });
   furniture(PIECE_BY_ID.hearth.cells, 'chimney', { tall: 2.5 });
   for (const row of ROWS) furniture([SLOT_X, row, 8, 1], 'sideboard', { tall: 0.72 });
-  furniture([SLOT_X, THIRD_ROW, 8, 1], 'sideboard', { tall: 0.72 });
+  for (const row of [THIRD_ROW, FOURTH_ROW]) furniture([SLOT_X, row, 8, 1], 'sideboard', { tall: 0.72 });
   for (const p of PIECES) {
     if (p.id !== 'hearth' && p.id !== 'window') furniture(p.cells, 'bare');
     entity(p.id, p.at, 'homepiece', '?', p.name, { piece: p.id });

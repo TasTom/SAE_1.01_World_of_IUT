@@ -51,6 +51,9 @@ const LIST = {
   virgule: ['Laisser en suspens', 'Virgule commence quelque chose et ne le finit pas. En face, on attend la suite, et l\'on frappe moins fort.', { weaken: 2, hit: 0.4 }],
   gribouille: ['Manger l\'étiquette', 'Gribouille mange l\'étiquette d\'en face, colle comprise. On ne sait plus très bien qui l\'on est.', { hit: 0.55, bleed: 3 }],
   peutetre: ['Hésiter longtemps', 'Peut-Être hésite. C\'est si long qu\'en face on attrape froid.', { chill: 2, hit: 0.3 }],
+  lanterne: ['Passer après vous', 'Lanterne s\'écarte. En face, on passe devant, et l\'on offre son dos.', { weaken: 1, hit: 0.6 }],
+  tricheuse: ['Déplacer le pion', 'Tricheuse avance un pion qui n\'est pas à elle. En face, on ne sait plus où l\'on en est.', { hit: 0.55, bleed: 3 }],
+  dodue: ['Pondre ordinaire', 'Dodue pond un oeuf gris, lourd, sans aucune valeur. En plein sur la tête.', { hit: 0.8, chill: 1 }],
   omnibus: ['Arriver avant', 'Omnibus est déjà là. Cela donne envie à vos techniques de se presser.', { hit: 0.35, hurry: 1 }],
 };
 export const BEAST_MOVES = Object.fromEntries(Object.entries(LIST).map(([id, [name, text, data]]) => ['bete.' + id, { name, text, rest: REST, ...data }]));

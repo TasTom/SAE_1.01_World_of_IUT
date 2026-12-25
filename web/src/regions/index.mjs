@@ -25,8 +25,9 @@ import murmure from './murmure.mjs';
 import rebours from './rebours.mjs';
 import housse from './housse.mjs';
 import savoir from './savoir.mjs';
+import bravo from './bravo.mjs';
 
-export const ZONE_REGIONS = [fen, peaks, coast, dunes, frost, wild, ash, veil, moor, gold, bone, spore, rust, reef, hour, quilt, ink, feast, mimic, lune, cache, quai, murmure, rebours, housse, savoir];
+export const ZONE_REGIONS = [fen, peaks, coast, dunes, frost, wild, ash, veil, moor, gold, bone, spore, rust, reef, hour, quilt, ink, feast, mimic, lune, cache, quai, murmure, rebours, housse, savoir, bravo];
 // Regions whose file holds everything, village included: the Confins, then the land
 // without a name (`land: 'third'`), which campaign-content.mjs keeps apart.
 export const FAR_REGIONS = ZONE_REGIONS.filter(region => region.town);

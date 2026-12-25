@@ -123,6 +123,10 @@ export const TECHNIQUES = [
     lesson: 'Hyacinthe vous demande ce qui a des dents et ne mange pas. Vous ouvrez la bouche. "Non ! Gardez-le. Posez la vôtre, maintenant." Au bout d\'une heure, vous en avez une. Elle ne trouve pas. Elle en est rouge de plaisir. "Celle-là, vous ne la poserez qu\'une fois. Après, je la connais."',
     text: 'La première fois qu\'on la pose dans un combat, elle porte deux fois.' },
 
+  { id: 'revanche', name: 'La revanche', school: 'blade', learn: { master: ['in-bravo-hamlet-logis', 3600] }, share: 0.1, rest: 5, blade: 0.9, revenge: 1.5,
+    lesson: 'Lisette vous bat aux cartes, trois fois, sans sourire. Vous en redemandez. "Voilà", dit-elle, et sa voix tremble un peu. "Voilà le geste. On en redemande. Le reste, c\'est du bras."',
+    text: 'Elle ajoute au coup une fois et demie ce que le tour d\'avant vous a pris.' },
+
   { id: 'avide', name: 'Braise avide', school: 'ember', learn: { foe: 'sentinel' }, share: 0.12, rest: 4, ember: 1, drinks: 0.4,
     text: 'Une flamme qui a faim : une part des dégâts vous revient en vie.' },
   { id: 'cloche', name: 'Coup de cloche', school: 'blade', learn: { foe: 'peaks.lair.boss' }, share: 0.15, rest: 7, wide: 0.3, blade: 0.6, stun: true,

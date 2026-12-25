@@ -57,11 +57,14 @@ export const TRINKETS = {
   boutonniere: find('charm', 'Épingle de boutonnière', 'Une fleur en soie, jamais fanée, piquée d\'une épingle jamais piquée. Elle porte bonheur à qui la met aujourd\'hui.', { luck: 0.04, hp: 0.06 }, { chest: 'housse.lair2.coffre-cadeaux' }),
   loupe: find('ring', 'Anneau loupe', 'Il grossit tout, sauf ce qu\'on sait déjà. On se surprend à regarder sa propre main pendant une heure.', { opener: 0.18, patience: 0.1 }, { chest: 'savoir.lair.coffre-archives' }),
   bille: find('charm', 'Bille à énigme', 'Il y a quelque chose dedans. On ne voit pas quoi. C\'est la seule du pays.', { luck: 0.04, opener: 0.1 }, { chest: 'savoir.lair2.coffre-globes' }),
+  dernier: find('ring', 'Anneau du dernier', 'Gravé d\'un seul mot : dernier. On l\'a offert autrefois avec beaucoup de tendresse.', { patience: 0.16, hp: 0.05 }, { chest: 'bravo.lair.coffre-lots' }),
+  pionbois: find('charm', 'Pion de rechange', 'Au fond de chaque boîte, il y en a un de plus. Pour celui qu\'on a perdu sous le buffet.', { luck: 0.04, patience: 0.1 }, { chest: 'bravo.lair2.coffre-jetons' }),
   alliancepate: find('ring', 'Alliance de pâte durcie', 'Roulée entre deux doigts, à trois heures du matin, en attendant que l\'eau chauffe. Elle sent encore le beurre.', { patience: 0.2, regen: 0.008 }, { chest: 'rebours.lair.coffre-nappes' }),
   timbre: find('charm', 'Timbre de retour', '"Retour à l\'envoyeur". On le colle sur soi. Cela fait réfléchir les gens.', { thorns: 0.1, brace: 0.15 }, { chest: 'rebours.lair2.coffre-lit' }),
 
   reluire: find('charm', 'Chiffon à reluire', 'Celui d\'Antonin. Il a fait luire sept cents paires de souliers. Il lustre aussi ce qu\'on a de meilleur.', { finish: 0.12, patience: 0.12 }, { market: 'housse' }),
   craieecole: find('charm', 'Craie d\'institutrice', 'Adélaïde en avait gardé une boîte neuve. Elle écrit très bien les questions, et très mal les réponses.', { finish: 0.1, opener: 0.14 }, { market: 'savoir' }),
+  bonpoint: find('charm', 'Bon point', 'Un petit carton à l\'étoile rouge. Florimond n\'en a plus donné depuis six ans : il n\'y avait plus de raison.', { finish: 0.12, opener: 0.12 }, { market: 'bravo' }),
   etain: find('ring', 'Anneau d\'étain', 'Gravé dessus : "Buvez d\'abord, plaignez-vous après."', { flask: 0.25 }, { market: 'fen' }),
   mineur: find('ring', 'Bague de mineur', 'Elle tire légèrement vers le bas, du côté où il y a quelque chose.', { gather: 1 }, { market: 'peaks' }),
   medaille: find('charm', 'Médaille de Saint-Personne', 'Il protège tous ceux dont personne ne s\'occupe.', { wall: 2 }, { market: 'coast' }),
@@ -149,6 +152,7 @@ export const TRAITS = {
   // What a whole set changes: src/sets.mjs.
   spark: () => 'Votre étincelle ne coûte plus d\'aura', gourd: v => `${v} fiole de plus par combat`, sweep: v => `Vos coups d'arme touchent aussi les voisins, à ${Math.round(v * 100)} %`,
   den: v => `Tous les ${v === 5 ? 'cinq' : v} tours, vous êtes bien caché : aucun coup ne vous atteint`,
+  lead: v => `Tant qu'il vous reste, en proportion, plus de vie qu'à votre adversaire : coups ${percent(v)}`,
   varied: v => `Un autre genre de geste qu'au tour d'avant (coup simple, technique, pause) : coups ${percent(v)}`,
   mint: v => `Tant qu'aucun coup ne vous a touché, vos coups ${percent(v)}`,
   retake: v => `En garde, vous reprenez ${Math.round(v * 100)} % de ce que le tour d'avant vous a pris`,

@@ -15,6 +15,7 @@ import { BEDROOM } from './bedroom.mjs';
 import { BAKEHOUSE } from './bakehouse.mjs';
 import { PARLOUR } from './parlour.mjs';
 import { SCHOLAR } from './scholar.mjs';
+import { CHAMPIONS } from './champions.mjs';
 import { caveWall } from './caverns.mjs';
 
 export const MARGIN = 14;
@@ -260,6 +261,8 @@ export const EXHIBITS = {
   peg: (tint, p) => [['block', 0, 0, 0, [0.62, 0.05, 0.34], tint('cloth1', 0.8)], ...[-1, 1].flatMap(s => [['block', s * 0.08, 0.05, 0, [0.1, 0.34, 0.16], tint(p, 1.35)], ['block', s * 0.13, 0.36, 0, [0.09, 0.12, 0.16], tint(p, 1.1)]]), ['pillar', 0, 0.22, 0.06, [0.3, 0.05, 0.1], tint('metal', 1.3)], ['block', 0, 0.46, 0, [0.34, 0.07, 0.05], tint('linen', 1.3)], ['block', 0.14, 0.32, 0.05, [0.12, 0.18, 0.04], tint('linen', 1.15)]],
   // A label on its card, never written, its red string still tied.
   tag: (tint, p) => [['block', 0, 0, 0, [0.56, 0.05, 0.32], tint('cloth1', 0.8)], ['block', 0, 0.05, 0, [0.34, 0.4, 0.06], tint(p, 1.25)], ['block', 0, 0.45, 0, [0.22, 0.08, 0.06], tint(p, 1.3)], ['rockC', 0, 0.45, 0.04, [0.06, 0.06, 0.04], { tint: [0.95, 0.74, 0.3, 1], cls: CLS.METAL }], ['block', -0.11, 0.53, 0.04, [0.2, 0.025, 0.025], { tint: [0.84, 0.26, 0.2, 1] }], ['block', -0.21, 0.36, 0.04, [0.025, 0.18, 0.025], { tint: [0.84, 0.26, 0.2, 1] }]],
+  // The little red horse of a board game, its nose rubbed bare by a thumb.
+  horse: (tint, p) => [['pillar', 0, 0, 0, [0.34, 0.08, 0.3], tint(p, 0.8)], ['ball', 0, 0.05, 0, [0.24, 0.2, 0.22], tint(p, 0.92)], ['block', -0.02, 0.18, 0, [0.17, 0.3, 0.16], tint(p)], ['block', 0.08, 0.36, 0, [0.3, 0.16, 0.15], tint(p, 1.08)], ['ball', 0.23, 0.36, 0, [0.14, 0.13, 0.14], { tint: [0.93, 0.8, 0.62, 1], cls: CLS.WOOD }], ['cone', -0.02, 0.5, 0, [0.09, 0.14, 0.08], tint(p, 0.9)], ['block', -0.13, 0.22, 0, [0.07, 0.28, 0.08], tint(p, 0.66)], ['ball', 0.09, 0.46, 0.085, [0.05, 0.05, 0.03], { tint: [0.12, 0.08, 0.1, 1] }]],
   lantern: (tint, p) => [['pillar', 0, 0, 0, [0.42, 0.05, 0.42], tint(p, 1)], ['flame', 0, 0.06, 0, [0.24, 0.24, 0.24], warm, shine], ['pillar', 0, 0.3, 0, [0.4, 0.06, 0.4], tint(p, 1.2)], ['block', 0, 0.37, 0, [0.12, 0.1, 0.08], tint(p, 1)]],
   cradle: (tint, p) => [['block', 0, 0.05, 0, [0.7, 0.06, 0.4], tint(p, 0.8)], ['block', 0, 0.1, 0.18, [0.7, 0.14, 0.06], tint(p, 1.1)], ['block', -0.34, 0.1, 0, [0.06, 0.3, 0.4], tint(p, 1.2)], ['block', 0.05, 0.12, 0, [0.5, 0.08, 0.3], tint('linen', 1.1)]],
   bell: (tint, p) => [['cap', 0, 0.04, 0, [0.62, 0.36, 0.62], tint(p, 1.2)], ['pillar', 0, 0.02, 0, [0.68, 0.06, 0.68], tint(p, 1)], ['rockC', 0, 0.4, 0, [0.14, 0.1, 0.14], tint(p, 1.4)]],
@@ -291,7 +294,7 @@ export const EXHIBITS = {
   bed: (tint, p) => [['block', 0, 0.04, 0, [0.74, 0.08, 0.42], tint('wood', 0.9)], ['block', 0.05, 0.11, 0, [0.6, 0.08, 0.38], tint('cloth2', 1.2)], ['block', -0.26, 0.13, 0, [0.16, 0.08, 0.32], tint(p, 1.3)], ['block', -0.37, 0.06, 0, [0.05, 0.3, 0.44], tint('wood', 1.2)]],
 };
 export const EXHIBIT_IDS = Object.keys(EXHIBITS);
-for (const [name, draw] of Object.entries({ ...LANDMARKS, ...NEARLY, ...SKYFALL, ...HIDEOUTS, ...RAILWAY, ...BEDROOM, ...BAKEHOUSE, ...PARLOUR, ...SCHOLAR })) { if (THINGS[name]) throw new Error('Décor en double : ' + name); THINGS[name] = draw; }
+for (const [name, draw] of Object.entries({ ...LANDMARKS, ...NEARLY, ...SKYFALL, ...HIDEOUTS, ...RAILWAY, ...BEDROOM, ...BAKEHOUSE, ...PARLOUR, ...SCHOLAR, ...CHAMPIONS })) { if (THINGS[name]) throw new Error('Décor en double : ' + name); THINGS[name] = draw; }
 export const GREAT_THINGS = Object.keys(THINGS);
 // Builds one of them. `place(model, dx, y, dz, scale, paint, extra)` puts a piece down.
 export function raiseThing(plant, palette, salt, place, light = () => {}) {
@@ -605,7 +608,7 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
   }
 
   // A large zone lists its trees and boulders one by one, where they block.
-  const traceProps = /^(mimic|lune|cache|quai|murmure|rebours|housse|savoir)\.wild$/.test(area.id);
+  const traceProps = /^(mimic|lune|cache|quai|murmure|rebours|housse|savoir|bravo)\.wild$/.test(area.id);
   for (const plant of area.flora || []) {
     if (plant.model === 'lairdoor') {
       // Two posts, a lintel and a black mouth, under a heap of boulders.

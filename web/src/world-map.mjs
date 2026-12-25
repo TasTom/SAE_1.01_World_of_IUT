@@ -75,6 +75,7 @@ export const LANDS = {
   rebours: { mass: 'third', at: [420, 231], pull: 1.05, reach: [22, 22], lair: [409, 241], lair2: [434, 240], hamlet: [411, 221], roof: '#d8844c', wall: '#fff0d8' },
   housse: { mass: 'third', at: [385, 242], pull: 1.05, reach: [21, 20], lair: [374, 249], lair2: [398, 251], hamlet: [381, 231], roof: '#c8607c', wall: '#f4ecd8' },
   savoir: { mass: 'third', at: [345, 240], pull: 1.05, reach: [21, 20], lair: [334, 246], lair2: [357, 249], hamlet: [350, 229], roof: '#4668a8', wall: '#fbecc8' },
+  bravo: { mass: 'third', at: [306, 252], pull: 1.05, reach: [21, 20], lair: [318, 259], lair2: [294, 242], hamlet: [313, 241], roof: '#d65e46', wall: '#fbecc8' },
 };
 export const STOPS = {
   crossroads: { mass: 'old', at: [63, 52], label: 'Le Carrefour' },
@@ -88,7 +89,7 @@ export const ROADS = [
   ['crossroads', 'dunes'], ['crossroads', 'ash'], ['crossroads', 'veil'], ['crossroads', 'moor'], ['moor', 'outlands', 'pass1', 'pass2', 'pass3', 'pass4', 'pass5'],
   ['outlands', 'gold'], ['outlands', 'bone'], ['outlands', 'spore'], ['outlands', 'rust'], ['outlands', 'reef'], ['outlands', 'hour'],
   ['hour', 'quilt'], ['hour', 'ink'], ['quilt', 'feast'],
-  ['large', 'mimic'], ['mimic', 'lune'], ['lune', 'cache'], ['cache', 'quai'], ['quai', 'murmure'], ['murmure', 'rebours'], ['rebours', 'housse'], ['housse', 'savoir'],
+  ['large', 'mimic'], ['mimic', 'lune'], ['lune', 'cache'], ['cache', 'quai'], ['quai', 'murmure'], ['murmure', 'rebours'], ['rebours', 'housse'], ['housse', 'savoir'], ['savoir', 'bravo'],
 ];
 const placeIn = id => LANDS[id] || STOPS[id] || SHORES[id];
 const placed = (id, point) => { const [ox, oy] = MASSES[placeIn(id).mass].origin; return [point[0] + ox, point[1] + oy]; };
@@ -355,8 +356,9 @@ const GROUND = {
     const [r, g, b] = [[214, 150, 160], [168, 128, 184], [182, 196, 146]][stripe];
     paint(0.75, r + d - 7, g + d - 7, b + d - 7, GRASS);
   },
-  savoir(x, y) {
+  savoir(px, py) {
     // Everything has its label: tidy plots, a white card planted in each, and one dark slate plateau.
+    const x = px - LANDS.savoir.at[0], y = py - LANDS.savoir.at[1];
     const u = x + fbm(x / 11, y / 11, 431) * 3, v = y + fbm(x / 12, y / 12, 430) * 3, d = noise(x / 1.5, y / 1.5, 432) * 14;
     const plateau = 1 - Math.hypot((x - 9) / 9, (y + 9) / 7);
     if (plateau > 0) {
@@ -368,6 +370,21 @@ const GROUND = {
     if (cu < 0.7 || cv < 0.7) { paint(0.5, 204 + d, 164 + d, 108 + d, GRASS); return; }
     if (cu > 2.8 && cu < 4.3 && cv > 2.2 && cv < 3.3) { paint(2.1, 252, 240, 206, GRASS); return; }
     const [r, g, b] = [[222, 196, 92], [134, 178, 94], [204, 128, 100], [154, 134, 190]][Math.floor(noise(Math.floor(u / 6.4) * 3.7, Math.floor(v / 5.4) * 2.9, 434) * 3.99)];
+    paint(0.8, r + d - 7, g + d - 7, b + d - 7, GRASS);
+  },
+  bravo(px, py) {
+    // A country laid out for games: a running track, round after round, and podium squares.
+    const x = px - LANDS.bravo.at[0], y = py - LANDS.bravo.at[1];
+    const u = x + fbm(x / 12, y / 12, 441) * 3, v = y + fbm(x / 11, y / 11, 440) * 3, d = noise(x / 1.5, y / 1.5, 442) * 14;
+    // The track, in red clay with its white lanes, round the middle of the country.
+    const ring = Math.hypot((x - 1) / 15, (y + 3) / 9);
+    if (ring < 1 && ring > 0.66) { const lane = ((ring * 11) % 1) < 0.28; paint(0.6, (lane ? 252 : 206) + d - 7, (lane ? 238 : 80) + d - 7, (lane ? 216 : 62) + d - 7, GRASS); return; }
+    if (ring <= 0.66) { paint(0.6, 108 + d, 166 + d, 76 + d, GRASS); return; }
+    const podium = 1 - Math.hypot((x + 11) / 7, (y + 10) / 6);
+    if (podium > 0) { const step_ = podium > 0.55 ? 3 : podium > 0.3 ? 2 : 1, c = [[232, 184, 70], [220, 224, 230], [196, 130, 80]][3 - step_]; paint(0.7 + step_ * 0.8, c[0] + d - 7, c[1] + d - 7, c[2] + d - 7, ROCK); return; }
+    if (y > -2 && x < -2 && wood(x, y, 0.9, 2.2, 0.15, 2, [[104, 140, 66], [190, 120, 66], [140, 156, 70]], 445)) return;
+    const k = noise(u / 3.1, v / 3.1, 443);
+    const [r, g, b] = k > 0.78 ? [224, 84, 72] : k < 0.16 ? [242, 196, 84] : noise(u / 9, v / 9, 444) > 0.5 ? [196, 170, 84] : [160, 156, 78];
     paint(0.8, r + d - 7, g + d - 7, b + d - 7, GRASS);
   },
   // --- The islands, around their own middle.
@@ -709,6 +726,16 @@ export function drawWorldMap({ state, lit = () => false, lair = () => null, scal
     for (const [u, v, tall, c] of [[378, 236.6, 2.2, cream], [380.8, 235.8, 3, [238, 220, 230]], [395, 244.4, 2.4, cream], [391.6, 246.4, 1.8, [226, 230, 244]]]) raise(ox + u, oy + v, 2.4, 1.8, tall, c, c, { peak: 1.5, windows: 0.3 });
     for (let k = 0; k < 6; k++) { const u = 380.6 + k * 2.2, v = 247 + Math.sin(k * 1.7) * 0.8; raise(ox + u, oy + v, 0.5, 0.5, 2.6, oak, oak, { peak: 0.1, windows: 0 }); brush(ox + u, oy + v, 0.7, at => set(at, height[at] + 0.8, k % 2 ? [255, 176, 112] : [255, 122, 152], FIRE, 1.05)); lamps.push([ox + u, oy + v + 1, 3.5, 0.3]); }
     for (const [u, v, c] of [[376.4, 242.6, [214, 64, 90]], [378.2, 243.8, [150, 40, 90]], [379.6, 242.2, [240, 164, 48]]]) raise(ox + u, oy + v, 1.2, 1.2, 1.8, cream, c, { peak: 0.6, windows: 0 });
+  });
+  // A podium in the middle of the track, a golden cup on it, a village and strings of bunting.
+  landmark('bravo', (ox, oy) => {
+    const cream = [251, 236, 204], red = [200, 80, 56], gold = [252, 200, 76], oak = [150, 100, 66], blue = [70, 120, 184], green = [90, 138, 68];
+    for (const [du, high, c] of [[-3.4, 0.9, [220, 224, 230]], [0, 1.4, gold], [3.4, 0.6, [196, 130, 80]]]) raise(ox + 307 + du, oy + 249, 3, 2.2, high, c, c, { peak: 0.1, windows: 0 });
+    raise(ox + 307, oy + 248.6, 0.6, 0.8, 0.7, gold, gold, { peak: 0.1, windows: 0 }); raise(ox + 307, oy + 248.6, 1.8, 1.2, 0.9, [255, 228, 130], gold, { peak: 0.3, windows: 0 });
+    lamps.push([ox + 307, oy + 249, 8, 0.45]);
+    raise(ox + 298.5, oy + 243.5, 3.4, 2.4, 2.2, cream, red, { peak: 1.6, windows: 0.9, glass: gold });
+    // Pennants along the far side of the track.
+    for (let k = 0; k < 6; k++) raise(ox + 299 + k * 3, oy + 242.5 + Math.sin(k * 2.1) * 0.6, 0.9, 0.7, 0.5, [red, gold, blue, green][k % 4], oak, { peak: 1.3, point: true, windows: 0 });
   });
   // The school with no pupils, the great slate, a globe, and labels as far as one can read.
   landmark('savoir', (ox, oy) => {
