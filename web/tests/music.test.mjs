@@ -42,7 +42,7 @@ test('every moment has a recorded piece, and its loop lies inside the file', asy
   assert.deepEqual([...played].sort(), Object.keys(PIECES).sort());
   for (const [name, { file, from, to }] of Object.entries(PIECES)) {
     const { size } = await stat(new URL('../assets/music/' + file, import.meta.url)); assert.ok(size > 50000, name);
-    if (to) assert.ok(from > 2 && to - from > 60, name);
+    if (to) assert.ok(from > 1.5 && to - from > 60, name); // The render melts one second before each loop point.
   }
 });
 test('no two great regions share a piece, and islands borrow a neighbour\'s', () => {
@@ -50,6 +50,21 @@ test('no two great regions share a piece, and islands borrow a neighbour\'s', ()
   const played = lands.filter(biome => biome !== 'abbey').map(biome => moodOf({ biome }).piece);
   assert.equal(new Set(played).size, played.length); assert.equal(moodOf({ biome: 'abbey' }).piece, moodOf({ biome: 'darkwood' }).piece);
   for (const biome of MOODS.filter(one => one.startsWith('isle-'))) assert.ok(played.includes(moodOf({ biome }).piece), biome);
+});
+test('every great region fights to its own music, made ready before the fight', () => {
+  const calm = ['meadow', 'darkwood', 'abbey', 'isle-cursed'], own = MOODS.filter(biome => !calm.includes(biome) && !biome.startsWith('isle-'));
+  const played = own.map(biome => moodOf({ biome, fight: true }).piece);
+  assert.equal(new Set(played).size, own.length); assert.ok(played.every(piece => piece.startsWith('fight-')));
+  for (const biome of calm) assert.equal(moodOf({ biome, fight: true }).piece, 'battle');
+  for (const biome of MOODS) {
+    assert.equal(moodOf({ biome }).ahead, moodOf({ biome, fight: true }).piece); assert.equal(moodOf({ biome, fight: true }).ahead, null);
+    assert.equal(moodOf({ biome, fight: true, boss: true }).piece, 'boss'); assert.equal(moodOf({ biome, court: true, fight: true }).piece, 'battle');
+  }
+});
+test('a regional battle always starts from its first bar', async () => {
+  const context = deafContext(), orchestra = new Orchestra(context, async file => file);
+  await orchestra.enter('fight-coast', 0.3); context.currentTime = 20; await orchestra.enter('coast', 1); await orchestra.enter('fight-coast', 0.3);
+  assert.equal(context.started.at(-1).from, 0);
 });
 // Just enough of a browser's sound to follow what is started and stopped.
 function deafContext() {

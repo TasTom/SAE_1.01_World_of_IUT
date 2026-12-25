@@ -119,7 +119,7 @@ export class Orchestra {
   leave(slow) {
     const old = this.now; if (!old) return; this.now = null;
     const { from, to } = PIECES[old.name]; let heard = old.start + this.context.currentTime - old.at; if (heard > to) heard = from + (heard - from) % (to - from);
-    if (!['battle', 'boss', 'kovak'].includes(old.name)) this.left.set(old.name, heard);
+    if (!/^(battle|boss|kovak|fight-.*)$/.test(old.name)) this.left.set(old.name, heard);
     this.slide(old.gain.gain, 0, slow); old.source.stop(this.context.currentTime + slow + 0.1); old.source.onended = () => old.gain.disconnect();
   }
   /** A few bars over the rest, which makes room. False when they are not there yet. */
@@ -199,6 +199,8 @@ export class Sound {
     this.orchestra.slide(this.echo.gain, mood.bed === 'cave' ? 0.35 : 0, slow);
     this.noises.breathe(mood.bed, slow).then(heard => { if (!heard && this.scene === scene) scene.stop = synth.bed(gain, mood.bed); });
     this.orchestra.enter(mood.piece, slow).then(played => {
+      // The battle of this land is made ready, so that it starts with the first blow.
+      if (played && mood.ahead && this.scene === scene) this.orchestra.load(mood.ahead).catch(() => {});
       if (played || this.scene !== scene) return;
       // No orchestra: the notes are written a little ahead, so that a slow frame is never heard.
       synth.fade(gain, 1, slow); clearInterval(this.timer);

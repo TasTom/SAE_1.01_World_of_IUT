@@ -3,6 +3,7 @@
 Un seul air traverse tout, re la sol si re, « tiens, c'est pour toi ». Le chemin le chante en
 majeur, les terres sombres au violoncelle ; a la Cour et contre Kovak il est joue a l'envers.
 """
+from battles import BATTLES
 from regions import REGIONS
 from score import Score, STEP
 
@@ -232,4 +233,4 @@ def level():
 
 
 PIECES = dict(title=title, village=village, road=road, wild=wild, heights=heights, odd=odd, depths=depths, battle=battle, boss=boss, court=court, kovak=kovak, victory=victory, fall=fall, level=level)
-PIECES |= {name: (lambda make=make: make(looped)) for name, make in REGIONS.items()}
+PIECES |= {name: (lambda make=make: make(looped)) for name, make in {**REGIONS, **BATTLES}.items()}

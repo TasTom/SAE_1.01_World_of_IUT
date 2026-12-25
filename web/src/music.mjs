@@ -21,6 +21,14 @@ const LANDS = {
   harvest: mood(52, 'major', 0.72, [0, 3, 4, 0], 0.5, 'wind'), ossuary: mood(43, 'minor', 1.1, [0, 5, 0, 3], 0.18, 'wind'), fungal: mood(49, 'lydian', 0.92, [0, 1, 5, 4], 0.44, 'cave', { wave: 'sine' }),
   autumn: mood(50, 'minor', 0.9, [0, 5, 2, 6], 0.38, 'wind'), reef: mood(51, 'lydian', 1, [0, 4, 5, 1], 0.4, 'sea', { wave: 'sine' }), city: mood(48, 'minor', 0.62, [0, 3, 4, 0], 0.52, 'clock'),
   quilt: mood(53, 'major', 0.74, [0, 5, 3, 4], 0.5, 'none'), ink: mood(47, 'hollow', 0.86, [0, 3, 5, 4], 0.36, 'none'), feast: mood(50, 'major', 0.66, [0, 4, 5, 3], 0.5, 'fire'),
+  mimic: mood(51, 'lydian', 0.92, [0, 4, 1, 5], 0.44, 'wind'),
+  rebours: mood(43, 'major', 0.96, [0, 3, 5, 4], 0.34, 'fire'),
+  housse: mood(53, 'major', 0.43, [0, 4, 1, 4], 0.56, 'none'),
+  savoir: mood(55, 'major', 0.5, [0, 5, 3, 4], 0.52, 'none'),
+  murmure: mood(48, 'major', 1.12, [0, 5, 3, 4], 0.3, 'night', { wave: 'sine' }),
+  quai: mood(50, 'major', 0.86, [0, 4, 5, 3], 0.4, 'wind'),
+  cache: mood(48, 'major', 0.8, [0, 5, 3, 4], 0.46, 'wind'),
+  lune: mood(46, 'lydian', 1.02, [0, 3, 1, 4], 0.4, 'night', { wave: 'sine' }),
   'isle-turtle': mood(48, 'lydian', 1.15, [0, 1, 0, 4], 0.32, 'sea'), 'isle-atoll': mood(53, 'major', 0.96, [0, 5, 3, 4], 0.42, 'sea', { wave: 'sine' }), 'isle-ice': mood(50, 'lydian', 1.2, [0, 4, 0, 1], 0.22, 'wind', { wave: 'sine' }),
   'isle-wrecks': mood(45, 'minor', 0.98, [0, 3, 5, 0], 0.26, 'sea'), 'isle-tree': mood(47, 'dorian', 1.05, [0, 3, 6, 0], 0.38, 'night'), 'isle-furnace': mood(41, 'minor', 0.68, [0, 0, 5, 4], 0.26, 'fire', { drum: 0.5 }),
 };
@@ -30,19 +38,22 @@ const TITLE = mood(50, 'dorian', 0.9, [0, 3, 6, 4], 0.6, 'fire');
 // The piece of each land. A great region has its own; an island borrows the one it resembles.
 const PIECE_OF = {
   meadow: 'road', darkwood: 'wild', abbey: 'wild', marsh: 'marsh', mountain: 'heights', coast: 'coast', desert: 'desert', snow: 'snow', wild: 'sylve', volcanic: 'cinders', crystal: 'mists', moor: 'moor',
-  harvest: 'harvest', ossuary: 'bones', fungal: 'glow', autumn: 'autumn', reef: 'reef', city: 'clock', quilt: 'odd', ink: 'ink', feast: 'feast',
+  harvest: 'harvest', ossuary: 'bones', fungal: 'glow', autumn: 'autumn', reef: 'reef', city: 'clock', quilt: 'odd', ink: 'ink', feast: 'feast', mimic: 'nearly', lune: 'ball', cache: 'counting', quai: 'platform', murmure: 'whisper', rebours: 'backwards', housse: 'someday', savoir: 'asking',
   'isle-turtle': 'coast', 'isle-atoll': 'coast', 'isle-ice': 'snow', 'isle-wrecks': 'reef', 'isle-tree': 'sylve', 'isle-furnace': 'cinders',
 };
+// The same land when steel is drawn. Valombre, its neighbours and the Court keep the common battle.
+const FIGHT_OF = { heights: 'fight-summits', odd: 'fight-scissors', road: 'battle', wild: 'battle' };
+const fightOf = biome => { const land = PIECE_OF[biome] || 'road'; return FIGHT_OF[land] || 'fight-' + land; };
 export function pieceOf({ biome = 'meadow', court = false, title = false, safe = false, cave = false, fight = false, boss = false, kovak = false } = {}) {
   if (title) return 'title';
-  if (fight) return kovak ? 'kovak' : boss ? 'boss' : 'battle';
+  if (fight) return kovak ? 'kovak' : boss ? 'boss' : court || biome === 'isle-cursed' ? 'battle' : fightOf(biome);
   if (court || biome === 'isle-cursed') return 'court';
   if (safe) return 'village';
   return cave ? 'depths' : PIECE_OF[biome] || 'road';
 }
 
-/** The mood of a moment: where one stands, and whether something wants a fight. */
-export const moodOf = (place = {}) => ({ ...moodIn(place), piece: pieceOf(place) });
+/** The mood of a moment: where one stands, and whether something wants a fight. `ahead`: the piece to have ready. */
+export const moodOf = (place = {}) => ({ ...moodIn(place), piece: pieceOf(place), ahead: place.fight || place.title || place.safe ? null : pieceOf({ ...place, fight: true }) });
 function moodIn({ biome = 'meadow', court = false, title = false, safe = false, cave = false, fight = false, boss = false, kovak = false } = {}) {
   const land = title ? TITLE : court || biome === 'isle-cursed' ? COURT : LANDS[biome] || LANDS.meadow;
   if (fight) return { ...land, key: 'fight:' + (kovak ? 'kovak' : biome + court + boss), root: land.root - (boss ? 5 : 2), beat: kovak ? 0.42 : boss ? 0.46 : 0.5, bells: boss ? 0.62 : 0.4, drum: boss ? 1 : 0.8, bass: 1, pad: 0.7, bed: 'none', tune: kovak ? BACKWARDS : land.tune };

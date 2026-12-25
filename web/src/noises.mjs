@@ -1,13 +1,15 @@
 // Which recorded noise goes with what: plain data and rules, no sound here (audio.mjs plays them).
 import { bodyOf } from './attacks.mjs';
+import { TALE_PIECES } from './tales/index.mjs';
 
 // The voice of each body of attacks.mjs.
 const VOICES = {
-  'cry-beast': ['gueule', 'griffes', 'cornes', 'sabots', 'groin'], 'cry-small': ['crocs', 'laine'], 'cry-bug': ['pinces', 'dard', 'graine'], 'cry-bird': ['bec'],
-  'cry-slime': ['ventouse', 'bave', 'poisson', 'encre', 'champi', 'sucre'], 'cry-man': ['gueux', 'maillet', 'outil', 'lance', 'mer', 'royal', 'noye', 'feuilles'],
-  'cry-shade': ['ombre', 'esprit'], 'cry-giant': ['pierre'], 'cry-wood': ['racine'], 'cry-fire': ['flamme', 'vapeur'], 'cry-metal': ['lame', 'cles', 'rouage'], 'cry-clock': ['heure'],
-  'cry-paper': ['papier'], 'cry-cloth': ['couture'], 'cry-table': ['table'], 'cry-glass': ['verre', 'glace'],
+  'cry-beast': ['habits', 'chienne', 'gueule', 'griffes', 'cornes', 'sabots', 'groin', 'ourse', 'voeu', 'somnambule'], 'cry-small': ['bouchon', 'crocs', 'laine', 'poussiere', 'compte'], 'cry-bug': ['pinces', 'dard', 'graine', 'chaussette', 'ecrevisse'], 'cry-bird': ['bec', 'scholowl'],
+  'cry-slime': ['ventouse', 'bave', 'poisson', 'encre', 'champi', 'sucre', 'gateau', 'levain', 'perdu'], 'cry-man': ['upfinger', 'bureaucrat', 'stargazer', 'ceremonie', 'gueux', 'maillet', 'outil', 'lance', 'mer', 'royal', 'noye', 'feuilles', 'pareil', 'desire', 'lunaire', 'controleur', 'comite', 'marchand'],
+  'cry-shade': ['occasion', 'ombre', 'esprit', 'dispute', 'nuee', 'comete', 'chut', 'dernier'], 'cry-giant': ['allanswer', 'pierre', 'essai', 'souslit', 'plomb'], 'cry-wood': ['chatglobe', 'racine', 'battant', 'marches', 'maison', 'portant', 'escabeau', 'armoire', 'malle', 'balai', 'valise', 'bagages', 'chariot', 'tambour', 'boomerang', 'petrin', 'claquee', 'trousseau'], 'cry-fire': ['flamme', 'vapeur', 'locomotive'], 'cry-metal': ['labeller', 'lame', 'cles', 'rouage', 'vacarme'], 'cry-clock': ['heure', 'reveil'],
+  'cry-paper': ['flytag', 'papier', 'tampon', 'carton', 'cadeau', 'colis'], 'cry-cloth': ['rodeuse', 'soulier', 'essayage', 'couture', 'drap', 'rideau', 'mouchoir', 'parapluie', 'oreiller'], 'cry-table': ['table'], 'cry-glass': ['greatscope', 'porcelaine', 'verre', 'glace', 'boude', 'soupiere'],
 };
+for (const { foe } of TALE_PIECES) if (foe) VOICES[foe.voice].push('conte-' + foe.name);
 const VOICE_OF = Object.fromEntries(Object.entries(VOICES).flatMap(([cry, bodies]) => bodies.map(body => [body, cry])));
 /** The voice of a creature; what is large speaks lower. */
 export const voiceOf = (id, enemy) => ({ name: VOICE_OF[bodyOf(id, enemy.name)], rate: enemy.boss ? 0.78 : 1 });

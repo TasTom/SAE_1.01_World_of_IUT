@@ -1,6 +1,6 @@
 # Musique orchestrale
 
-Les partitions sont dans `pieces.py` et, pour les grandes régions, `regions.py` (notes, nuances, articulations). `score.py` les écrit en MusicXML,
+Les partitions sont dans `pieces.py` et, pour les grandes régions, `regions.py` et `battles.py` (une pièce de voyage et un combat par région : notes, nuances, articulations). `score.py` les écrit en MusicXML,
 `render.py` les fait jouer par MuseScore 4 avec Muse Sounds, règle le niveau, prépare la boucle et pose
 les MP3 dans `assets/music/` ainsi que les points de boucle dans `src/music-files.mjs`.
 
