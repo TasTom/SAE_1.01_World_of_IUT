@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createGame, closeDialog, interact, choose, equip, combatAction, combatEnemy, stats, perks, powerOf, healingOf, isWorn, foePlan, techniqueCost, techniqueRest, sparkCost } from '../src/engine.mjs';
 import { PIECES } from '../src/trades.mjs';
 import { TRINKETS, TRAITS, DEPTHS, RINGS_MAX, TEMPER_COST, traitLines, forgedPower, soldIn, leftIn, inChest } from '../src/gear.mjs';
+import { TOWN_QUEST_BY_ID } from '../src/town-quests.mjs';
 import { TECHNIQUE_BY_ID } from '../src/techniques.mjs';
 import { WORLD, ITEMS, ENEMIES, ALL_ENTITIES, ALL_REGIONS, areaFor as expeditionOf } from '../src/world.mjs';
 import { encode, decode } from '../src/save.mjs';
@@ -39,18 +40,19 @@ test('every find is well formed, told in full, and can really be found', () => {
     assert.ok(['ring', 'charm'].includes(t.kind), t.id);
     assert.match(t.name + t.text + traitLines(t.trait).join(), /^[ -~À-ÿŒœ]+$/, t.id);
     assert.ok(Object.keys(t.trait).length && Object.keys(t.trait).every(key => TRAITS[key]), t.id);
-    const { chest, market, depths, delve, craft } = t.from;
+    const { chest, market, depths, delve, craft, errand } = t.from;
     if (chest) assert.equal(ALL_ENTITIES.find(e => e.id === chest)?.loot[t.id], 1, t.id);
     else if (market) assert.ok(ITEMS[t.id].price > 0 && soldIn(market) === t);
     else if (delve) assert.equal(leftIn(delve), t);
+    else if (errand) assert.ok(TOWN_QUEST_BY_ID[errand].options.every(option => option.reward.item === t.id), t.id);
     else if (craft) assert.equal(PIECES[t.id].region, craft);
     else assert.ok(depths && DEPTHS.includes(t.id));
   }
-  assert.equal(Object.keys(inChest).length + ALL_REGIONS.filter(r => soldIn(r.id)).length + ALL_REGIONS.filter(r => leftIn(r.id)).length + DEPTHS.length + ids.filter(id => TRINKETS[id].from.craft).length, ids.length);
+  assert.equal(Object.keys(inChest).length + ALL_REGIONS.filter(r => soldIn(r.id)).length + ALL_REGIONS.filter(r => leftIn(r.id)).length + DEPTHS.length + ids.filter(id => TRINKETS[id].from.craft || TRINKETS[id].from.errand).length, ids.length);
 });
 
 test('every dungeon prize has a trait of its own', () => {
-  assert.equal(prizes.length, ALL_REGIONS.length + 3, 'Three regions have two dungeons');
+  assert.equal(prizes.length, ALL_REGIONS.length + 11, 'Eleven regions have two dungeons');
   for (const id of prizes) assert.ok(Object.keys(ITEMS[id].trait).length && Object.keys(ITEMS[id].trait).every(key => TRAITS[key]), id);
 });
 
@@ -174,4 +176,14 @@ test('what is worn survives a save; an old save gets what waited in its opened c
     const forged = structuredClone(game); change(forged);
     assert.throws(() => decode(encode(forged)), String(change));
   }
+});
+
+test('every trinket still to be found can say where it waits: the bag lists them all', async () => {
+  const { TALES } = await import('../src/town-quests.mjs'), { REGION_BY_ID } = await import('../src/world.mjs'), { PIECES } = await import('../src/trades.mjs');
+  for (const { id, from } of Object.values(TRINKETS)) {
+    const place = from.errand || (typeof from.delve === 'string' ? from.delve : null); if (!place) continue;
+    const at = place.split('.')[0]; assert.ok(REGION_BY_ID[at]?.name || from.errand && TALES[at]?.name, id + ' : ' + place);
+    if (from.errand) assert.ok(TALES[at].steps.some(step => step.id === from.errand), id + ' : ' + from.errand);
+  }
+  for (const [id, piece] of Object.entries(PIECES)) assert.ok(REGION_BY_ID[piece.region]?.town, id);
 });

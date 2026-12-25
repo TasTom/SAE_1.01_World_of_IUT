@@ -22,7 +22,8 @@ test('every region file builds the same zone each time', () => {
     const id = region.story.id, zone = WORLD[id + '.wild'], again = raiseWonders(buildZone(region));
     assert.equal(zone.large, true);
     assert.deepEqual(again.blocked, zone.blocked, id);
-    assert.deepEqual(again.entities, zone.entities, id);
+    // What the quest of a continent adds comes after, from outside the region.
+    assert.deepEqual(again.entities, zone.entities.filter(e => !/^(noce|confins)\./.test(e.id)), id);
     for (const gone of ['shrine', 'crypt', 'keep']) assert.equal(WORLD[id + '.' + gone], undefined);
     const way = WORLD[id + '.town'].entities.find(e => e.id === id + '.out');
     assert.ok(walkable(zone.id, way.tx, way.ty), 'The town leads to open ground: ' + id);
@@ -101,7 +102,7 @@ test('every barrier shuts its keeper away and opens with the right answer', () =
 
 test('the first dungeon of a great region opens the road to its second half', () => {
   const great = ZONE_REGIONS.filter(region => region.zone.passes);
-  assert.deepEqual(great.map(region => region.story.id), ['quilt', 'ink', 'feast']);
+  assert.deepEqual(great.map(region => region.story.id), ['quilt', 'ink', 'feast', 'mimic', 'lune', 'cache', 'quai', 'murmure', 'rebours', 'housse', 'savoir']);
   for (const { story } of great) {
     const id = story.id, zone = WORLD[id + '.wild'], pass = zone.entities.filter(e => e.pass);
     const near = (cells, e) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => cells.has((e.x + dx) + ',' + (e.y + dy)));
@@ -133,7 +134,7 @@ test('the old screens of every region lead to the part that replaced them', () =
 test('the words of the region files are plain ASCII and never repeated between errands', () => {
   const said = new Set();
   for (const { story, zone, errands } of ZONE_REGIONS) {
-    const lines = errands.flatMap(q => [q.name, q.reminder, q.after, ...q.offer, ...q.complete, ...q.needs.map(n => n.label)]);
+    const lines = errands.flatMap(q => [q.name, q.reminder, ...(q.after ? [q.after] : []), ...q.offer, ...(q.complete || []), ...q.needs.map(n => n.label)]);
     for (const line of lines) { assert.ok(!said.has(line), story.id + ': ' + line); said.add(line); }
     for (const text of [...lines, ...zone.parts.map(p => p.name), ...zone.signs.flatMap(s => [s.name, ...s.text]), ...zone.people.flatMap(p => [p.name, p.text]), ...zone.chests.map(c => c.name)]) assert.match(text, /^[ -~À-ÿŒœ]+$/);
   }
@@ -165,7 +166,7 @@ test('the pass to the far lands opens with the ninth fire, and leads to every ne
   game.campaign.completed.push('moor.main');
   knock();
   assert.equal(game.area, 'outlands');
-  for (const { story } of FAR_REGIONS) {
+  for (const { story } of FAR_REGIONS.filter(region => region.land !== 'third')) {
     const road = WORLD.outlands.entities.find(e => e.id === 'road.' + story.id);
     assert.equal(road.to, story.id + '.town');
     assert.equal(WORLD[road.to].entities.find(e => e.id === story.id + '.home').to, 'outlands');

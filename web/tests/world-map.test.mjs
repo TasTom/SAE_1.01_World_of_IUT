@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { WORLD, ALL_REGIONS, REGIONS, FAR_REGIONS, EPILOGUE_REGIONS } from '../src/world.mjs';
-import { LANDS, STOPS, ISLES, MASSES, LETTERS, ROADS, MAP_WIDTH, MAP_HEIGHT, drawWorldMap, mapSize, spotOf, lairOf, roadPath, onMap } from '../src/world-map.mjs';
-import { knowledge, whereabouts, refugeOf } from '../src/atlas.mjs';
+import { LANDS, STOPS, ISLES, SHORES, MASSES, LETTERS, ROADS, MAP_WIDTH, MAP_HEIGHT, drawWorldMap, mapSize, spotOf, lairOf, roadPath, onMap } from '../src/world-map.mjs';
+import { knowledge, whereabouts, refugeOf, shoreName } from '../src/atlas.mjs';
 import { createGame } from '../src/engine.mjs';
 
 const everything = { state: () => 'seen', lit: () => true, lair: () => 'found' };
@@ -21,7 +21,7 @@ test('the map is printable ASCII, with a colour behind each character', () => {
 
 test('a piece drawn alone is the same as in the whole map', () => {
   // The viewer draws only what is looked at: the seams must not show.
-  for (const id of ['frost', 'hour', 'cursed', 'pass3', 'tree']) {
+  for (const id of ['frost', 'hour', 'cursed', 'pass3', 'tree', 'large']) {
     const [x, y] = spotOf(id), part = { col: Math.max(0, Math.round(x * SCALE) - 20), row: Math.floor(y / 1.75 * SCALE / 2) * 2 - 8, cols: 40, rows: 16 }, piece = drawWorldMap({ ...everything, scale: SCALE, part });
     let wrong = 0;
     for (let row = 0; row < part.rows; row++) for (let col = 0; col < part.cols; col++) if (piece.backs[row * part.cols + col] !== whole.backs[(part.row + row) * whole.cols + part.col + col]) wrong++;
@@ -44,7 +44,7 @@ test('three continents, islands, and nothing touches the cursed one', () => {
 
 test('every region has its own land, apart from the others', () => {
   assert.deepEqual(Object.keys(LANDS).sort(), ['valombre', ...ALL_REGIONS.map(region => region.id)].sort());
-  const spots = [...Object.keys(LANDS), ...Object.keys(STOPS)].map(id => [id, spotOf(id)]);
+  const spots = [...Object.keys(LANDS), ...Object.keys(STOPS), ...Object.keys(SHORES)].map(id => [id, spotOf(id)]);
   for (const [id, [x, y]] of spots) {
     assert.ok(x > 8 && x < MAP_WIDTH - 12 && y > 8 && y < MAP_HEIGHT - 12, id + ' is inside the frame');
     for (const [other, [u, v]] of spots) if (other !== id) assert.ok(Math.hypot(x - u, y - v) > 14, id + ' and ' + other + ' are too close');
@@ -66,9 +66,10 @@ test('the fire of each town changes its picture on the map', () => {
 });
 
 test('roads join every place, and follow the passages of the world', () => {
-  const reached = new Set(['crossroads']);
+  // Nobody has drawn the way over the sea: the third land has its own roads, from its first beach.
+  const reached = new Set(['crossroads', 'large']);
   for (let turn = 0; turn < ROADS.length; turn++) for (const [a, b] of ROADS) if (reached.has(a) || reached.has(b)) { reached.add(a); reached.add(b); }
-  assert.deepEqual([...reached].sort(), [...Object.keys(LANDS), ...Object.keys(STOPS)].sort());
+  assert.deepEqual([...reached].sort(), ['large', ...Object.keys(LANDS), ...Object.keys(STOPS)].sort());
   for (const road of ROADS) {
     const path = roadPath(road);
     assert.deepEqual(path[0].map(Math.round), spotOf(road[0])); assert.deepEqual(path.at(-1).map(Math.round), spotOf(road[1]));
@@ -131,4 +132,17 @@ test('each place leads to a refuge, except the citadel', () => {
 
 test('the drawing never needs the page', () => {
   for (const file of ['world-map.mjs', 'atlas.mjs', 'gfx/map-worker.mjs']) assert.doesNotMatch(readFileSync(new URL('../src/' + file, import.meta.url), 'utf8'), /\b(document|window|localStorage)\b/);
+});
+
+test('the first beach comes out of the mist once walked on, with its street, its sign and its name', () => {
+  const game = createGame(), q = game.townQuests, seen = () => { const { state, lit, lair } = knowledge(game); return { map: drawWorldMap({ scale: SCALE, state: id => (id === 'large' ? state.large : 'seen'), lit: id => !!lit[id], lair: id => lair[id] }), known: [state.large, lit.large, lair.large, lair['large.red']] }; };
+  const spot = spotOf('large'), at = cellOf(spot), sand = ({ map }) => (map.backs[at] >> 16) > (map.backs[at] & 255) + 20, differs = (a, b) => a.map.backs.reduce((n, back, i) => n + (back !== b.map.backs[i]), 0);
+  const mist = seen(); assert.deepEqual(mist.known, ['hidden', false, null, null]); assert.ok(!sand(mist), 'nothing shows before');
+  game.visited.push('large.greve'); const raft = seen(); assert.deepEqual(raft.known, ['seen', false, null, 'found']); assert.ok(sand(raft)); assert.equal(shoreName(game), 'La Première plage');
+  q.completed.push('large.tale9'); const street = seen(); assert.ok(street.known[1]); assert.ok(differs(raft, street) > 40);
+  q.completed.push('large.tale10'); q.choices['large.tale10'] = 'ici'; assert.equal(shoreName(game), 'Ici'); const sign = seen(); assert.ok(differs(street, sign) > 3);
+  q.choices['large.tale6'] = 'stay'; assert.equal(knowledge(game).lair['large.red'], null); assert.ok(differs(sign, seen()) > 3, 'five doors and a mat');
+  // Nothing else moves on the map: only the beach and the water beside it.
+  for (let i = 0; i < mist.map.backs.length; i++) if (mist.map.backs[i] !== sign.map.backs[i]) assert.ok(Math.abs(i % mist.map.cols / SCALE - spot[0]) < 60 && Math.abs(Math.floor(i / mist.map.cols) * 1.75 / SCALE - spot[1]) < 45);
+  game.area = 'large.greve'; assert.deepEqual(whereabouts(game).at, spot); assert.equal(refugeOf('large'), 'large.greve');
 });

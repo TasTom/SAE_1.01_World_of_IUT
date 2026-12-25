@@ -52,9 +52,9 @@ function legacyEnvelope(state) {
   return JSON.stringify({ ...payload, checksum: (hash >>> 0).toString(16).padStart(8, '0') });
 }
 
-test('45 fixed places and 21 dungeons form one connected world, with reachable authored interactions', () => {
+test('107 fixed places and 37 dungeons form one connected world, with reachable authored interactions', () => {
   const fixed = Object.values(WORLD).filter(a => !a.generated && !a.interior && !a.overseas);
-  assert.equal(fixed.length, 66); assert.equal(fixed.filter(a => a.lair).length, 21); assert.equal(REGIONS.length, 8); assert.equal(Object.keys(QUESTS).length, 54);
+  assert.equal(fixed.length, 107); assert.equal(fixed.filter(a => a.lair).length, 37); assert.equal(REGIONS.length, 8); assert.equal(Object.keys(QUESTS).length, 78);
   const reached = new Set(['village']), queue = ['village'];
   for (let i = 0; i < queue.length; i++) {
     const area = WORLD[queue[i]];

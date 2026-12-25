@@ -1,17 +1,19 @@
-// The three great regions: a story in chapters, and foes with habits of their own.
+// The four great regions: a story in chapters, and foes with habits of their own.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WORLD, ENEMIES, REGION_BY_ID } from '../src/world.mjs';
-import { createGame, closeDialog, interact, choose, combatAction, stats, intent, foePlan, crushLimit, techniqueState, entities, objective } from '../src/engine.mjs';
+import { createGame, closeDialog, move, interact, choose, combatAction, stats, intent, foePlan, crushLimit, techniqueState, foeBlow, entities, objective } from '../src/engine.mjs';
 import { CHAPTERS, TOWN_QUEST_BY_ID, townQuestFor } from '../src/town-quests.mjs';
 import { questStatus } from '../src/campaign.mjs';
 import { QUESTS } from '../src/campaign-content.mjs';
+import { knowledge } from '../src/atlas.mjs';
 import { ZONE_REGIONS } from '../src/regions/index.mjs';
 import { encode, decode } from '../src/save.mjs';
 
-const GREAT = ['quilt', 'ink', 'feast'];
+const GREAT = ['quilt', 'ink', 'feast', 'mimic', 'lune', 'cache', 'quai', 'murmure', 'rebours', 'housse', 'savoir'];
+const OWN = ['bind', 'erase', 'gather', 'copy', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess'];
 // Before the keeper of a region, at the very turn when it does `plan`.
-function facing(region, plan, change = () => {}) {
+function facing(region, plan, change = () => {}, expected = plan) {
   const enemyId = region + '.boss', foe = ENEMIES[enemyId], game = createGame(); closeDialog(game);
   Object.assign(game.player, { level: 75, skills: { blade: 200, ember: 200, guard: 100 }, armor: region + '.armor', weapon: region + '.weapon' });
   game.bag[region + '.armor'] = game.bag[region + '.weapon'] = 1;
@@ -20,11 +22,204 @@ function facing(region, plan, change = () => {}) {
     burn: 0, bleed: 0, poison: 0, sunder: 0, spores: 0, weaken: 0, chill: 0, wall: 0, might: 0, aim: 0, sight: 0, text: [] };
   change(game);
   const s = stats(game); game.player.hp = s.maxHp; game.player.mana = s.maxMana;
-  assert.equal(foePlan(game), plan);
+  assert.equal(foePlan(game), expected);
   return game;
 }
 // Nothing can be put on in the middle of a fight: these were worn before.
 const wear = (game, kind, id) => { game.bag[id] = 1; if (kind === 'ring') game.worn.rings = [id]; else game.worn.charm = id; };
+
+test('what copies the traveller does what they did the turn before', () => {
+  const plans = ['attack', 'magic', 'tech:entaille', 'guard'].map(choice => {
+    const game = facing('mimic', 'attack'); game.ui.turn = 1;
+    assert.match(intent(game), /Il vous regarde : au tour suivant, il fera ce que vous allez faire/);
+    combatAction(game, choice); assert.equal(game.ui.turn, 2);
+    return [foePlan(game), intent(game)];
+  });
+  assert.deepEqual(plans.map(([plan]) => plan), ['attack', 'attack', 'heavy', 'mend']);
+  assert.match(plans[2][1], /^COPIE de votre technique\. COUP LOURD/); assert.match(plans[3][1], /^COPIE de votre pause\. /);
+  const early = facing('mimic', 'copy', game => { game.ui.turn = 2; }, 'attack'); assert.match(intent(early), /^COPIE, mais/);
+  // Whoever rests before the copy is struck by nobody.
+  const calm = facing('mimic', 'attack'); calm.ui.turn = 1; combatAction(calm, 'guard'); const life = calm.player.hp; combatAction(calm, 'attack'); assert.equal(calm.player.hp, life);
+});
+
+test('again: the last blow comes back, and a plain blow takes up a part of a technique', () => {
+  const dealt = (first, change = () => {}, second = 'tech:encore') => { const game = facing('mimic', 'attack', g => { g.techniques.bought.push('encore'); g.techniques.ready = ['entaille', 'encore', 'parade']; g.ui.turn = 1; change(g); });
+    if (first) { combatAction(game, first); game.player.hp = stats(game).maxHp; game.player.mana = stats(game).maxMana; } const before = game.ui.hp; combatAction(game, second); return before - game.ui.hp; };
+  assert.ok(dealt('tech:entaille') > dealt('guard') * 1.4, 'After something, better than after nothing');
+  const set = game => { for (const id of ['mimic.lair.prize', 'mimic.lair2.prize', 'empreinte', 'noyau']) game.bag[id] = 1; Object.assign(game.player, { weapon: 'mimic.lair.prize', armor: 'mimic.lair2.prize' }); game.worn = { ...game.worn, rings: ['empreinte'], charm: 'noyau' }; };
+  assert.ok(dealt('tech:entaille', set, 'attack') > dealt('attack', set, 'attack') * 1.1, 'The refrain');
+});
+
+test('a star hung over the traveller falls two turns later, and a guard sends it back', () => {
+  const hung = (change = () => {}) => { const game = facing('lune', 'hang', change); assert.match(intent(game), /^ÉTOILE/); const life = game.player.hp; combatAction(game, 'guard', { roll: 1 }); assert.ok(game.player.hp >= life, 'Hanging strikes nobody'); return game; };
+  const stand = game => { game.player.hp = stats(game).maxHp; game.player.mana = stats(game).maxMana; };
+  const struck = hung(); assert.deepEqual(struck.ui.stars, [4]); assert.doesNotMatch(intent(struck), /TOMBE/);
+  combatAction(struck, 'guard', { roll: 1 }); stand(struck); assert.equal(struck.ui.turn, 4); assert.match(intent(struck), /UNE ÉTOILE TOMBE/);
+  const foe = struck.ui.hp; combatAction(struck, 'guard', { roll: 1 }); assert.match(struck.ui.text.join(' '), /lui revient/); assert.ok(struck.ui.hp < foe);
+  const bare = hung(); combatAction(bare, 'guard', { roll: 1 }); stand(bare); combatAction(bare, 'attack', { roll: 1 }); assert.match(bare.ui.text.join(' '), /L'étoile tombe : \d+ dégâts/); assert.ok(!bare.ui.stars.includes(4));
+});
+
+test('full moon grows while it is left alone, and the whole set drops a star of its own', () => {
+  const dealt = turns => { const game = facing('lune', 'attack', g => { g.techniques.bought.push('pleinelune'); g.techniques.ready = ['entaille', 'pleinelune', 'parade']; g.ui.turn = turns; }, ENEMIES['lune.boss'].pattern[(turns - 1) % 7]); const before = game.ui.hp; combatAction(game, 'tech:pleinelune', { roll: 1 }); assert.equal(game.ui.tide, turns); return before - game.ui.hp; };
+  const [slim, half, full, over] = [1, 5, 10, 15].map(dealt); assert.ok(slim < half && half < full, [slim, half, full].join()); assert.equal(full, over); assert.ok(full > slim * 3);
+  const set = game => { for (const id of ['lune.lair.prize', 'lune.lair2.prize', 'planete', 'clou']) game.bag[id] = 1; Object.assign(game.player, { weapon: 'lune.lair.prize', armor: 'lune.lair2.prize' }); game.worn = { ...game.worn, rings: ['planete'], charm: 'clou' }; game.ui.turn = 4; };
+  const whole = facing('lune', 'attack', set); combatAction(whole, 'attack', { roll: 1 }); assert.match(whole.ui.text.join(' '), /Votre étoile tombe, en face/);
+});
+
+test('what hides leaps out stronger, unless a guard found it, and strikes nobody meanwhile', () => {
+  const after = (choice, change = () => {}) => { const game = facing('cache', 'hide', change), life = game.player.hp; assert.match(intent(game), /^CACHETTE/); combatAction(game, choice, { roll: 1 }); assert.ok(game.player.hp >= life, 'Hiding strikes nobody');
+    game.player.hp = stats(game).maxHp; const now = intent(game), before = game.player.hp; combatAction(game, 'attack', { roll: 1 }); return { now, lost: before - game.player.hp, text: game.ui.text.join(' ') }; };
+  const wild = after('attack'), found = after('guard'); assert.match(wild.now, /IL SURGIT/); assert.match(found.now, /TROUVÉ/); assert.match(wild.text, /surgit de sa cachette/);
+  assert.ok(wild.lost > found.lost * 2, [wild.lost, found.lost].join());
+  // The leap is for the very next turn, and for no other.
+  const game = facing('cache', 'hide'); combatAction(game, 'attack', { roll: 1 }); game.player.hp = stats(game).maxHp; combatAction(game, 'attack', { roll: 1 }); assert.doesNotMatch(intent(game), /SURGIT|TROUVÉ/);
+});
+
+test('one, two, three: counted in a row or started again; and the whole set hides its wearer', () => {
+  const count = choices => { const game = facing('cache', 'attack', g => { g.techniques.bought.push('troiscoups'); g.techniques.ready = ['entaille', 'troiscoups', 'parade']; g.ui.turn = 1; }); const dealt = [];
+    for (const choice of choices) { game.player.hp = stats(game).maxHp; game.player.mana = stats(game).maxMana; game.ui.hp = ENEMIES['cache.boss'].hp; const before = game.ui.hp; assert.ok(combatAction(game, choice, { roll: 1 }) !== false); dealt.push(before - game.ui.hp); } return [dealt, game]; };
+  const T = 'tech:troiscoups', [row, game] = count([T, T, T]); assert.ok(row[0] < row[1] && row[1] < row[2] * 0.7, row.join()); assert.ok(game.ui.rest.troiscoups > 1, 'Then a real rest');
+  const [broken] = count([T, T, 'guard', T]); assert.ok(Math.abs(broken[3] - broken[0]) < broken[0] * 0.25, 'Interrupted, it starts again: ' + broken.join());
+  const set = turn => g => { for (const id of ['cache.lair2.prize', 'cache.lair.prize', 'tringle', 'calot']) g.bag[id] = 1; Object.assign(g.player, { weapon: 'cache.lair2.prize', armor: 'cache.lair.prize' }); g.worn = { ...g.worn, rings: ['tringle'], charm: 'calot' }; g.ui.turn = turn; };
+  const lost = turn => { const g = facing('cache', 'attack', set(turn), ENEMIES['cache.boss'].pattern[(turn - 1) % 7]), life = g.player.hp; combatAction(g, 'attack', { roll: 1 }); return life - g.player.hp; };
+  assert.ok(lost(5) <= 0, 'Every fifth turn, nobody finds them'); assert.ok(lost(1) > 0);
+});
+
+test('the lanterns can be seen once the moon is back in its place', () => {
+  const door = WORLD['lune.wild'].entities.find(e => e.id === 'lune.wild.onward'), home = WORLD['cache.town'].entities.find(e => e.id === 'cache.home');
+  assert.equal(door.to, 'cache.town'); assert.deepEqual([home.to, home.tx, home.ty], ['lune.wild', 228, 140]); assert.equal(WORLD['lune.wild'].blocked[140][228], false);
+  const game = createGame(); closeDialog(game); assert.equal(knowledge(game).state.cache, 'hidden'); game.visited.push('lune.town', 'lune.wild'); game.defeated.push('lune.keep.foe'); assert.equal(knowledge(game).state.cache, 'known');
+  Object.assign(game, { area: 'lune.wild', x: 230, y: 140 }); interact(game); assert.equal(game.area, 'cache.town');
+});
+
+test('a suitcase weighs on every blow, three at most, until a guard gives them all back', () => {
+  const load = (cases, change = () => {}) => facing('quai', 'load', g => { g.ui.cases = cases; g.ui.hp = ENEMIES['quai.boss'].hp; change(g); });
+  const dealt = (game, choice) => { assert.ok(combatAction(game, choice, { roll: 1 }) !== false); return game.ui.film.main[0]; };
+  const bare = load(0), life = bare.player.hp; assert.match(intent(bare), /^BAGAGE/); const plain = dealt(bare, 'attack'); assert.ok(bare.player.hp >= life, 'It strikes nobody'); assert.equal(bare.ui.cases, 1); assert.match(intent(bare), /Vous portez un bagage/);
+  const three = load(3), heavy = dealt(three, 'attack'); assert.equal(three.ui.cases, 3, 'Two arms, three suitcases'); assert.ok(Math.abs(heavy / plain - 0.64) < 0.03, [plain, heavy].join());
+  // A guard refuses this one, and gives the others back.
+  const back = [0, 1, 3].map(n => { const game = load(n), given = dealt(game, 'guard'); assert.equal(game.ui.cases || 0, 0); return given; }); assert.ok(back[1] > back[0] && back[2] - back[0] > (back[1] - back[0]) * 2.5, back.join());
+  assert.ok(back[2] > plain, 'Three at once are worth more than a blow');
+});
+
+test('all aboard: the more techniques are resting, the stronger it leaves', () => {
+  const blow = resting => { const game = facing('quai', 'attack', g => { g.techniques.bought.push('envoiture'); g.techniques.ready = ['entaille', 'envoiture', 'parade']; g.ui.hp = ENEMIES['quai.boss'].hp; g.ui.rest = Object.fromEntries(resting.map(id => [id, 3])); }), before = game.ui.hp; assert.ok(combatAction(game, 'tech:envoiture', { roll: 1 }) !== false); return before - game.ui.hp; };
+  const [none, one, two] = [[], ['entaille'], ['entaille', 'parade']].map(blow); assert.ok(Math.abs(one / none - 1.45) < 0.03 && Math.abs(two / none - 1.9) < 0.03, [none, one, two].join());
+});
+
+test('the regulars of the platform take part of each blow one turn later, or never', () => {
+  const PIECES = ['quai.lair.prize', 'quai.lair2.prize', 'rondelle', 'billet'], worn = count => g => { for (const id of PIECES) g.bag[id] = 1; Object.assign(g.player, { weapon: PIECES[0], armor: PIECES[1] }); g.worn = { ...g.worn, rings: ['rondelle'], charm: count > 3 ? 'billet' : null }; };
+  const first = game => { const told = foeBlow(game).bare; combatAction(game, 'attack', { roll: 1 }); const lost = game.ui.film.acts[0].damage; assert.equal(lost, told, 'What is announced is what falls'); return lost; };
+  const three = facing('quai', 'attack', worn(3)), four = facing('quai', 'attack', worn(4)), all = first(three), now = first(four); assert.ok(now < all && Math.abs(now / all - 0.65) < 0.05, [all, now].join());
+  assert.equal(four.ui.late.reduce((n, one) => n + one.damage, 0), all - now);
+  four.player.hp = stats(four).maxHp; const kept = structuredClone(four.ui.late); combatAction(four, 'guard', { roll: 1 }); assert.match(four.ui.text.join(' '), /reparti sans vous/); assert.equal(four.ui.late.length, 0); assert.ok(kept.length);
+});
+
+test('the platform can be seen once somebody has been found', () => {
+  const door = WORLD['cache.wild'].entities.find(e => e.id === 'cache.wild.onward'), home = WORLD['quai.town'].entities.find(e => e.id === 'quai.home');
+  assert.equal(door.to, 'quai.town'); assert.deepEqual([home.to, home.tx, home.ty], ['cache.wild', 207, 100]); assert.equal(WORLD['cache.wild'].blocked[100][207], false);
+  const game = createGame(); closeDialog(game); assert.equal(knowledge(game).state.quai, 'hidden'); game.visited.push('cache.town', 'cache.wild'); game.defeated.push('cache.keep.foe'); assert.equal(knowledge(game).state.quai, 'known');
+  Object.assign(game, { area: 'cache.wild', x: 209, y: 100 }); interact(game); assert.equal(game.area, 'quai.town');
+});
+
+test('a country that takes back: the turn before is undone, unless one stays on guard', () => {
+  const taken = (choice, gap = 1) => { const game = facing('rebours', 'rewind', g => { g.ui.hp = ENEMIES['rebours.boss'].hp - 900; }); game.ui.undo = { turn: game.ui.turn - gap, foes: [900], you: 100 };
+    game.player.hp -= 100; const life = game.player.hp, told = intent(game); assert.match(told, /^REBOURS/); assert.ok(combatAction(game, choice, { roll: 1 }) !== false); return { game, told, life }; };
+  const free = taken('attack'); assert.match(free.told, /900 PV, vous 100/); assert.ok(free.game.player.hp >= free.life + 100, 'What it had cost is given back to both');
+  assert.ok(free.game.ui.hp > ENEMIES['rebours.boss'].hp - 900, 'What was done this turn is kept, what was done before is not'); assert.ok(free.game.ui.hp < ENEMIES['rebours.boss'].hp);
+  const held = taken('guard'); assert.ok(held.game.ui.hp <= ENEMIES['rebours.boss'].hp - 900); assert.match(held.game.ui.text.join(' '), /ce qui est fait reste fait/);
+  const old = taken('attack', 2); assert.match(old.told, /Il ne s'y est rien passé/); assert.ok(old.game.ui.hp < ENEMIES['rebours.boss'].hp - 900, 'Only the turn just before');
+});
+
+test('the turn that has just passed is remembered, on both sides', () => {
+  const game = facing('rebours', 'attack'), life = game.player.hp, hp = game.ui.hp; combatAction(game, 'attack', { roll: 1 });
+  assert.equal(game.ui.undo.turn, 1); assert.equal(game.ui.undo.foes[0], hp - game.ui.hp); assert.equal(game.ui.undo.you, life - game.player.hp);
+});
+
+test('the throw that comes back, if the hands are free', () => {
+  const thrown = choice => { const game = facing('rebours', 'attack', g => { g.techniques.bought.push('allerretour'); g.techniques.ready = ['allerretour', 'entaille']; g.ui.hp = ENEMIES['rebours.boss'].hp; });
+    assert.ok(combatAction(game, 'tech:allerretour', { roll: 1 }) !== false); assert.equal(game.ui.thrown.turn, 2); const after = game.ui.thrown.damage, hp = game.ui.hp; assert.match(intent(game), /Votre lancer revient/);
+    combatAction(game, choice, { roll: 1 }); return { after, lost: hp - game.ui.hp, said: game.ui.text.join(' ') }; };
+  const caught = thrown('guard'); assert.ok(caught.lost >= caught.after && caught.lost < caught.after * 1.2, [caught.lost, caught.after].join()); assert.match(caught.said, /revient se poser/);
+  const busy = thrown('tech:entaille'); assert.match(busy.said, /se perd/);
+});
+
+test('in the old bakehouse, what is done undoes itself, unless the door it opened has been crossed', () => {
+  const area = WORLD['rebours.lair'], bell = area.entities.find(e => e.id === 'rebours.lair.sonnette'), rang = () => { const game = createGame(); closeDialog(game); Object.assign(game, { area: area.id, x: bell.x, y: bell.y + 1 }); game.visited.push(area.id); interact(game); closeDialog(game); return game; };
+  const game = rang(); assert.ok(game.looted.includes(bell.id)); assert.equal(game.fading[bell.id], 30); assert.match(objective(game).text, /Se défait bientôt/);
+  for (let i = 0; i < 40 && game.looted.includes(bell.id); i++) { move(game, i % 2 ? 1 : -1, 0); if (game.ui) closeDialog(game); }
+  assert.equal(game.looted.includes(bell.id), false, 'Never rung'); assert.equal(decode(encode(game)).game.fading?.[bell.id], undefined);
+  assert.equal(decode(encode(rang())).game.fading[bell.id], 30, 'Saved and loaded, it still comes undone');
+  const quick = rang(); Object.assign(quick, { x: 50, y: 77 }); move(quick, 0, -1); assert.equal(quick.fading[bell.id], undefined, 'Crossed: it stays done'); assert.ok(quick.looted.includes(bell.id));
+});
+
+test('on the red tiles of the kitchen, one goes where one turns one\'s back', () => {
+  const game = createGame(); closeDialog(game); Object.assign(game, { area: 'rebours.lair2', x: 54, y: 68 }); move(game, 0, -1); assert.equal(Math.round(game.y), 69);
+  assert.match(objective(game).text, /vous tournez le dos/); game.looted.push('rebours.lair2.sel1'); move(game, 0, -1); assert.equal(Math.round(game.y), 68, 'The quarrel unsaid, the tiles forgive');
+});
+
+test('the country walked backwards opens past the Chamber of the whispering one', () => {
+  const door = WORLD['murmure.wild'].entities.find(e => e.id === 'murmure.wild.onward'), home = WORLD['rebours.town'].entities.find(e => e.id === 'rebours.home');
+  assert.equal(door.to, 'rebours.town'); assert.equal(home.to, 'murmure.wild'); assert.equal(WORLD['murmure.wild'].blocked[home.ty][home.tx], false);
+  const game = createGame(); closeDialog(game); assert.equal(knowledge(game).state.rebours, 'hidden'); game.visited.push('murmure.town', 'murmure.wild'); game.defeated.push('murmure.keep.foe'); assert.equal(knowledge(game).state.rebours, 'known');
+});
+
+test('a lullaby makes one drowsy, three times at most, until a technique is played', () => {
+  const sung = (sleep, plan = 'lull', change = () => {}) => facing('murmure', plan, g => { g.ui.sleep = sleep; g.techniques.ready = ['entaille']; g.techniques.bought.push('entaille'); g.ui.hp = ENEMIES['murmure.boss'].hp; change(g); });
+  const game = sung(0), life = game.player.hp; assert.match(intent(game), /^BERCEUSE/); assert.ok(combatAction(game, 'attack', { roll: 1 }) !== false); assert.ok(game.player.hp >= life, 'It strikes nobody'); assert.equal(game.ui.sleep, 1); assert.match(intent(game), /sommeil/);
+  const full = sung(3); combatAction(full, 'guard', { roll: 1 }); assert.equal(full.ui.sleep, 3);
+  const loud = sung(2); assert.ok(combatAction(loud, 'tech:entaille', { roll: 1 }) !== false); assert.equal(loud.ui.sleep, 0, 'Nobody nods off in the middle of a technique');
+  // Every blow weighs more, and what is announced is what falls.
+  const blows = [0, 1, 3].map(n => { const one = sung(n, 'attack'), told = foeBlow(one).bare; combatAction(one, 'attack', { roll: 1 }); assert.equal(one.ui.film.acts[0].damage, told); return told; });
+  assert.ok(Math.abs(blows[1] / blows[0] - 1.18) < 0.03 && Math.abs(blows[2] / blows[0] - 1.54) < 0.03, blows.join());
+});
+
+test('the cry one has kept: louder for each turn without a technique', () => {
+  const cry = (turn, last) => { const game = facing('murmure', 'attack', g => { g.techniques.bought.push('cri'); g.techniques.ready = ['cri', 'entaille']; g.ui.hp = ENEMIES['murmure.boss'].hp; }); game.ui.turn = turn; game.ui.loud = last; assert.ok(combatAction(game, 'tech:cri', { roll: 1 }) !== false); assert.equal(game.ui.loud, turn); return game.ui.film.main[0]; };
+  const [none, two, five, nine, after] = [cry(1), cry(3), cry(6), cry(10), cry(10, 9)]; assert.equal(after, none, 'Said yesterday, it is not much today');
+  assert.ok(Math.abs(two / none - 1.8) < 0.03 && Math.abs(five / none - 3) < 0.04 && nine === five, [none, two, five, nine].join());
+});
+
+test('on tiptoe: after a turn without a technique, blows fall softer, and it is announced', () => {
+  const PIECES = ['murmure.lair.prize', 'murmure.lair2.prize', 'sansbille', 'sachet'], worn = count => g => { for (const id of PIECES) g.bag[id] = 1; Object.assign(g.player, { weapon: PIECES[0], armor: PIECES[1] }); g.worn = { ...g.worn, rings: ['sansbille'], charm: count > 3 ? 'sachet' : null }; };
+  // The keeper strikes plainly on the second turn and on the fifth.
+  const taken = (count, turn, last = 0) => { const game = facing('murmure', 'attack', worn(count)); Object.assign(game.ui, { turn, loud: last }); assert.equal(foePlan(game), 'attack'); const told = foeBlow(game).bare; combatAction(game, 'attack', { roll: 1 }); assert.equal(game.ui.film.acts[0].damage, told); return told; };
+  const plain = taken(3, 2), still = taken(4, 2); assert.ok(Math.abs(still / plain - 0.8) < 0.04, [plain, still].join()); assert.equal(taken(4, 5, 2), still, 'As long as it lasts');
+  assert.equal(taken(4, 5, 4), plain, 'A technique was heard'); assert.equal(taken(4, 2, 1), plain);
+});
+
+test('the boards creak: from rug to rug, or back to the last one', () => {
+  const game = createGame(); closeDialog(game); const area = WORLD['murmure.lair']; assert.equal(area.creaks.limit, 9);
+  // The last cell of the rug of the entrance, then nothing but boards, eastwards.
+  Object.assign(game, { area: 'murmure.lair', x: 54, y: 67 }); move(game, 1, 0); assert.equal(game.creak.steps, 0);
+  for (let i = 1; i <= 9; i++) { move(game, 1, 0); assert.deepEqual([game.x, game.creak.steps, !!game.ui], [55 + i, i, false]); }
+  assert.match(objective(game).text, /Plancher : 9 craquements sur 9/);
+  move(game, 1, 0); assert.equal(game.ui.title, 'Chut !'); assert.deepEqual([game.x, game.y, game.creak.steps], [55, 67, 0], 'Back on the last rug');
+  closeDialog(game); assert.doesNotMatch(objective(game).text, /Plancher/);
+});
+
+test('in the dream, a word is carried one at a time to whoever is waiting for it', () => {
+  const game = createGame(); closeDialog(game); const at = id => { const e = WORLD['murmure.lair2'].entities.find(one => one.id === 'murmure.lair2.' + id); Object.assign(game, { area: 'murmure.lair2', x: e.x, y: e.y + 1 }); interact(game); const said = game.ui.text.join(' '); closeDialog(game); return said; };
+  const has = id => game.looted.includes('murmure.lair2.' + id); assert.match(at('barriere'), /Vous n'auriez pas le mot/); assert.equal(has('barriere'), false);
+  at('jacinthe'); assert.match(objective(game).text, /Vous portez le mot "Jacinthe"/); assert.match(at('barriere'), /Vous tendez le mot "Jacinthe"/); assert.equal(has('barriere'), false); assert.ok(has('jacinthe'), 'The wrong word is not lost');
+  at('mouton'); assert.equal(has('jacinthe'), false, 'One word at a time'); at('barriere'); assert.ok(has('barriere')); assert.equal(has('mouton'), false, 'It has gone home');
+});
+
+test('the country that whispers can be seen once the train has whistled', () => {
+  const door = WORLD['quai.wild'].entities.find(e => e.id === 'quai.wild.onward'), home = WORLD['murmure.town'].entities.find(e => e.id === 'murmure.home');
+  assert.equal(door.to, 'murmure.town'); assert.deepEqual([home.to, home.tx, home.ty], ['quai.wild', 231, 134]); assert.equal(WORLD['quai.wild'].blocked[134][231], false);
+  const game = createGame(); closeDialog(game); assert.equal(knowledge(game).state.murmure, 'hidden'); game.visited.push('quai.town', 'quai.wild'); game.defeated.push('quai.keep.foe'); assert.equal(knowledge(game).state.murmure, 'known');
+  Object.assign(game, { area: 'quai.wild', x: 233, y: 134 }); interact(game); assert.equal(game.area, 'murmure.town');
+});
+
+test('the night opens behind the land that learnt to say hello', () => {
+  const door = WORLD['mimic.wild'].entities.find(e => e.id === 'mimic.wild.onward'), home = WORLD['lune.town'].entities.find(e => e.id === 'lune.home');
+  assert.equal(door.to, 'lune.town'); assert.deepEqual([home.to, home.tx, home.ty], ['mimic.wild', 186, 64]); assert.equal(WORLD['mimic.wild'].blocked[64][186], false);
+  const game = createGame(); closeDialog(game); Object.assign(game, { area: 'mimic.wild', x: 188, y: 64 }); game.visited.push('mimic.town', 'mimic.wild');
+  const shown = () => entities(game).some(e => e.id === door.id); assert.ok(!shown() || (interact(game), game.area === 'mimic.wild')); closeDialog(game);
+  assert.equal(knowledge(game).state.lune, 'hidden'); game.defeated.push('mimic.keep.foe'); assert.equal(knowledge(game).state.lune, 'known');
+  Object.assign(game, { x: 188, y: 64 }); interact(game); assert.equal(game.area, 'lune.town');
+});
 
 test('sewing takes the first ready technique for two turns, unless it is played in time', () => {
   const caught = facing('quilt', 'bind');
@@ -124,7 +319,7 @@ for (const id of GREAT) test('the story of ' + id + ' is told in four chapters, 
 });
 
 test('each great region has two dungeons, a hamlet with a fire, and more requests than the others', () => {
-  const requests = region => region.errands.length;
+  const requests = region => region.errands.filter(quest => !quest.tale).length;
   const most = Math.max(...ZONE_REGIONS.filter(region => !GREAT.includes(region.story.id)).map(requests));
   for (const id of GREAT) {
     const region = ZONE_REGIONS.find(entry => entry.story.id === id), zone = WORLD[id + '.wild'], hamlet = WORLD[id + '.hamlet'];
@@ -134,6 +329,60 @@ test('each great region has two dungeons, a hamlet with a fire, and more request
     assert.ok(WORLD[id + '.lair'].dungeon && WORLD[id + '.lair2'].dungeon);
     assert.ok(TOWN_QUEST_BY_ID[id + '.lair2.quest'].giver.startsWith(id + '.hamlet.'));
     const habits = [0, 1, 2, 3].map(k => ENEMIES[id + '.foe' + k].pattern).concat([ENEMIES[id + '.boss'].pattern]);
-    assert.ok(habits.filter(pattern => pattern.some(move => ['bind', 'erase', 'gather'].includes(move))).length >= 4 && habits[4].filter(move => ['bind', 'erase', 'gather'].includes(move)).length === 2, id + ' has habits of its own');
+    assert.ok(habits.filter(pattern => pattern.some(move => OWN.includes(move))).length >= 4 && habits[4].filter(move => OWN.includes(move)).length >= 2, id + ' has habits of its own');
   }
+});
+
+test('under its dust sheet a foe takes nothing: the next blow only pulls the sheet off', () => {
+  // No skill with the hammer: no wound, which would pass beneath the sheet.
+  const game = facing('housse', 'drape', g => { g.player.skills.blade = 0; }); combatAction(game, 'guard', { roll: 1 });
+  assert.equal(game.ui.draped, true); assert.match(intent(game), /IL EST SOUS SA HOUSSE/);
+  const hp = game.ui.hp; combatAction(game, 'attack', { roll: 1 });
+  assert.equal(game.ui.hp, hp, 'Only the sheet comes off'); assert.equal(game.ui.draped, false); assert.match(game.ui.text.join(' '), /tire le drap/);
+});
+
+test('the Sunday best strikes harder as long as no blow has landed on it', () => {
+  const dress = game => { for (const id of ['housse.lair.prize', 'housse.lair2.prize', 'ecrin', 'boutonniere']) game.bag[id] = 1;
+    Object.assign(game.player, { weapon: 'housse.lair.prize', armor: 'housse.lair2.prize' }); game.worn.rings = ['ecrin']; game.worn.charm = 'boutonniere'; };
+  const dealt = touched => { const game = facing('housse', 'attack', g => { dress(g); g.ui.touched = touched; }), hp = game.ui.hp; combatAction(game, 'attack', { roll: 1 }); return { lost: hp - game.ui.hp, game }; };
+  assert.ok(dealt(false).lost > dealt(true).lost * 1.15);
+  assert.equal(dealt(false).game.ui.touched, true, 'The blow that lands is remembered');
+});
+
+test('the silverware taken out at last: every flask not drunk weighs in the blow', () => {
+  const dealt = drunk => { const game = facing('housse', 'attack', g => { g.techniques.bought.push('argenterie'); g.techniques.ready = ['argenterie']; g.ui.drunk = drunk; }), hp = game.ui.hp;
+    assert.ok(combatAction(game, 'tech:argenterie', { roll: 1 }) !== false); return hp - game.ui.hp; };
+  assert.ok(dealt(0) > dealt(9) * 1.2, [dealt(0), dealt(9)].join());
+});
+
+test('the sheets of the attic pull at one another, and fall back if pulled again', () => {
+  const area = WORLD['housse.lair'], game = createGame(), all = ['drapcentre', 'drapest', 'drapouest', 'drapsud', 'drapnord', 'drapbout']; closeDialog(game);
+  const pull = name => { const sheet = area.entities.find(e => e.id === 'housse.lair.' + name); closeDialog(game); Object.assign(game, { area: area.id, x: sheet.x, y: sheet.y + 1 }); interact(game);
+    return all.filter(one => game.looted.includes('housse.lair.' + one)); };
+  assert.deepEqual(pull('drapbout'), ['drapest', 'drapbout']);
+  assert.deepEqual(pull('drapbout'), []);
+  for (const name of ['drapouest', 'drapsud', 'drapnord']) pull(name);
+  assert.deepEqual(pull('drapbout'), all, 'The four ends are enough');
+});
+
+test('a foe that guesses is told half by what it awaits, and half as much again by anything else', () => {
+  const after = (awaited, action) => { const game = facing('savoir', 'attack', g => { g.player.skills.blade = 0; g.ui.guess = awaited ? { turn: g.ui.turn, move: awaited } : null; }), hp = game.ui.hp;
+    combatAction(game, action, { roll: 1 }); return hp - game.ui.hp; };
+  assert.ok(after('plain', 'attack') < after(null, 'attack') * 0.6, 'What it was waiting for');
+  assert.ok(after('calm', 'attack') > after(null, 'attack') * 1.4, 'What it was not');
+  const game = facing('savoir', 'guess'); combatAction(game, 'guard', { roll: 1 });
+  assert.deepEqual(game.ui.guess, { turn: game.ui.turn, move: 'calm' }); assert.match(intent(game), /IL ATTEND que vous souffliez/); assert.match(game.ui.text.join(' '), /Je sais/);
+});
+
+test('the notebook of questions rewards a move of another sort than the last', () => {
+  const dress = game => { for (const id of ['savoir.lair.prize', 'savoir.lair2.prize', 'loupe', 'bille']) game.bag[id] = 1;
+    Object.assign(game.player, { weapon: 'savoir.lair.prize', armor: 'savoir.lair2.prize' }); game.worn.rings = ['loupe']; game.worn.charm = 'bille'; };
+  const dealt = mine => { const game = facing('savoir', 'attack', g => { dress(g); g.ui.mine = mine; g.ui.touched = true; }), hp = game.ui.hp; combatAction(game, 'attack', { roll: 1 }); return hp - game.ui.hp; };
+  assert.ok(dealt('art') > dealt('plain') * 1.1, [dealt('art'), dealt('plain')].join());
+});
+
+test('a riddle asked for the first time strikes twice as hard', () => {
+  const dealt = asked => { const game = facing('savoir', 'attack', g => { g.techniques.bought.push('devinette'); g.techniques.ready = ['devinette']; if (asked) g.ui.played = { devinette: true }; }), hp = game.ui.hp;
+    assert.ok(combatAction(game, 'tech:devinette', { roll: 1 }) !== false); return hp - game.ui.hp; };
+  assert.ok(dealt(false) > dealt(true) * 1.8, [dealt(false), dealt(true)].join());
 });

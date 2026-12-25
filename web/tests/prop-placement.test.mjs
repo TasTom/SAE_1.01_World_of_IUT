@@ -114,7 +114,8 @@ test('ground cover stays sparse, avoids blocked cells and leaves the ship deck b
     assert.equal(area.entities.some(entity => entity.x === x && entity.y === y), false, placement.id);
     assert.ok(placement.scale >= .1 && placement.scale <= .17, placement.id);
   }
-  for (const area of Object.values(places).filter(item => item.id !== 'coast.keep' && !farLand(item.id) && !item.lair && !item.interior && !item.id.startsWith('rift-'))) {
+  // The optional prelude ridge dresses itself without the v2 placement plan.
+  for (const area of Object.values(places).filter(item => item.id !== 'coast.keep' && item.id !== 'prelude' && !farLand(item.id) && !item.lair && !item.interior && !item.id.startsWith('rift-'))) {
     assert.equal(ground.filter(item => item.area === area.id).length, 2, area.id);
   }
 });

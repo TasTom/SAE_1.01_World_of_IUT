@@ -42,10 +42,10 @@ function entityTiles(areaId) {
 
 test('every authored facade gets exactly one interior hall, and nothing else does', () => {
   const facades = towns.flatMap(town => town.houseLabels.map(label => `${town.id}|${label.label}`));
-  assert.equal(facades.length, 49);
+  assert.equal(facades.length, 89);
   // A hamlet opens one house to travellers; its barns stay shut.
   const shut = towns.filter(town => town.hamlet).reduce((n, town) => n + town.houseLabels.length - 1, 0);
-  assert.equal(shut, 6);
+  assert.equal(shut, 22);
   assert.equal(interiors.length, facades.length - shut);
 
   for (const area of interiors) {
@@ -62,7 +62,7 @@ test('every authored facade gets exactly one interior hall, and nothing else doe
   }
 
   const historical = Object.values(WORLD).filter(area => !area.generated && !area.interior && !area.overseas);
-  assert.equal(historical.length, 66, 'Interiors never inflate the fixed places');
+  assert.equal(historical.length, 107, 'Interiors never inflate the fixed places');
 });
 
 test('both doors of a facade open the same hall and the exit returns to the pavement', () => {
@@ -171,8 +171,8 @@ test('the handwritten notices are complete, plain ASCII and all different', () =
     }
     return notice.text.join('\n');
   });
-  assert.equal(texts.length, 43);
-  assert.equal(new Set(texts).size, 43, 'No two buildings share the same register');
+  assert.equal(texts.length, 67);
+  assert.equal(new Set(texts).size, 67, 'No two buildings share the same register');
 });
 
 test('every hall keeps one reachable keeper, innkeepers only in inns', () => {
@@ -226,7 +226,7 @@ test('the keepers speak in complete, plain ASCII lines that never repeat', () =>
     }
     return keeper.text.join('\n');
   });
-  assert.equal(new Set(texts).size, 43, 'Every keeper has their own words');
+  assert.equal(new Set(texts).size, 67, 'Every keeper has their own words');
 });
 
 // Stand the traveler on a walkable tile next to the keeper, wherever the layout
@@ -279,8 +279,8 @@ test('every craft keeper offers one written service and innkeepers only rest', (
     if (service.kind === 'lore') assert.ok(service.xp > 0, 'Lore rewards experience: ' + area.id);
     services.push(service.kind + '|' + service.label);
   }
-  assert.equal(services.length, 21);
-  assert.equal(new Set(services).size, 21, 'No two keepers offer the same service');
+  assert.equal(services.length, 29);
+  assert.equal(new Set(services).size, 29, 'No two keepers offer the same service');
 });
 
 test('a forge service sharpens the blade once and then refuses', () => {

@@ -103,7 +103,7 @@ test('three flasks in a fight, not one more, and the next fight starts afresh', 
 });
 
 test('a place teaches in full to those it is made for, then less and less', () => {
-  assert.equal(teachesAt(10, 13), 1); assert.equal(teachesAt(14, 13), 1);
-  assert.ok(Math.abs(teachesAt(16, 13) - 0.6) < 1e-9); assert.equal(teachesAt(200, 13), 0.2);
+  assert.equal(teachesAt(10, 13), 1); assert.equal(teachesAt(13, 13), 1);
+  assert.ok(Math.abs(teachesAt(15, 13) - 0.4) < 1e-9); assert.equal(teachesAt(200, 13), 0.1);
   assert.equal(topOf(WORLD['fen.wild']), 13); assert.equal(topOf(WORLD['isle.ice']), 35); assert.equal(topOf(WORLD['court.h1']), 84); assert.equal(topOf(WORLD.forest), 10);
 });

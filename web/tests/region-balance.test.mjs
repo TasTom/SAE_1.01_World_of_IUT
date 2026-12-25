@@ -4,6 +4,8 @@ import { WORLD, ENEMIES, ITEMS } from '../src/world.mjs';
 import { REGIONS, ALL_REGIONS, QUESTS, RECIPES } from '../src/campaign-content.mjs';
 import { regionBand, bandXp, XP_SHARE, GREAT_SHARE, isGreat, foeLevel, bossLevel, xpShare, priceAt } from '../src/region-balance.mjs';
 import { CHAPTERS } from '../src/town-quests.mjs';
+import { TALES } from '../src/town-quests.mjs';
+import { teachesAt, xpToNext } from '../src/progression.mjs';
 import { createGame, stats, potionInfo } from '../src/engine.mjs';
 
 test('regions follow each other by level from the end of Valombre', () => {
@@ -33,9 +35,26 @@ test('the story of a region is worth exactly its levels', () => {
   assert.ok(Math.abs(g.main + g.memory + g.supplies + g.boss + 2 * g.foe + 4 * g.chapter + 2 * g.lair + 2 * g.warden - 1) < 1e-9);
 });
 
-test('the three great regions take eight levels each, from 55 to 79', () => {
+// A region played from `level`: what it holds comes little by little, the story and the rest together.
+function played(region, level, xp, extra) {
+  const { to } = regionBand(region.rank), whole = bandXp(region.rank) * (1 + extra), parts = 40;
+  for (let i = 0; i < parts; i++) { xp += whole / parts * teachesAt(level, to); while (xp >= xpToNext(level)) xp -= xpToNext(level++); }
+  return [level, xp];
+}
+test('the story alone keeps the pace, and doing everything gives about two levels of advance', () => {
+  const s = XP_SHARE, tale = 5 * s.tale + 3 * s.delveFoe, rest = 4 * s.errand + s.oath + s.lair + 2 * s.warden + 28 * s.delveFoe;
+  assert.ok(Object.entries(TALES).every(([id, one]) => id === 'act' || one.road || one.steps.length === 5));
+  let alone = [10, 0], all = [10, 0];
+  for (const region of ALL_REGIONS.filter(one => !isGreat(one.rank))) {
+    const { to } = regionBand(region.rank);
+    alone = played(region, ...alone, 0.0001); all = played(region, ...all, rest + tale + 0.1);
+    assert.equal(alone[0], to, region.id); assert.ok(all[0] >= to + 1 && all[0] <= to + 2, `${region.id} : ${all[0]} / ${to}`);
+  }
+});
+
+test('the ten great regions take eight levels each, from 55 to 135', () => {
   const great = ALL_REGIONS.filter(region => isGreat(region.rank));
-  assert.deepEqual(great.map(region => [region.id, regionBand(region.rank).from, regionBand(region.rank).to]), [['quilt', 55, 63], ['ink', 63, 71], ['feast', 71, 79]]);
+  assert.deepEqual(great.map(region => [region.id, regionBand(region.rank).from, regionBand(region.rank).to]), [['quilt', 55, 63], ['ink', 63, 71], ['feast', 71, 79], ['mimic', 79, 87], ['lune', 87, 95], ['cache', 95, 103], ['quai', 103, 111], ['murmure', 111, 119], ['rebours', 119, 127], ['housse', 127, 135], ['savoir', 135, 143]]);
   for (const { id, rank } of great) {
     const band = regionBand(rank), levels = [0, 1, 2, 3].map(i => foeLevel(rank, i));
     assert.ok(levels.every((level, i) => level >= band.from && level < band.to && (!i || level > levels[i - 1])), id);

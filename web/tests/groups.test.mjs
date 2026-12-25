@@ -34,7 +34,7 @@ test('The world has its companies: two to four, always the same, never around a 
   for (const { e } of EVERYONE) {
     const pack = packOf(e), level = e.minor?.level || e.level || ENEMIES[e.enemy].tier || 1;
     assert.deepEqual(packOf(e), pack); assert.ok(pack.length !== 1 && pack.length <= 4, e.id);
-    if (ENEMIES[e.enemy].boss || level < 3) assert.equal(pack.length, 0, e.id);
+    if (!e.pack && (ENEMIES[e.enemy].boss || level < 3)) assert.equal(pack.length, 0, e.id);
     for (const one of pack.slice(1)) { assert.ok(ENEMIES[one.enemyId], one.enemyId); assert.ok(ROLES[one.role], e.id); }
     if (pack.length === 4) assert.deepEqual(pack.slice(1).map(one => one.role).sort(), ['brute', 'guard', 'healer']);
   }

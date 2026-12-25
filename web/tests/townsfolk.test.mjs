@@ -11,8 +11,8 @@ const towns = Object.keys(TOWNSFOLK);
 const residents = towns.flatMap(id => WORLD[id].folk.map(person => ({ town: id, person })));
 
 test('every town keeps two named residents, every hamlet three, outside the historical entity list', () => {
-  assert.equal(towns.length, 22);
-  assert.equal(residents.length, 47);
+  assert.equal(towns.length, 38);
+  assert.equal(residents.length, 87);
   for (const id of towns) {
     const area = WORLD[id];
     assert.equal(area.folk.length, area.hamlet ? 3 : 2, 'Residents in ' + id);
@@ -49,7 +49,7 @@ test('residents stand on open ground, off the road and clear of every fixture', 
 test('the residents speak in complete, plain ASCII lines with no repeats', () => {
   const names = new Set(), lines = new Set();
   for (const { town, person } of residents) {
-    assert.match(person.name, /^[A-Za-zÀ-ÿŒœ]+(?: [A-Za-zÀ-ÿŒœ]+)*, [a-zà-ÿœ' -]+(?:, [a-zà-ÿœ ]+)?$/, 'Name and trade: ' + person.id);
+    assert.match(person.name, /^[A-Za-zÀ-ÿŒœ']+(?: [A-Za-zÀ-ÿŒœ]+)*, [a-zà-ÿœ' -]+(?:, [a-zà-ÿœ ]+)?$/, 'Name and trade: ' + person.id);
     assert.equal(person.text.length, 3, 'Three lines: ' + person.id);
     for (const line of person.text) {
       assert.match(line, /^[ -~À-ÿŒœ]+$/, 'ASCII line: ' + person.id);

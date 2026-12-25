@@ -111,7 +111,7 @@ test('a technique costs ember, rests, and cannot be played unprepared', () => {
   for (let i = 0; i < TECHNIQUE_BY_ID.brandon.rest; i++) { assert.ok(techniqueState(game, 'brandon').blocked); game.player.hp = stats(game).maxHp; combatAction(game, 'guard'); }
   assert.equal(techniqueState(game, 'brandon').blocked, '');
   game.player.mana = 0;
-  assert.match(techniqueState(game, 'brandon').blocked, /braise/);
+  assert.match(techniqueState(game, 'brandon').blocked, /aura/);
 });
 
 test('a wound can be opened, then set on fire', () => {
@@ -214,7 +214,7 @@ test('techniques survive a save; an old save starts with those it earned; a forg
 
 test('every region has a master of its own', () => {
   const regions = Object.keys(WORLD).filter(id => id.endsWith('.lair')).map(id => id.slice(0, -5));
-  assert.equal(regions.length, 18);
+  assert.equal(regions.length, 26);
   for (const region of regions) assert.ok(TECHNIQUES.some(t => t.learn.master?.[0].startsWith(`in-${region}-`) && WORLD[t.learn.master[0]]), region);
 });
 

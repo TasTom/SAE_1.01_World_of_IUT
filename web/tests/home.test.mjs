@@ -90,7 +90,7 @@ test('visitors come once there is a table, new ones first, and give once', () =>
 });
 
 test('one souvenir for every region and every isle, on a shelf of its own', () => {
-  assert.equal(SOUVENIRS.length, ALL_REGIONS.length + 6); assert.equal(new Set(SOUVENIRS.map(s => s.x + ',' + s.y)).size, 24);
+  assert.equal(SOUVENIRS.length, ALL_REGIONS.length + 6); assert.equal(new Set(SOUVENIRS.map(s => s.x + ',' + s.y)).size, SOUVENIRS.length);
   const game = owner(); enter(game); assert.equal(souvenirsHome(game).length, 0);
   assert.ok(!entities(game).some(e => e.type === 'souvenir'));
   game.campaign.completed.push('fen.main'); game.defeated.push('isle.ice.boss');

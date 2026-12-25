@@ -57,7 +57,7 @@ test('ten towns each keep one errand, with ten different proofs of work', () => 
   }
   assert.deepEqual([...towns].sort(), Object.keys(WORLD).filter(id => WORLD[id].folk && !FAR_REGIONS.some(region => region.story.id === WORLD[id].region)).sort());
   // The far towns keep theirs in the region file.
-  for (const { story, errands } of FAR_REGIONS) assert.equal(errands.filter(quest => quest.town === story.id + '.town' && !quest.chapter).length, 1, story.town);
+  for (const { story, errands } of FAR_REGIONS) { const kept = errands.filter(quest => quest.town === story.id + '.town' && !quest.chapter && !quest.tale).length; assert.ok(kept === 1 || kept === 2 && errands.some(quest => quest.chapter), story.town); }
   assert.ok(kinds.size >= 6, 'At least six shapes, found ' + kinds.size);
   for (const quest of TOWN_QUESTS) {
     for (const need of quest.needs.filter(item => item.kind === 'event')) {

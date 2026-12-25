@@ -7,7 +7,7 @@ import { WORLD, LEGACY_FOREST, LEGACY_ABBEY, LEGACY_SCREENS } from '../src/world
 // Every fixed place as it was before zones replaced screens.
 // The far lands never had a screen: they have no old save to protect.
 const screens = () => Object.values({ ...WORLD, ...LEGACY_SCREENS })
-  .filter(area => area.id !== 'outlands' && !area.overseas && !area.lair && !FAR_REGIONS.some(region => region.story.id === area.region));
+  .filter(area => area.id !== 'outlands' && area.id !== 'prelude' && !area.overseas && !area.lair && !FAR_REGIONS.some(region => region.story.id === area.region));
 import { ZONE_REGIONS, FAR_REGIONS } from '../src/regions/index.mjs';
 import { REGIONAL_SCENERY } from '../src/regional-scenery.mjs';
 

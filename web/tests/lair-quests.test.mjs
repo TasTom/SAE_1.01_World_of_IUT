@@ -44,12 +44,12 @@ function fulfil(game, quest) {
 }
 
 test('each dungeon is asked for by a resident of its own town or hamlet', () => {
-  assert.equal(quests.length, 21);
+  assert.equal(quests.length, 37);
   for (const [{ story, lair, lair2 }, quest] of quests) {
     assert.ok(quest, story.id);
     assert.equal(quest.lair, story.id + '.' + (lair.part || 'lair'));
     assert.ok(giverOf(quest), quest.giver);
-    if (!lair2) assert.equal(ALL_ERRANDS.filter(other => other.giver === quest.giver).length, 1, quest.giver + ' has one request');
+    if (!lair2) assert.equal(ALL_ERRANDS.filter(other => other.giver === quest.giver && !other.tale).length, 1, quest.giver + ' has one request');
     assert.equal(townQuestFor(quest.giver, settled(quest)), quest);
     // The place to look for is named, and it is where the door stands.
     const place = WORLD[story.id + '.wild'].partAt(...lair.door).name.replace(/^((Les|Le|La) |L')/, '');

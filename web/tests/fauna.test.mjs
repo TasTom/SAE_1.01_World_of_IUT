@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { turnTo } from '../src/gfx/fauna.mjs';
 import { FACED, spin, swung } from '../src/gfx/oddities.mjs';
 import { STRAYS } from '../src/strays.mjs';
+import { ZONE_REGIONS } from '../src/regions/index.mjs';
 import { SPECIES, speciesOf } from '../src/gfx/species.mjs';
 import { alive, LIVING } from '../src/gfx/beasts.mjs';
 import { ELITE_IDS, eliteLook, foeLook, partLook, shadowLook, strayLook } from '../src/gfx/actors.mjs';
@@ -18,7 +19,8 @@ import { framed, plateSpan } from '../src/gfx/plates.mjs';
 
 const library = await new ModelLibrary().load(async url => { const data = await readFile(url); return { ok: true, json: async () => JSON.parse(data), arrayBuffer: async () => data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), text: async () => String(data) }; });
 const moments = [{ t: 0 }, { t: 3.7 }, { t: 41.3 }, { t: 2, hit: -0.4 }, { t: 2, hit: 0.5 }, { t: 2, hit: 1 }];
-const LOOKS = [...new Map([...STRAYS.map(one => [one.id, one.look]), ...Object.entries(SPECIES)]).entries()].filter(([, look]) => look.body);
+const DRESSED = ZONE_REGIONS.flatMap(({ story: { id }, look, lair, lair2 }) => [...(look?.boss?.body ? [[id + '.boss', look.boss]] : []), ...(look?.foes || []).map((foe, i) => [id + '.foe' + i, foe]), ...[[lair, 'lair'], [lair2, 'lair2']].flatMap(([one, part]) => (one ? [[`${id}.${part}.warden`, one.warden.look], [`${id}.${part}.boss`, one.boss.look]] : []))]);
+const LOOKS = [...new Map([...STRAYS.map(one => [one.id, one.look]), ...DRESSED, ...Object.entries(SPECIES)]).entries()].filter(([, look]) => look.body);
 
 test('every creature stands on solids that exist, in every pose', () => {
   for (const [id, enemy] of Object.entries(ENEMIES)) {
