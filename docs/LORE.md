@@ -106,6 +106,13 @@ ce document en donne le fil, donc **il raconte la fin**.
   quatorze ans et ne demande plus rien. La première réponse lui est venue dans la nuit : « Les oiseaux chantent le
   matin pour dire : je suis encore là. » Elle dormait. Sa dernière question, au carnet : « Est-ce que papa voudrait
   bien, une fois, ne pas savoir, avec moi ? »
+- **Le Pays où tout le monde gagne** (Terre sans nom, niveaux 143 à 151, `web/src/regions/bravo.mjs`). Arsène, facteur
+  à la retraite, jouait chaque soir aux petits chevaux avec sa petite-fille Fanny, qui ne supportait pas de perdre. Un
+  soir elle a dit que si elle perdait encore, elle ne jouerait plus jamais avec lui, et le médecin venait de lui
+  parler de son coeur. La même nuit, quelqu'un a ôté son chapeau, et Arsène a demandé qu'elle gagne. Depuis six ans,
+  tout le monde gagne : les courses ont douze premiers, tous les billets de loterie sont bons. Fanny a treize ans et
+  n'ouvre plus la boîte. Le premier soir, c'est lui qui avait lancé ses dés pour elle. La marge de sa règle du jeu de
+  l'oie dit, à la case cinquante-huit : « Lui apprendre que recommencer n'est pas grave. Avant l'hiver. »
 
 ## Règles d'écriture
 

@@ -70,6 +70,7 @@ Chaque région a son maître, le plus souvent l'artisan de l'atelier.
 | `rewind` (Rebours) | ne frappe pas ; reprend le tour d'avant : chacun retrouve la vie qu'il y a perdue | garder : ce qui est fait reste fait |
 | `drape` (Housse) | ne frappe pas ; se glisse sous un drap, et le coup suivant ne fait que le tirer (les plaies et brûlures passent dessous) | prendre un petit coup pour tirer le drap |
 | `guess` (Devinette) | ne frappe pas ; devine le genre de votre prochain geste d'après celui de ce tour : le même ne porte qu'à moitié | faire autre chose : le coup porte alors une fois et demie |
+| `concede` (Bon perdant) | ne frappe pas et vous laisse gagner : au tour suivant vos coups portent une fois et demie, puis il reprend un tiers de ce qu'il a perdu | frapper fort et se mettre en garde au bon moment : la garde réduit de moitié ce qu'il reprend |
 | `gather` puis `crush` (Élan, Écrasement) | un tour sans frapper, puis le triple | garder, ou infliger les dégâts annoncés |
 
 L'intention affichée dit toujours ce qui vient. `loose`, `dry` et `brace` en protègent
@@ -94,3 +95,5 @@ Avec des techniques bien jouées, un gardien tombe en 6 tours environ contre 9 s
 - Le nombre écrit sur le bouton est celui d'un geste correct. Le geste et la chance multiplient tout le coup, y compris ce qu'il touche autour ; pas les ripostes, ni les brûlures.
 
 « La devinette » (Hyacinthe, faiseuse de devinettes, à Va-Savoir) porte deux fois la première fois qu'on la pose dans un combat.
+
+« La revanche » (Lisette, maîtresse de jeux, au Logis d'Ex-Aequo) ajoute à un coup ce que le tour d'avant vous a coûté, une fois et demie.

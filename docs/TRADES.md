@@ -67,6 +67,7 @@ sont des propositions à juger en jouant.
 | Le Pays à reculons | Blé d'avant-hier (Cueillette) | Croûte de sel revenue (Mine) | 100 | Alliance de pâte durcie |
 | Le Pays pour plus tard | Boule de naphtaline (Cueillette) | Bouton de nacre (Mine) | 100 | Bague dans son écrin |
 | Le Pays qui sait tout | Une étiquette sous un caillou (Cueillette) | Point de bronze (Mine) | 100 | Anneau loupe |
+| Le Pays où tout le monde gagne | Une cocarde prise dans les ronces (Cueillette) | Pion de laiton (Mine) | 100 | Anneau du dernier |
 
 ## Les chefs-d'œuvre
 

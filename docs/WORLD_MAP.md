@@ -20,7 +20,7 @@ morceaux regardés sont dessinés ; elle peut donc encore grandir.
 - **Les Confins** : neuf régions lointaines, dont les trois grandes (Pays Cousu, Delta
   d'Encre, Table des Géants) au nord-est, puis une presqu'île sous la brume au sud-est.
 - **Terre sans nom** : troisième continent, réservé, seuls ses pics dépassent. Sa première plage sort
-  de la brume une fois visitée (quête « La rue qui flotte »), puis les À-Peu-Près, derrière la colline, Le Ciel par terre, à l'est, Le Grand Cache-cache, plus loin, Le Long Au revoir, Le Pays à voix basse et Le Pays à reculons, sur la côte est, et Le Pays pour plus tard, au sud, avec Le Pays qui sait tout à son ouest.
+  de la brume une fois visitée (quête « La rue qui flotte »), puis les À-Peu-Près, derrière la colline, Le Ciel par terre, à l'est, Le Grand Cache-cache, plus loin, Le Long Au revoir, Le Pays à voix basse et Le Pays à reculons, sur la côte est, et Le Pays pour plus tard, au sud, avec Le Pays qui sait tout à son ouest, puis Le Pays où tout le monde gagne, plus à l'ouest encore.
 - **La passe** : cinq îlots reliés par un pont, de Ventepierre au Relais des Confins.
 - **L'Ile maudite**, au centre : la forteresse de Kovak, le roi démon (niveau 200).
 - **Six îles nommées**, jouables par bateau ([les îles](ISLES.md)), et sept îlots de décor.
@@ -54,7 +54,8 @@ morceaux regardés sont dessinés ; elle peut donc encore grandir.
    `cache` (des haies en rond, une armoire et un lit debout, avec `raise`),
    `quai` (un train et sa fumée ; la voie est peinte par son sol), `murmure` (un lit de cuivre au bout
    d'un édredon), `rebours` (un fournil, une brioche et une cascade qui monte), `housse` (des bosses sous drap, un kiosque, une robe
-   jaune et des lampions), `savoir` (des parcelles étiquetées, une école, un grand tableau noir et un globe).
+   jaune et des lampions), `savoir` (des parcelles étiquetées, une école, un grand tableau noir et un globe), `bravo` (une piste
+   de course, un podium, une coupe et des fanions).
 
 ## Ouvrir un bord de côte
 

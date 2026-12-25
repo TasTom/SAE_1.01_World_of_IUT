@@ -13,6 +13,7 @@ Cinq places : arme, armure, deux anneaux, un talisman. Aucune n'est réservée �
 - Effet `retake` : en gardant, on reprend une part de ce que le tour d'avant a coûté. C'est la panoplie du Pays à reculons.
 - Effet `mint` : tant qu'aucun coup n'a touché le porteur dans le combat, ses coups sont plus forts. C'est la panoplie du Pays pour plus tard.
 - Effet `varied` : quand le geste du tour n'est pas du même genre que le précédent, les coups sont plus forts. C'est la panoplie du Pays qui sait tout.
+- Effet `lead` : tant que le porteur a une plus grande part de sa vie que l'adversaire de la sienne, ses coups sont plus forts. C'est la panoplie du Pays où tout le monde gagne.
 
 ## Où on les trouve
 

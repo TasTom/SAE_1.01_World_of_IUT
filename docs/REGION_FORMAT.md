@@ -119,7 +119,7 @@ Un test vérifie que l'histoire vaut exactement les huit niveaux.
 
 1. Écrire `web/src/regions/<id>.mjs` et le vérifier avec l'outil.
 2. L'ajouter à `web/src/regions/index.mjs`.
-3. Prendre le rang suivant (27 = après le niveau 143) et `since` = 10.
+3. Prendre le rang suivant (28 = après le niveau 151) et `since` = 10.
 4. Lui donner sa place sur la carte du monde : voir [WORLD_MAP.md](WORLD_MAP.md).
 5. Lancer `node --test tests/*.test.mjs` ; adapter les nombres de lieux fixes.
 
@@ -147,8 +147,8 @@ corps dans `gfx/oddities.mjs`.
 (une file de pièces ; prendre une longueur multiple du pas, sinon il reste des trous). Rails, voitures,
 sémaphores et bagages sont dans `gfx/railway.mjs`.
 
-Les souvenirs de la Terre sans nom ont leur propre étagère dans la petite maison (`THIRD_ROW`, dans `home.mjs`) :
-elle est pleine : la neuvième région de la Terre sans nom demandera une seconde étagère.
+Les souvenirs de la Terre sans nom ont leurs propres étagères dans la petite maison (`THIRD_ROW` puis `FOURTH_ROW`,
+dans `home.mjs`), huit places chacune : sept sont libres sur la seconde.
 
 Le mobilier de chambre du Pays à voix basse (lit géant, mobile, veilleuses, tas d'oreillers, moulin emmitouflé) est
 dans `gfx/bedroom.mjs`. Les sols très pâles deviennent gris sous l'éclairage du jeu : préférer des teintes franches
@@ -166,6 +166,13 @@ Le Pays qui sait tout (`savoir.mjs`, mobilier dans `gfx/scholar.mjs`) ajoute l'h
 pas, il devine le genre du prochain geste (coup simple, technique, pause) à partir de celui qu'on vient de faire. Le
 même geste ne porte qu'à moitié, un autre porte une fois et demie. La barrière du plateau a son propre aspect,
 `slate` (un tableau noir, `gfx/actors.mjs`).
+
+Le Pays où tout le monde gagne (`bravo.mjs`, mobilier dans `gfx/champions.mjs`) ajoute l'habitude `concede` : l'ennemi
+ne frappe pas, il vous laisse gagner. Au tour suivant les coups portent une fois et demie, puis il reprend un tiers de
+ce qu'il a perdu (jamais plus de 30 % de la vie du héros, moitié moins en garde). Barrière et passe en `ribbon` (un
+ruban d'arrivée). Les peintures de sol de la carte (`GROUND`, `world-map.mjs`) reçoivent la position dans le
+continent : pour dessiner autour du pays, partir de `LANDS.<id>.at`.
+
 ## Limites actuelles
 
 - Tous les villages gardent la même ossature : deux maisons, un carrefour, un feu.
