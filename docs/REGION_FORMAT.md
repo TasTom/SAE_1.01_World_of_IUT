@@ -82,7 +82,7 @@ prises).
 
 ## Grande région
 
-Du rang 16 au rang 18, une région couvre huit niveaux (`isGreat`, dans
+À partir du rang 16, une région couvre huit niveaux (`isGreat`, dans
 `web/src/region-balance.mjs`). Modèles : `quilt.mjs`, `ink.mjs`, `feast.mjs`.
 
 - **Quatre sortes de créatures** : `foes`, `look.foes` et `bestiary.foes` en ont quatre ;
@@ -103,6 +103,15 @@ Du rang 16 au rang 18, une région couvre huit niveaux (`isGreat`, dans
   (`[objet, x, z, { tall, wide, paint }]`), choisis parmi `GREAT_THINGS`
   (`web/src/gfx/world-scene.mjs`).
 
+- **Retour ailleurs** : `zone.back`, la case de la porte vers le village quand elle n'est pas au bord ouest.
+- **Un geste qui copie** : `copy` dans `habits` ; **une étoile qui tombe deux tours plus tard** : `hang` ;
+  **se cacher pour surgir** : `hide` ;
+  **un bagage dans les bras** : `load` ;
+  **une berceuse** : `lull` ;
+  **un tour repris** : `rewind`.
+  Voir [TECHNIQUES.md](TECHNIQUES.md).
+- **Sol peint** : `strokes: n`, de larges coups de pinceau, à côté de `quilt`, `check` et `lines`.
+
 L'expérience se répartit autrement : chapitres 40 %, quête principale 16 %, donjons 14 %.
 Un test vérifie que l'histoire vaut exactement les huit niveaux.
 
@@ -110,10 +119,53 @@ Un test vérifie que l'histoire vaut exactement les huit niveaux.
 
 1. Écrire `web/src/regions/<id>.mjs` et le vérifier avec l'outil.
 2. L'ajouter à `web/src/regions/index.mjs`.
-3. Prendre le rang suivant (19 = après le niveau 79) et `since` = 10.
+3. Prendre le rang suivant (27 = après le niveau 143) et `since` = 10.
 4. Lui donner sa place sur la carte du monde : voir [WORLD_MAP.md](WORLD_MAP.md).
 5. Lancer `node --test tests/*.test.mjs` ; adapter les nombres de lieux fixes.
 
+### Sur la Terre sans nom
+
+`land: 'third'` sort la région des Confins : elle n'est ni sur leur route, ni dans leur compte, ni dans leur
+fin (`THIRD_REGIONS`, dans `campaign-content.mjs`). On y vient de la première plage, une fois « La rue qui
+flotte » finie (`large.greve.nord`, dans `large.mjs`). Chaque région s'ouvre
+ensuite depuis la précédente : `zone.onward` (`at`, `land`, `to`, `name`, `after`) pose la porte vers la
+suivante, fermée tant que `after` n'est pas rempli ; `land` est la case où l'on revient. `atlas.mjs`
+(`thirdKnown`) la sort alors de la brume. Ajouter aussi sa ligne dans `AFTER` (`campaign.mjs`) : ce qu'on dit
+une fois l'histoire finie.
+Modèle : `mimic.mjs`. Ses décors (`straydoor`, `upturned`, `petalmill`, `lampflower`, `nostairs`,
+`wrongmoon`) sont dans `gfx/nearly.mjs`, ses corps `coatrack` et `firsttry` dans `gfx/oddities.mjs`.
+
+`lune.mjs` ajoute deux réglages : `look.sunless: 'stars'` (ni soleil ni lune, mais une clarté d'étoiles qui
+laisse voir le pays) et `biome.sprig` (la teinte des touffes et des fleurs, quand le vert ferait des trous
+noirs). Ses neuf décors sont dans `gfx/skyfall.mjs`, ses huit corps dans `gfx/oddities.mjs`.
+
+`cache.mjs` ajoute `hedge: true` sur une crête (`ridges`) : la même bande, plantée au lieu d'être en pierre ;
+et `skin` sur `barrier` et `passes` (`'sheet'` : un drap tendu). Ses décors sont dans `gfx/hideouts.mjs`, ses
+corps dans `gfx/oddities.mjs`.
+
+`quai.mjs` ajoute, dans `things`, `flat: true` (posé au sol, on marche dessus) et `row: [[x, y], [x, y], pas]`
+(une file de pièces ; prendre une longueur multiple du pas, sinon il reste des trous). Rails, voitures,
+sémaphores et bagages sont dans `gfx/railway.mjs`.
+
+Les souvenirs de la Terre sans nom ont leur propre étagère dans la petite maison (`THIRD_ROW`, dans `home.mjs`) :
+elle est pleine : la neuvième région de la Terre sans nom demandera une seconde étagère.
+
+Le mobilier de chambre du Pays à voix basse (lit géant, mobile, veilleuses, tas d'oreillers, moulin emmitouflé) est
+dans `gfx/bedroom.mjs`. Les sols très pâles deviennent gris sous l'éclairage du jeu : préférer des teintes franches
+pour `cloth1` à `cloth4`.
+
+Le Pays à reculons (`rebours.mjs`, mobilier dans `gfx/bakehouse.mjs`) montre qu'un sol bleu se lit comme de l'eau : garder
+le bleu pour l'eau, et vérifier à l'écran le bourg, le hameau et l'entrée.
+
+Le Pays pour plus tard (`housse.mjs`, mobilier dans `gfx/parlour.mjs`, corps dans `gfx/oddities.mjs`) ajoute l'habitude
+`drape` : l'ennemi se glisse sous un drap au lieu de frapper, et le coup suivant ne fait que le tirer (les plaies
+ouvertes continuent de saigner). Dans la scène, un drap le recouvre (`sheetLook`, `gfx/actors.mjs`). Avant de nommer
+un habitant, lancer la liste des doublons : un prénom déjà pris ailleurs se remarque en jouant.
+
+Le Pays qui sait tout (`savoir.mjs`, mobilier dans `gfx/scholar.mjs`) ajoute l'habitude `guess` : l'ennemi ne frappe
+pas, il devine le genre du prochain geste (coup simple, technique, pause) à partir de celui qu'on vient de faire. Le
+même geste ne porte qu'à moitié, un autre porte une fois et demie. La barrière du plateau a son propre aspect,
+`slate` (un tableau noir, `gfx/actors.mjs`).
 ## Limites actuelles
 
 - Tous les villages gardent la même ossature : deux maisons, un carrefour, un feu.
@@ -122,3 +174,75 @@ Un test vérifie que l'histoire vaut exactement les huit niveaux.
 - Un gardien et deux sortes de créatures par région (quatre dans une grande région).
 - Le donjon de la région a son propre fichier et son propre format : voir
   `docs/DUNGEON_FORMAT.md`. Seule l'abbaye reste écrite à part.
+
+## Un récit de région (`tale`)
+
+Une histoire facultative en plusieurs étapes. Modèle : `src/regions/peaks.mjs` ; contrôles : `tests/tales.test.mjs`.
+
+- La région porte `tale: 'Nom du récit'` ; ses étapes sont des `errands` avec `tale: 1, 2...`, `share: 'tale'` et `requires`.
+- `options` : une réponse fausse porte `wrong: 'texte'` et laisse la question ouverte. `line` et `prompt` acceptent une liste.
+- `hears: { habitant: [lignes] }` : ce que disent les témoins, avec un besoin `event: 'hear:<quête>:<habitant>'`.
+- `race: { steps, label, text }` : une chose qui ne peut pas attendre. Le but est un `signs` avec `race: '<quête>'` et `won: [lignes]` ; le besoin est `event: 'race:<quête>'`. Compter le chemin en escalier, et garder au moins 10 % de marge.
+- `zone.duels` : une créature du récit (`foe`, `name`, `level`), présente quand `after` est vrai. `after: { asked: '<quête>' }` ou `{ slain: ['<créature>'] }`, aussi pour un `signs`.
+- Dernière étape : `after` propre à chaque choix, et `echo: { habitant: { choix: [lignes] } }` pour ce que les autres en disent.
+
+Ajouts du récit de la Côte (`src/regions/coast.mjs`) :
+
+- `after: { read: ['<panneau>'] }` : apparaît quand un autre `signs` a été lu ; sert à faire une piste. Le panneau lu doit être un besoin `event: 'read:...'`.
+- `brew: [{ prompt, options }]` : une chose faite en plusieurs gestes. Chaque option a `said` ; les mauvaises ont `wrong`, dit à la fin. On peut recommencer.
+- `row: { order, wrong, lit, done }` : des `signs` à activer dans l'ordre (champ `row: '<quête>'`) ; le besoin est `event: 'row:<quête>'`.
+- `swap: { start, end, things, deals, no }` : un troc en chaîne. Chaque habitant de `deals` a `wants`, `gives`, `ask`, `line` ; le besoin est `event: 'swap:<quête>'`.
+- `race.stops: [panneaux]` : une course par étapes, `steps` pas pour chacune. Trop tard, on repart de la dernière étape atteinte. Chaque panneau porte `stop: '<quête>'` ; ajouter `idle`, `again`, `late`.
+- `ends: '<habitant>'` : la quête se rend à un autre que celui qui l'a donnée.
+- `people` accepte `after` et `gone` (même forme) : quelqu'un arrive, ou s'en va. `told: ['race:<quête>']` attend un événement déjà noté.
+- Le greffier du Registre (`folk-tally`) n'a pas besoin de `gone` : `src/clerk.mjs` le fait partir dès qu'une étape qui a besoin de lui est prise dans une autre région, sauf si une étape reste ouverte ici.
+- Chaque récit a sa page dans `web/src/registry.mjs`, avec une note en marge pour chaque choix. Un test le vérifie.
+- `hold: 6, dawn: 'texte'` sur un `duels` : le combat est gagné si l'on tient ce nombre de tours, ou si l'on abat la créature.
+- `look: 'steps' | 'boots' | 'lamp'` (avec `tint`) et `verb` sur un `signs` : autre chose qu'un poteau.
+- `buried: '<quête>'` sur un `signs` (`look: 'buried'`, `verb: 'Creuser :'`) : une chose cachée, visible à moins de 2,3 pas. Une jauge « froid, tiède, chaud » s'affiche tant qu'il en reste une ; besoin `event: 'read:...'`. Espacer les cachettes de 30 pas, et dire la direction dans le rappel.
+- `chose: { '<quête>': ['<choix>'] }` dans `after` ou `gone` : le lieu change selon la décision prise. Un `signs` accepte `gone`, et `wide` (demi-largeur) pour ne pas être traversé.
+- `own: { key, pattern, element, bestiary }` sur un `duels` : une créature à elle seule, avec sa page de bestiaire. Lui donner un corps dans `gfx/species.mjs` et des coups dans `attacks.mjs`. `wait: [annonce, compte, dernier tour]` remplace les phrases du lever du jour de `hold`.
+- La première étape peut attendre un service ordinaire (`requires: ['frost.pack']`), si le même habitant donne les deux.
+- Garder libre la place des merveilles (`src/wonders.mjs`) : `check-region` ne la vérifie pas, les tests oui.
+
+Ajouts du récit de la forêt (`src/regions/wild.mjs`) :
+
+- `lead: { who, to, looks, label, text, first, near, whispers, caught, lost, done }` sur une étape : on conduit quelqu'un qui suit sans qu'on se retourne (`src/lead.mjs`). Besoin `event: 'lead:<quête>'`. Des gens avec `sight` (portée en pas) regardent passer ; vus trop souvent, on recommence.
+- `during: '<quête>'` dans `after` ou `gone` : seulement pendant cette étape. `says` sur un `duels` : ce que la créature dit, tour après tour.
+- `people` accepte `like` (habillé comme un autre), `size` (0.72 : un enfant) et `beast` (corps d'une créature de `gfx/species.mjs`).
+
+### Ce qu'un récit apporte hors de son fichier
+
+Pour les neuf dernières régions, tout tient dans des fichiers à leur nom. Les fichiers communs les lisent seuls.
+
+- `src/tales/<id>.mjs`, sans import : `page` (Registre), `item` et `drawing` (talisman de la fin), `rumor`, `foe` (coups et voix de la créature).
+- `src/gfx/tales/<id>.mjs` : `looks` (objets posés sur la route), `charm` (à la hanche), `species` (corps de la créature).
+- `src/ordeals/<id>.mjs`, sans import : l'épreuve jouée. `begin`, `touch`, `choose`, et si besoin `step`, `hud`, `entities`, `valid`. L'état est du JSON simple, gardé dans `townQuests.trial`. Une réponse est `{ text, choices, log, done, over }`.
+- L'étape porte `trial: { label, text }` et le besoin `event: 'trial:<quête>'` ; ses panneaux portent `trial: '<quête>'`.
+- `tests/ordeal-<id>.test.mjs` joue l'épreuve pour de vrai. `tests/tale-looks.test.mjs` vérifie que tout se dessine.
+
+### Un récit sans région
+
+L'acte du Registre (`src/act.mjs`) est rangé dans `TALES` sous la clé `act`, sans région : `src/tales/act.mjs` porte donc `errand` (dernière étape) et `town`.
+
+- `over: true` sur une étape : elle ne s'ouvre qu'après la fin de la grande histoire.
+- `after` et `gone` acceptent aussi `over`, `finished: ['<quête>']` (terminées) et `trying: '<quête>'` (épreuve en cours).
+- `opens: ['window']` sur une option : des travaux faits dans la petite maison.
+- `done: '<quête>'` sur une note du Registre : elle attend cette quête.
+- Sur un lieu : `overview: 31` recule la caméra et la garde au milieu, pour voir deux rives à la fois ; `plain: true` ne laisse pousser que ce qui arrête.
+
+### Une quête de continent
+
+« Les deux noces » (`src/noces.mjs`) traverse neuf régions. Elle est rangée dans `TALES` sous la clé `noce`, avec `road: true` : pas de région, pas de page du Registre.
+
+- Le fichier garde tout : `NOCE_QUESTS` (les étapes), `layNoce(WORLD)` (qui pose gens, objets et créatures dans les lieux existants), un lieu à elle et ses deux créatures. `src/tales/noce.mjs`, `src/gfx/tales/noce.mjs` et `src/ordeals/noce.mjs` suivent le format des récits.
+- `share: 'road'` sur une étape : sa part d'expérience, plus petite que celle d'un récit, car elle s'ajoute aux régions traversées.
+- `where: 'texte'` : où l'on est attendu. Le journal le montre entre deux étapes (`noceNext`).
+- `recall: [{ when, text }]` sur une personne ou une étape : une phrase de plus si `when` est vrai (même forme que `after`). C'est ainsi que l'on se souvient d'un choix fait trois régions plus tôt.
+- `then: [{ when, text }]` sur une étape : ce qui s'ajoute après la réponse choisie.
+- `people` dans `src/gfx/tales/<id>.mjs` : couleurs et accessoires de ceux qui voyagent. `like: 'blandine'` les habille pareil partout.
+- `passing: true` sur quelqu'un : il marche et ne se laisse pas aborder.
+- Une même personne peut figurer plusieurs fois dans un lieu, avec des `after` et `gone` qui s'excluent.
+- Vérifier les places libres : `tests/ordeal-noce.test.mjs` contrôle qu'elles sont accessibles et à deux pas de tout le reste.
+- Les trois quêtes de continent : `noces.mjs`, `confins.mjs`, `large.mjs`. Chacune a aussi ses trois fichiers dans `tales/`, `gfx/tales/` et `ordeals/`.
+- Les îles n'ont pas de région : l'expérience des étapes de « La rue qui flotte » est écrite dans `large.mjs` (`LEVELS`, `pay`).

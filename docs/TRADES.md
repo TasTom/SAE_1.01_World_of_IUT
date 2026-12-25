@@ -20,7 +20,7 @@ sont des propositions à juger en jouant.
 - Une **fournée d'élixirs** (deux courants, un rare), et la **retrempe de maître** : un cran
   au-dessus de ce que vend l'atelier, pour quatre courants et deux rares.
 - Quatre **chefs-d'œuvre**, au niveau 90. À eux quatre, ils demandent quelque chose de chacun des
-  dix-neuf pays, et forment une vingt-quatrième panoplie, *Les Mains du pays* : boire une fiole ne
+  vingt-six pays, et forment une panoplie, *Les Mains du pays* : boire une fiole ne
   prend plus de tour.
 - Le panneau Métiers [Y] : niveaux, récoltes prêtes, ce qui manque pour chaque pièce, pays par pays.
 
@@ -59,6 +59,14 @@ sont des propositions à juger en jouant.
 | Le Pays Cousu | Fil d'argent (Cueillette) | Bouton de jais (Mine) | 80 | Dé à coudre |
 | Le Delta d'Encre | Encre sèche (Mine) | Roseau à plumes (Cueillette) | 85 | Buvard de poche |
 | La Table des Géants | Cristal de sel (Mine) | Safran de nappe (Cueillette) | 90 | Rond de serviette |
+| Les À-Peu-Près | Argile attentive (Mine) | Trèfle à cinq feuilles (Cueillette) | 95 | Bague à votre doigt |
+| Le Ciel par terre | Pointe cassée (Mine) | Tournelune (Cueillette) | 100 | Anneau de planète |
+| Le Grand Cache-cache | Trou à billes (Mine) | Muguet de cachette (Cueillette) | 100 | Anneau de rideau |
+| Le Long Au revoir | Coquelicot de ballast (Cueillette) | Escarbille bleue (Mine) | 100 | Rondelle de rail |
+| Le Pays à voix basse | Tilleul en chaussettes (Cueillette) | Silence taillé (Mine) | 100 | Grelot sans bille |
+| Le Pays à reculons | Blé d'avant-hier (Cueillette) | Croûte de sel revenue (Mine) | 100 | Alliance de pâte durcie |
+| Le Pays pour plus tard | Boule de naphtaline (Cueillette) | Bouton de nacre (Mine) | 100 | Bague dans son écrin |
+| Le Pays qui sait tout | Une étiquette sous un caillou (Cueillette) | Point de bronze (Mine) | 100 | Anneau loupe |
 
 ## Les chefs-d'œuvre
 
@@ -66,10 +74,10 @@ Six mille pièces d'or, et trois exemplaires de chaque matériau rare.
 
 | Chef-d'œuvre | Métier, niveau 90 | Établi | Trois de chaque |
 |---|---|---|---|
-| La Lame sans signature | Forge | Forgehaute | Pierre de braise, Edelweiss de suie, Pépite des sillons, Grenat d'automne, Mousse d'étincelle, Lierre d'horloge |
-| L'Habit du tour de Kavok | Couture | Ourlebourg | Bouton de jais, Perce-pierre, Bruyère blanche, Asphodèle, Roseau à plumes, Nacre noire |
-| L'Anneau des six pays | Bijouterie | Belvédère-des-Échos | Perle de vase, Ambre de géant, Géode à deux lueurs, Lichen chanteur, Nacre noire, Figue d'ombre |
-| La Fiole sans fond | Alchimie | Lampebasse | Perce-neige bleu, Géode à deux lueurs, Safran de nappe, Mousse d'étincelle, Figue d'ombre, Pierre de braise |
+| La Lame sans signature | Forge | Forgehaute | Pierre de braise, Edelweiss de suie, Pépite des sillons, Grenat d'automne, Escarbille bleue, Lierre d'horloge |
+| L'Habit du tour de Kavok | Couture | Ourlebourg | Bouton de jais, Perce-pierre, Bruyère blanche, Asphodèle, Roseau à plumes, Trèfle à cinq feuilles |
+| L'Anneau des six pays | Bijouterie | Belvédère-des-Échos | Perle de vase, Ambre de géant, Muguet de cachette, Lichen chanteur, Nacre noire, Figue d'ombre |
+| La Fiole sans fond | Alchimie | Lampebasse | Perce-neige bleu, Géode à deux lueurs, Safran de nappe, Mousse d'étincelle, Tournelune, Silence taillé |
 
 ## Dans le code
 

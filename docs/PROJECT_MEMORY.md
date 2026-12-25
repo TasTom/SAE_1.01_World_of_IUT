@@ -1,18 +1,216 @@
 # Memoire du projet — RPG fantasy ASCII
 
-Derniere mise a jour : 24 decembre 2026.
+Derniere mise a jour : 25 decembre 2026.
 
 Ce document conserve les demandes et les choix de l'utilisateur pour reprendre le travail d'une session a l'autre. Il decrit la direction du futur jeu ; il ne signifie pas que les fonctionnalites sont deja implementees. Une nouvelle instruction explicite de l'utilisateur peut faire evoluer ces choix.
 
-## Ou en est le projet (24 decembre 2026) : a lire en premier
+## Ou en est le projet (25 decembre 2026) : a lire en premier
 
 Le reste du document est un journal, du plus ancien au plus recent : en cas de contradiction, cette page et les sections les plus recentes l'emportent.
 
 - **Le jeu** : Kavok World, RPG de fantasy sombre en ASCII colore, jouable dans le navigateur (`web/`, JavaScript natif, sans dependance ; serveur local sur le port 4173).
-- **Le monde** : Kavok, 169 lieux dont 44 interieurs ; Valombre au depart, 18 autres regions, trois continents, des iles et l'ile maudite de Kovak. Grandes zones a deplacement libre, transition seulement entre lieux importants. Niveau maximum 200.
-- **Les systemes** : combat au tour par tour contre des groupes, six voies avec arbre de competences et quatre elements, equipement visible, 24 panoplies, six metiers, donjons ecrits et generes, quetes, contrats, exploits, bestiaire anime, betes perdues, petite maison, sauvegardes.
-- **Le son** : trente morceaux d'orchestre, 221 bruitages et sept ambiances, tous enregistres. Page d'ecoute : `web/music-review.html`.
-- **Verification** : 516 tests passent.
+- **Le Pays pour plus tard (`housse.wild`), zone 25 Lumiere + (25 decembre 2026)** : exploration Lumiere + uniquement, grille C 3 x 5 et proportions C. `web/src/gfx/keepsake-realms.mjs` (zone 25 de `horizons.mjs`, `traceProps` etendu dans `world-scene.mjs`, balancement doux `swayYaw` dans `renderer.mjs`) : 12 maillages originaux remplacant les 10 monuments de `housse.wild` (`lanternpost` + `paperlanterns` animes, `bandstand` raye rose/creme avec instruments sous drap, `shroud` fauteuil sous housse avec pied bois visible, `belljar` gateau sous cloche de verre, `dresser` vaisselier en gradins, `dressform` robe jaune de Victorine, `longtable` table de bal sous nappe avec `balllanterns` animes, `jarwall` etagere de confitures en gradins, `tissuebox` piles de paquets cadeaux, `shoeshine` banc de souliers vernis jamais portes) ; portes de donjon et bourg `housse.town` intacts. `air-shader.mjs` et `regional-air.mjs` : trame de lin repasse (`CLS.SOIL`/16), reflets solaires sur l'eau (`CLS.WATER`/3), halos dores/claires sur `dressform` et `belljar`, poussieres de grenier dorees et eclats de verre (zone neutre autour du heros). Controle : suite Node complete **959/959** au vert (`keepsake-realms.test.mjs` inclus), 16 captures SwiftShader WebGL2 (`output/playwright/keepsake/`, 0 erreur console/WebGL) couvrant les 10 monuments sans obstacle, parite Lumiere C (`lanternpost`, `bandstand`, `dressform`), animation (`t1`/`t2` distincts sur `lanternpost` et `longtable`) et portrait `390x844`. Non verifie : FPS hors SwiftShader, validation artistique finale par l'utilisateur.
+- **Le Pays a reculons (`rebours.wild`), zone 24 Lumiere + (25 decembre 2026)** : exploration Lumiere + uniquement, grille C 3 x 5 et proportions C. `web/src/gfx/reverse-realms.mjs` (zone 24 de `horizons.mjs`, `traceProps` etendu dans `world-scene.mjs`, animations `bob` et `riseLoop` dans `renderer.mjs`) : 13 maillages originaux remplacant les 10 monuments de `rebours.wild` (`breadoven`, `bigbrioche`, `loafrack`, `upfall` + 3 `upfallfoam` remontants, `unhouse` + `unbricks` flottants, `kitchentable` avec chaise renversee, `turnsign`, `mailreturn` + `mailletters` flottantes, `floursacks`, `bootheap` avec semelle percee) ; bancs, portes de donjon et bourg `rebours.town` intacts. `air-shader.mjs` et `regional-air.mjs` : trame de tablier legerement farineuse (`CLS.SOIL`/16), ondes concentriques inversees sur l'eau (`CLS.WATER`/3), halos de four (`breadoven`, `unhouse`) et brume au pied d'`upfall`, braises/embruns/poussieres de farine montant vers le ciel (zone neutre autour du heros). Retouches apres premiere inspection WebGL2 : gueule et corniche du four avancees, `loafrack` en gradins pour la camera a 50 degres, plis et perles de sucre de `bigbrioche` accentues, bassin d'`upfall` resserre avec rochers plus chauds et ecume blanche remontante, fenetre d'`unhouse` croisillonnee et briques plus mobiles. Controle : `reverse-realms.test.mjs` + `whisper`/`dream`/`horizons`/`regional-air` (25/25), deux passes de captures SwiftShader WebGL2 couvrant les 10 monuments sans obstacle, parite Lumiere C (`bigbrioche`, `breadoven`, `upfall`), animation (`t1`/`t2`) et portrait `390x844` (`output/playwright/reverse/`, 0 erreur console/WebGL). Non verifie : FPS hors SwiftShader, validation artistique finale par l'utilisateur.
+- **Sentier de l'Aube (`prelude`, 25 decembre 2026)** : zone de tutoriel facultative facon Incarnam avant Clairval (`web/src/prelude.mjs`, 65 x 27, province Valombre, theme meadow), activee par defaut sur l'ecran « Une nouvelle route » (case decochable dans `web/src/app.mjs`) et passable des le depart par le raccourci `prelude-skip`. Cinq etapes : Arnaud et sac de voyage (+6 or, +1 fiole), deux feuilles de lune et jeune loup niv. 1, feu de camp (+8 or, +1 fiole) et meute fixe de deux loups avec garde du corps (`e.pack` dans `packs.mjs`), petit fortin etanche a deux leviers et grille (+10 or, +1 fiole), puis mini-boss `prelude.warden` (golem niv. 2) et descente vers Clairval (24 or = prix de l'Epee de fer d'Orren, 27 XP -> passage niv. 2, soin complet et point de retour remis sur Clairval). `createGame()` reste sur `village` pour la compatibilite des sauvegardes et des tests. `save.mjs` autorise `prelude` comme point de repos. Introduction de 2 pages dans `tales.mjs`, entrees bestiaire sous Valombre (`bestiary.mjs`), indice Mira coupe dans `prelude` (`hints.mjs`), corps animes dans `species.mjs`. Bugs corriges apres verification reelle et suite complete : cairn qui bloquait le raccourci, dimensions 62 x 28 -> 65 x 27, mur est du fortin contournable, `checkpoint` refuse par `save.mjs`, Arnaud `type: 'giver'` passe en `type: 'elder'`, `'rock'` -> `'stone'` dans `prelude.mjs`, `'prelude'` ajoute a `VALOMBRE` dans `atlas.mjs`, filtrage de `prelude` dans les tests historiques (`scenery.test.mjs`, `prop-placement.test.mjs`), exemption `e.pack` dans `groups.test.mjs`, et classe CSS `.map .paving` ajoutee dans `web/style.css` (pour `rebours.town` et `housse.town`). Controle : suite Node complete **955/955** au vert (avant ajout de `reverse-realms.test.mjs`, lui-meme vert ensuite dans le lot 25/25), captures WebGL desktop, Lumiere C et portrait `390x844` sans erreur (`output/playwright/verify/`). Non verifie : parcours manuel complet au clavier jusqu'au mini-boss.
+- **Monuments secondaires des quatre pays et Le Pays a voix basse (`murmure`), rendus 139+ (25 decembre 2026)** : exploration Lumiere + uniquement, grille C 3 x 5 et proportions C. `whisper-realms.mjs` (zone 23 de `horizons.mjs`, `traceProps` etendu dans `world-scene.mjs`, rotation douce dans `renderer.mjs`) : 11 maillages originaux remplacant 79 monuments de `murmure.wild` (86 statiques avec `millarms` tournant et `mobilewheel` en orbite : moulin en pull, lit a baldaquin, mobile, berceau de Madeleine, paravent matelasse, veilleuse champignon, cloche en chaussette, tas de coussins, pelotes). `air-shader.mjs` et `regional-air.mjs` : trame laineuse douce (`0.94..1.05`), ondes lentes sur les etangs, halos respirants et duvet/poussieres de veilleuse. `dream-props.mjs` (branche dans `dream-realms.mjs`, passe de 18 a 34 maillages) : 16 monuments secondaires restants de `mimic.wild` (`nostairs`, `wrongmoon`), `lune.wild` (`skyladder`, `starnet`, `skyslab`, `dancelamp`), `cache.wild` (`cartons`, `sheetline`, `searchlamp`, `keytree`, `giftpile`) et `quai.wild` (`bufferstop`, `awning`, `watertower`, `hankyline`, `luggage`) ; halos au sol pour `dancelamp` et `searchlamp` dans `air-shader.mjs`. Bourgs/hameaux intacts. Bugs corriges : recentrage de `mobilewheel`, `watertower` flaque verticale -> horizontale, tampons de `bufferstop` orientes en `+x`. Controle : 30/30 tests (`prelude`, `dream-realms`, `whisper-realms`, `bestiary`, `horizons`, `regional-air`), captures WebGL de tous les monuments (`output/playwright/whisper/` et `output/playwright/verify/`) avec 0 erreur console/WebGL et parite Lumiere C visible. Non verifie : mesure de FPS hors SwiftShader, validation visuelle par le joueur.
+- **Le monde** : Kavok, 230 lieux dont 65 interieurs (avec `prelude`) ; Valombre au depart, 25 autres regions (les sept dernieres, les A-Peu-Pres, Le Ciel par terre, Le Grand Cache-cache, Le Long Au revoir, Le Pays a voix basse, Le Pays a reculons et Le Pays pour plus tard, sont sur la Terre sans nom), trois continents, des iles et l'ile maudite de Kovak. Grandes zones a deplacement libre, transition seulement entre lieux importants. Niveau maximum 200.
+- **Les systemes** : combat au tour par tour contre des groupes, six voies avec arbre de competences et quatre elements, equipement visible, 31 panoplies, six metiers, donjons ecrits et generes, quetes, contrats, exploits, bestiaire anime, betes perdues, petite maison, sauvegardes.
+- **Le son** : soixante-deux morceaux d'orchestre (dont un combat par grande region), 221 bruitages et sept ambiances, tous enregistres. Page d'ecoute : `web/music-review.html`.
+- **Les A-Peu-Pres, le Ciel par terre, le Grand Cache-cache et le Long Au revoir, rendus 134 a 138 (25 decembre 2026)** : exploration Lumiere + uniquement, zones 19 a 22 de horizons.mjs. dream-realms.mjs : 18 maillages originaux sur les emprises existantes (moulin a sept petales, maison renversee, porte, fleur, croissant, etoile, telescope, planetaire, armoire, cabane, lit, voitures, tender, locomotive de manoeuvre, horloge a 8 h 07 et signal vert). Le boss reste independant. propOrigin identifie les seules primitives et lumieres a remplacer, sans toucher aux rails ou aux entites. Reflets, veilleuses, vapeur et projections de fenetres dans air-shader.mjs. Controle : 44 vues Lumiere C identiques, 4 temoins des regions precedentes, 4 captures portrait, video WebGL 192 images ; 184 tests sur copie Windows isolee avant integration de murmure. Grille 3 x 5, proportions C, combats, regles et sauvegardes inchanges.
+
+- **Marches noyees, Table des Geants, passages et profondeur, rendus 129 a 133 (25 decembre 2026)** : exploration Lumiere +, grille C 3 x 5 et proportions C. crossings.mjs et horizons.mjs : huit modeles. fen.wild (21,68 et 110,50) : rameaux de saule, racines, nenuphars, lanternes de la vanne, bois humide et brume basse. feast.wild (32,34 et 170,91) : porcelaine, vapeur, chandelles, pain, gateaux et nappe. regional-air.mjs et air-shader.mjs : raccord de la terre et des herbes aux portails bourg / exterieur (reef.town 60,14 et reef.wild 5,30), brume lointaine et premier plan assombri en exterieur (gold.wild 20,29 et wild.wild 23,89). Pas de modification des cartes, vannes, collisions, combats ou sauvegardes. Tests : crossings.test.mjs et horizons.test.mjs ; 913 tests Windows reussis en 3 groupes sans isolation. WebGL sur le miroir : 31 temoins Lumiere C et deux vues de Valombre en Lumiere + identiques a sequence egale.
+- **La Mer partie, La Ville arretee, Le Pays Cousu et Le Delta d'Encre, rendus 124 a 128 (25 decembre 2026)** : exploration Lumiere +, grille ASCII C 3 x 5 et proportions C. atlas-realms.mjs et horizons.mjs : 24 variantes sur les monuments existants. reef.wild (14,53 et 92,55) : epave, coraux, nacre lumineuse et sable ride. hour.wild (104,56 et 29,101) : cadran fixe a 4 h 10, reverberes, paves humides et gouttes suspendues. quilt.wild (118,74 et 18,18) : trame du tissu, aiguilles enfilees, bobines et boutons. ink.wild (130,197 et 121,80) : encriers, lettres flottantes, plumes, parchemins et courant violet. Effets : renderer.mjs, regional-air.mjs, air-shader.mjs. Aucun changement de carte, collisions, combats ou sauvegardes. Comparatif WebGL sur le miroir : 20 images Lumiere C et 8 anciennes vues Lumiere + identiques. Tests : web/tests/atlas-realms.test.mjs.
+- **Hautes-Landes, Terrasses blondes, Grand Ossuaire et Futaie rousse, rendus 119 a 123 (25 decembre 2026)** : exploration Lumiere +, grille ASCII C 3 x 5, proportions C. field-realms.mjs et horizons.mjs : douze modeles sur les decors existants. moor.wild (14,34 et 98,17) : pierres gravees, bruyere et brume, falaises sur les cretes. gold.wild (20,29 et 46,49) : tour, ailes, gerbes et epis animes. Les trois moulins secondaires tournent, le Moulin sans vent (115,15) reste immobile pour l'enigme. bone.wild (50,61 et 75,44) : crane cornu, cotes, lumieres suspendues. rust.wild (12,55 et 28,56) : erables, feuilles au sol et tourbillons. Effets : renderer.mjs, regional-air.mjs, air-shader.mjs. Aucun changement de carte, collisions, combats ou sauvegardes. Comparatif WebGL : 20 images Lumiere C et 8 anciennes vues Lumiere + identiques. Tests : web/tests/field-realms.test.mjs.
+- **Sylve des geants, Terres de scories, Hautes brumes et Lueurs profondes, rendus 114 a 118 (25 decembre 2026)** : exploration Lumiere +, ASCII C 3 x 5 et proportions C. upper-realms.mjs et horizons.mjs : dix modeles sur cases deja bloquees, hors emplacements reserves. wild.wild (43,104 et 33,39) : arbres geants, lianes, arches de racines et rayons. ash.wild (113,57 et 92,46) : cheminees, aiguilles de basalte, fissures de lave et braises. veil.wild (72,65 et 48,83) : arches suspendues, cascades et brume. spore.wild (161,26 et 59,31) : champignons lumineux, spores et cristaux. Shaders et particules : air-shader.mjs, regional-air.mjs. Aucun changement de collision, de regles ou de sauvegarde. Comparaisons WebGL identiques sur 20 vues Lumiere C et 8 anciennes scenes Lumiere +. Tests : web/tests/upper-realms.test.mjs.
+- **Monts de Fer, Cote des lanternes, Sables de verre et Couronne de givre, rendus 109 a 113 (25 decembre 2026)** : Lumiere + uniquement, grille ASCII C 3 x 5. horizons.mjs : neuf modeles sur cases deja bloquees. peaks.wild (143,68 et 142,67) : falaise, galerie, chaines, foyer et fumee. coast.wild (117,84) : phare tournant, voilier, ecume selon la distance au rivage. dunes.wild (98,49 et 168,65) : dunes, mirage du sable et prismes. frost.wild (78,46) : reflet par masque de glace, failles, corniches, stalactites et trainees de neige pendant la bourrasque. Shaders horizon-shader.mjs et air-shader.mjs ; la lumiere, les reflets et les mouvements sont purement visuels. Aucun changement des sauvegardes ni des regles. Comparaison : 17 temoins Lumiere C et quatre anciennes scenes Lumiere + identiques. Tests : web/tests/horizons.test.mjs.
+- **Marais, carrieres, Parvis et Abbaye, rendus 104 a 108 (25 decembre 2026)** : landmarks-east.mjs habille la scene Lumiere + en exploration, sans toucher aux cases, au butin ou aux rencontres. Marais des Roseaux (92,99) : saules, barques, massettes et lucioles de nuit. Collines Grises : treuil (111,11), strates rocheuses, eboulis et pins (123,16). Parvis de Cendre (168,72 et 189,28) : veilleurs de pierre, ecu, lames et bannieres usees. Abbaye de Cendre : lancettes et cierges autour des rosaces (27,8), statues sur les piliers de la nef (34,34). regional-air.mjs module brume et particules avec des transitions progressives ; les vitraux reutilisent le shader de lumiere regionale. Tests : web/tests/landmarks-east.test.mjs.
+- **Routes et vestiges de Valombre, rendus 100 a 103 (25 decembre 2026)** : en exploration Lumiere + seulement, wayside.mjs ajoute quatre charrettes, sept segments de cloture, les abris des chasseurs et des pelerins, deux arches brisees et du lierre sur les murs. Deux petites cascades en amont des ponts, sur l'eau deja bloquee. wayside-shader.mjs suit les virages de la route principale pour les ornieres et les flaques, accentue les remous en aval des rochers et reutilise le signal de zone de Valombre. Ni nouveaux obstacles ni nouvelles entites. Reperes (x,y) : charrette (18,58), feux (113,68) et (172,36), ponts (65,61) et (77,18), ferme (33,34), sanctuaire (129,24). Tests : web/tests/wayside.test.mjs.
+- **Faune de Valombre, rendus 97 a 99 (25 decembre 2026)** : en exploration Lumiere + seulement, wildlife.mjs et wildlife-models.mjs placent cerfs, lapins, trios d'oiseaux et grenouilles sur la carte forest. Approche, fuite, repos puis retour apres eloignement. Les trajectoires terrestres evitent cases bloquees, routes et entites reservees ; les contacts plient les plantes sans modifier la trace du heros. Troncs, nids, souches, pierres moussues et terriers sans collision. A l'etang, nenuphars et libellules, poissons et ondes de plongeon dans le shader du sol. Aucune entree dans les sauvegardes ni dans les combats. Grille C 3 x 5 et proportions C conservees. Reperes (x,y) : sortie de Clairval (8,60), prairie (33,71), rive (20,83). Tests : web/tests/wildlife.test.mjs.
+- **Sous-bois, rendus 94 a 96 (25 decembre 2026)** : en exploration Lumiere +, old-growth.mjs fournit les chenes et arbres morts de Roncenoire et de la Sylve, le bois mort des Marches noyees et les parasols a franges des Lueurs profondes. Quatre variantes par forme d'arbre, dimensions et ancrages C conserves. Fougeres, jeunes noisetiers et plantes de verre uniquement sur herbe libre, hors objets et portes. Les pousses utilisent le shader de flexion existant et la trace visuelle du heros, avec au plus huit feuilles supplementaires lors du contact. Sous les couronnes superposees, le shader degage la silhouette du voyageur. Pas de changement des collisions, sauvegardes ou regles.
+- **Controles de cette passe** : 109/109 sur le miroir, 121/121 tests graphiques et animations sur le PC (13 fichiers, Node sans isolation). 32 vues WebGL paysage et trois en portrait ; neuf temoins Lumiere C strictement identiques avant/apres. Comparatifs 94 Roncenoire et 95 Sylve et Lueurs profondes ; video 96 avec comparaison de la transparence. Sur le PC, pendant le chantier des nouvelles regions, le passage general sur 98 fichiers a donne 782/814, dont des echecs sur mimic, les dialogues et les routes. Ne pas confondre ce diagnostic ponctuel avec la suite graphique.
+- **Ambiances regionales, rendus 90 a 93 (25 decembre 2026)** : en exploration Lumiere +, regional-air.mjs choisit les nappes de brume et garde au plus huit sources proches du decor. air-shader.mjs retrouve la surface par sa profondeur et colore encre et fond sans remplacer les glyphes. Rayons sous la canopee, rosaces projetees avec poussieres, halos de geodes, champignons lumineux, cristaux et berges de lave. Effet reduit au voisinage du voyageur. Pas de couche regionale dans les maisons, la Cour, les cartes plain ou overview, les cinematiques ni en Lumiere C.
+- **Evenements** : sur 360 secondes de temps visuel, vent de sable de 78 a 109 s dans le desert, reflets d'aurore de 179 a 221 s sur la neige la nuit, attenues par les bourrasques. Aucun des deux en souterrain. Horloge existante, pas de nouvel etat sauvegarde. Les particules passent apres les emetteurs existants, a tampon constant.
+- **Controles** : tests regional-air.test.mjs inclus, 104/104 sur le miroir ; 778/778 sous Windows (94 fichiers, Node sans isolation : 209 + 266 + 303). Grille C 3 x 5 et proportions conservees. Vingt vues WebGL en paysage et quatre en portrait ; neuf temoins Lumiere C identiques octet par octet. Bascule et mode Fige controles. Comparatifs 90 brumes, 91 souterrains, 92 aurore et sable ; video 93.
+- **Donjons et cavernes, rendus 86 a 89 (25 decembre 2026)** : en Lumiere + seulement, vaults.mjs ajoute des ensembles proceduraux aux parois de fond suffisamment epaisses. Corniches, stalactites, lianes, geodes a facettes et arches brisees ; les cotes fossiles ont priorite. Maconnerie : rosaces, fourneaux, disques solaires et glacons selon la region. Pas de decor supplementaire dans les salles en bois, la Cour ou les cartes plain. Ne pas modifier le plan logique, les portes, les collisions ni les sauvegardes.
+- **Eau et feu** : deversoir sur le bassin bloque du canal haut des Citernes du roi, avec deux emetteurs de gouttes. Piliers de basalte, chaines et gouffre en trompe-l'oeil sur la lave au nord du Puits des serments, pas sur son pont. Shaders propres aux maillages vault (classe -2) : reflets des geodes, filets d'eau et profondeur du puits. Grille C 3 x 5, alphabet et proportions conserves.
+- **Controles** : 97/97 tests sur le miroir, 771/771 sous Windows (93 fichiers Node sans isolation : 209 + 266 + 296), huit vues Lumiere C strictement identiques avant/apres. Comparatifs WebGL 86 cavernes, 87 murs des donjons, 88 eau et feu ; 89 traversee en mouvement.
+- **Lumiere +, rendus 80 a 85 (25 decembre 2026)** : amenagements supplementaires des interieurs (foyers, comptoir, lanternes, chemins de table, outils, alambic, jardinieres et anneaux du sceau). La petite maison conserve ses meubles a debloquer. Six familles de toitures et palettes locales pour les 18 bourgs et leurs trois hameaux, sans deplacer les portes. Grille C 3 x 5 et proportions C conservees.
+- **Vie locale et contacts** : trajets visuels sur une ou deux cases libres selon le metier et l'heure, retour au point de dialogue quand le heros approche. Pas de simulation de changement de domicile. Shader au sol : 12 contacts au maximum, neige et sable imprimes, rides et gouttes en terrain humide, poussiere et brins d'herbe. Pas de persistance ni de modification des collisions, des combats ou des sauvegardes. Garder les options overview et plain des cartes recentes.
+- **Controles 80 a 85** : 92/92 tests du miroir, 756/756 sur Windows (91 fichiers, lots 208 + 242 + 306, Node sans isolation). Huit vues Lumiere C identiques octet pour octet avant/apres. Captures WebGL : 80 auberge et maison, 81 metiers et archives, 82 facades, 83 atlas des 18 bourgs ; 84 habitants et 85 pas sur quatre terrains, videos a 75 % de la vitesse de simulation.
+- **Clairval, rendus 75 a 79 (25 decembre 2026)** : sous Lumiere +, etages en encorbellement, galeries fleuries, volets, etals et accessoires de metier. Feuilles et cailloux au sol, fanions au vent, hirondelles, gestes des habitants, fumees de cheminee et fenetres eclairees. Grille C 3 x 5 et proportions C conservees. Aucun changement de combat, de sauvegarde ou de collision dans cette passe visuelle.
+- **Cycle solaire** : par defaut en exterieur sous Lumiere +, six minutes par cycle. N : Cycle > Jour > Nuit > Cycle. Fige suspend l'horloge visuelle. Lumiere C garde le choix jour/nuit. Le cycle ne s'applique pas aux interieurs, grottes et zones sans soleil.
+- **Controles 75 a 79** : 742/742 tests Windows (89 fichiers, Node sans isolation, 204 + 242 + 296), dont les tests de zone qui passent desormais. Rendus WebGL : 75 auberge et archives avant/apres ; 76 metiers et marche avant/apres ; 77 aube, midi, crepuscule et nuit ; 78 video avec crepuscule accelere ; 79 cinq cadrages portrait.
+- **Lumiere +, rendus 70 a 74 (25 decembre 2026)** : en exploration, rayons et poussieres sous les arbres, brume eclairee par les lanternes et ombres solaires calees sur les texels. Contacts au sol par masque des racines et fondations et jusqu'a 24 empreintes mobiles. Contraste des contours pondere par la couverture ; orientation des caracteres de pierre, bois et toit selon la pente locale, sans nouvel atlas. Grille C 3 x 5, echelles et combats conserves.
+- **Meteo** : cycle visuel de 104 s. Impacts des gouttes au sol, rafales, film humide qui seche apres l'averse et depot de neige sur les surfaces exposees. Pas de nouvel etat en sauvegarde. Hors interieurs, grottes et zones sans soleil.
+- **Controles 70 a 74** : 85/85 tests du miroir, 738/739 sur Windows en 89 fichiers (204/204 + 242/242 + 292/293, Node sans isolation). Seul echec connu : reef.tale3: giver. 23 vues paysage et 6 portrait sur le miroir WebGL, 12 controles Lumiere C identiques octet par octet. Rendus : 70 lumiere, 71 contacts et contours, 72 orage, 73 neige, 74 video foret, pont et neige a 75 % de la vitesse de simulation.
+- **Verification** : 735/736 tests Windows lors des rendus 65 a 69 (25 decembre 2026, 89 fichiers, Node sans isolation, lots 204/204 + 242/242 + 289/290). Meme echec que pour les rendus 61 a 64 : reef.tale3 indique reef.wild alors que reef.town.folk0 se trouve a reef.town. Quete non modifiee dans cette passe graphique.
+
+### Sculptures des paysages, entrees et ouvrages (25 decembre 2026)
+
+- **Cadre** : exploration Lumiere +, proportions C, grille 3 x 5. Le rendu Lumiere C, les combats et la logique de jeu sont conserves. Les maillages statiques de web/src/gfx/landscape.mjs sont crees a la demande, partages entre instances et utilises aussi par les passes d'ombre et de reflet. Le module reutilise les primitives de clairval.mjs.
+- **Roche et arbres** : couches de roche decalees, surplombs, failles et eboulis sur les blocs de paysage. Racines et ramures pour les arbres, etages de branches des pins avec neige en montagne enneigee, rameaux pendants des saules et bois mort. Les accessoires et le decor lointain ne sont pas convertis en reliefs.
+- **Seuils** : les 21 entrees de type lairdoor declinent 18 couronnements regionaux. Le foyer des braseros et la case d'entree ne changent pas. Les entrees d'une meme region se partagent leur architecture.
+- **Ouvrages** : arches faites de claveaux, pans de murs en assises, colonnes cannelees, ponts avec cordages et platelage sur les cases de bois ouvertes. Ni deplacement ni ajout d'obstacles.
+- **Controles** : construction sur PC des 169 lieux, dont 49 avec scene enrichie ; portes et cases bloquees identiques avant et apres construction. 82/82 tests du miroir. 38 prises de vue en paysage et 10 en portrait sur le miroir WebGL. Treize controles Lumiere C identiques octet par octet. Dans Rendus : 65 falaises, 66 arbres, 67 atlas des 18 entrees regionales, 68 ouvrages, 69 traversee video.
+
+### Proportions C des paysages et seuils (24 decembre 2026)
+
+- **Exploration Lumiere +** : grille ASCII C 3 x 5 conservee. Arbres ordinaires x1,40 en hauteur et x1,12 en largeur et profondeur. Arbres geants : largeur stable, gain vertical limite a 25 % et plafond de croissance de 7,8 unites. Pas de seconde mise a l'echelle de Clairval.
+- **Roche** : world-scene.mjs distingue les blocs de paysage des accessoires et des pieges. vegetation.mjs conserve les ancrages et l'emprise des pierres, n'agrandit pas celles de hauteur <= 0,8 et releve progressivement les rochers (+30 % maximum) et parois (+46 % maximum).
+- **Seuils** : ouverture sous linteau de 3,36 unites, socles, chapiteaux, clef centrale et deux braseros. game-view.mjs utilise les lumieres recalees de la scene enrichie sans modifier celles de Lumiere C. Aucun changement de combat, de donnees de sauvegarde ou de collision.
+- **Controles** : 21 entrees dans 18 regions controlees sur PC avec leurs themes, portes et grilles de collision identiques. 78/78 tests sur le miroir dont deux nouveaux tests dans visual-life.test.mjs. Onze captures Lumiere C et deux vues Lumiere + de Clairval identiques aux references. Rendus du moteur sur le miroir : 61 forets, 62 roches et seuils, 63 traversee video a 75 % de la vitesse, 64 vue portrait.
+
+### Proportions C des monstres et animaux (24 decembre 2026)
+
+- **Decision** : etendre la reduction de 25 % du heros aux ennemis, boss, membres des groupes, animaux sauvages, apprivoises et compagnons en exploration Lumiere +. Cette decision remplace l'exception animaux et monstres du paragraphe suivant. La grille ASCII reste en 3 x 5.
+- **Integration** : le facteur de 0,75 porte sur la geometrie et les positions relatives des pieces, les hauteurs de vol, les reperes visuels et les sources lumineuses portees. La taille relative de chaque espece, la formation des groupes et les rayons de detection restent distincts. Les donnees du combat, de la carte et des sauvegardes ne changent pas.
+- **Controle** : tests des pieces articulees et des animaux, des accessoires fixes et des etincelles. Six captures de controle identiques en Lumiere C, essais WebGL paysage et portrait. Rendus 58 et 59 : comparatifs ; video 60 : meute, jeune dragon et Dernier Roi.
+
+### Proportions d'exploration : choix C du comparatif 55 (24 decembre 2026)
+
+- **Decision** : variante C retenue pour les proportions, distincte de la grille ASCII C 3 x 5 qui ne change pas. Lumiere + par defaut, Lumiere C conserve les anciennes proportions.
+- **Personnages** : facteur 0,75 sur le heros, sa tenue, son arme et les PNJ humains debout en exploration. Foulee reduite a vitesse constante, etiquettes ajustees. Barques, cercles de detection, animaux, monstres, combats et cinematiques hors de ce reglage.
+- **Clairval** : 8 facades et 20 arbres rehausses de 40 %, arbres elargis de 12 % sur les deux axes au sol. Fumees et feuilles recalees. Hauteurs nominales du heros et de la porte : 2,33 et 2,80 unites. Aucun changement aux collisions, aux portes ni aux sauvegardes.
+- **Controle** : six captures Lumiere C identiques aux references. Verification WebGL en paysage et portrait, comparatif 56 et video synchronisee 57 dans Rendus. Les hauteurs de cheminee decrites dans la note precedente sont celles des modeles avant mise a l'echelle.
+
+### Arbres et facades de Clairval (24 decembre 2026)
+
+- **Portee** : exploration de village en Lumiere + seulement, profil C et grille logique 3 x 5. Dans web/src/gfx/clairval.mjs, 20 arbres et 8 facades recoivent un maillage procedural reutilise pour les ombres et les reflets. La limite est celle de la grille blocked. Les arbres lointains et les autres cartes gardent leurs modeles.
+- **Arbres** : racines, fourches, rameaux et cimes irregulieres, ecorce claire des bouleaux, champignons sur les vieux arbres. Les feuilles partent a la hauteur du nouveau modele.
+- **Batiments** : auberge, archives, forge, herboristerie et maison. Tuiles, lucarnes, enseignes, fenetres a eclairage stable et cheminees aux positions des fumees. Aucun changement aux portes, collisions, sauvegardes ou combats.
+- **Controle** : deux tests de geometrie et d'integration ajoutes. Six PNG en Lumiere C identiques avant/apres, essais WebGL 816 x 512 et 390 x 844, rendu repete stable, sans mesure de performances GPU Windows. Comparatifs 52 et 53 et video 54 (trois parcours, vitesse 75 %) dans Rendus.
+
+### Atmosphere et eclairage sur base C (24 decembre 2026)
+
+- **Rendu 49** : carte locale des cimes et du sous-bois en RG8, calculee par lieu. En exterieur, quatre echantillons de brume devant la surface visible et dix pas a travers les ombres solaires pour les rayons. Mouvement lie au vent et aux ouvertures du feuillage, sans deplacement des glyphes.
+- **Rendu 50** : occlusion de contact du sol par comparaison de profondeur corrigee de la pente de vue. Les particules restent testees contre le decor mais ne remplacent plus sa profondeur en Lumiere +. Rebond diffus approxime d'apres la couleur du sol sous chaque source, y compris dans les interieurs.
+- **Rendu 51** : en exploration Lumiere +, voile nuageux avant la pluie puis eclair diffus dans les nuages et sur les surfaces humides. Une seule impulsion progressive par cycle de 104 s (46,92 a 48,62 s), sans flash plein ecran. Aucun orage en mouvement reduit, zone seche, interieur ou monde sans ciel.
+- **Controles** : 70/70 tests sur le miroir. Grille 3 x 5 et portrait 390 x 844 controles sans erreur WebGL. Cinq PNG en Lumiere C identiques avant/apres (Sylve, forge, pont et deux vues sous la pluie). Profils, combats et sauvegardes inchanges. Installation locale par empreintes SHA-256 sans commit ni push. Pas de mesure de debit sur GPU Windows.
+
+### Vegetation vivante sur base C (24 decembre 2026)
+
+- **Profil** : Lumiere + en exploration uniquement. Grille et caracteres C en 3 x 5, sans Relief. vegetation.mjs ajoute des maillages proceduraux, sans modifier les placements d'origine, les collisions, les regles ou les sauvegardes.
+- **Rendu 46** : marguerites et coquelicots a Clairval, fougeres et iris a Valombre, champignons rouges et dores dans la Sylve des geants. Dispersion deterministe sur les cases d'herbe libres.
+- **Rendu 47** : massettes des Marches noyees, herbes seches de la Futaie rousse et chapeaux mouchetes des Lueurs profondes. Pas de chute de feuilles dans les zones sans soleil.
+- **Rendu 48** : vent ancre au monde, retard des cimes, jusqu'a 24 feuilles 3D par vue et passage du heros memorise 0,72 s. Racines fixes et flexion partagee par le decor, les ombres et les reflets. Historique vide au changement de lieu, sans mouvement ou au retour a Lumiere C.
+- **Controles** : 160 captures WebGL en mouvement a 75 % de la vitesse de simulation, sans interpolation. PNG Lumiere C strictement identiques avant/apres a Clairval et dans la Sylve. Grille 3 x 5 et portrait 390 x 844 controles sans erreur WebGL. Installation Windows par SHA-256, sans commit ni push. Pas de mesure de debit sur GPU Windows.
+
+### Matieres procedurales du decor sur base C (24 decembre 2026)
+
+- **Profil** : Lumiere + en exploration, grille et caracteres de C en 3 x 5. Les shaders traitent le sol et les objets statiques avant conversion en caracteres. Motifs sans horloge, dans les coordonnees du monde ou du modele au repos. La passe des acteurs reste a part.
+- **Rendu 43** : mousse sur les replats rocheux selon le milieu, fentes et strates, sillons des troncs et marques de bouleau, terre et petits cailloux. Les sols speciaux partagent parfois le code SOIL : les cailloux sur ce support sont limites aux biomes naturels prevus et exclus en interieur.
+- **Rendu 44** : planches veinees avec noeuds et clous alignes sur les joints par le meme decalage que world-scene, aretes des dalles, nuances des toits, acier brosse de l'enclume. Les reflets de pluie restent appliques apres la matiere.
+- **Rendu 45** : traversee du pont de Clairval et course a Valombre, 92 images WebGL a 75 % de la vitesse de simulation. Comparatifs captures dans le moteur, sans retouche de la scene.
+- **Controles** : en Lumiere C, PNG identiques avant/apres sur le pont et les rochers. Sur le pont, aucune variation des 7409 echantillons du heros dans le tampon 3D avec/sans les matieres. Format 390 x 844 sans erreur WebGL. Installation Windows par SHA-256, sans commit ni push. Pas de mesure de debit sur GPU Windows.
+
+### Eau animee et reflets de decor sur base C (24 decembre 2026)
+
+- **Lumiere +** : en exploration, deux echelles de courant font onduler les reflets et les caracteres de la rampe d'eau C. Ecume au bord, filets descendants sur la cascade et trainees de lumiere devant les feux. La pluie ajoute des cercles et mouille les paves et les planches en exterieur.
+- **Rendu** : passe miroir des modeles avec pose, couleurs et vent. Projection inversee sur le plan du sol, decalee pour l'eau a -0,38. Une grille de materiaux par blocs de 2 x 2 evite la passe loin de l'eau et des sols mouilles. Cible reutilisee, deux echantillons par axe de caractere, plafond de 1536 x 1024. Pas de mesure de performance sur GPU Windows.
+- **41** : comparatif avant/apres, Sylve des geants, Port-Lanterne et Clairval (paves a pluie maximale, particules figees). **42** : 138 images du moteur a 15 images par seconde, avec la cascade et l'averse en mouvement. Captures effectuees sur le miroir WebGL.
+- **Controles** : projection et selection des sols testees. Rendu fige stable, retour Lumiere C identique au pixel pres sur la riviere de Clairval, reactivation identique et portrait 390 x 844 sans erreur WebGL. Grille C 3 x 5, combat et sauvegardes inchanges. Installation locale par empreintes SHA-256, sans commit ni push.
+
+### Ombres locales et atmosphere sur base C (24 decembre 2026)
+
+- **Exploration** : Lumiere + conserve les caracteres de C et la grille logique 3 x 5. Relief reste desactive. Aucun changement de sauvegarde, de combat ou d'equilibrage.
+- **Ombres portees** : jusqu'a trois feux ou torches proches, avec transition progressive. Projection des modeles animes dans un atlas de profondeur, puis ombres filtrees sur les sols non liquides. Tests de projection et de selection des sources.
+- **Atmosphere** : brume basse simulee par caractere en exterieur, attenuee pres des feux. Rayons de jour lies au couvert des arbres et aux ombres du soleil. Les interieurs conservent les ombres locales sans la brume exterieure.
+- **Rendu 39** : comparaison WebGL avec le rendu 38 a Clairval de nuit, puis a Valombre de jour et de nuit. A Clairval, la capture en Lumiere C est identique au rendu 37 (SHA-256 du PNG). Forge et cadrage portrait 390 x 844 controles sans erreur WebGL. Pas de mesure de debit sur le GPU Windows.
+- **Rendu 40** : 27 images du moteur a l'Abbaye de Cendre, course devant une torche a demi-vitesse. Installation locale verifiee par SHA-256, sans commit ni push du jeu.
+
+### Installation des shaders sur base C (24 decembre 2026)
+
+- **Demande** : « oui installe sur le PC et il faut des shaders bien sûr ». Conserver la grille logique 3 x 5 et le profil C ; ne pas reactiver Relief. Cette section remplace le reglage temporaire du rendu 37.
+- **Installe** : Lumiere + actif par defaut en exploration. Retour a Lumiere C par le meme bouton. Preference kavok.world.lightPlus locale, hors des sauvegardes ; aucune modification des regles et des duels. Halos attenues par la profondeur, reflets du metal et du cristal, ecume aux berges, reflets des lampes et ombre de contact en GLSL WebGL2. Pas de passe de post-traitement sur la police.
+- **Controles** : rendu 38 dans Rendus, captures navigateur isole, nuit figee zoom 1, Clairval 30,19 (928 x 488) et 53,8 (940 x 522), forge 30,18. Base C desactivee de tout effet additionnel identique aux deux captures exterieures de reference par SHA-256. A la riviere, deux trames figees et le retour a Lumiere + sont identiques, erreur WebGL 0. Mobile simule 390 x 844 : appui tactile, rechargement et reprise avec choix conserve, sans debordement. Tests Windows : 570/570 ; cinq fichiers transferes et verifies par SHA-256. Ni mesure des FPS sur le PC ni validation artistique par le joueur a ce stade. Aucun commit ni publication.
+
+### Decision graphique : conserver la base C 3 x 5 (24 decembre 2026)
+
+- **Choix de l'utilisateur** : « oui mais on va rester sur base C grille 3x5 ». La base C reste la reference pour la suite. Relief est un essai archive dans le code, sans activation en jeu. L'ancienne preference locale est ignoree, y compris si elle valait 1.
+- **Eclairage** : bouton Lumiere + en exploration uniquement. Option temporaire desactivee a chaque chargement, sans modifier les sauvegardes, les combats ou les caracteres. Ombre de contact du voyageur, lumiere diffuse des lampes et reflets sur les vagues. Rendu 37 : meme vue nocturne de Clairval sur la grille C, avant et apres activation.
+- **Verification** : captures WebGL par defaut identiques par SHA-256 aux references C de Clairval de jour, du heros face au loup et du Dernier Roi. Aucune publication ni commit.
+
+### Rendu ASCII : base C et mode Relief (24 decembre 2026)
+
+- **Direction** : C du comparatif 33 est la base commune, grille logique de 3 x 5 pixels corrigee selon la densite de l'ecran. Inspiration visuelle : Unlit Night, d'Ansenjeo (https://store.steampowered.com/app/5788570/Unlit_Night/), sans reprise de ses assets. Rendus WebGL : 34 Clairval, 35 duels, 36 riviere de nuit.
+- **Reglage** : Relief actif par defaut. En exploration 3D, appuyer sur Relief pour revenir a Base C, et inversement. Preference locale kavok.world.relief hors sauvegardes, commune au monde, aux duels et au bestiaire. Le plan 2D est distinct.
+- **Technique** : web/src/gfx/renderer.mjs, game-view.mjs, shaders.mjs, materials.mjs, web/src/app.mjs, web/tests/visual-life.test.mjs. Atlas filtre a partir d'un dessin 6x en Relief, douze gammes de caracteres supplementaires (tissu, ecailles, pierre, metal), fond commun sans remplissage colore par case. Herbe ancree au monde, trame du voyageur relative a sa position, reflets d'eau, ombres froides et lumiere chaude. Camera haute trois quarts, sauvegardes, equilibre, mecanique du tour par tour et animations inchanges.
+- **Controles** : SHA-256 des transferts PC, 568/568 tests Windows. En Chromium isole, retour a C identique au pixel sur deux duels, deux images figees identiques a la riviere. Ecran mobile simule 390 x 844, DPR 2 : bascule, rechargement et reprise en Base C puis retour en Relief. Pas de mesure des FPS sur le GPU du joueur. Travail local sans commit ni publication.
+
+### Dragons et boss : attaques et morts (24 decembre 2026)
+
+- **Demande** : « Continue avec les dragons et les boss, animations d'attaque et de mort propres ». Rendus moteur 30 a 32 dans Rendus du projet, deux videos au ralenti et une planche. Travail local sans commit ni publication.
+- **Dragons (30)** : souffle de braise du Dernier Roi, balayage azur de la Dragonne qui reve, bond et morsure du dragon trop jeune. Le souffle suit la gueule en duel. Pattes qui cedent, ailes rabattues en decale, cou, tete et queue qui reposent au sol. Les reflets conservent le mouvement de l'original.
+- **Boss (31, 32)** : eclats de Kovak, chaine du Gardien de Cendre, marteau et effondrement du Colosse, ramure des cerfs, pinces et tentacules. Chutes et gestes par famille pour les autres gardiens, pas 72 animations uniques. Bouton « Voir sa chute » pour les boss vaincus du bestiaire, quand le mouvement est actif. Une nouvelle attaque ou un encaissement reinitialise la pose.
+- **Technique** : web/src/gfx/boss-motion.mjs, stage-view.mjs, actors.mjs, fauna.mjs, oddities.mjs, hero-actions.mjs et web/src/app.mjs. Choregraphie visuelle uniquement : memes horloges d'impact, aucun changement des degats, du tour par tour, de la carte ou des sauvegardes.
+- **Controles** : 9 tests ajoutes dans web/tests/boss-motion.test.mjs. Parcours numerique des 72 entrees boss dont 24 reflets. Captures WebGL sur une selection, controle du bestiaire 390 x 844 et de la desactivation du mouvement. Correction du cadrage et de la hauteur du marteau apres inspection. Huit fichiers du code et des tests verifies par SHA-256 sur le PC ; 565/565 tests Windows et git diff --check OK.
+
+### Cinq priorites visuelles, premiere passe (24 decembre 2026)
+
+- **Demande** : traiter les priorites dans l'ordre, avec de vrais rendus moteur pour chaque etape. Rendus 24 a 29 dans le dossier Rendus du projet. Modifications locales, sans commit ni publication.
+- **Ennemis (24, 25)** : Loup des ronces remodele (masque, oreilles, crocs, poitrail, griffes, queue) ; respiration, appuis, bond, morsure et chute sur le flanc. Gestes partages par famille, pattes des arthropodes, pas des golems, lumiere de rage et ailes du dragon. La rage existante reste decidee par le moteur. Pas une animation unique par ennemi.
+- **Voyageur (26)** : coffre articule, levier, cueillette, gestes d'interaction et repos au feu. Les objets en main passent sur le dos pendant le geste puis reviennent en main. Posture de carte affaiblie a 25 % de vie ou moins. Tenue [C] : cheveux, barbe, cape et finitions sur cet appareil (kavok.cosmetics.v1, stockage facultatif hors sauvegarde). Les casques gardent la priorite.
+- **Monde (27)** : mouvements locaux des PNJ et gestes de conversation, vent, reflets, rides, cascade au nord du pont de Clairval, papillons, fronts de pluie et ciel orageux sans flash. Pas de modification des cases, des interactions ou du plan des zones. La neige existante reste propre aux biomes.
+- **Duels (28)** : rapprochement de 2,1 % maximum en duel seul sur degats, sans suivi pour les groupes, projections et contre-jour. Les eclats dores suivent le signal de point faible existant, pas de nouvelle regle de critique. Le rendu 28 est une demonstration du moteur avec signal de faiblesse simule.
+- **Interface (29)** : essayer une arme ou armure du sac [I] sans l'equiper, vues auto/face/profil/dos dans le sac, la tenue et le bestiaire [B], rejeu de la reaction des ennemis connus, icones ASCII et progression par branche [X]. Finitions du titre et des passages.
+- **Controles** : 7 nouveaux tests dans web/tests/visual-life.test.mjs. 556/556 sur Windows, aucun ignore, git diff --check propre. Captures WebGL du miroir local, verification du coffre, du feu, d'un duel et d'un groupe ; a 390 x 844 sans animation, aucun debordement horizontal du dialogue sac, tenue, bestiaire ou voies. Pas de changement des regles de combat, de la progression ni du format des sauvegardes.
+
+### Potion, incantations et fin du duel (24 decembre 2026)
+
+- **Demande** : sortir la fiole, la porter aux levres, boire ; gestuelle propre a chaque element ; relachement, epuisement et chute. Rendus du moteur 21 (epee et arc), 22 (quatre elements) et 23 (victoire et defaite).
+- **Heros** : web/src/gfx/hero-actions.mjs calcule les poses et les effets sur l'horloge de StageView. Fiole verte en main gauche, col cale aux levres, bascule puis retour a la ceinture. Etincelles de soin apres la gorgee. Dans wardrobe.mjs, arc dans le dos pour boire, mains liberees pour les incantations. Feu : projection de la paume ; eau : mouvement ample des deux bras ; terre : appui et abaissement ; air : pivot et soulevement. Les effets de sort et leurs temps de contact restent ceux de spell-fx.mjs.
+- **Fin de combat** : stage-view.mjs et app.mjs jouent aussi le dernier tour, puis le souffle et l'arme qui retombe, ou le flechissement et la chute. La scene peut etre passee (Continuer, Entree, Espace, E, Echap). Ne bloque ni la sauvegarde ni la resolution par le moteur. Pas de scene en fuite, sans rendu 3D ou en mouvement reduit. Pas de modification de engine.mjs, des regles, des fichiers de sauvegarde ni du rendu de la carte.
+- **Controles** : web/tests/hero-actions.test.mjs, six nouveaux tests. Comparaison des positions d'equipement avec la version precedente : sur 35 armes et 4 025 echantillons, 3 386 identiques ; seules les trames cast, call et drink (arc) changent. Navigateur isole : potion normale, gratuite et refusee a pleine vie, fuite, mode sans mouvement, fin passee ou automatique, defaite apres deux ripostes, dernier ennemi d'un groupe et victoire simultanee a 1 PV. git diff --check propre. Modifications locales sans commit ni push.
+
+### Parade et encaissement du heros (24 decembre 2026)
+
+- **Demande** : passer aux animations de parade et d'encaissement. Rendu 19 : avant/apres en mouvement et au ralenti. Rendu 20 : comparaison au meme instant, face au Loup des ronces.
+- **Rendu** : web/src/gfx/defence-motion.mjs et stage-view.mjs conservent chaque impact du tour. La garde reste levee jusqu'au dernier contact, le trait bleu remplace les blocs opaques ; la technique Parade repousse le coup. Sans garde, recul amorti puis retour progressif ; choc plus ample sur les attaques lourdes. Le second rang franchit la distance supplementaire. app.mjs indique seulement au rendu les parades et les coups manques.
+- **Controles** : 7 nouveaux tests dans web/tests/defence-motion.test.mjs, 543 tests passes sur le PC. Duel et enchainement de deux loups verifies dans le moteur, avec et sans protection ; 5 captures du tir a l'arc identiques. Aucune modification du calcul des degats ni des sauvegardes.
+
+### Tir a l'arc du heros (24 decembre 2026)
+
+- **Validation** : l'utilisateur prefere l'essai des rendus 16 et 17. Correction integree dans web/src/gfx/wardrobe.mjs et combat-motion.mjs. Rendu 18 issu du moteur en duel contre le Loup des ronces.
+- **Geste** : bois centre dans la paume gauche, corde en deux segments qui suit la main droite a l'armement puis revient droite. Fleche avec pointe et empennage visible avant la decoche (0,18 s), impact a 0,30 s. La course conserve sa corde et sa prise d'origine.
+- **Controles** : 14 captures de course identiques au pixel pres, 3 910 poses d'equipement des 34 autres armes et 486 echantillons d'effets de melee inchanges. Tests de prise en main et de tirs successifs ajoutes ; 536 tests passent sur le PC.
+
+### Gestes de combat du heros (24 decembre 2026)
+
+- **Demande** : ameliorer les animations de combat, en priorite le heros. Rendus 14 (duels avant/apres a vitesse normale et au ralenti) et 15 (quatre gestes) : captures du moteur ASCII en mode duel contre le Loup des ronces.
+- **Rendu** : web/src/gfx/combat-motion.mjs orchestre la taille, la frappe lourde, l'estoc et le tir. Preparation, portee et inclinaison selon la cible, bref maintien au contact, recul amorti du monstre, retour en garde. L'archer reste sur place et tire une fleche. StageView conserve le temps d'impact (0,30 s), la riposte (0,80 s) et les effets distincts des sorts. Le renderer reutilise le melange de poses pour la transition vers le repos, ombre et equipement compris.
+- **Controles** : 5 nouveaux tests dans web/tests/combat-motion.test.mjs ; 534 tests au total, aucun echec. Quatre sequences de 24 images avant et apres, images de repos en debut et fin identiques au pixel pres. Tir vers le loup du second rang verifie dans le moteur. Aucun changement des regles, des sauvegardes ou des modeles exportes.
+
+### Port des autres armes en course (24 decembre 2026)
+
+- **Demande** : poursuivre apres la posture et la foulee du heros. Etape realisee : adapter le port des 24 armes autres que les epees et sabres.
+- **Rendu** : weaponCarry dans web/src/gfx/sword-arm.mjs utilise les 14 familles de ARM_OF et partage quatre poses de bras entre les 35 armes. Les marteaux et haches reviennent pres de l'epaule, les lances pointent devant, les faux s'inclinent en arriere, les batons restent plus droits. Arc tenu bas a gauche, branches et corde alignees sur les 14 poses de course. Les onze epees et sabres conservent le geste precedent.
+- **Verification** : tests de la main, du mouvement sur la boucle, de la garde au sol et des autres poses pour toutes les armes. Quatre captures d'attaque comparees pixel par pixel sans ecart (marteau, lance, arc, faux). Repos, combats, PNJ, regles et sauvegardes inchanges. Rendus 12 (avant/apres en video) et 13 (neuf autres familles).
+
+### Silhouette et course du heros (24 decembre 2026)
+
+- **Demande confirmee** : ameliorer la morphologie et les deplacements du heros en conservant ce qui rend mieux. Les choix de pose restent a apprecier sur les rendus 10 et 11.
+- **Realise** : appuis plus ecartes, epaules elargies et respiration lissee au repos ; buste incline et contre-rotation des epaules en course. Transitions de depart et d'arret sur 0,15 et 0,21 seconde. Ni la vitesse de jeu ni les contacts au sol pendant la course ne sont modifies.
+- **Isolation** : seuls les maillages marques traveller par heroLook sont ajustes au chargement dans le moteur de rendu (hero-motion.mjs et renderer.mjs). La garde et l'arme suivent le deplacement de la prise comme un seul bloc (wardrobe.mjs). Aucun changement aux poses de combat, aux PNJ ou aux sauvegardes.
+- **Validation** : tests sur la posture, la stabilite des pieds en course, les 35 armes et les poses de combat. Capture de taille a l'epee identique pixel par pixel. Rendus 10 (face et vue de Clairval) et 11 (depart, course normale et ralentie, arret).
+
+### Port de l'epee en course (24 decembre 2026)
+
+- **Retour utilisateur** : la tenue de l'arme pendant la course du heros paraissait etrange. La lame passait devant le visage de profil.
+- **Correction visuelle** : `web/src/gfx/sword-arm.mjs` adapte uniquement les 14 poses de course du bras droit du heros. Coude flechi, main pres de la hanche, pointe vers l'avant ; poignet et lame tournent ensemble. Le corps et l'equipement utilisent la meme pose. Les onze epees et sabres sont identifies dans `outfits.mjs`. PNJ, autres armes, repos, attaques, regles et sauvegardes inchanges.
+- **Controle** : deux tests ajoutes dans `web/tests/hero-motion.test.mjs` (prise et inclinaison sur le cycle, conservation des autres poses et du modele commun). Comparatif 08 du moteur ASCII, profil et trois quarts, vitesse normale et ralenti.
+
+### Rendu du 24 decembre 2026 : personnages, priorite au heros
+
+- **Demande confirmee** : commencer par les personnages, monstres et animations, surtout le heros. Continuer a montrer des rendus. Les choix graphiques qui suivent restent a valider par le joueur.
+- **Implemente** : quatre coupes sur la tenue de depart, visages, manteau avec epaulette, baudrier, sacoche, brassards et bottes ; lame de voyage redessinee. Cape propre au heros avec lisere et mouvement du tissu. Le jeu melange repos et course, avec une foulee liee a la distance et une pose fixe si les animations sont desactivees. Aucun changement des regles ni des sauvegardes.
+- **Personnages et bestiaire** : Mira porte le feu, Orren des lunettes et des protections de forge, Lys une couronne vegetale et des fioles. La collerette de ronces du loup suit le souffle. Il ne s'agit pas d'une refonte de tout le bestiaire.
+- **Controle** : trois tests dans web/tests/hero-motion.test.mjs. Dans Chromium sur copie isolee : vues de face et de trois quarts, quatre apparences, sequence de six secondes sous deux angles, trois habitants et loup. Sur la carte, controle du depart et de l'arret synchronises des cinq parties du Voyageur, y compris en mode sans animation. Performances sur telephone physique non mesurees.
+
+### Rendu du 24 decembre 2026 : cavernes puis Clairval
+
+- **Demande confirmee** : ameliorer les cavernes en premier, continuer sur les autres decors et montrer un rendu a chaque etape. Les choix visuels ci-dessous sont implementes, pas encore valides par le joueur.
+- **En place** : relief rocheux variable, premier plan bas, cristaux colores et sols mineraux dans les antres rocheux et les profondeurs generees. Champignons en etages dans le Dortoir, cotes fossiles dans la Longue Echine, racines dans le Ventre du premier arbre et coraux au Palais sans eau. A Clairval : rosace de la place, sept lanternes et bordures fleuries. Modifications du rendu uniquement, sans changement du format de sauvegarde.
+- **Controle** : quatre nouveaux tests dans web/tests/caverns.test.mjs. Comparatifs WebGL avant/apres a cadrage fixe, inspection des sept antres et d'un etage genere dans Chromium sur une copie isolee. Demarrage en Voyage, marche a Clairval, ouverture du sac, des quetes, des sauvegardes, de l'aide et du bestiaire. Vue 390 x 844 simulee, pas de test sur telephone physique.
 
 **Regles a ne pas oublier** (decisions de l'utilisateur) :
 - rendu uniquement en caracteres ASCII colores, sans tuiles de fond colorees ; rien ne doit scintiller ;
@@ -22,9 +220,9 @@ Le reste du document est un journal, du plus ancien au plus recent : en cas de c
 - musique d'orchestre et vrais bruitages, pas de son synthetique sauf en secours ;
 - telechargement de fichiers et commit seulement avec son accord ; Ruflo ecarte.
 
-**Ce qui attend l'utilisateur** : ecouter les bruitages (surtout les cris de creatures, l'oiseau et la mer) et les seize musiques de region ; jouer une partie entiere ; essayer sur un vrai telephone.
+**Ce qui attend l'utilisateur** : ecouter les bruitages (surtout les cris de creatures, l'oiseau et la mer) les seize musiques de region et les dix-huit combats ; jouer une partie entiere ; essayer sur un vrai telephone.
 
-**Pistes proposees, non decidees** : musiques de combat par region ; cavernes a embellir ; multijoueur (ni exclu, ni decide). Avant une vente : relire les conditions de Muse Sounds.
+**Pistes proposees, non decidees** : cavernes a embellir ; multijoueur (ni exclu, ni decide). Avant une vente : relire les conditions de Muse Sounds.
 
 **Git** : depuis le 24 decembre 2026, `web/`, `docs/`, `AGENTS.md` et `.claude/` sont commites en local sur `main` (accord de l'utilisateur ; premier commit `03c3589`). Rien n'est pousse sur GitHub, le depot distant etant public. Les mentions « Rien n'est commite » plus bas datent d'avant. `web/artifacts/` reste hors de git. `README.md` et `docs/TECHNICAL_DIRECTION.md` ont ete reecrits le meme jour.
 
@@ -2475,7 +2673,15 @@ Objectif de l'utilisateur : un jeu professionnel, riche, avec un vrai lore, qui 
 - Les iles empruntent la piece de la region qui leur ressemble. Refuges, donjons, combats, boss et Cour gardent une piece commune : proposition de l'assistant.
 - **Mesure** : trente MP3, 63 Mo en tout, charges un par un ; aucune saturation ; raccords controles ; tous les pupitres sur Muse Sounds. 512 tests passent.
 - Instruments ajoutes, tous dans Muse Sounds : piccolo, cor anglais, clarinette basse, marimba, xylophone, vibraphone, cloches, violon et violoncelle seuls.
-- **Reste** : l'ecoute des seize pieces par l'utilisateur ; musiques de combat par region (proposition). Bruitages : section suivante.
+- **Reste** : l'ecoute des seize pieces par l'utilisateur ; les combats par region sont faits (section suivante).
+
+## Un combat par region (24 decembre 2026)
+
+- **Decision confirmee de l'utilisateur** : « Musiques de combat ».
+- **Implemente** : dix-huit combats (`web/tools/music/battles.py`), un par grande region, chacun avec sa mesure, son moteur rythmique et ses solistes. Valombre, la Foret noire, l'Abbaye et la Cour gardent « Aux armes » ; les iles empruntent le combat de la region qui leur ressemble ; boss et Kovak gardent leurs pieces (proposition de l'assistant).
+- Le combat du pays est charge d'avance (`ahead` dans `src/music.mjs`) et repart toujours de sa premiere mesure.
+- **Mesure** : 48 MP3, 94 Mo en tout, charges un par un ; aucune saturation ; raccords controles ; tous les pupitres sur Muse Sounds. Chaine carte puis combat verifiee en jeu sur la Cote.
+- **Reste** : l'ecoute par l'utilisateur (`web/music-review.html`), l'assistant n'entend pas. Travail non commite.
 
 ## Vrais bruitages (24 decembre 2026)
 
@@ -2487,4 +2693,227 @@ Objectif de l'utilisateur : un jeu professionnel, riche, avec un vrai lore, qui 
 - **Outil** : `web/tools/sfx/build.py` ; sources brutes dans `web/artifacts/sfx/src` (hors du depot, a retelecharger d'apres le README de l'outil).
 - **Limite** : l'assistant n'entend pas ; choix faits d'apres les noms et les mesures. Certains cris de creatures sont des enregistrements retravailles par leurs auteurs ou ralentis ici. Ecoute : `web/music-review.html`.
 - 516 tests passent.
-- **Reste** : l'ecoute par l'utilisateur, creature par creature ; musiques de combat par region ; conditions de Muse Sounds avant une vente. Rien n'est commite.
+- **Reste** : l'ecoute par l'utilisateur, creature par creature ; conditions de Muse Sounds avant une vente. Rien n'est commite.
+
+## Le recit des Monts de Fer (24 decembre 2026)
+
+- **Decision confirmee de l'utilisateur** : « Oui, commence » : ecrire une grande histoire dans les regions les plus maigres, en commencant par les Monts de Fer seuls. Il juge le ton et la longueur avant les treize autres.
+- **Repartition** : un autre agent s'occupe des decors, de l'eau et de l'eclairage (`web/src/gfx/`, `app.mjs`).
+- **Implemente** : « La treizieme lampe », cinq etapes facultatives, sur les lieux existants (`web/src/regions/peaks.mjs`, champ `tale`). Indices et deduction, quatre temoignages dont un mensonge, course de 84 pas avec du bronze en fusion, duel contre l'Echo de la Neuf, puis un choix a trois issues. Zelie, lampiste, est le seul personnage nouveau.
+- Le choix change les paroles de Zelie, Lazare, Brenn, Runa et Ivo ; la rumeur de Forgehaute change aussi. Recompense : le talisman « La Treizieme lampe », visible sur le personnage.
+- **Mecanique reutilisable** (`docs/REGION_FORMAT.md`) : mauvaises reponses (`wrong`), temoins (`hears`), course (`race`), duel et objets qui apparaissent avec le recit (`duels`, `after`), echos du choix (`echo`). La quete principale n'en depend pas ; les anciennes sauvegardes se chargent.
+- **Mesure** : environ 20 minutes de plus pour l'automate, niveaux de la region inchanges. Tests : `web/tests/tales.test.mjs`.
+- **Reste** : l'avis de l'utilisateur, puis les treize autres regions (proposition : une par une, chacune avec une epreuve differente). Travail non commite.
+
+## Objectif de taille et recit de la Cote (24 decembre 2026)
+
+- **Decision confirmee de l'utilisateur** : « il faut un jeu aussi grand voir plus que dofus et une histoire aussi etoffe voir plus que celle de dofus ». C'est l'objectif final, sans date.
+- **Decision confirmee** : apres les Monts de Fer, « Oui, la suivante » : continuer les recits region par region.
+- **Etat mesure** : 169 lieux, 142 quetes, 18 regions, 303 creatures, 211 objets, environ 87 000 mots de textes.
+- **Proposition, a valider** : `docs/GRAND_PLAN.md`, le grand fil et l'ordre des chantiers.
+- **Implemente** : « Il y a de la soupe », recit de la Cote des lanternes, cinq etapes facultatives (`web/src/regions/coast.mjs`). Une piste a suivre, une recette en trois gestes, quatre lanternes a allumer dans l'ordre, une nuit a tenir (six tours), un choix a trois issues. Nolwenn Morvan, soupiere, vit dans la proue echouee des Greves. Recompense : la « Louche des Morvan », talisman visible.
+- **Mecanique reutilisable** : `brew`, `row`, `hold`, `look` et `after: { read }` (`docs/REGION_FORMAT.md`). Dessins des traces, bottes et lanternes : `web/src/gfx/notice-looks.mjs`. Une ou deux lignes ajoutees dans `actors.mjs`, `outfits.mjs` et `app.mjs`, que l'autre agent modifie aussi.
+- **Mesure** : environ 24 minutes de plus pour l'automate, et un niveau de plus en sortant de la region (23 au lieu de 22). A surveiller si chaque region recoit un recit.
+- **Reste** : douze regions legeres sans recit ; l'avis de l'utilisateur sur le plan. Travail non commite.
+
+## Demandes du 24 decembre 2026 (soir) : aura, QTE, Registre
+
+- **Decision confirmee de l'utilisateur** : la « barre de braise » devient une **barre d'aura / magie**, nom et dessin. Nom retenu par defaut : « Aura ». La braise de l'histoire (le feu rallume, les braises des Veilleurs) garde son nom.
+- **Idee demandee par l'utilisateur, implementee depuis (voir plus bas)** : « pour certains sort difficile je pensais a faire des QTE plus ou moins difficile au joueur cela influera sur les degats finaux et le pourcentage de crit du sort/attaque ».
+  - Constat : le moteur n'a pas encore de coup critique ; il faut le creer avec les QTE.
+  - A concevoir : quels sorts, quelles formes d'epreuve, combien de paliers de difficulte, effet exact sur les degats et le critique.
+  - Point a trancher avec l'utilisateur : une option pour simplifier ou desactiver les QTE (accessibilite, telephone).
+  - Attention : le combat reste au tour par tour ; prevoir le resultat d'un QTE dans les simulations d'equilibre et l'automate.
+- **Decision confirmee** : « Oui, le Registre » : le Registre est le grand fil de l'histoire (`docs/GRAND_PLAN.md`).
+
+## Aura, Registre et recit des Sables de verre (24 decembre 2026, nuit)
+
+- **Implemente, la barre d'aura** : la jauge « Aura » (violet vers cyan, segments en biais, terne quand une Etincelle n'est plus payable) remplace la braise sur la carte et en combat, avec tous les textes du jeu qui parlaient de la ressource. L'ecole de techniques et les sorts qui portent le mot « braise » gardent leur nom. Le nom « Aura » est un choix par defaut : l'utilisateur peut preferer « Magie ».
+- **Implemente, le Registre** : `web/src/registry.mjs`, une page par recit termine (Monts de Fer, Cote, Sables de verre), avec une note en marge qui depend du choix. Lecture dans Renom, onglet Registre. Rien n'est ajoute a la sauvegarde : un recit deja fini donne sa page. A deux puis trois pages, des notes disent ce que les pages ont en commun.
+- **Canon pose par les pages** : les trois dons datent du meme soir, il y a vingt ans, lignes 4 118 a 4 120. Ce soir-la, le Registre a change de main : l'ecriture d'avant est beaucoup plus vieille. La premiere ligne reste un mystere pour le joueur ; reponse prevue : Alban, le septieme Veilleur, la nuit du puits.
+- **Implemente, « L'ombre en greve »**, cinq etapes facultatives (`web/src/regions/dunes.mjs`) : un troc en chaine, une enigme avec trois fausses ombres, un proces en trois arguments, une traversee en cinq etapes, un choix a trois issues. Le Compteur de la maree y revient comme greffier : premier personnage qui voyage d'une region a l'autre. Recompense : l'« Ombrelle de Selim », talisman visible.
+- **Mecanique reutilisable** : `swap`, `race.stops`, `ends`, `people` avec `after` et `gone` (`docs/REGION_FORMAT.md`).
+- **Mesure** : environ 36 minutes de plus pour l'automate dans la region. Il sort des Sables au niveau 26 pour une region conseillee 19 a 22 : cause mesuree et reglee ensuite, voir « Experience reglee ».
+- **Etat** : 169 lieux, 147 quetes, 3 recits, 212 objets, environ 91 000 mots. 595 tests passent. Travail non commite.
+- **Reste** : onze regions legeres sans recit.
+
+## Gestes (QTE) et coups critiques (24 decembre 2026, nuit)
+
+- **Decision confirmee de l'utilisateur** : « Oui, les QTE ». L'idee notee plus haut est maintenant **implementee** (`web/src/trials.mjs` pour les regles, `web/src/trial-view.mjs` pour l'ecran).
+- **Coups critiques** : tout coup du voyageur a 5 % de chances de faire moitie plus de degats. Le hasard vient de l'interface (`roll`) : sans lui, le moteur reste exact, donc les tests et les simulations aussi. Les adversaires n'ont pas de critique.
+- **Gestes** : 27 sorts et techniques qui frappent, marques d'un a trois losanges. Quatre formes : l'instant, le souffle, le trace, les battements. Resultat : manque, correct, beau, parfait. Selon la difficulte, parfait donne +15, +22 ou +30 % de degats et 25, 35 ou 45 % de critique ; manque retire 10, 15 ou 20 %.
+- **Reglage** (Aide, « Les gestes et les coups critiques ») : Normaux, Doux (plus lents, plus larges, sans penalite) ou Sans (chaque sort part comme un geste correct). Garde sur l'appareil, hors sauvegarde. Choix par defaut de l'agent, a valider : cette option, les sorts concernes et les chiffres.
+- Le combat reste au tour par tour : aucun tour ne passe pendant le geste. Une forme jouee pour la premiere fois attend que le joueur soit pret.
+- **Mesure** : face aux gardiens de la Cour, quatre voies, joueur prudent : tout manquer ou tout reussir change un combat de 0 a 4 tours, tous restent gagnes. `GESTE=miss|ok|good|perfect` pour l'automate (`web/tools/playtest/play-through.mjs`).
+- **Reste** : l'avis de l'utilisateur sur la difficulte, a la main et au telephone ; pas de piece d'equipement qui augmente le critique pour l'instant. Travail non commite.
+
+## Experience reglee (24 decembre 2026, nuit)
+
+- **Decision confirmee de l'utilisateur** : « Oui, regle-la ».
+- **Mesure, qui corrige une note precedente** : l'avance ne s'accumulait pas et ne venait pas des recits. Elle restait de trois a cinq niveaux dans toutes les regions, avec ou sans recit, parce que le facultatif (rodeurs, donjon, petites quetes, serment) valait presque autant que l'histoire.
+- **Implemente** (`web/src/region-balance.mjs`, `web/src/progression.mjs`) : le facultatif rapporte moins (petite quete 8 -> 4 %, donjon 15 -> 9 %, serment 10 -> 6 %, etape de recit 5 -> 4 %, rodeur 1,2 -> 0,55 % des trois niveaux) ; un lieu depasse enseigne 30 % de moins par niveau des son dernier niveau, jusqu'a 10 %. L'histoire garde exactement la meme experience.
+- **Resultat** : qui fait tout sort avec deux niveaux d'avance (Sables : 24 au lieu de 26) ; qui ne suit que l'histoire reste au niveau prevu. Dans les grandes regions, l'avance est de trois niveaux a l'arrivee dans la Cour. Duree totale inchangee (19,4 h estimees), niveau 200 atteint a la fin, y compris par le joueur debutant de l'automate.
+- **Regle pour la suite** : un nouveau recit de cinq etapes tient dans cette marge ; un test le verifie (`web/tests/region-balance.test.mjs`). 605 tests passent. Travail non commite.
+
+## Recit de la Couronne de givre (24 decembre 2026, nuit)
+
+- **Decision confirmee de l'utilisateur** : « Oui, le givre ».
+- **Implemente** : « La dispute perdue », cinq etapes (`web/src/regions/frost.mjs`). Solveig et Bertil, soeur et frere, ont scie leur cabane en deux ; tous deux ont donne la meme dispute a Kovak, le meme soir, et ne savent plus qu'ils sont parents. Trois fins, reprises par quatre habitants, la rumeur de la ville et la cabane recollee.
+- **Epreuve nouvelle** : trois mots geles caches sous la neige, a trouver avec une jauge « glace, froid, tiede, chaud, tres chaud, brulant ». Le recit s'ouvre apres « La meute des champs ».
+- **Creature propre au recit** : la Dispute, avec ses coups, son corps et sa page de bestiaire ; la vaincre ou tenir sept tours.
+- **Registre** : ligne 4 121 et une quatrieme note : quelqu'un, ce soir-la, a dit a cinq personnes que l'eau ecoutait ; la ligne 4 117 doit le savoir. Le greffier passe du desert au froid une fois son role fini dans les Sables.
+- **Recompense** : Moufles de Maren (talisman, visible a la hanche).
+- **Verifie** : 617 tests, automate jusqu'aux Cendres, jeu regarde a l'ecran (demi-cabanes, mot gele, combat, sac). Le recit n'a pas ete joue a la main d'un bout a l'autre. Travail non commite.
+- **Reste** : dix regions legeres sans recit (wild, ash, veil, moor, gold, bone, spore, rust, reef, hour).
+
+## Recit de la foret et neuf recits en parallele (24 decembre 2026, nuit)
+
+- **Decisions confirmees de l'utilisateur** : « Oui, la foret », puis lancer d'autres agents en parallele pour les recits des autres regions.
+- **Implemente** : « La partie de cache-cache », cinq etapes (`web/src/regions/wild.mjs`). Lilou, huit ans, a demande « encore cinq minutes » a une flaque, il y a vingt ans. Trois fins : petite, grande, ou ses annees rendues une par une.
+- **Epreuve nouvelle** : mener quelqu'un derriere soi sans jamais se retourner, en evitant les rondes de lucioles (`web/src/lead.mjs`). Creature propre : le Loup qui s'habille, a tenir sept tours.
+- **Registre** : ligne 4 122 et une cinquieme note : le vieux monsieur au gros livre, et le livre confie a un passant. Recompense : Sabots de Lilou, visibles a la hanche.
+- **Organisation** : chaque nouveau recit tient dans des fichiers a son nom (`src/tales/`, `src/gfx/tales/`, `src/ordeals/`, `tests/ordeal-*.test.mjs`), lus par les fichiers communs. Voir `docs/REGION_FORMAT.md`.
+- **Verifie** : jeu regarde a l'ecran (Loup, filature, indicateur, lucioles, tronc, trois fins). La filature n'a pas ete jouee au clavier d'un bout a l'autre. Travail non commite.
+
+## Neuf recits relies (25 decembre 2026)
+
+- **Implemente** : les quatorze regions legeres ont leur recit. Les neuf derniers (ash, veil, moor, gold, bone, spore, rust, reef, hour) ont ete ecrits en parallele par des agents, puis relus en entier et relies. Notes des auteurs : `web/artifacts/dev/agents/<region>/NOTES.md`.
+- **Greffier** : un seul homme, a un seul endroit (`web/src/clerk.mjs`), sauf si une etape ouverte a encore besoin de lui.
+- **Registre** : lignes 4 118 a 4 131, six notes nouvelles dans `web/src/registry.mjs`. Canon : le vieil homme pose la meme question a l'eau partout ; il craint l'eau, cherche un village avec un puits, garde une chaussette d'enfant, n'arrive pas a dire « ca suffit », et a emporte la page 4 117. Son nom (Alban) n'est jamais ecrit dans les recits ni dans les notes.
+- **Retouches apres vue a l'ecran** : eau de la maree redessinee en nappe (reef) ; la statue dit qui est avec qui, car le panneau cachait la place (hour).
+- **Corrige** : `reef.tale3` indique maintenant `reef.town` (l'echec « reef.tale3: giver » note plus haut n'existe plus).
+- **Verifie** : 740 tests sur 740, `check-region` sur les regions touchees, voyageur simule de 1 a 200 (environ 25 h estimees, quatorze recits finis ; les epreuves lui sont accordees, elles ont leurs propres tests).
+- **Pas verifie** : aucune epreuve jouee au clavier d'un bout a l'autre ; difficulte a juger par l'utilisateur ; toutes les fins n'ont pas ete vues a l'ecran. Travail non commite.
+- **Acte du Registre** : valide par l'utilisateur puis implemente, voir la section suivante.
+
+## Acte du Registre : « La premiere ligne » (25 decembre 2026)
+
+- **Demande** : l'utilisateur a valide l'ecriture de l'acte (« Oui, l'acte »). Histoire resumee dans `docs/LORE.md`.
+- **Implemente** : six etapes (`act.tale1` a `act.tale6`, `web/src/act.mjs`), ouvertes apres la fin et les quatorze recits. Greffier au puits, trois temoins, Alban au Carrefour, epreuve, duel, trois fins. Page « Ligne 1 », note « Ligne 4 117 », talisman Les deux chaussettes (visible a la hanche), deux invites a table, deux scenes au puits selon la fin choisie avec Kovak.
+- **Epreuve** (`web/src/ordeals/act.mjs`) : la route sous le puits, `act.road`. Alban marche sur l'autre rive, a l'envers, et s'arrete devant les flaques ; il faut etre tous les deux sur les dalles en meme temps. Trois passages de 13 a 30 pas, tous prouves solubles par un test.
+- **Duel** : le Registre, niveau 198, huit tours a tenir pendant qu'il ecrit sa ligne.
+- **Rendu** : `overview` (recul de camera) dans `game-view.mjs` et `plain` (pas d'herbes folles) dans `world-scene.mjs` et `vegetation.mjs`, pour ce lieu seulement.
+- **Corrige** : `fastTravel` refuse maintenant les interieurs, ou il posait le personnage dans un mur. L'atlas ne les proposait pas.
+- **Greffiers** : le meme homme garde maintenant la meme tenue dans toutes les regions.
+- **Voyageur simule** : il sort du puits de la Cour, lit ce qu'une quete demande et joue l'acte en entier (environ 1 h de jeu estimee, total environ 26 h). L'epreuve lui est accordee.
+- **Verifie** : 756 tests sur 756 ; vu a l'ecran : puits, Carrefour, route, maison a l'envers, duel, premiere page, choix final, fin « La laisser finir », Registre.
+- **Pas verifie** : epreuve non jouee au clavier d'un bout a l'autre ; les deux autres fins n'ont pas ete lues a l'ecran ; difficulte a juger par l'utilisateur. Travail non commite.
+
+## Premiere grande quete de continent : « Les deux noces » (25 decembre 2026)
+
+- **Demande** : l'utilisateur a valide le point 3 du grand plan (« Oui, la quete »), puis demande un sous-agent sur une autre tache pour avancer plus vite. Voir la section suivante pour les deux autres.
+- **Implemente** : onze etapes (`noce.tale1` a `noce.tale11`, `web/src/noces.mjs`), de Pont-Saule aux Hautes-Landes, puis au Pre du milieu, par un echalier a l'est du Carrefour. Deux corteges (sept personnes) changent de region a chaque etape. Histoire resumee dans `docs/LORE.md`.
+- **Memoire** : les choix sont rappeles plus loin par les personnages (`recall`) et tous a la fete (`then`). Des gens aides dans cinq recits de region viennent en invites.
+- **Epreuve** (`web/src/ordeals/noce.mjs`) : quatre panneaux a tourner au milieu d'un chemin en rond. Laisses a eux-memes, les corteges ne se rencontrent jamais ; il faut en laisser passer un, tourner, attendre l'autre. Un secret garde a l'etape 7 fait devier Seraphin une fois.
+- **Duels** : la Gourmande (cinq tours) et la Traine (huit tours), un corps nouveau en dentelle.
+- **Recompense** : Noeud de noce, visible a la hanche. Le journal dit ou l'on est attendu entre deux etapes.
+- **Voyageur simule** : quete jouee en entier, l'epreuve et les bouteilles lui etant accordees. Il finit les Hautes-Landes au niveau 40, comme sans la quete.
+- **Verifie** : 779 tests sur 779 ; vu a l'ecran sans erreur de console : la plupart des etapes, la Traine en combat, l'epreuve, les trois fins. Un test joue l'epreuve pas a pas avec les vraies regles de marche.
+- **Pas verifie** : epreuve non jouee au clavier ; difficulte a juger par l'utilisateur. Travail non commite.
+
+## Les trois grandes quetes de continent (25 decembre 2026)
+
+- **Demande** : « tu peux faire toutes les grandes quetes en meme temps ? ». Deux sous-agents ont ecrit les deuxieme et troisieme quetes dans des fichiers neufs ; la session principale les a relues, reliees, testees et regardees.
+- **Implemente** : « Sifflez le traitre » (Les Confins, onze etapes, `web/src/confins.mjs`, lieu `confins.scene` au nord du Relais) et « La rue qui flotte » (sept iles, dix etapes, `web/src/large.mjs`, lieu `large.greve`, premiere plage de la Terre sans nom, par le radeau de l'Ile maudite). Le point 3 du grand plan est termine.
+- **Epreuves nouvelles** : pousser trois decors a quatre faces sur leurs marques ; poser six portes sur neuf emplacements selon les voeux des voisins, qui dependent des choix faits en mer.
+- **Creatures** : la Bronca (corps existant, `shade`) et la Rapporteuse (corps nouveau, `wave`).
+- **Limite connue** : la rue posee par le joueur n'est pas gardee ; au matin, une des bonnes dispositions la remplace, et le texte le dit.
+- **Terre sans nom** : toujours sans region. La plage est dessinee sur la carte du monde (demande du 25 decembre 2026 : « Oui, dessine-la ») : cachee avant la visite, puis le radeau, la rue, la pancarte ; elle prend le nom choisi a la fin, et le voyage rapide y mene (`SHORES` dans `web/src/world-map.mjs`).
+- **Verifie** : 813 tests sur 813 ; quete des iles jouee 24 fois par un test ; voyageur simule sur les trois quetes, epreuves accordees. Vus a l'ecran sans erreur : une grande partie des lieux, les deux duels, les deux epreuves et plusieurs fins.
+- **Pas verifie** : aucune epreuve jouee au clavier ; toutes les etapes et toutes les fins n'ont pas ete vues ; difficulte a juger par l'utilisateur. Travail non commite.
+
+## Les A-Peu-Pres, premiere region de la Terre sans nom (25 decembre 2026)
+
+- **Demande** : « Oui, ecris-la », en reponse a la proposition d'ecrire ce qu'il y a derriere la colline de la premiere plage.
+- **Implemente** : region `mimic` (`web/src/regions/mimic.mjs`), rang 19, niveaux 79 a 87. Bourg Presque, hameau Encore-Presque, une zone de 200 x 232 cases pliee en deux (le nord recopie le sud), quatre chapitres, deux donjons (La Maison d'apres-memoire, La Reserve des essais). On y entre par le nord de la premiere plage, apres « La rue qui flotte ».
+- **Idee du recit** : la terre n'avait jamais vu personne ; elle recopie ce qu'elle regarde. Le gardien est la copie du joueur, avec ses vetements et son arme. Voir `docs/LORE.md`.
+- **Regle de combat nouvelle** : `copy`, un adversaire refait ce que le joueur a fait au tour d'avant ; il est toujours annonce. Technique « Encore ! » (refait le dernier coup) et panoplie « Le Pareil au meme » (effet `refrain`).
+- **Aussi** : deux morceaux d'orchestre, trois betes perdues, un souvenir pour la petite maison, deux corps de creature, six decors, une terre de plus sur la carte. L'Habit du tour de Kavok demande desormais un materiau de ce pays a la place de la Nacre noire.
+- **Reglages techniques** : `land: 'third'` separe la region des Confins ; voir `docs/REGION_FORMAT.md`.
+- **Etat mesure** : 181 lieux, 251 quetes, 19 regions dans le registre des recits, 334 creatures, 238 objets, environ 158 000 mots.
+- **Verifie** : 817 tests sur 817. Voyageur simule : histoire finie, du niveau 86 au niveau 90, environ 1 h 34 estimee. Vus a l'ecran : bourg, hameau, campagne, premiere salle des deux donjons, les trois interieurs, souvenir de la maison, carte du monde, deux tours du combat final, panoplie.
+- **Pas verifie** : musiques non ecoutees ; region non jouee a la main ; donjons non parcourus en entier a l'ecran. Le voyageur simule arrive au niveau 86, donc deja fort pour le debut de la region. Travail non commite.
+
+## Le Ciel par terre, deuxieme region de la Terre sans nom (25 decembre 2026)
+
+- **Demande** : « Oui, la suivante », en reponse a la proposition d'ecrire la region d'apres les A-Peu-Pres.
+- **Implemente** : region `lune` (`web/src/regions/lune.mjs`), rang 20, niveaux 87 a 95. Bourg Belle-Etoile, hameau Quart-de-Lune, une zone de 236 x 196 cases, quatre chapitres, deux donjons (La Grande Echelle, Le Bureau des voeux). On y entre par l'est des A-Peu-Pres, une fois leur gardien vaincu.
+- **Idee du recit** : au bal, il y a quarante ans, Desire a promis la lune a Suzanne et il est parti la chercher. En la decrochant, il a fait tomber tout le ciel. Fin : il la pose, ils dansent, elle remonte. Voir `docs/LORE.md`.
+- **Regle de combat nouvelle** : `hang`, une etoile accrochee au-dessus du joueur tombe deux tours plus tard ; une garde la renvoie. Elle est annoncee des qu'elle est posee. Technique « Pleine lune » (grandit tant qu'on ne la joue pas), effet d'objet `luck` (coups critiques), panoplie « La Belle Etoile » (une etoile tombe en face tous les quatre tours).
+- **Aussi** : deux morceaux d'orchestre (une valse et sa version de combat), trois betes perdues, un souvenir pour la petite maison, huit corps de creature, neuf decors, une clarte d'etoiles propre a la region (`look.sunless: 'stars'`), une terre de plus sur la carte.
+- **Etat mesure** : 189 lieux, 263 quetes, 20 regions dans le registre des recits, 349 creatures, 250 objets, environ 166 000 mots.
+- **Verifie** : 851 tests sur 851. Voyageur simule : histoire finie, du niveau 90 au niveau 98, environ 1 h 49 estimee. Vus a l'ecran : bourg, hameau, plusieurs coins de la zone, plusieurs salles des deux donjons, deux interieurs, les neuf creatures, la panoplie, la carte, l'ouverture de trois combats, une etoile annoncee puis renvoyee par une garde.
+- **Pas verifie** : musiques non ecoutees ; region non jouee a la main ; donjons non parcourus en entier a l'ecran. Le voyageur simule arrive au niveau 90, donc deja fort pour le debut de la region. Travail non commite.
+- **Pour la prochaine region** : l'etagere des souvenirs de la petite maison n'a de place que pour deux regions de la Terre sans nom ; voir `docs/REGION_FORMAT.md`.
+
+## Le Grand Cache-cache, troisieme region de la Terre sans nom (25 decembre 2026)
+
+- **Demande** : « Oui, la suivante », en reponse a la proposition d'ecrire la troisieme region de la Terre sans nom.
+- **Implemente** : region `cache` (`web/src/regions/cache.mjs`), rang 21, niveaux 95 a 103. Bourg Tout-Pres, hameau Tu-Chauffes, une grande zone ronde comme une cible (froid, tiede, chaud, tu brules), quatre chapitres, deux donjons (Le Dessous du lit, Le Grenier des surprises). On y entre par l'est du Ciel par terre, une fois son gardien vaincu.
+- **Idee du recit** : Marceau, sept ans, s'est cache le soir de la naissance de sa soeur pour voir si on le chercherait. On l'a cherche. Il a voulu encore un peu, il y a trente-quatre ans. Voir `docs/LORE.md`.
+- **Regle de combat nouvelle** : `hide`, l'adversaire se cache un tour, puis surgit une fois et demie plus fort ; une garde pendant la cachette le trouve, et son coup perd la moitie de sa force. Tout est annonce. Technique « Un, deux, trois » (a jouer trois tours de suite), panoplie « Le Champion de cache-cache » (hors d'atteinte tous les cinq tours), mecanisme de donjon `seek` (froid, tiede, chaud).
+- **Aussi** : deux morceaux d'orchestre (exploration et combat), trois betes perdues, un souvenir pour la petite maison, neuf corps de creature, une terre de plus sur la carte.
+- **Etat mesure** : 197 lieux, 275 quetes, 21 regions dans le registre des recits, 364 creatures, 262 objets, environ 173 000 mots.
+- **Verifie** : 878 tests sur 878 (dont ceux de l'autre chantier de rendu en cours). Voyageur simule : histoire finie, du niveau 98 au niveau 106, environ 1 h 43 estimee. Vus a l'ecran : bourg, hameau, plusieurs coins de la zone, plusieurs salles des deux donjons, deux interieurs, les creatures, la panoplie, la carte, le souvenir, la porte, et le debut du combat contre Marceau (cachette, puis coup annonce).
+- **Pas verifie** : musiques non ecoutees ; region non jouee a la main ; donjons non parcourus en entier a l'ecran ; la garde qui trouve l'adversaire cache est verifiee par un test, pas a l'ecran. Le voyageur simule arrive au niveau 98, donc deja fort pour le debut de la region. Travail non commite.
+- **Pour la prochaine region** : les trois tetes d'etagere de la petite maison sont prises ; voir `docs/REGION_FORMAT.md`.
+
+## Le Long Au revoir, quatrieme region de la Terre sans nom (25 decembre 2026)
+
+- **Demande** : « Oui, la suivante », en reponse a la proposition d'ecrire la quatrieme region de la Terre sans nom.
+- **Implemente** : region `quai` (`web/src/regions/quai.mjs`), rang 22, niveaux 103 a 111. Bourg Sur-le-Quai, hameau Cote-Fenetre (dans le train), quatre chapitres, deux donjons (La Consigne, Le Tunnel). On y entre par l'est du Grand Cache-cache, une fois son gardien vaincu.
+- **Idee du recit** : Edmond, chef de gare, doit siffler le depart du train qui emmene sa fille. Il a demande cinq minutes, il y a vingt-six ans. Voir `docs/LORE.md`.
+- **Regle de combat nouvelle** : `load`, l'adversaire vous met une valise dans les bras (trois au plus), chacune ote 12 % a vos coups ; une garde les lui rend toutes. Technique « En voiture ! » (plus forte quand les autres se reposent), panoplie « Les Habitues du quai » (une part des coups arrive un tour plus tard, une garde l'annule), passage de donjon a plusieurs destinations (`routes`).
+- **Aussi** : deux morceaux d'orchestre, trois betes perdues, neuf corps de creature, les decors de chemin de fer (`gfx/railway.mjs`), un souvenir, une terre de plus sur la carte. Les souvenirs de la Terre sans nom ont leur propre etagere dans la petite maison : celui de `cache` se trouvait sur un meuble.
+- **Panne corrigee** : le sac ne s'ouvrait plus tant qu'il manquait une des quatre breloques des grandes quetes (Acte, Noce, Large, Confins). Le defaut datait de ces quetes, pas de cette region. Aucun test ne le voyait ; `gear.test.mjs` le controle maintenant.
+- **Etat mesure** : 205 lieux, 287 quetes, 22 regions dans le registre des recits, 379 creatures, 273 objets, environ 182 000 mots.
+- **Verifie** : 900 tests sur 900. Voyageur simule : histoire finie, du niveau 106 au niveau 114, environ 1 h 42 estimee. Vus a l'ecran : bourg, hameau, plusieurs coins de la zone, plusieurs salles des deux donjons, trois interieurs, les creatures, la panoplie, la carte, le souvenir, le debut de trois combats dont une valise recue. Les onze panneaux du jeu s'ouvrent, sur une partie neuve et sur une partie avancee.
+- **Pas verifie** : musiques non ecoutees ; region non jouee a la main ; donjons non parcourus en entier a l'ecran ; rendre les valises d'une garde est verifie par un test, pas a l'ecran. Le voyageur simule arrive au niveau 106, donc deja fort pour le debut de la region. Travail non commite.
+- **Pour la prochaine region** : `KEEP=fichier.json` garde la partie du voyageur simule a la fin de son parcours (`web/tools/playtest/play-through.mjs`).
+
+## Le Pays a voix basse, cinquieme region de la Terre sans nom (25 decembre 2026)
+
+- **Demande** : « Oui, la suivante », en reponse a la proposition d'ecrire la cinquieme region de la Terre sans nom.
+- **Implemente** : region `murmure` (`web/src/regions/murmure.mjs`), rang 23, niveaux 111 a 119. Bourg Plus-Bas, hameau Dort-Debout, quatre chapitres, deux donjons (Le Depot des bruits, Le Reve de Madeleine). On y entre par l'est du Long Au revoir, une fois son gardien vaincu.
+- **Idee du recit** : Solange a demande que sa fille Madeleine dorme, juste une nuit ; douze ans plus tard, tout un pays chuchote encore. Voir `docs/LORE.md`.
+- **Regles nouvelles** : `lull`, l'adversaire chante et endort (les coups recus font 18 % de plus par cran, trois au plus ; une technique reveille). Donjon : plancher qui craque (`creaks`), mots a porter un par un (`fill` et `pour`). Technique « Cri du coeur » (plus forte apres des tours sans technique), panoplie « A pas de loup » (apres un tour sans technique, coups recus -20 %).
+- **Aussi** : deux morceaux d'orchestre, trois betes perdues, neuf corps de creature, le mobilier de chambre (`gfx/bedroom.mjs`), un souvenir, une terre de plus sur la carte. Les chefs-d'oeuvre demandent maintenant une piece de chacun des vingt-quatre pays : La Fiole sans fond prend un Silence taille.
+- **Etat mesure** : 213 lieux, 299 quetes, 23 regions dans le registre des recits, 394 creatures, 284 objets, environ 192 000 mots.
+- **Verifie** : 929 tests sur 929. Voyageur simule : histoire finie, du niveau 114 au niveau 122, environ 1 h 42 estimee. Vus a l'ecran : bourg, hameau, plusieurs coins de la zone, plusieurs salles des deux donjons, un interieur, les creatures, les tenues, la carte, le souvenir, le debut de deux combats dont un cran de sommeil, le compteur de craquements et le retour au tapis. Les onze panneaux du jeu s'ouvrent, sur une partie neuve et sur une partie avancee.
+- **Pas verifie** : musiques non ecoutees ; region non jouee a la main ; donjons non parcourus en entier a l'ecran ; porter un mot est verifie par un test, pas a l'ecran. Le voyageur simule arrive au niveau 114, donc deja fort pour le debut de la region, et en sort trois niveaux au-dessus du conseil. Travail non commite.
+
+## Le Pays a reculons, sixieme region de la Terre sans nom (25 decembre 2026)
+
+- **Demande** : « Oui, la suivante », en reponse a la proposition d'ecrire la sixieme region de la Terre sans nom.
+- **Implemente** : region `rebours` (`web/src/regions/rebours.mjs`), rang 24, niveaux 119 a 127. Bourg Revenez-y, hameau Demi-Tour, quatre chapitres, deux donjons (Le Fournil d'avant-hier, La Cuisine du dimanche). On y entre depuis Le Pays a voix basse, une fois son gardien vaincu.
+- **Idee du recit** : deux freres boulangers, une pincee de sel ou de sucre, un mot de trop ; « je retire... tout », et tout est repris chaque nuit. Voir `docs/LORE.md`.
+- **Regles nouvelles** : `rewind`, l'adversaire reprend le tour d'avant (la garde l'empeche). Donjons : mecanismes qui se defont apres quelques pas (`fades`), salles ou les commandes sont retournees (`backward`). Technique « Aller-retour » (elle revient si l'on ne fait rien d'autre), panoplie « La Brioche du dimanche » (en garde, on reprend la moitie du tour d'avant).
+- **Aussi** : deux morceaux d'orchestre (l'air joue puis joue a l'envers), trois betes perdues, une cascade qui remonte, neuf corps de creature, le mobilier de fournil (`gfx/bakehouse.mjs`), un souvenir, une terre de plus sur la carte.
+- **Etat mesure** (comptes incluant le prologue en cours d'un autre agent) : 222 lieux, 311 quetes, 24 regions, 411 creatures, 295 objets, environ 202 000 mots.
+- **Verifie** : 946 tests, 939 passent ; les 7 echecs viennent du prologue en cours (`prelude`). Voyageur simule : histoire finie, du niveau 122 au niveau 130, environ 1 h 52 estimee. Vus a l'ecran : bourg, hameau, cascade, plusieurs salles des deux donjons, les creatures, les tenues, la carte, un combat avec le geste Rebours, le compte a rebours d'un mecanisme. Deux defauts corriges a cette occasion : sols bleus qui se lisaient comme de l'eau, sacs de farine qui ressemblaient a des nuages.
+- **Pas verifie** : musiques non ecoutees ; region non jouee a la main ; donjons non parcourus en entier a l'ecran ; les salles a reculons sont verifiees par un test, pas a l'ecran. Travail non commite.
+
+## Le Pays pour plus tard, septieme region de la Terre sans nom (25 decembre 2026)
+
+Demande : « Oui, la suivante ».
+
+- **Implemente** : region `housse` (`web/src/regions/housse.mjs`), rang 25, niveaux 127 a 135, a la suite du Pays a reculons. Bourg Mise-de-Cote, hameau Pas-Encore, quatre chapitres et la fin « Ce soir fera l'affaire », deux donjons (Le Grenier des housses, La Salle des fetes), douze quetes de bourg, profondeurs, trois betes perdues, une merveille, deux musiques d'orchestre, carte du monde.
+- **Histoire** : Victorine, couturiere, a attendu « un jour assez beau » pour mettre sa robe jaune ; Antonin cire ses souliers depuis sept ans. Tout le pays garde tout, sous des draps : rien ne s'use, sauf les gens.
+- **Regles nouvelles** : les ennemis se glissent sous une housse (`drape`) et le coup suivant ne fait que la tirer (un drap les recouvre a l'ecran) ; mecanisme de donjon `flip` (draps a tirer) ; technique `argenterie` (plus forte par fiole non bue) ; panoplie Les Habits du dimanche (`mint` : coups plus forts tant qu'on n'a pas ete touche).
+- **Regle de redaction** : avant de nommer un personnage, verifier qu'aucun prenom n'est deja pris ailleurs (les premiers noms choisis faisaient doublon, ils ont ete changes).
+- **Comptes** : 230 lieux, 65 interieurs, 323 quetes, 426 creatures, 306 objets, environ 210 000 mots de recit, 31 panoplies, 42 techniques, 311 fiches, 46 betes perdues, 62 morceaux.
+- **Verifie** : 957 tests, tous passent. Voyageur simule (avant le renommage) : region finie, du niveau 130 au niveau 138, environ 1 h 52 estimee. Vus a l'ecran : entree, bourg, parvis, kiosque, draps du grenier, piste de la Salle des fetes, creatures, equipement, deux combats, carte.
+- **Pas verifie** : musiques non ecoutees ; region non jouee a la main ; hameau, verger, allee et plusieurs salles non regardes. Les couleurs virent au mauve sous la lumiere du soir, comme dans le Pays a reculons.
+
+## Le Pays qui sait tout, huitieme region de la Terre sans nom (25 decembre 2026)
+
+Demande : « Oui, la suivante ».
+
+- **Implemente** : region `savoir` (`web/src/regions/savoir.mjs`), rang 26, niveaux 135 a 143, a la suite du Pays pour plus tard. Bourg Parce-Que, hameau Va-Savoir, quatre chapitres et la fin « Je ne sais pas », deux donjons (Le Cabinet des etiquettes, L'Observatoire).
+- **Histoire** : Gervais, cordonnier, repondait « je ne sais pas » aux questions de sa fille Margot ; il a demande a savoir repondre a tout. Elle ne demande plus rien. Voir `docs/LORE.md`.
+- **Regles nouvelles** : `guess`, l'ennemi devine le genre du prochain geste (le meme porte a moitie, un autre une fois et demie) ; effet de panoplie `varied` ; technique « La devinette », double a son premier usage d'un combat.
+- **Aussi** : neuf corps de creature, mobilier `gfx/scholar.mjs`, barriere en tableau noir (`slate`), trois betes perdues, deux morceaux (`asking`, `fight-asking`), une case sur la carte, un souvenir.
+- **Comptes** : 238 lieux, 68 interieurs, 335 quetes, 441 creatures, 317 objets, environ 216 000 mots de recit, 32 panoplies, 43 techniques, 323 fiches, 49 betes perdues, 64 morceaux.
+- **Verifie** : 967 tests, tous passent. Voyageur simule : les douze quetes finies, les trois gardiens battus, du niveau 138 au niveau 146, environ 1 h 55 estimee. Vus a l'ecran : bourg, plateau et sa barriere, un combat de rodeurs, les trois gardiens, une salle du premier donjon, la carte.
+- **Pas verifie** : musiques non ecoutees ; region non jouee a la main ; hameau, bois, combe et le reste des donjons non regardes. Les vues dehors restent ternes, comme dans la region precedente (reglage de lumiere general). Travail non commite.
+- **Ensuite** : `THIRD_ROW` n'a plus de place libre : la neuvieme region de la Terre sans nom demandera une seconde etagere. Prochain rang : 27 (apres le niveau 143).

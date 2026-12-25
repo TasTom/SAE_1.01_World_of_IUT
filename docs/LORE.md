@@ -22,6 +22,90 @@ ce document en donne le fil, donc **il raconte la fin**.
   Lou, l'enfant malade. Le village l'a balayée à tour de rôle « pour quand quelqu'un rentrerait ».
   Mira en donne la clé au voyageur après la fin. Le jeu le laisse deviner par les objets, sans
   l'annoncer ; la glace et le petit lit changent selon l'histoire.
+- **La première ligne** (après la fin et les quatorze récits, `web/src/act.mjs`). La ligne 1 du Registre
+  est d'Alban : une nuit, la première. Chaque soir, il se penchait sur le puits pour revoir Lou rire. Il y
+  a vingt ans, la nuit n'y était plus : Kovak l'avait mise à la Cour. Alors Alban a donné à l'eau la route
+  de sa maison (ligne 4 117), et l'a regretté aussitôt. Depuis, il passe au Carrefour, à trois cents pas
+  de chez lui, et ne voit pas la dixième route. Lou n'attend plus, et Alban le sait. Le voyageur est le
+  matin que Lou réclamait : « C'est vous, demain. » Trois fins : laisser finir la nuit, la donner au
+  village, l'emmener voir la mer. Dans les trois, Alban arrive à dire « ça suffit ».
+- **Les deux noces** (Les Vieilles Terres, niveaux 10 à 37, `web/src/noces.mjs`). Blandine et Aurélien
+  sont partis l'un vers l'autre il y a vingt ans, chacun avec sa moitié de noce. La veille, tous deux
+  avaient dit à une flaque qu'ils aimeraient que ce soir-là dure. Kovak a gardé la veille : ils marchent
+  toujours, et se croisent toujours sans se voir. Blandine voyage avec Séraphin, son père, Capucine et
+  Amédée ; Aurélien avec Eustache, qui porte la chaise de Mémé Eudoxie, morte en route, et Joachim.
+  Capucine et Joachim s'écrivent, eux, depuis le début. Au Pré du milieu, on tourne les panneaux pour
+  que les deux cortèges se trouvent face à face. Trois fins : se marier, marcher un peu ensemble
+  d'abord, ou prêter la noce à Capucine et Joachim.
+- **Sifflez le traître** (Les Confins, niveaux 37 à 55, `web/src/confins.mjs`). La troupe de Cunégonde joue
+  la même pièce depuis vingt ans, et l'on siffle chaque soir Hilarion, qui fait le traître. Dans un théâtre,
+  un sifflet veut dire « changez le décor » : le premier soir, quelqu'un a sifflé une page trop tôt, Placide a
+  baissé le rideau, et la vraie fin n'a jamais été jouée. Le traître y rentre chez lui, et il y a de la soupe.
+  La voix du trou du souffleur est Marceline, la sœur d'Hilarion. Il la croit figée dans la Ville arrêtée
+  avec leur dernière dispute. Olympe est la Reine, Fanchon l'avant du cheval Balthazar. La Bronca est faite de
+  vingt ans de sifflets. Trois fins : qui dit « Assieds-toi, la soupe refroidit » ?
+- **La rue qui flotte** (les îles, niveaux 16 à 82, `web/src/large.mjs`). La mer a pris Quinze-Marches, une
+  marche par an. Il y a onze ans, chaque famille est partie avec sa porte d'entrée, debout sur un radeau. Le
+  dernier soir, Pélagie, la maire, a dit à une flaque : « Garde-le-nous comme il est. » Kovak garde le village
+  propre et vide, et, chaque soir, une seconde, chacun sent sa vraie maison derrière sa porte. Aucun endroit
+  ne convient donc. Colline, neuf ans, est née sur l'eau : « Il n'y a pas de place pour elle, dans comme il
+  est. » Avec elles, Honoré, Albertine, Philémon et Josse. La Rapporteuse est la vague qui a pris le village
+  et qui veut rendre les cuillères. Ils posent leur rue sur la première plage de la Terre sans nom. Trois
+  fins : « Quinze-Marches », « Ici », ou une craie à côté de la pancarte.
+- **Les À-Peu-Près** (Terre sans nom, niveaux 79 à 87, `web/src/regions/mimic.mjs`). Cette terre n'avait
+  jamais vu personne. Elle regarde, et elle recopie : les portes, les chiens, les gens. Un jour, Kovak est
+  descendu d'une barque, a fait onze pas, et a dit « À bientôt » en repartant. Elle l'a cru, et a tout
+  préparé. Elle ne connaît que des départs : le mot qu'elle n'a jamais entendu est « bonjour ». Le pays est
+  plié en deux : le nord est le sud, refait de mémoire, avec des corrections. Le gardien est la copie du
+  voyageur lui-même, avec ses vêtements et son arme, de l'autre main.
+- **Le Ciel par terre** (Terre sans nom, niveaux 87 à 95, `web/src/regions/lune.mjs`). Un soir de bal, il y a
+  quarante ans, Désiré a dit à Suzanne : « Pour toi, je décrocherais la lune. » Elle a répondu « Chiche ! ».
+  Il a dit « Ne bouge pas, je reviens », et il est parti chercher une échelle. Il a mis quarante ans. La lune
+  tenait le reste : quand il l'a décrochée, tout le ciel est descendu avec. On marche sur la nuit, les
+  étoiles boudent, et Kovak a accroché un reflet à la place vide. Tous deux avaient fait un vœu sur la même
+  étoile : lui, décrocher la lune ; elle, qu'il reste pour la deuxième danse. Au Bureau, on a tamponné celui
+  du dessus. À la fin il pose la lune, ils dansent, et elle remonte : elle est mieux, vue d'en bas.
+- **Le Grand Cache-cache** (Terre sans nom, niveaux 95 à 103, `web/src/regions/cache.mjs`). Le soir où sa
+  sœur Adèle est née, Marceau, sept ans, s'est caché pour voir si quelqu'un le chercherait. Tout le monde l'a
+  cherché. C'était si bon qu'il a demandé encore un peu. C'était il y a trente-quatre ans. Il a toujours sept
+  ans ; Adèle a grandi avec un trou à la place d'un frère. Le pays est rond comme une cible : c'est froid,
+  c'est tiède, c'est chaud, tu brûles. Sa mère mesure un arbre, laisse une fenêtre allumée et pose un gâteau
+  par an ; il est venu tous les ans, et il n'a pas osé déranger. Le paquet qu'on lui cachait ce soir-là disait
+  « De la part de sa petite sœur ». À la fin, il le reçoit, et il lui dit : « C'est à toi de te cacher. »
+- **Le Long Au revoir** (Terre sans nom, niveaux 103 à 111, `web/src/regions/quai.mjs`). À dix-sept ans,
+  Constance a pris le 8.12 pour apprendre à construire des ponts. Son père, Edmond, est chef de gare : c'était
+  à lui de siffler le départ. Il a demandé cinq minutes. C'était il y a vingt-six ans. Le train avance d'une
+  main par jour, et ils se font toujours signe. Tout le monde a attendu avec eux : les valises, les parapluies,
+  la fanfare qui devait accueillir le train à l'autre bout. À la fin, Edmond siffle, avec de l'eau dans le
+  sifflet. Le train part à huit heures douze et revient à dix-huit heures : on peut partir et rentrer.
+- **Le Pays à voix basse** (Terre sans nom, niveaux 111 à 119, `web/src/regions/murmure.mjs`). Madeleine avait
+  trois semaines et pleurait depuis vingt nuits. Sa mère, Solange, s'est assise au bord du lit et a demandé qu'elle
+  dorme, juste une nuit. Quelqu'un de très poli garde cette nuit-là depuis douze ans. La petite dort ; tout le pays
+  marche en chaussons, les cloches portent des chaussettes, et Solange, qui voulait seulement dormir, n'a plus fermé
+  l'œil. Marius, crieur public, a mis sa voix en boîte au Dépôt des bruits. Elle finit par en sortir, pour dire
+  qu'il fait jour.
+- **Le Pays à reculons** (Terre sans nom, niveaux 119 à 127, `web/src/regions/rebours.mjs`). Gaston et Louis tenaient
+  le fournil de leur mère, Suzette. Un dimanche, ils ont voulu refaire sa brioche ; la recette portait une tache :
+  « une pincée de s... ». Sel, sucre, un mot de trop, une porte. « Je retire ! » a crié Gaston. Quelqu'un de très poli
+  a demandé quel mot. Il a eu honte, et a dit : « Tout. » Alors, chaque nuit, tout est repris : les murs, le pain, les
+  lettres, et le chemin du frère qui essaie de rentrer depuis neuf ans. À la fin, on enfourne une fournée au sel et au
+  sucre, et personne ne dit plus jamais quelle pincée fait la différence.
+- **Le Pays pour plus tard** (Terre sans nom, niveaux 127 à 135, `web/src/regions/housse.mjs`). Victorine, couturière,
+  a cousu la plus belle robe de sa vie pour un bal ; Antonin, son mari, a ciré ses souliers. Il a plu : « Pas ce
+  soir. » Puis il y a eu la lessive, puis ses cheveux. Un soir, elle a dit : « Le jour où tout sera assez beau. »
+  Quelqu'un de très poli a ôté son chapeau : assez beau comment ? « Qu'il n'y ait plus rien à regretter. » Depuis sept
+  ans, tout le pays garde tout, sous des draps et des cloches : rien ne s'use, sauf les gens. La liste de Victorine
+  finit par « Que maman soit là » ; sa maman est partie la troisième année. Son carnet de bal porte vingt fois
+  « Antonin ». À la fin, elle met la robe sous la pluie, marche dessus, et l'accroc est la première chose qu'elle use
+  depuis sept ans.
+- **Le Pays qui sait tout** (Terre sans nom, niveaux 135 à 143, `web/src/regions/savoir.mjs`). Gervais, cordonnier,
+  a quitté l'école à onze ans. Sa fille Margot, à cinq ans, posait cent questions par jour, et il répondait : « Je ne
+  sais pas. » Un soir, elle a dit qu'elle demanderait à quelqu'un d'autre. La même nuit, quelqu'un de très poli a ôté
+  son chapeau, et Gervais a demandé à savoir répondre à tout ce qu'elle demande. Depuis neuf ans, il répond avant la
+  fin de la question ; les arbres portent des étiquettes, les cadeaux annoncent ce qu'ils contiennent. Margot a
+  quatorze ans et ne demande plus rien. La première réponse lui est venue dans la nuit : « Les oiseaux chantent le
+  matin pour dire : je suis encore là. » Elle dormait. Sa dernière question, au carnet : « Est-ce que papa voudrait
+  bien, une fois, ne pas savoir, avec moi ? »
 
 ## Règles d'écriture
 

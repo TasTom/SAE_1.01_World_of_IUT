@@ -6,6 +6,13 @@ Cinq places : arme, armure, deux anneaux, un talisman. Aucune n'est réservée �
   et leur texte. Un effet absent de `TRAITS` n'existe pas.
 - `web/src/engine.mjs` : `perks(game)` additionne les effets portés ; `stats` et le combat s'en servent.
 - `web/src/lairs/*.mjs` : `prize.trait`, l'effet de l'arme ou de l'armure du gardien.
+- Effet `luck` : chances de coup critique en plus, pour toutes les attaques. Les objets du Ciel par terre le portent.
+- Effet `den` : tous les tant de tours, aucun coup n'atteint le porteur. C'est la panoplie du Grand Cache-cache.
+- Effet `late` : une part de chaque coup reçu arrive un tour plus tard, et une garde l'annule. C'est la panoplie du Long Au revoir.
+- Effet `hush` : après un tour sans technique, les coups reçus sont moins forts. C'est la panoplie du Pays à voix basse.
+- Effet `retake` : en gardant, on reprend une part de ce que le tour d'avant a coûté. C'est la panoplie du Pays à reculons.
+- Effet `mint` : tant qu'aucun coup n'a touché le porteur dans le combat, ses coups sont plus forts. C'est la panoplie du Pays pour plus tard.
+- Effet `varied` : quand le geste du tour n'est pas du même genre que le précédent, les coups sont plus forts. C'est la panoplie du Pays qui sait tout.
 
 ## Où on les trouve
 
@@ -51,6 +58,6 @@ mi-vie pour chaque gardien en Épreuve. L'expérience ne change jamais.
 ## Équilibre
 
 - Les effets sont surtout des pourcentages, pour rester utiles jusqu'au niveau 200.
-- Le prix des gestes suit la braise du voyageur sans ses bijoux (`stats().ember`).
+- Le prix des gestes suit l'aura du voyageur sans ses bijoux (`stats().ember`).
 - La campagne doit rester faisable **sans aucun bijou**. En simulation, un joueur simple
   met 9 à 10 tours par gardien sans rien, 7 à 8 bien équipé.

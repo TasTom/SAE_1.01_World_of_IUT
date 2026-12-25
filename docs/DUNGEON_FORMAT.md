@@ -39,17 +39,38 @@ bord net). Un couloir peut aussi suivre des points : `{ width, points }`.
 |---|---|
 | (aucun) | sert une fois |
 | `toggle` | s'allume et s'éteint ; `drives` fait partager un même état à plusieurs commandes |
+| `flip` | bascule son état et celui des voisins listés dans `flips` (les draps du Grenier des housses : tout tirer) ; deux fois le même geste se défait |
 | `order` | à toucher dans l'ordre de `step`, au sein d'un `group` ; une erreur remet tout à zéro |
 | `flame` | un seul allumé à la fois dans le `group` ; `drives` permet de l'allumer depuis un autre endroit |
 | `riddle` | question à choix ; se tromper n'ouvre rien et ne punit pas |
+| `seek` | plusieurs objets pareils dans un `group`, un seul est le bon (`found: true`) ; les autres disent froid, tiède ou chaud selon la distance |
+| `fill` | on emporte ce qu'il contient (`holds`) ; une seule chose à la fois dans le `group`, la précédente retourne chez elle |
+| `pour` | attend une chose précise (`wants`) ; répond `wrong` si on en porte une autre, `empty` si l'on n'a rien |
+
+Un passage (`passages`) peut mener à plusieurs endroits : `routes: [{ when, to, text }]`. Le premier dont la
+condition est remplie l'emporte, sinon c'est `to`. Le Tunnel s'en sert : une draisine, deux leviers, quatre salles.
+Toujours prévoir un retour depuis chaque arrivée.
+
+Un plancher peut craquer : `creaks: { limit, says, at: [{ box, until? }], rugs: [{ color, at }] }`. Chaque case de
+plancher parcourue compte pour un craquement ; un tapis remet le compte à zéro ; au-delà de `limit`, on revient au
+dernier tapis. `until` éteint les craquements d'une salle après un mécanisme. `check-lair.mjs` vérifie que chaque
+endroit utile reste accessible sans dépasser la limite. Voir `web/src/lairs/murmure.mjs`.
+
+Un mécanisme peut se défaire : `fades: n` (et `brief`, le nom court) sur un appareil. Au bout de `n` pas, il revient à
+son état d'avant et ce qu'il ouvrait se referme, sauf une fois la porte définitivement franchie. L'écran affiche le
+compte (« Se défait bientôt : … : N pas ») et la sauvegarde le garde. `check-lair.mjs` vérifie qu'en passant au mieux il
+reste au moins un cinquième de marge. Des salles peuvent se prendre à reculons : `backward: { color, at: [{ box, until? }] }` au
+niveau du donjon ; dedans, les commandes sont retournées (« Ici, vous allez où vous tournez le dos. »). Voir
+`web/src/lairs/rebours.mjs` (délais) et `rebours2.mjs` (à reculons).
 
 `weakens: true` affaiblit le gardien : c'est toujours facultatif. `skin` choisit
 l'apparence (`DEVICE_SKINS` dans `web/src/gfx/actors.mjs`).
 
 ## Barrières et passages
 
-- `gates` : `box`, `skin` (`GATE_LOOKS`), `text`, et `when` ; sans `when`, il faut la clé.
-- `passages` : miroirs (`mirror`), chutes (`pit`) ou bulles (`bubble`), dans la même carte.
+- `gates` : `box`, `skin` (`GATE_LOOKS`), `text`, et `when` ; sans `when`, il faut la clé. Dernières
+  apparences : `strings` (fils tendus) et `basket` (un vide, tant que le panier n'est pas là).
+- `passages` : miroirs (`mirror`), chutes (`pit`), bulles (`bubble`), placards (`closet`) ou tubes pneumatiques (`tube`), dans la même carte.
 - `when` accepte `done` (mécanismes activés), `set` (états exacts), `slain` et `has`.
 
 ## Rencontres et butin

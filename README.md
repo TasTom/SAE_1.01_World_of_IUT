@@ -35,14 +35,14 @@ En combat : 1 à 5 pour attaque, magie, garde, potion et fuite ; 6 à 9, A, Z, E
 
 ## Contenu
 
-- 169 lieux, dont 44 intérieurs : Valombre au départ, 18 autres régions, des îles et la Cour de Kovak (24 salles).
+- 238 lieux, dont 68 intérieurs : Valombre au départ, 26 autres régions, des îles et la Cour de Kovak (24 salles).
 - Niveau maximum 200, puis la Réserve : des expéditions sans fin, réparties en 55 rayons du niveau 30 au niveau 300.
 - Combat au tour par tour contre des groupes, six voies avec arbre de compétences, quatre éléments ([voies](docs/CLASSES.md), [groupes](docs/GROUPS.md)).
-- 54 sorts de voie, 35 techniques ouvertes à tous ([techniques](docs/TECHNIQUES.md)).
-- 24 panoplies et un équipement visible sur le personnage ([panoplies](docs/SETS.md), [équipement](docs/EQUIPMENT.md)).
+- 54 sorts de voie, 43 techniques ouvertes à tous ([techniques](docs/TECHNIQUES.md)).
+- 32 panoplies et un équipement visible sur le personnage ([panoplies](docs/SETS.md), [équipement](docs/EQUIPMENT.md)).
 - Six métiers : cueillette, mine, forge, couture, bijouterie, alchimie ([métiers](docs/TRADES.md)).
-- 209 fiches de bestiaire, 25 bêtes perdues à retrouver, 104 exploits, trois difficultés.
-- 30 morceaux d'orchestre, des bruitages et des ambiances enregistrés (écoute : `web/music-review.html`).
+- 323 fiches de bestiaire, 49 bêtes perdues à retrouver, 104 exploits, trois difficultés.
+- 64 morceaux d'orchestre, des bruitages et des ambiances enregistrés (écoute : `web/music-review.html`).
 - Sauvegarde automatique et manuelle, copie de secours, import et export JSON.
 
 ## Développer
@@ -52,7 +52,7 @@ cd web
 npm test
 ```
 
-516 tests au 24 décembre 2026. Une partie automatique complète permet de contrôler la progression (environ 19 h de jeu estimées, à confirmer par une vraie partie) :
+946 tests au 25 décembre 2026 (7 échouent tant que le prologue en cours n'est pas fini). Une partie automatique complète permet de contrôler la progression (environ 19 h de jeu estimées, à confirmer par une vraie partie) :
 
 ```sh
 node tools/playtest/play-through.mjs wise
