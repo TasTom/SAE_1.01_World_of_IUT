@@ -95,6 +95,8 @@ const SOLUTIONS = {
   housse2: ['cartonzelie', 'chaisezelie', 'cartonfernand', 'chaisefernand', 'cartoncure', 'chaisecure', 'pasgauche', 'pasdroit', 'pasarriere', 'pastour', 'warden', ['orchestre', 2], 'boss'],
   savoir: ['fichemerle', 'tiroirvole', 'ficheradis', 'tiroirpousse', 'ficheaverse', 'tiroirmouille', 'coffre-clef', 'armoire-presses', 'pressecasseroles', 'pressemarches', 'dico4', 'warden', 'bobine', 'boss'],
   savoir2: ['casserole', 'chaussette', 'chat', 'lentilleoiseaux', 'lentillemargot', 'warden', ['porte-devinette', 2], 'couvercle', 'boss'],
+  bravo: ['tableaub', 'tableaue', 'dossardtrois', 'dossarddeux', 'dossardun', 'coupetrois', 'coffre-clef', 'porte-bureau', 'warden', 'chrono', 'boss'],
+  bravo2: ['dessixtrois', 'casevingtsix', 'descinqquatre', 'casecinqtrois', 'oieneuf', 'oiedixhuit', 'oievingtsept', 'oietrentesix', ['puits', 1], 'coffre-clef', 'warden', 'porte-nid', 'grain', 'boss'],
   quai: [['formulaire', 1], 'ticket', 'valise-12', 'valise-7', 'coffre-t', 'grille', 'etiquette', 'sangle', 'warden', 'boss'],
   quai2: ['levier-gauche', 'draisine', ['lettre', 1], 'retour-banderoles', 'levier-gauche', 'levier-droit', 'draisine', 'partition', 'eau', 'retour-fleurs', 'levier-gauche', 'draisine', 'signal', 'retour-poste', 'levier-gauche', 'levier-droit', 'draisine', 'warden', 'retour-fanfares', 'boss'],
   lune2: [['tri-enfant', 2], 'tube-enfants', ['tri-amour', 1], 'tube-amour', 'pause', 'coffre-trousseau', 'pause', 'tout-bas', ['tri-bas', 1], 'corbeille', 'tube-bas', 'warden', 'boss'],
@@ -103,7 +105,7 @@ const SOLUTIONS = {
 
 test('every region has its dungeon, no two alike', () => {
   assert.equal(new Set(lairs.map(home)).size, ALL_REGIONS.length);
-  assert.equal(lairs.length, 37);
+  assert.equal(lairs.length, 39);
   const kinds = new Set();
   for (const id of lairs) {
     const area = lairOf(id), { lair } = regionOf(id);
@@ -112,7 +114,7 @@ test('every region has its dungeon, no two alike', () => {
     kinds.add(JSON.stringify([...new Set((lair.devices || []).map(d => d.kind || 'once')), ...new Set(lair.gates.map(g => (g.when ? Object.keys(g.when).join() : 'key') + g.skin)), (lair.passages || []).map(p => p.skin || 'mirror')[0]]));
   }
   assert.equal(kinds.size, lairs.length, 'Each dungeon mixes its mechanisms in its own way');
-  for (const pick of [l => l.name, l => l.boss.name, l => l.warden.name, l => l.prize.name]) assert.equal(new Set(ALL_LAIRS.map(r => pick(r.lair))).size, 37);
+  for (const pick of [l => l.name, l => l.boss.name, l => l.warden.name, l => l.prize.name]) assert.equal(new Set(ALL_LAIRS.map(r => pick(r.lair))).size, 39);
 });
 
 test('nothing is out of reach, and no order of play can leave the traveller stuck', () => {
@@ -203,7 +205,7 @@ test('texts, looks and bestiary are complete', () => {
       assert.ok(ENEMIES[key] && BESTIARY[key].text && BESTIARY[key].tactic, key);
       assert.ok(look.tall && (look.body ? BUILT.includes(look.body) : look.human || look.model), key);
       for (const worn of look.wears || []) assert.ok(WEARABLE.includes(worn), key + ': ' + worn);
-      assert.ok([...lair[part].pattern, ...(lair[part].rage || [])].every(move => ['attack', 'heavy', 'drain', 'mend', 'venom', 'sunder', ...(isGreat(story.rank) ? ['bind', 'erase', 'gather', 'crush', 'copy', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess'] : [])].includes(move)), key);
+      assert.ok([...lair[part].pattern, ...(lair[part].rage || [])].every(move => ['attack', 'heavy', 'drain', 'mend', 'venom', 'sunder', ...(isGreat(story.rank) ? ['bind', 'erase', 'gather', 'crush', 'copy', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess', 'concede'] : [])].includes(move)), key);
     }
     for (const device of lair.devices) assert.ok(DEVICE_SKINS.includes(device.skin) && (device.text || device.kind === 'riddle'), device.id);
     for (const gate of lair.gates) assert.ok(GATE_LOOKS.includes(gate.skin || 'bars') && gate.text.length, gate.id);

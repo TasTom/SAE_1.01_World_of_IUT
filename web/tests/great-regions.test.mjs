@@ -10,8 +10,8 @@ import { knowledge } from '../src/atlas.mjs';
 import { ZONE_REGIONS } from '../src/regions/index.mjs';
 import { encode, decode } from '../src/save.mjs';
 
-const GREAT = ['quilt', 'ink', 'feast', 'mimic', 'lune', 'cache', 'quai', 'murmure', 'rebours', 'housse', 'savoir'];
-const OWN = ['bind', 'erase', 'gather', 'copy', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess'];
+const GREAT = ['quilt', 'ink', 'feast', 'mimic', 'lune', 'cache', 'quai', 'murmure', 'rebours', 'housse', 'savoir', 'bravo'];
+const OWN = ['bind', 'erase', 'gather', 'copy', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess', 'concede'];
 // Before the keeper of a region, at the very turn when it does `plan`.
 function facing(region, plan, change = () => {}, expected = plan) {
   const enemyId = region + '.boss', foe = ENEMIES[enemyId], game = createGame(); closeDialog(game);
@@ -385,4 +385,26 @@ test('a riddle asked for the first time strikes twice as hard', () => {
   const dealt = asked => { const game = facing('savoir', 'attack', g => { g.techniques.bought.push('devinette'); g.techniques.ready = ['devinette']; if (asked) g.ui.played = { devinette: true }; }), hp = game.ui.hp;
     assert.ok(combatAction(game, 'tech:devinette', { roll: 1 }) !== false); return hp - game.ui.hp; };
   assert.ok(dealt(false) > dealt(true) * 1.8, [dealt(false), dealt(true)].join());
+});
+
+test('a good loser lets you hit half as hard again, and takes a third of it back', () => {
+  const hit = gift => { const game = facing('bravo', 'attack', g => { g.ui.touched = true; g.ui.fold = gift ? { turn: g.ui.turn, hp: g.ui.hp } : null; }), hp = game.ui.hp, life = game.player.hp;
+    combatAction(game, 'attack', { roll: 1 }); return [hp - game.ui.hp, life - game.player.hp, game]; };
+  const [plain, hurt] = hit(false), [given, paid, game] = hit(true);
+  assert.ok(given > plain * 1.35, [given, plain].join()); assert.ok(paid > hurt, [paid, hurt].join()); assert.match(game.ui.text.join(' '), /vous rend la politesse/); assert.equal(game.ui.fold, null);
+  const stepped = facing('bravo', 'concede'), life = stepped.player.hp; combatAction(stepped, 'attack', { roll: 1 });
+  assert.equal(stepped.player.hp, life, 'It does not strike while letting you through'); assert.equal(stepped.ui.fold.turn, stepped.ui.turn); assert.match(intent(stepped), /IL BAISSE LA GARDE/);
+});
+
+test('the box of little horses rewards being the one in better shape', () => {
+  const dress = game => { for (const id of ['bravo.lair.prize', 'bravo.lair2.prize', 'dernier', 'pionbois']) game.bag[id] = 1;
+    Object.assign(game.player, { weapon: 'bravo.lair.prize', armor: 'bravo.lair2.prize' }); game.worn.rings = ['dernier']; game.worn.charm = 'pionbois'; };
+  const dealt = share => { const game = facing('bravo', 'attack', g => { dress(g); g.ui.touched = true; g.ui.hp = Math.round(g.ui.hp * 0.6); }), hp = game.ui.hp; game.player.hp = Math.round(stats(game).maxHp * share); combatAction(game, 'attack', { roll: 1 }); return hp - game.ui.hp; };
+  assert.ok(dealt(1) > dealt(0.3) * 1.1, [dealt(1), dealt(0.3)].join());
+});
+
+test('the return match gives back what the last turn took', () => {
+  const dealt = taken => { const game = facing('bravo', 'attack', g => { g.techniques.bought.push('revanche'); g.techniques.ready = ['revanche']; g.ui.undo = taken ? { turn: g.ui.turn - 1, foes: [0], you: taken } : null; }), hp = game.ui.hp;
+    assert.ok(combatAction(game, 'tech:revanche', { roll: 1 }) !== false); return hp - game.ui.hp; };
+  assert.equal(dealt(200) - dealt(0), 300);
 });

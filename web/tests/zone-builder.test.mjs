@@ -102,7 +102,7 @@ test('every barrier shuts its keeper away and opens with the right answer', () =
 
 test('the first dungeon of a great region opens the road to its second half', () => {
   const great = ZONE_REGIONS.filter(region => region.zone.passes);
-  assert.deepEqual(great.map(region => region.story.id), ['quilt', 'ink', 'feast', 'mimic', 'lune', 'cache', 'quai', 'murmure', 'rebours', 'housse', 'savoir']);
+  assert.deepEqual(great.map(region => region.story.id), ['quilt', 'ink', 'feast', 'mimic', 'lune', 'cache', 'quai', 'murmure', 'rebours', 'housse', 'savoir', 'bravo']);
   for (const { story } of great) {
     const id = story.id, zone = WORLD[id + '.wild'], pass = zone.entities.filter(e => e.pass);
     const near = (cells, e) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => cells.has((e.x + dx) + ',' + (e.y + dy)));
