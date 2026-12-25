@@ -184,6 +184,11 @@ export const PIECES = {
   "from": 4.6153741,
   "to": 147.6922902
  },
+ "rematch": {
+  "file": "rematch.mp3",
+  "from": 4.2857143,
+  "to": 141.4285488
+ },
  "fight-marsh": {
   "file": "fight-marsh.mp3",
   "from": 2.0930159,
@@ -303,6 +308,11 @@ export const PIECES = {
   "file": "fight-asking.mp3",
   "from": 3.2,
   "to": 105.6
+ },
+ "fight-rematch": {
+  "file": "fight-rematch.mp3",
+  "from": 3.0769161,
+  "to": 101.538458
  },
  "fight-summits": {
   "file": "fight-summits.mp3",

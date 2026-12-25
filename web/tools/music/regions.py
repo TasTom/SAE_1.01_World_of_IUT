@@ -427,4 +427,40 @@ def asking(looped):
     return looped(s, harp=0.1)
 
 
-REGIONS = dict(marsh=marsh, coast=coast, desert=desert, snow=snow, sylve=sylve, cinders=cinders, mists=mists, moor=moor, harvest=harvest, bones=bones, glow=glow, autumn=autumn, reef=reef, clock=clock, ink=ink, feast=feast, nearly=nearly, ball=ball, counting=counting, platform=platform, whisper=whisper, backwards=backwards, someday=someday, asking=asking)
+def rematch(looped):
+    """A fanfare that ends on a victory, then another one over it, then both at once until nobody could say who won. It stops. A clarinet plays what there was before, over plucked strings, and does not arrive. When the fanfare comes back, its last chord is not the one announced: somebody lost, and the whole country cheers."""
+    s = Score('Le Pays ou tout le monde gagne', 112, 4, 2)
+    A, B = 'D D G A D G A D', 'Bm F#m G D Em Bm G A'
+    won = 'D5:1 F#5:1 A5:1.5 r:.5 | A5:.5 A5:.5 F#5:1 D6:2 | B5:1 G5:1 D6:1.5 r:.5 | C#6:.5 C#6:.5 A5:1 E6:2 | D6:1 A5:1 F#5:1 A5:1 | B5:1.5 A5:.5 G5:1 B5:1 | E5:1 A5:1 C#6:1 E6:1 | D6:3 r:1'
+    before = 'B4:2 D5:1 F#5:1 | E5:2 C#5:2 | D5:1.5 E5:.5 D5:1 B4:1 | A4:3 r:1 | G4:1 B4:1 E5:2 | D5:2 B4:2 | B4:1.5 A4:.5 G4:1 B4:1 | C#5:3 r:1'
+    def march(bar, chords): s.bass(bar, chords, ('cb',), [0, 2], 40); s.run(bar, chords, 'vc', [0, 2, 1, 2], step=1, low=45, art='.'); s.run(bar, chords, 'va', ['_', 2, '_', 3], step=1, low=55, art='.')
+    # Four bars of trumpets: somebody, somewhere, has won something.
+    s.say('tp hn ti', 0, 'mf'); s.line('tp', 0, 'D5:.5 D5:.5 D5:1 A4:1 D5:1 | F#5:3 r:1 | E5:.5 E5:.5 E5:1 C#5:1 E5:1 | D5:3 r:1'); s.pad(0, 'D D A D', ('hn',), (55,)); s.drum(0, 4, 'X.....x.', 'D2')
+    s.say('hp', 0, 'p'); s.run(0, 'D D A D', 'hp', WAVE, low=43)
+    # The first victory: an oboe and the violins, on a light step.
+    s.say('vc cb va', 4, 'pizz.'); s.say('vc cb va', 4, 'mp'); march(4, A); s.say('ob v1', 4, 'mf'); s.line('ob', 4, won); s.line('v1', 4, won, -12)
+    # The second, louder, with the horns: it is the same victory, and it is still very good.
+    s.say('vc cb va v2', 12, 'arco'); s.say(STRINGS + ' fl ob hn bn ti', 12, 'f'); s.line('v1', 12, won); s.line('fl', 12, won); s.line('bn', 12, won, -36)
+    march(12, A); s.pad(12, A, ('v2',), (66,)); s.pad(12, A, ('hn',), (55,)); s.drum(12, 8, 'X...x...', 'D2')
+    # Everybody at once, each arriving first, two beats apart.
+    s.say(STRINGS + ' fl ob tp hn ti gl', 20, 'f'); s.line('v1', 20, won); s.line('tp', 20, 'r:2 D5:1 F#5:1 | A5:1.5 r:.5 A5:.5 A5:.5 F#5:1 | D6:2 B5:1 G5:1 | D6:1.5 r:.5 C#6:.5 C#6:.5 A5:1 | E6:2 D6:1 A5:1 | F#5:1 A5:1 B5:1.5 A5:.5 | G5:1 B5:1 E5:1 A5:1 | C#6:1 E6:1 D6:1 r:1', -12)
+    s.line('fl', 20, won); s.line('gl', 20, 'D6:4 | D6:4 | B5:4 | E6:4 | D6:4 | B5:4 | C#6:4 | D6:3 r:1'); march(20, A); s.pad(20, A, ('v2',), (69,)); s.pad(20, A, ('hn',), (58,)); s.drum(20, 8, 'X..x..x.', 'D2')
+    # It stops. What there was before: a clarinet, and two fingers on the strings.
+    s.say('vc cb va', 28, 'pizz.'); s.say('vc cb va', 28, 'p'); s.say('cl', 28, 'mp'); s.line('cl', 28, before); s.bass(28, B, ('cb',), [0], 40); s.run(28, B, 'va', ['_', 2, '_', 3], step=1, low=50, art='.'); s.run(28, B, 'vc', [0, '_', 2, '_'], step=1, low=45, art='.')
+    # The violins remember it too.
+    s.say('vc cb va v2', 36, 'arco'); s.say(STRINGS + ' hn hp', 36, 'mf'); s.line('v1', 36, before, 12); s.line('vc', 36, before, -12); s.pad(36, B, ('v2', 'va'), (69, 62)); s.pad(36, B, ('hn',), (55,)); s.bass(36, B, ('cb',)); s.run(36, B, 'hp', WAVE, low=43)
+    # A die is thrown. Nobody knows what it will show.
+    s.say(STRINGS + ' ti', 44, 'p'); s.say(STRINGS + ' ti', 45, 'cresc'); s.say(STRINGS + ' ti', 47, 'f'); s.pad(44, 'Em Em A7 A7', ('v2', 'va', 'vc'), (64, 57, 50), 't'); s.bass(44, 'Em Em A7 A7', ('cb',)); s.drum(44, 4, 'x.x.x.x.', 'A2')
+    # The fanfare again, and its last chord is not the one it promised.
+    s.say(STRINGS + ' fl ob tp hn bn ti', 48, 'f'); part = won.rsplit('|', 1)[0] + '| B5:3 r:1'
+    s.line('v1', 48, part); s.line('fl', 48, part); s.line('tp', 48, part, -12); s.line('ob', 48, part, -12); march(48, 'D D G A D G A Bm'); s.pad(48, 'D D G A D G A Bm', ('v2',), (69,)); s.pad(48, 'D D G A D G A Bm', ('hn',), (55,)); s.drum(48, 7, 'X..x....', 'D2')
+    # Lost! And the oboe and the clarinet cannot stop laughing about it.
+    s.say('ob cl gl hp', 56, 'mf'); s.say('vc cb va', 56, 'pizz.'); s.say('vc cb va', 56, 'mf'); march(56, 'Bm G A D')
+    s.line('ob', 56, 'F#5:.5 F#5:.5 D5:.5 F#5:.5 B5:1 r:1 | G5:.5 G5:.5 D5:.5 G5:.5 B5:1 r:1 | A5:.5 A5:.5 E5:.5 A5:.5 C#6:1 r:1 | D6:1 r:3')
+    s.line('cl', 56, 'r:2 D5:.5 D5:.5 F#5:1 | r:2 B4:.5 B4:.5 D5:1 | r:2 C#5:.5 C#5:.5 E5:1 | F#5:1 r:3'); s.line('gl', 59, 'D6:1 r:3')
+    # Another game is set out on the table.
+    s.say('hp va vc', 60, 'pp'); s.say('vc cb va', 60, 'arco'); s.say('cl', 60, 'p'); s.line('cl', 60, 'B4:2 D5:2 | C#5:4 | E5:2 D5:2 | C#5:3 r:1'); s.run(60, 'Bm A Em A7', 'hp', ['_', 1, 2, 3], step=1, low=43); s.pad(60, 'Bm A Em A7', ('va', 'vc'), (60, 50))
+    return looped(s, harp=0.1)
+
+
+REGIONS = dict(marsh=marsh, coast=coast, desert=desert, snow=snow, sylve=sylve, cinders=cinders, mists=mists, moor=moor, harvest=harvest, bones=bones, glow=glow, autumn=autumn, reef=reef, clock=clock, ink=ink, feast=feast, nearly=nearly, ball=ball, counting=counting, platform=platform, whisper=whisper, backwards=backwards, someday=someday, asking=asking, rematch=rematch)

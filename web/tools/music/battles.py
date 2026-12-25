@@ -362,4 +362,18 @@ def asking(looped):
         lead=[('cl', 0), ('bn', -24)], tutti=[('v1', 0), ('tp', -12), ('hn', -24)], sing=[('v1', 0), ('fl', 0)], form='iAABcABAB')
 
 
-BATTLES = {f'fight-{make.__name__}': make for make in (marsh, coast, desert, snow, sylve, cinders, mists, moor, harvest, bones, glow, autumn, reef, clock, ink, feast, nearly, ball, counting, platform, whisper, backwards, someday, asking, summits, scissors)}
+def rematch(looped):
+    def engine(s, bar, chords, full):
+        # A race run by people who all intend to be first.
+        gallop(s, bar, chords, 43, (0, 2, 0, 2, 1, 2, 0, 2), (0, 2)); s.run(bar, chords, 'va', ['_', 2, '_', 3], low=52, art='.'); timpani(s, bar, chords, 'X.x.X.xx' if full else 'X.......', 'D2')
+        if full: s.run(bar, chords, 'v2', [3, 4, 3, 2, 3, 4, 5, 4], low=57, art='.'); s.say('bn', bar, 'f'); s.run(bar, chords, 'bn', [0, '_', 2, '_'], step=1, low=45, art='.')
+    def calm(s, bar):
+        # What there was before, alone, and it does not arrive.
+        s.say('cl', bar, 'mf'); s.line('cl', bar, 'B4:2 D5:1 F#5:1 | E5:2 C#5:2 | D5:1.5 E5:.5 D5:1 B4:1 | C#5:3 r:1'); s.say('v1 v2 va vc cb', bar, 'p'); s.pad(bar, 'Bm F#m G A', ('v1', 'v2'), (74, 67), 't'); gallop(s, bar, 'Bm F#m G A', 43, (0, '_', '_', 0, '_', '_', 0, '_'), (0,))
+    return fight(looped, 'Pays ou tout le monde gagne, combat', 156, 4, 2, A='D D G A D G A D', B='Bm F#m G D Em Bm G A7', engine=engine, calm=calm,
+        tune='D5:.5. D5:.5. F#5:.5. A5:.5. D6:1! A5:1. | D6:.5. C#6:.5. D6:1! F#6:2 | B5:.5. B5:.5. D6:.5. G6:.5. D6:1! B5:1. | C#6:.5. B5:.5. C#6:1! E6:2 | F#6:1! D6:1. A5:1. D6:1. | G6:1! F#6:.5 E6:.5 D6:1. B5:1. | E6:.5. C#6:.5. A5:1! C#6:1. E6:1. | D6:3! r:1',
+        wide='B5:2~ D6:2 | C#6:3 r:1 | D6:2~ B5:2 | A5:3 r:1 | G5:2~ B5:2 | D6:2~ F#6:2 | E6:2~ D6:2 | C#6:4',
+        lead=[('ob', -12), ('cl', -12)], tutti=[('v1', 0), ('tp', -12), ('hn', -24)], sing=[('v1', 0), ('fl', 0)], form='iAABcABAB')
+
+
+BATTLES = {f'fight-{make.__name__}': make for make in (marsh, coast, desert, snow, sylve, cinders, mists, moor, harvest, bones, glow, autumn, reef, clock, ink, feast, nearly, ball, counting, platform, whisper, backwards, someday, asking, rematch, summits, scissors)}
