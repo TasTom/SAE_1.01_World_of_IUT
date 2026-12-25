@@ -232,6 +232,59 @@ export function airMotes(air,time,camera,halfX,halfZ,put) {
       if(glow>.1) put(x,y,z,hue,CLS.SNOW,glow);
     }
   }
+  if(air.upper===26) {
+    // Floating chalk dust and gilt flecks around slates, globes and telescopes.
+    for(const s of air.sites) {
+      if(Math.abs(s.r-4.65)<.01 || Math.abs(s.r-3.75)<.01 || Math.abs(s.r-3.6)<.01) {
+        const star=Math.abs(s.r-4.65)>=.01;
+        for(let i=0;i<14;i++) {
+          const k=i*2.19+s.x*.5+s.z*.3,age=frac(k*.41+time*.08);
+          const a=k*2.8+time*.22,rad=.45+1.1*frac(i*.541);
+          const x=s.x+Math.cos(a)*rad,z=s.z+Math.sin(a)*rad;
+          if(Math.hypot(x-camera.x,z-camera.z)<1.45) continue;
+          const y=.65+age*2.9+.15*Math.sin(time*.8+k);
+          const pulse=s.power*Math.sin(Math.PI*age)*(.55+.45*Math.sin(time*1.2+k*2));
+          if(pulse>.08) put(x,y,z,star?[.78,.92,1.18]:[1.14,1.06,.78],star?CLS.CRYSTAL:CLS.SNOW,pulse);
+        }
+      }
+    }
+    for(let j=0;j<38;j++) {
+      const k=j*13.91,a=k+time*.4;
+      const x=wrap(k*3.4+time*.18+.32*Math.sin(a),camera.x,span);
+      const z=wrap(k*4.9+.26*Math.cos(a),camera.z,depth);
+      if(Math.hypot(x-camera.x,z-camera.z)<1.55) continue;
+      const y=.35+3.8*frac(k-time*.04);
+      const hue=j%3===0?[1,.96,.88]:j%3===1?[.96,.88,.62]:[.86,.92,.98];
+      const glow=(.32+.28*Math.sin(a*1.5))*air.density;
+      if(glow>.1) put(x,y,z,hue,CLS.SNOW,glow);
+    }
+  }
+  if(air.upper===27) {
+    // Festive fairground confetti drifting gently and golden sparkles around tombolas and cups.
+    for(const s of air.sites) {
+      if(Math.abs(s.r-4.65)<.01 || Math.abs(s.r-3.9)<.01) {
+        for(let i=0;i<14;i++) {
+          const k=i*2.27+s.x*.5+s.z*.4,age=frac(k*.38+time*.12);
+          const a=k*2.9+time*.3,rad=.5+1.15*frac(i*.57);
+          const x=s.x+Math.cos(a)*rad,z=s.z+Math.sin(a)*rad;
+          if(Math.hypot(x-camera.x,z-camera.z)<1.45) continue;
+          const y=.7+age*2.9+.14*Math.sin(time*1.2+k);
+          const pulse=s.power*Math.sin(Math.PI*age)*(.58+.42*Math.sin(time*1.8+k*2));
+          if(pulse>.08) put(x,y,z,[1.2,.98,.42],CLS.EMISSIVE,pulse);
+        }
+      }
+    }
+    const conf=[[.98,.34,.28],[1,.86,.32],[.98,.94,.82],[.46,.82,.42],[.82,.42,.74]];
+    for(let j=0;j<42;j++) {
+      const k=j*12.73,a=k+time*.62;
+      const x=wrap(k*3.2+time*.28+.48*Math.sin(a),camera.x,span);
+      const z=wrap(k*4.63+.34*Math.cos(a),camera.z,depth);
+      if(Math.hypot(x-camera.x,z-camera.z)<1.55) continue;
+      const y=.25+3.9*frac(k-time*.09);
+      const glow=(.4+.32*Math.sin(a*1.8))*air.density;
+      if(glow>.12) put(x,y,z,conf[j%conf.length],CLS.FLOWER,glow);
+    }
+  }
   if(air.upper===14) for(const s of air.sites) {
     // The rain stopped in midair. Fixed glints belong to the lamp, not
     // the camera or the simulation clock. Leave a gap around the traveller.

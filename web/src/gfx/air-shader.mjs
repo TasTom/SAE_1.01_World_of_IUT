@@ -294,6 +294,36 @@ void regionalLight(Cell hit, vec2 anchor, inout vec3 ink, inout vec3 paper) {
       light+=vec3(.45,.58,.7)*glint*(.45+.3*(1.-uNight))*safe;
     }
   }
+  if(uHorizon==26 && hit.object==0) {
+    // Faint ruled-notebook grain on parchment meadows and calm concentric ripples on ponds.
+    if(hit.kind==16) {
+      float ruled=smoothstep(.88,.98,cos(p.z*9.2));
+      float pulp=noise(p.xz*1.65);
+      float tint=.97+.04*pulp;
+      ink*=tint;
+      paper*=tint;
+      light+=vec3(.072,.058,.032)*ruled*(1.-.45*uNight)*safe;
+    } else if(hit.kind==3) {
+      vec2 r=fract(p.xz*.34)-.5;
+      float ring=sin(length(r)*22.-t*1.1+noise(floor(p.xz*.34))*6.28);
+      float soft=smoothstep(.72,.98,ring)*(1.-smoothstep(.12,.45,length(r)));
+      light+=vec3(.42,.66,.86)*soft*(.35+.3*(1.-uNight))*safe;
+    }
+  }
+  if(uHorizon==27 && hit.object==0) {
+    // Fairground chalk lanes on grass/soil and warm festive glints on water.
+    if(hit.kind==16) {
+      float lane=smoothstep(.92,.99,cos(p.z*2.8));
+      float dust=noise(p.xz*1.4);
+      float tint=.97+.04*dust;
+      ink*=tint;
+      paper*=tint;
+      light+=vec3(.11,.082,.042)*lane*(1.-.45*uNight)*safe;
+    } else if(hit.kind==3) {
+      float glint=pow(max(0.,sin(p.x*4.6-t*.9)*cos(p.z*5.8+t*.7)),7.);
+      light+=vec3(.92,.72,.32)*glint*(.4+.3*(1.-uNight))*safe;
+    }
+  }
   // Site positions are in the level, not pixels. Near a coloured source a
   // little of the receiving material survives even at maximum intensity.
   for(int i=0;i<uSiteCount;i++) {
@@ -384,6 +414,22 @@ void regionalLight(Cell hit, vec2 anchor, inout vec3 ink, inout vec3 paper) {
         if(hit.object==0 && (abs(s.w-3.85)<.01 || abs(s.w-3.55)<.01)) {
           float poolK=exp(-dot(delta,delta)*(abs(s.w-3.85)<.01?.22:.26));
           light+=hue*poolK*hush*safe*ground*(.22+.24*(1.-uNight));
+        }
+      }
+      if(uHorizon==26) {
+        float calm=.93+.07*sin(t*.9+s.x*.37+s.z*.29);
+        scatter*=calm;
+        if(hit.object==0 && (abs(s.w-4.65)<.01 || abs(s.w-3.75)<.01 || abs(s.w-3.6)<.01)) {
+          float poolS=exp(-dot(delta,delta)*(abs(s.w-4.65)<.01?.18:.28));
+          light+=hue*poolS*calm*safe*ground*(.2+.24*(1.-uNight));
+        }
+      }
+      if(uHorizon==27) {
+        float fest=.9+.1*sin(t*2.4+s.x*.52+s.z*.41);
+        scatter*=fest;
+        if(hit.object==0 && (abs(s.w-4.65)<.01 || abs(s.w-3.9)<.01)) {
+          float poolB=exp(-dot(delta,delta)*(abs(s.w-4.65)<.01?.17:.25));
+          light+=hue*poolB*fest*safe*ground*(.24+.28*(1.-uNight));
         }
       }
       if(uHorizon==13) scatter*=.68+.27*sin(t*1.33+s.x);
