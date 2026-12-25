@@ -83,8 +83,10 @@ const REGION_THEMES = { marsh: 'marsh', mountain: 'mountain', coast: 'coast', de
 for (const { story, look } of FAR_REGIONS) { BIOMES[story.theme] = look.biome; REGION_THEMES[story.theme] = story.theme; }
 for (const isle of ISLES_PLAYED) BIOMES['isle-' + isle.id] = isle.look.biome;
 const SUNLESS = new Set([...FAR_REGIONS.filter(region => region.look.sunless).map(region => region.story.theme), ...ISLES_PLAYED.filter(isle => isle.look.sunless).map(isle => 'isle-' + isle.id)]);
+// Where the sky itself came down, the stars light everything from below.
+const STARLIT = new Set(FAR_REGIONS.filter(region => region.look.sunless === 'stars').map(region => region.story.theme));
 // A place under the earth: no sun or moon, whatever the hour.
-export const isSunless = name => SUNLESS.has(name);
+export const isSunless = name => (STARLIT.has(name) ? 'stars' : SUNLESS.has(name));
 
 export function biomeName(area, regionTheme) {
   if (regionTheme) return REGION_THEMES[regionTheme] || 'meadow';
@@ -115,6 +117,7 @@ export function environment(night, indoor = false, cave = false) {
   const length = Math.hypot(...base.sunDir);
   const env = { ...base, sunDir: base.sunDir.map(c => c / length) };
   if (indoor) return { ...env, sun: [0.4, 0.37, 0.4], sky: [0.9, 0.82, 0.8], bounce: [0.55, 0.47, 0.42], void: [0.008, 0.008, 0.012] };
+  if (cave === 'stars') return { ...env, sun: [0.74, 0.78, 1.02], sky: [0.86, 0.9, 1.16], bounce: [0.62, 0.58, 0.72], void: [0.012, 0.014, 0.03], mist: [0.42, 0.44, 0.66] };
   if (cave) return { ...env, sun: [0.28, 0.34, 0.46], sky: [0.46, 0.5, 0.62], bounce: [0.28, 0.27, 0.32], void: [0.006, 0.008, 0.012] };
   return env;
 }

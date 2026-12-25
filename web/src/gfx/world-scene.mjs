@@ -7,10 +7,53 @@ import { CLS } from './materials.mjs';
 import { palette as palette8 } from './actors.mjs';
 import { propPlacementsFor } from '../prop-placement.mjs';
 import { LANDMARKS } from './landmarks.mjs';
+import { NEARLY } from './nearly.mjs';
+import { SKYFALL } from './skyfall.mjs';
+import { HIDEOUTS } from './hideouts.mjs';
+import { RAILWAY } from './railway.mjs';
+import { BEDROOM } from './bedroom.mjs';
+import { BAKEHOUSE } from './bakehouse.mjs';
+import { PARLOUR } from './parlour.mjs';
+import { SCHOLAR } from './scholar.mjs';
+import { caveWall } from './caverns.mjs';
 
 export const MARGIN = 14;
 const TEXELS = 6;
 const HEIGHT_STEPS = 4;
+
+// Follow the two railings out of Clairval. Low lamps on the near bank leave
+// the deck visible; the taller pair at the back frame the crossing.
+function dressClairval(place, lights, hash) {
+  const timber = [0.48, 0.27, 0.15, 1], bronze = [0.72, 0.45, 0.19, 1];
+  const lantern = (x, z, h, power) => {
+    const part = (model, y, width, height, tint, cls = CLS.METAL) =>
+      place(model, x, z, { y, scale: [width, height, width], tint, cls });
+    part('pillar', 0, 0.28, h, timber, CLS.WOOD);
+    part('taper', 0, 0.46, 0.48, bronze);
+    part('taper', h - 0.15, 0.65, 0.2, bronze);
+    part('tube', h, 0.5, 0.88, [1, 0.78, 0.32, 1], CLS.CRYSTAL);
+    part('cone', h + 0.87, 0.71, 0.34, [0.17, 0.34, 0.32, 1]);
+    part('ball', h + 1.18, 0.15, 0.19, bronze);
+    lights.push({ x, y: h + 0.42, z, color: [2.85, 1.42, 0.42].map(c => c * power), radius: 5.9 });
+  };
+  for (const x of [53.35, 60.65]) {
+    lantern(x, 12.5, 2.14, 1);
+    lantern(x, 16.5, 0.91, 0.61);
+  }
+  lantern(25.75, 16.5, 2.18, 1.05);
+  lantern(19.25, 16.5, 1.9, 0.8);
+  lantern(35.54, 18.15, 1.83, 1.05);
+  // Flowering banks, with gaps for the road and the river.
+  for (const [x, z] of [[25.7, 12], [35.5, 12.1], [27, 20.9], [33.8, 20.8],
+    [53.2, 11.5], [58.9, 11.5], [53.1, 17.5], [58.9, 17.5]]) {
+    for (let i = 0; i < 5; i++) {
+      const u = x + (hash(x * 10, i, 8) - 0.5) * 1.85;
+      const v = z + (hash(z * 10, i, 9) - 0.5) * 0.94;
+      place('bush', u, v, { scale: [0.88, 0.42, 0.8], yaw: i, flat: true });
+      place('flowers', u, v, { y: 0.18, scale: 1.05, yaw: i * 2.3, sway: 0.04, flat: true });
+    }
+  }
+}
 
 const GROUND_BY_COLOR = {
   grass: [CLS.GRASS, 'grass'], moss: [CLS.GRASS, 'moss'], forestfloor: [CLS.GRASS, 'moss'], flower: [CLS.GRASS, 'grass'],
@@ -213,6 +256,10 @@ const THINGS = {
 const dark = { tint: [0.1, 0.08, 0.12, 1] }, shine = { cls: CLS.EMISSIVE, flat: true }, warm = { tint: [1, 0.75, 0.35, 1] };
 export const EXHIBITS = {
   box: (tint, p) => [['block', 0, 0.02, 0, [0.5, 0.2, 0.4], tint(p, 1)]],
+  // A clothes peg, standing: two jaws of wood, a spring of iron, and a corner of sheet still in it.
+  peg: (tint, p) => [['block', 0, 0, 0, [0.62, 0.05, 0.34], tint('cloth1', 0.8)], ...[-1, 1].flatMap(s => [['block', s * 0.08, 0.05, 0, [0.1, 0.34, 0.16], tint(p, 1.35)], ['block', s * 0.13, 0.36, 0, [0.09, 0.12, 0.16], tint(p, 1.1)]]), ['pillar', 0, 0.22, 0.06, [0.3, 0.05, 0.1], tint('metal', 1.3)], ['block', 0, 0.46, 0, [0.34, 0.07, 0.05], tint('linen', 1.3)], ['block', 0.14, 0.32, 0.05, [0.12, 0.18, 0.04], tint('linen', 1.15)]],
+  // A label on its card, never written, its red string still tied.
+  tag: (tint, p) => [['block', 0, 0, 0, [0.56, 0.05, 0.32], tint('cloth1', 0.8)], ['block', 0, 0.05, 0, [0.34, 0.4, 0.06], tint(p, 1.25)], ['block', 0, 0.45, 0, [0.22, 0.08, 0.06], tint(p, 1.3)], ['rockC', 0, 0.45, 0.04, [0.06, 0.06, 0.04], { tint: [0.95, 0.74, 0.3, 1], cls: CLS.METAL }], ['block', -0.11, 0.53, 0.04, [0.2, 0.025, 0.025], { tint: [0.84, 0.26, 0.2, 1] }], ['block', -0.21, 0.36, 0.04, [0.025, 0.18, 0.025], { tint: [0.84, 0.26, 0.2, 1] }]],
   lantern: (tint, p) => [['pillar', 0, 0, 0, [0.42, 0.05, 0.42], tint(p, 1)], ['flame', 0, 0.06, 0, [0.24, 0.24, 0.24], warm, shine], ['pillar', 0, 0.3, 0, [0.4, 0.06, 0.4], tint(p, 1.2)], ['block', 0, 0.37, 0, [0.12, 0.1, 0.08], tint(p, 1)]],
   cradle: (tint, p) => [['block', 0, 0.05, 0, [0.7, 0.06, 0.4], tint(p, 0.8)], ['block', 0, 0.1, 0.18, [0.7, 0.14, 0.06], tint(p, 1.1)], ['block', -0.34, 0.1, 0, [0.06, 0.3, 0.4], tint(p, 1.2)], ['block', 0.05, 0.12, 0, [0.5, 0.08, 0.3], tint('linen', 1.1)]],
   bell: (tint, p) => [['cap', 0, 0.04, 0, [0.62, 0.36, 0.62], tint(p, 1.2)], ['pillar', 0, 0.02, 0, [0.68, 0.06, 0.68], tint(p, 1)], ['rockC', 0, 0.4, 0, [0.14, 0.1, 0.14], tint(p, 1.4)]],
@@ -235,11 +282,16 @@ export const EXHIBITS = {
   cake: (tint, p) => [['pillar', 0, 0, 0, [0.7, 0.14, 0.7], tint('linen', 1.1)], ['pillar', 0, 0.14, 0, [0.46, 0.13, 0.46], tint(p, 1.3)], ...[-0.13, 0, 0.13].flatMap(x => [['pillar', x, 0.27, 0, [0.05, 0.1, 0.05], tint('linen', 1.3)], ['flame', x, 0.37, 0, [0.08, 0.1, 0.08], warm, shine]])],
   cup: (tint, p) => [['cap', 0, 0, 0, [0.7, 0.06, 0.7], tint(p, 1)], ['pillar', 0, 0.05, 0, [0.36, 0.12, 0.36], tint(p, 1.05)], ['pillar', 0, 0.16, 0, [0.48, 0.16, 0.48], tint(p, 1.2)], ['block', 0.29, 0.16, 0, [0.12, 0.12, 0.06], tint(p, 1.1)]],
   chair: (tint, p) => [['block', 0, 0.16, 0, [0.44, 0.05, 0.4], tint(p, 1.2)], ['block', 0, 0.2, -0.18, [0.44, 0.32, 0.05], tint(p, 1)], ...[-0.18, 0.18].flatMap(x => [-0.15, 0.15].map(z => ['pillar', x, 0, z, [0.06, 0.17, 0.06], tint(p, 0.9)]))],
+  cupboard: (tint, p) => [['block', 0, 0.02, -0.06, [0.56, 0.7, 0.2], tint(p, 0.8)], ['block', -0.15, 0.05, 0.06, [0.25, 0.62, 0.04], tint(p, 1.4)], ['block', 0.24, 0.05, 0.12, [0.07, 0.62, 0.2], tint(p, 1.5)], ['block', 0.08, 0.1, 0.05, [0.2, 0.5, 0.03], warm, shine], ['block', 0, 0.72, -0.03, [0.68, 0.08, 0.32], tint(p, 1.6)], ...[-0.02, 0.13].map((x, i) => ['block', x, 0.02, 0.17, [0.1, 0.09, 0.2], tint(i ? 'cloth1' : 'linen', 1.4)]), ['rockC', -0.06, 0.34, 0.1, [0.07, 0.06, 0.05], tint('metal', 1.6)]],
+  alarm: (tint, p) => [...[-1, 1].flatMap(s => [['pillar', s * 0.16, 0.02, 0, [0.07, 0.12, 0.1], tint('gold', 1)], ['rockC', s * 0.17, 0.5, 0, [0.22, 0.16, 0.18], tint('gold', 1.2)], ['rockC', s * 0.17, 0.62, 0, [0.06, 0.06, 0.06], tint('gold', 1.4)]]), ['rockC', 0, 0.07, 0, [0.54, 0.54, 0.26], tint('cloth4', 1.05)], ['rockC', 0, 0.13, 0.08, [0.42, 0.42, 0.16], warm, shine], ['block', 0.01, 0.33, 0.17, [0.04, 0.16, 0.02], tint('wall', 0.3)], ['block', -0.06, 0.32, 0.17, [0.13, 0.04, 0.02], tint('wall', 0.3)], ['pillar', 0, 0.54, 0, [0.04, 0.12, 0.04], tint(p, 1.4)], ['rockC', 0, 0.62, 0, [0.09, 0.08, 0.08], tint(p, 1.6)], ['block', 0, 0, 0.02, [0.74, 0.03, 0.46], tint('cloth1', 1.05)]],
+  whistle: (tint, p) => [['block', 0, 0.02, 0, [0.66, 0.08, 0.46], tint('cloth1', 1)], ['block', 0, 0.09, 0, [0.6, 0.04, 0.4], tint('cloth4', 1.1)], ['rockC', -0.1, 0.12, 0, [0.32, 0.32, 0.26], tint(p, 1.5)], ['block', 0.14, 0.27, 0, [0.34, 0.12, 0.2], tint(p, 1.6)], ['block', 0.05, 0.36, 0, [0.09, 0.06, 0.18], tint('wall', 0.4)], ['rockC', -0.12, 0.24, 0.12, [0.1, 0.1, 0.06], warm, shine], ['pillar', -0.3, 0.2, 0, [0.12, 0.05, 0.06], tint(p, 1.3)], ...[0, 1, 2, 3].map(i => ['rockC', -0.32 + i * 0.02, 0.12, 0.05 + i * 0.05, [0.07, 0.05, 0.07], tint('cloth4', 1.2)])],
+  plate: (tint, p) => [['block', 0, 0, 0.02, [0.36, 0.06, 0.24], tint('wood', 0.9)], ['rockC', 0, 0.05, 0, [0.58, 0.56, 0.1], tint(p, 1.25)], ['rockC', 0, 0.14, 0.05, [0.38, 0.38, 0.06], tint(p, 0.95)], ...[[-0.19, 0.3], [0.19, 0.3], [0, 0.5], [0, 0.11]].map(([x, y]) => ['rockC', x, y, 0.06, [0.08, 0.08, 0.05], tint('cloth2', 1.3)])],
+  door: (tint, p) => [['block', 0, 0.02, 0, [0.5, 0.52, 0.06], tint('linen', 1)], ['block', 0, 0.04, 0.03, [0.38, 0.46, 0.05], tint(p, 1.1)], ['rockC', 0.13, 0.24, 0.08, [0.1, 0.07, 0.08], warm, shine]],
   letter: (tint, p) => [['block', 0, 0.06, 0, [0.6, 0.34, 0.06], tint(p, 1.2)], ['block', -0.12, 0.24, 0.04, [0.34, 0.03, 0.03], tint(p, 0.8)], ['block', 0.12, 0.24, 0.04, [0.34, 0.03, 0.03], tint(p, 0.75)], ['rockC', 0, 0.18, 0.05, [0.13, 0.09, 0.06], tint('cloth1', 1.3)]],
   bed: (tint, p) => [['block', 0, 0.04, 0, [0.74, 0.08, 0.42], tint('wood', 0.9)], ['block', 0.05, 0.11, 0, [0.6, 0.08, 0.38], tint('cloth2', 1.2)], ['block', -0.26, 0.13, 0, [0.16, 0.08, 0.32], tint(p, 1.3)], ['block', -0.37, 0.06, 0, [0.05, 0.3, 0.44], tint('wood', 1.2)]],
 };
 export const EXHIBIT_IDS = Object.keys(EXHIBITS);
-for (const [name, draw] of Object.entries(LANDMARKS)) { if (THINGS[name]) throw new Error('Décor en double : ' + name); THINGS[name] = draw; }
+for (const [name, draw] of Object.entries({ ...LANDMARKS, ...NEARLY, ...SKYFALL, ...HIDEOUTS, ...RAILWAY, ...BEDROOM, ...BAKEHOUSE, ...PARLOUR, ...SCHOLAR })) { if (THINGS[name]) throw new Error('Décor en double : ' + name); THINGS[name] = draw; }
 export const GREAT_THINGS = Object.keys(THINGS);
 // Builds one of them. `place(model, dx, y, dz, scale, paint, extra)` puts a piece down.
 export function raiseThing(plant, palette, salt, place, light = () => {}) {
@@ -296,6 +348,7 @@ function buildGround(area, palette, { indoor, cave, entities = [] }) {
     return true;
   };
   const laid = indoor && floorOf(area), plan = groundPlan(area, width, height, laid);
+  const mineral = (cave || area.walls === 'rock') && area.region !== 'quilt';
   // A hearth never sits in water: give it a stone landing.
   for (const camp of entities.filter(e => e.type === 'camp')) {
     for (let y = camp.y - 1; y <= camp.y + 1; y++) for (let x = camp.x - 1; x <= camp.x + 1; x++) {
@@ -353,6 +406,15 @@ function buildGround(area, palette, { indoor, cave, entities = [] }) {
         const line = inlay && age < 0.92 ? inlay(x, z) : 0;
         if (line) { rgb = rgb.map((v, c) => v * (1 - line * 0.85) + (palette.bone[c] * 0.5 + palette.metal[c] * 0.5) * line * 0.85); shade = 1.05; }
       }
+      // Clairval: an eight-rayed brass sun in the square, worn between the slabs.
+      if (area.id === 'village') {
+        const u = x - 31.5, v = z - 16.5, d = Math.hypot(u, v);
+        const ray = Math.cos(8 * Math.atan2(v, u));
+        if (Math.abs(d - 3.35) < 0.12 || Math.abs(d - 1.32) < 0.13 ||
+            (d > 1.55 && d < 3 && ray > 0.4 + 0.4 * (d - 1.55))) {
+          rgb = [224, 165, 85];
+        } else if (d < 3.2) rgb = [86, 107, 125];
+      }
     } else if (kind === CLS.WOOD) {
       if (indoor) { shade *= 0.86; rgb = [r * 0.84 + 8, g * 0.9 + 8, b + 8]; }
       const row = Math.floor(z * 2.2);
@@ -365,6 +427,16 @@ function buildGround(area, palette, { indoor, cave, entities = [] }) {
       if (z * 2.2 - row < 0.16 || run - Math.floor(run) < 0.035) shade *= 0.55;
     } else if (kind === CLS.PATH) {
       if (hash(Math.floor(x * 5), Math.floor(z * 5), salt) > 0.93) shade *= 1.3;
+    }
+    // Dry channels and quartz seams. Keep the cloth and all puzzle surfaces intact.
+    if (mineral && (kind === CLS.STONE || kind === CLS.SAND || kind === CLS.PAVING || kind === CLS.SOIL)) {
+      const cut = noise(x * 0.33, z * 0.42, salt + 93);
+      const bed = noise(x * 0.14 + cut * 0.38, z * 0.19 - cut * 0.3, salt + 98);
+      const fault = Math.abs(bed - 0.48);
+      shade *= 0.53 + 0.48 * bed + 0.32 * (cut - 0.5);
+      if (fault < 0.016) shade *= 0.78 + 0.22 * cut;
+      else if (fault < 0.042) shade *= 1.13;
+      if (bed < 0.45) rgb = rgb.map((v, c) => v * 0.73 + palette.rock[c] * 0.27);
     }
     if (laid) {
       // A few straws around each crumb of the map, thinning outwards.
@@ -395,7 +467,8 @@ function buildGround(area, palette, { indoor, cave, entities = [] }) {
     const j = Math.max(0, Math.min(hh - 1, Math.round((z - rect[1]) * HEIGHT_STEPS)));
     return field[j * hw + i];
   };
-  return { ground: { colors, kinds, width: tw, height: th, rect, heightAt }, plan };
+  // The plank shader must use the same stagger as the baked floor colour.
+  return { ground: { colors, kinds, width: tw, height: th, rect, heightAt, boardSalt: salt }, plan };
 }
 
 // Connected groups of the cells accepted by `test`.
@@ -449,6 +522,8 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
     const s = Array.isArray(item.scale) ? item.scale : [item.scale, item.scale, item.scale];
     const d = size(model);
     item.scale = s;
+    // Under a fallen sky, what grows is not green.
+    if (palette.sprig && (model === 'tuft' || model === 'flowers')) item.tint ??= [...palette.sprig, 1];
     item.radius ??= Math.max(d[0] * s[0], d[1] * s[1], d[2] * s[2]) * 0.8 + 0.5;
     statics.push(item);
     return item;
@@ -497,7 +572,10 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
       return place('crystal', x, z, { scale: [wide * 0.34 * jitter, cap * 0.8 * jitter, wide * 0.34 * jitter], yaw: hash(key, 2, salt) * 6.3, tint: rgb(palette.wall, 0.85), cls: CLS.CRYSTAL, ...extra });
     }
     const bare = kind === 'rock' || model === 'stump';
+    // Only planted scenery, never the distant belt or small scattered props.
+    const landscape = kind === 'rock' ? 'boulder' : LEAFY.has(model) || kind === 'dead' ? 'tree' : null;
     return place(model, x, z, {
+      ...(landscape ? { landscape } : {}),
       scale: s, yaw: hash(key, 12, salt) * Math.PI * 2, sway: bare || model.startsWith('dead') ? 0 : 0.03,
       ...(palette.leaves && !bare && kind !== 'dead' ? { tint: rgb(palette.leaves[Math.floor(hash(key, 14, salt) * palette.leaves.length)], 2) }
         : palette.leaf && !bare ? { tint: rgb(palette.leaf, 0.55) }
@@ -527,22 +605,24 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
   }
 
   // A large zone lists its trees and boulders one by one, where they block.
+  const traceProps = /^(mimic|lune|cache|quai|murmure|rebours|housse|savoir)\.wild$/.test(area.id);
   for (const plant of area.flora || []) {
     if (plant.model === 'lairdoor') {
       // Two posts, a lintel and a black mouth, under a heap of boulders.
       const { x, z, key } = plant, stone = v => ({ tint: rgb(palette.wall.map(c => c * v), 1), cls: CLS.STONE });
-      place('block', x, z + 0.55, { scale: [1.7, 2.1, 0.5], tint: [0.02, 0.02, 0.03, 1], cls: CLS.STONE });
+      const threshold = { x, z, floor: ground.heightAt(x, z + 0.7) };
+      place('block', x, z + 0.55, { threshold, landscape:'mouth', scale: [1.7, 2.1, 0.5], tint: [0.02, 0.02, 0.03, 1], cls: CLS.STONE });
       for (const side of [-1, 1]) {
-        place('pillar', x + side * 1.2, z + 0.7, { scale: [0.75, 2.5, 0.8], ...stone(0.95) });
-        place('pillar', x + side * 1.2, z + 1.15, { scale: [0.34, 0.8, 0.34], tint: [0.3, 0.27, 0.32, 1], cls: CLS.METAL });
-        place('flame', x + side * 1.2, z + 1.15, { y: 0.8, scale: [0.5, 0.8, 0.5], tint: [1, 0.62, 0.2, 1], cls: CLS.EMISSIVE, flat: true, sway: 0.08 });
+        place('pillar', x + side * 1.2, z + 0.7, { threshold, landscape:'post', scale: [0.75, 2.5, 0.8], ...stone(0.95) });
+        place('pillar', x + side * 1.2, z + 1.15, { threshold, landscape:'torch', scale: [0.34, 0.8, 0.34], tint: [0.3, 0.27, 0.32, 1], cls: CLS.METAL });
+        place('flame', x + side * 1.2, z + 1.15, { threshold, landscape:'fire', y: 0.8, scale: [0.5, 0.8, 0.5], tint: [1, 0.62, 0.2, 1], cls: CLS.EMISSIVE, flat: true, sway: 0.08 });
       }
-      place('block', x, z + 0.7, { y: 2.4, scale: [3.5, 0.55, 0.95], ...stone(1.1) });
+      place('block', x, z + 0.7, { threshold, landscape:'lintel', y: 2.4, scale: [3.5, 0.55, 0.95], ...stone(1.1) });
       for (let i = 0; i < 9; i++) {
         const roll = hash(key + i, 61, salt), spread = i / 8 * 5 - 2.5;
-        place(SHAPES.rock[i % 3], x + spread, z - 0.5 - roll * 0.8, { scale: [1.7 + roll, 2.6 - Math.abs(spread) * 0.45 + roll * 0.7, 1.6], yaw: roll * 40, tint: rgb(palette.rock.map(v => v * (0.5 + roll * 0.3)), 1), cls: CLS.STONE });
+        place(SHAPES.rock[i % 3], x + spread, z - 0.5 - roll * 0.8, { landscape:'ridge', scale: [1.7 + roll, 2.6 - Math.abs(spread) * 0.45 + roll * 0.7, 1.6], yaw: roll * 40, tint: rgb(palette.rock.map(v => v * (0.5 + roll * 0.3)), 1), cls: CLS.STONE });
       }
-      lights.push({ x, y: 1.4, z: z + 1.9, color: plant.light || [2, 1.1, 0.45], radius: 5.5, flicker: true });
+      lights.push({ threshold, x, y: 1.4, z: z + 1.9, color: plant.light || [2, 1.1, 0.45], radius: 5.5, flicker: true });
     } else if (plant.model === 'shelf') {
       // A bookcase: a dark frame and two rows of spines, no two alike.
       const { x, z, wide, tall, key } = plant;
@@ -596,10 +676,16 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
       hand(2.18, dial * 0.6, dial * 0.17); hand(1.05, dial * 0.9, dial * 0.12);
       lights.push({ x, y: tall * 0.6, z: z + wide, color: plant.light || [1.9, 1.3, 0.6], radius: 4 + tall * 0.7 });
     } else if (THINGS[plant.model]) {
-      // The large things of the three great regions, in order of appearance.
+      // Preserve exact ownership across the vegetation pass. Adjacent props
+      // (notably rails beneath a carriage) can occupy the very same point.
+      const firstPart = statics.length, firstLight = lights.length;
       const { x, z } = plant;
       raiseThing(plant, palette, salt, (model, dx, y, dz, scale, paint, { fitted, ...extra } = {}) => place(model, x + dx, z + dz, { y: ground.heightAt(x, z) + y, scale: fitted ? scale.map((v, i) => v / size(model)[i]) : scale, cls: CLS.STONE, ...paint, ...extra }),
         (y, color, radius) => lights.push({ x, y, z: z + 0.6, color: plant.light || color, radius, flicker: true }));
+      if (traceProps) {
+        for (let i=firstPart;i<statics.length;i++) statics[i].propOrigin=plant;
+        for (let i=firstLight;i<lights.length;i++) lights[i].propOrigin=plant;
+      }
     } else if (plant.model === 'anchor') {
       const { x, z, tall } = plant, rust = v => ({ tint: rgb([150 * v, 92 * v, 70 * v], 1), cls: CLS.METAL });
       place('pillar', x, z, { scale: [0.26, tall, 0.26], ...rust(1) });
@@ -637,6 +723,7 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
         ...(plant.light ? { glow: 1.6 } : {}),
         ...(bare ? { cls: model === 'crystal' ? CLS.CRYSTAL : plant.paint === 'wood' ? CLS.WOOD : CLS.STONE } : {}),
         ...(plant.giant ? { sway: 0.015 } : {}),
+        ...(plant.giant && (LEAFY.has(model) || model.startsWith('dead')) ? { landscape:'giant' } : {}),
       });
       if (plant.light) lights.push({ x: plant.x, y: plant.tall * 0.6, z: plant.z + 0.8, color: plant.light, radius: 3 + plant.tall });
       else if (model === 'crystal') lights.push({ x: plant.x, y: 1.4, z: plant.z + 0.6, color: palette.crystal.map(v => v / 190), radius: 3.2 });
@@ -645,7 +732,7 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
       const model = SHAPES.rock[Math.floor(hash(plant.key, 13, salt) * SHAPES.rock.length)];
       const [mw, mh, md] = size(model);
       place(model, plant.x, plant.z, { scale: [plant.wide / mw, plant.tall / mh, plant.wide * 0.9 / md], yaw: hash(plant.key, 12, salt) * 6.3,
-        tint: rgb(palette.rock.map(v => v * plant.tone), 1), cls: CLS.STONE });
+        tint: rgb(palette.rock.map(v => v * plant.tone), 1), cls: CLS.STONE, landscape:'ridge' });
     } else tree(plant.kind, plant.x, plant.z, plant.wide, plant.key);
     cover(plant.cells);
   }
@@ -701,22 +788,12 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
 
   const atRim = (x, y) => [-1, 0, 1].some(dy => [-1, 0, 1].some(dx => open(x + dx, y + dy)));
   if (rocky) {
-    // Boulders ring the floor: high behind it, low in front so they never hide it.
+    const wall = caveWall({ area, place, lights, open, hash, noise, salt, palette });
     for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
       if (!rest(x, y)) continue;
       cover1(x, y);
       if (!atRim(x, y)) continue;
-      const front = open(x, y - 1) && !open(x, y + 1);
-      const behind = open(x, y + 1);
-      const tall = front ? 0.45 : behind ? 1.5 + hash(x, y, salt + 3) * 0.9 : 0.9 + hash(x, y, salt + 3) * 0.5;
-      const model = ['rockA', 'rockB', 'rockC'][Math.floor(hash(x, y, salt + 4) * 3)];
-      const tone = 0.5 + hash(x, y, salt + 5) * 0.35;
-      const wide = 1.25 + hash(x, y, salt + 7) * 0.6;
-      place(model, x + 0.5 + (hash(x, y, 41) - 0.5) * 0.4, y + 0.5 + (hash(x, y, 42) - 0.5) * 0.3, { scale: [wide, tall, wide], yaw: hash(x, y, salt) * 6.3, radius: 3, tint: rgb(palette.rock.map(v => v * tone), 1), cls: CLS.STONE, id: 2 + ((x + y * 3) % 50) });
-      if (behind && hash(x, y, salt + 6) > 0.9) {
-        place('crystal', x + 0.5, y + 1.15, { scale: [0.3, 0.75, 0.3], yaw: hash(x, y, 8) * 6, tint: cave ? [0.45, 0.85, 0.9, 1] : rgb(palette.crystal, 1), cls: CLS.CRYSTAL });
-        lights.push({ x: x + 0.5, y: 1.1, z: y + 1.6, color: cave ? [0.3, 1.1, 1.2] : palette.crystal.map(v => v / 170), radius: 4.5 });
-      }
+      wall(x, y);
     }
   } else if (walled) {
     // Hall walls: tall behind a floor, cut low in front so they never hide it.
@@ -753,7 +830,7 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
 
   // One cell of a ruined wall: up to three stones piled off true.
   const masonry = (x, y, tall, index, lone) => {
-    const paint = step => ({ tint: rgb(palette.wall.map(v => v * (0.52 + hash(x, y, salt + 72 + step) * 0.4)), 1), cls: CLS.STONE, id: 2 + (index % 60) });
+    const paint = step => ({ ...(!rough && step<2 ? { stonework:true } : {}), tint: rgb(palette.wall.map(v => v * (0.52 + hash(x, y, salt + 72 + step) * 0.4)), 1), cls: CLS.STONE, id: 2 + (index % 60) });
     const roll = hash(x, y, salt + 71), turn = (hash(x, y, salt + 73) - 0.5) * 0.3;
     const base = tall * (0.34 + roll * 0.34);
     // Lone stones are boulders: only a standing wall is squared masonry.
@@ -771,7 +848,9 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
   for (const [index, group] of byFamily('wood').entries()) {
     const { x, y, w, h, cx, cy } = group;
     if (h === 1 && w >= 3) {
-      fit('fence', cx, cy, w, 0.3, 0.9);
+      // Bridge parapets border open planks, unlike fences around fields.
+      const rail=group.cells.some(([u,v])=>[-1,1].some(dy=>open(u,v+dy) && colorAt(u,v+dy)==='wood'));
+      fit('fence', cx, cy, w, 0.3, 0.9, rail ? { rail:w } : {});
     } else if (w <= 3 && h <= 3) {
       fit(index % 2 ? 'barrel' : 'crate', cx, cy, w * 0.8, h * 0.8, 1);
     } else {
@@ -866,13 +945,13 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
     if (w >= 2 && h >= 2 && w <= 9 && h <= 6 && fill > 0.45) {
       // An outcrop is a pile of boulders of several sizes, never one flat top.
       const height = Math.min(2.6, 0.7 + h * 0.42);
-      fit(['rockA', 'rockB', 'rockC'][index % 3], cx, cy, w * 0.66, h * 0.66, height, { yaw: hash(x, y, 95) - 0.5, tint: peak, cls: CLS.STONE });
+      fit(['rockA', 'rockB', 'rockC'][index % 3], cx, cy, w * 0.66, h * 0.66, height, { landscape:'ridge', yaw: hash(x, y, 95) - 0.5, tint: peak, cls: CLS.STONE });
       for (const [px, py] of cells) {
         const roll = hash(px, py, salt + 96), rim = px === x || py === y || px === x + w - 1 || py === y + h - 1;
         if (!rim && roll < 0.45) continue;
         const inner = rim ? 0.55 : 1;
         place(['rockA', 'rockB', 'rockC'][Math.floor(roll * 3)], px + 0.5 + (hash(px, py, 97) - 0.5) * 0.4, py + 0.5 + (hash(px, py, 98) - 0.5) * 0.3, {
-          scale: [0.95 + roll * 0.5, height * inner * (0.25 + roll * 0.45), 0.95 + roll * 0.4], yaw: roll * 50,
+          landscape:'boulder', scale: [0.95 + roll * 0.5, height * inner * (0.25 + roll * 0.45), 0.95 + roll * 0.4], yaw: roll * 50,
           tint: rgb((name === 'snow' && roll > 0.6 ? palette.snow : palette.rock).map(v => v * (0.82 + roll * 0.3)), 1), cls: CLS.STONE, id: 2 + ((px + py * 5) % 50),
         });
       }
@@ -880,7 +959,7 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
     } else {
       for (const [px, py] of cells) {
         place(['rockA', 'rockB', 'rockC'][(px + py) % 3], px + 0.5, py + 0.5, {
-          scale: [1.15, 0.7 + hash(px, py, salt) * 0.7, 1.15], yaw: hash(px, py, 3) * 6.3, tint, cls: CLS.STONE,
+          landscape:'boulder', scale: [1.15, 0.7 + hash(px, py, salt) * 0.7, 1.15], yaw: hash(px, py, 3) * 6.3, tint, cls: CLS.STONE,
         });
       }
     }
@@ -919,6 +998,7 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
     if (!open(x, y) || taken.has(`${x},${y}`)) continue;
     const kind = plan[y][x][0];
     if (kind === CLS.WATER || kind === CLS.LAVA || kind === CLS.WOOD || kind === CLS.PATH) continue;
+    if (area.plain) continue; // A trial to be read at a glance: nothing grows there but what stops.
     let roll = hash(x, y, salt + 21);
     // Flowers come in drifts, reeds and stones follow the water, tufts and pebbles the path.
     if (kind === CLS.GRASS && !area.dungeon) {
@@ -960,6 +1040,8 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
     }
   }
 
+  if (area.id === 'village') dressClairval(place, lights, hash);
+
   // Broad leaves on still water, a few with a flower, never where the current runs open.
   if (!indoor && !cave && !walled && palette.lilies !== false && !['snow', 'volcanic', 'desert'].includes(name)) for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) {
     if (plan[y][x][0] !== CLS.WATER || hash(x, y, salt + 71) > 0.2) continue;
@@ -984,7 +1066,7 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
       const south = z > height - 1.5;
       const pick = palette.far[Math.floor(hash(i, j, salt + 43) * palette.far.length)];
       const kindOfTree = south && z < height + 4 ? (pick === 'rock' || pick === 'crystal' ? 'rock' : palette.low || 'bush') : pick;
-      tree(kindOfTree, x, z, kindOfTree === 'bush' ? 1.6 : kindOfTree === 'rock' ? 2 : 2.7, i * 131 + j, { flat: z < -5 || z > height + 3 });
+      tree(kindOfTree, x, z, kindOfTree === 'bush' ? 1.6 : kindOfTree === 'rock' ? 2 : 2.7, i * 131 + j, { landscape:null, flat: z < -5 || z > height + 3 });
     }
   }
 
@@ -999,6 +1081,24 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
     }
   }
 
+  // A rocky weir upstream from Clairval's bridge, on blocked river tiles only.
+  if (area.id === 'village') for (let x = 54; x < 58; x++) {
+    if (!area.blocked[3]?.[x] || plan[3]?.[x]?.[0] !== CLS.WATER) continue;
+    const i = x - 54, z = [3.95,3.56,3.78,4.17][i], h = [.93,1.27,1.08,.84][i];
+    const crag = (px,pz,w,high) => {
+      const model = i % 2 ? 'rockA' : 'rockC', d = size(model);
+      place(model,px,pz,{ y:-.38, yaw:x*2.3, scale:[w/d[0],high/d[1],w/d[2]], tint:[.32,.41,.46,1], cls:CLS.STONE });
+    };
+    crag(x+.5,z-.55,1.36,h+.12);
+    crag(x+.02,z+.12,.59,h+.35);
+    crag(x+.15,z+.51,.62,.87);
+    if (x === 57) crag(x+.87,z+.14,.78,1.47);
+    for (let j = 0; j < 5; j++) {
+      const w = .12 + .08 * hash(x,j), height = h + .3 + .12 * hash(j,x);
+      place('tube',x+.23+j*.142,z+.18+.08 * Math.cos(j+x),{ y:-.38, scale:[w*1.18,height,.29], tint:[.35,.68,.79,1], cls:CLS.WATER });
+    }
+    emitters.push({ type: 'cascade', x: x + .5, y: h, z: z + .12 });
+  }
   return {
     ground, statics, lights, emitters, covered, plan, palette, biome: name, indoor, cave: cave || walled, width, height,
     sunless: !indoor && isSunless(name),

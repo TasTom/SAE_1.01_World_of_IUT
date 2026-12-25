@@ -13,6 +13,48 @@ const eyes = (y, dz, apart, size, color) => both(side => [piece('block', [side *
 const legs = (x, front, back, thick, tall, tint) => both(side => [front, back].map(z => piece('pillar', [side * x, 0, z], [thick, tall, thick], tint)));
 
 const STILL = {
+  // A sheep that has left the count: a scarf, and a number crossed out.
+  sheep: (skin, glow) => [
+    ...legs(0.15, 0.14, -0.26, 0.08, 0.3, shade('#4a4054', 1)), piece('rockB', [0, 0.2, -0.06], [0.52, 0.44, 0.72], shade(skin, 0.96)),
+    ...[[0.18, 0.34, 0.14], [-0.18, 0.36, 0.12], [0.22, 0.32, -0.12], [-0.22, 0.34, -0.14], [0.14, 0.34, -0.34], [-0.14, 0.32, -0.34], [0, 0.48, 0.06], [0.1, 0.5, -0.16], [-0.1, 0.5, -0.2], [0, 0.42, -0.42]].map(([x, y, z], i) => piece('rockC', [x, y, z], [0.3, 0.26, 0.3], shade(skin, 0.96 + (i % 3) * 0.06))),
+    piece('pillar', [0, 0.4, 0.26], [0.26, 0.16, 0.24], shade('#d8584c', 1)), piece('block', [0.1, 0.2, 0.36], [0.1, 0.26, 0.05], shade('#d8584c', 0.9)), piece('block', [0.1, 0.18, 0.365], [0.1, 0.05, 0.05], shade('#fff2e0', 1)),
+    piece('rockA', [0, 0.5, 0.36], [0.24, 0.28, 0.3], shade('#4a4054', 1.05)), piece('rockC', [0, 0.49, 0.5], [0.16, 0.14, 0.14], shade('#6a5c74', 1.1)), piece('rockC', [0, 0.72, 0.32], [0.3, 0.2, 0.28], shade(skin, 1.08)), piece('rockC', [0.08, 0.74, 0.38], [0.18, 0.16, 0.18], shade(skin, 1.02)),
+    ...both(side => piece('rockC', [side * 0.2, 0.62, 0.32], [0.24, 0.1, 0.12], shade('#4a4054', 1.2))), piece('block', [0.27, 0.36, -0.06], [0.03, 0.2, 0.3], shade('#fffaf0', 1)), piece('block', [0.29, 0.44, -0.06], [0.03, 0.04, 0.28], shade('#d8584c', 1)), ...eyes(0.64, 0.5, 0.08, 0.06, glow),
+  ],
+  // A bat that sees with its ears. It flies a little too close to things.
+  bat: (skin, glow) => [
+    piece('rockA', [0, 0.36, 0], [0.32, 0.38, 0.28], shade(skin, 1)), piece('rockC', [0, 0.38, 0.08], [0.22, 0.28, 0.18], shade(skin, 1.5)), piece('rockA', [0, 0.62, 0.05], [0.34, 0.3, 0.3], shade(skin, 1.12)), piece('rockC', [0, 0.64, 0.2], [0.13, 0.1, 0.1], shade('#e8a8a0', 1)),
+    ...both(side => [piece('crystal', [side * 0.13, 0.84, 0.02], [0.18, 0.34, 0.1], shade(skin, 1.15)), piece('crystal', [side * 0.13, 0.86, 0.06], [0.1, 0.24, 0.06], shade('#e8a8a0', 1)), piece('crystal', [side * 0.045, 0.6, 0.2], [0.04, -0.07, 0.03], shade('#ffffff', 1.2)),
+      ...[0, 1, 2, 3].map(i => piece('block', [side * (0.2 + i * 0.14), 0.44 + i * 0.03 - (i % 2) * 0.02, -0.04 - i * 0.12], [0.16, 0.38 - i * 0.05, 0.15], shade(skin, 0.72 + (i % 2) * 0.16))), ...[0, 1, 2].map(i => piece('pillar', [side * (0.27 + i * 0.14), 0.47 + i * 0.03, -0.03 - i * 0.12], [0.045, 0.4 - i * 0.04, 0.05], shade(skin, 1.3))), piece('rockC', [side * 0.08, 0.3, 0.04], [0.09, 0.09, 0.1], shade('#e8a8a0', 0.9))]),
+    piece('block', [0.04, 0.8, 0.16], [0.12, 0.05, 0.03], shade('#fff0e0', 1)), piece('block', [0.04, 0.8, 0.165], [0.05, 0.12, 0.03], shade('#fff0e0', 1)), ...eyes(0.7, 0.2, 0.08, 0.07, glow),
+  ],
+  // A magpie in evening dress, with somebody's button in her beak.
+  magpie: (skin, glow) => [
+    ...both(side => [piece('pillar', [side * 0.07, 0, 0.02], [0.04, 0.2, 0.04], shade('#4a4a56', 1)), piece('rockC', [side * 0.07, 0, 0.06], [0.1, 0.04, 0.16], shade('#4a4a56', 1))]),
+    piece('rockA', [0, 0.17, 0], [0.38, 0.36, 0.44], shade(skin, 1)), piece('rockA', [0, 0.17, 0.09], [0.31, 0.28, 0.32], shade('#fbf8f0', 1.05)),
+    ...both(side => [piece('rockC', [side * 0.18, 0.22, -0.04], [0.12, 0.26, 0.42], shade(skin, 0.86)), piece('rockC', [side * 0.21, 0.36, 0.05], [0.1, 0.12, 0.2], shade('#fbf8f0', 1)), piece('block', [side * 0.2, 0.22, -0.22], [0.06, 0.1, 0.26], shade('#4a7ab8', 1.1))]),
+    ...[0, 1, 2].map(i => piece('block', [0, 0.26 + i * 0.05, -0.28 - i * 0.15], [0.13 - i * 0.02, 0.05, 0.24], shade(i % 2 ? '#4a8a90' : skin, 1.2))),
+    piece('rockA', [0, 0.47, 0.13], [0.29, 0.27, 0.29], shade(skin, 1.06)), piece('crystal', [0, 0.5, 0.33], [0.09, 0.09, 0.2], shade('#3a3a44', 1)), piece('rockC', [0, 0.46, 0.45], [0.12, 0.12, 0.04], shade('#f0c860', 1.2), { cls: CLS.METAL }), ...eyes(0.6, 0.25, 0.08, 0.07, glow),
+  ],
+  // Lying in the wheat, a daisy at the corner of her mouth. She is watching.
+  cow: (skin, glow) => [
+    piece('rockB', [0, 0, -0.16], [0.7, 0.5, 0.86], shade(skin, 1)), piece('rockC', [0.2, 0.2, -0.2], [0.36, 0.32, 0.4], shade('#a8643c', 1)), piece('rockC', [-0.24, 0.22, -0.38], [0.28, 0.28, 0.34], shade('#a8643c', 0.94)), piece('rockC', [0, 0.42, -0.04], [0.3, 0.12, 0.26], shade('#a8643c', 1.06)),
+    ...both(side => [piece('rockC', [side * 0.24, 0, 0.26], [0.16, 0.14, 0.34], shade(skin, 0.94)), piece('rockC', [side * 0.24, 0, 0.44], [0.14, 0.12, 0.12], shade('#4a3a34', 1))]),
+    piece('pillar', [0, 0.26, 0.2], [0.3, 0.32, 0.28], shade(skin, 1.02)), piece('block', [0, 0.3, 0.3], [0.33, 0.07, 0.2], shade('#c8483c', 1)), piece('cap', [0, 0.18, 0.4], [0.13, 0.14, 0.13], shade('#f0c860', 1.1), { cls: CLS.METAL }),
+    piece('rockA', [0, 0.52, 0.28], [0.36, 0.34, 0.36], shade(skin, 1.08)), piece('rockC', [0.12, 0.62, 0.32], [0.18, 0.2, 0.24], shade('#a8643c', 1.04)), piece('rockC', [0, 0.48, 0.47], [0.29, 0.2, 0.2], shade('#f2b8a4', 1)), ...both(side => piece('rockC', [side * 0.07, 0.56, 0.57], [0.05, 0.05, 0.03], shade('#8a4a44', 1))),
+    ...both(side => [piece('rockC', [side * 0.27, 0.68, 0.22], [0.24, 0.09, 0.12], shade('#a8643c', 1)), piece('crystal', [side * 0.15, 0.82, 0.24], [0.08, 0.17, 0.08], shade('#f0e4c4', 1.1))]),
+    piece('pillar', [0.18, 0.5, 0.56], [0.2, 0.03, 0.03], shade('#6a9a50', 1.1)), piece('rockC', [0.29, 0.46, 0.57], [0.15, 0.14, 0.05], shade('#fffdf4', 1.1)), piece('rockC', [0.29, 0.5, 0.6], [0.06, 0.06, 0.03], shade('#ffd040', 1.2)),
+    piece('pillar', [0.12, 0.2, -0.6], [0.05, 0.24, 0.05], shade(skin, 0.9)), piece('rockC', [0.13, 0.12, -0.61], [0.11, 0.13, 0.11], shade('#a8643c', 0.9)), ...eyes(0.71, 0.42, 0.11, 0.07, glow),
+  ],
+  // Sitting very straight, nose to the wind, and a neckerchief too large for him.
+  dog: (skin, glow) => [
+    piece('rockB', [0, 0, -0.14], [0.44, 0.4, 0.48], shade(skin, 0.86)), piece('pillar', [0, 0.1, 0.04], [0.34, 0.5, 0.32], shade(skin, 1)), piece('rockC', [0, 0.12, 0.17], [0.22, 0.4, 0.14], shade('#f6e6cc', 1)),
+    ...both(side => [piece('pillar', [side * 0.11, 0, 0.19], [0.11, 0.38, 0.11], shade(skin, 1.06)), piece('rockC', [side * 0.11, 0, 0.25], [0.15, 0.08, 0.2], shade('#f6e6cc', 1)), piece('rockC', [side * 0.21, 0, -0.02], [0.18, 0.13, 0.34], shade(skin, 1.04))]),
+    piece('block', [0, 0.5, 0.05], [0.42, 0.09, 0.38], shade('#d8483c', 1)), piece('crystal', [0, 0.36, 0.23], [0.26, 0.2, 0.05], shade('#d8483c', 1.15)), piece('rockC', [0, 0.36, 0.27], [0.08, 0.08, 0.04], shade('#f0c860', 1.1), { cls: CLS.METAL }),
+    piece('rockA', [0, 0.58, 0.08], [0.36, 0.32, 0.34], shade(skin, 1.12)), piece('rockA', [0, 0.6, 0.31], [0.2, 0.17, 0.28], shade('#f6e6cc', 1)), piece('rockC', [0, 0.71, 0.45], [0.1, 0.08, 0.07], [0.12, 0.09, 0.1, 1]), piece('block', [0, 0.72, 0.24], [0.07, 0.16, 0.05], shade('#f6e6cc', 1)),
+    ...both(side => [piece('pillar', [side * 0.21, 0.5, 0.06], [0.1, 0.34, 0.2], shade(skin, 0.6)), piece('rockC', [side * 0.17, 0.78, 0.06], [0.16, 0.1, 0.18], shade(skin, 0.66))]),
+    ...[[0, 0.06, -0.42], [0.06, 0.12, -0.52], [0.13, 0.21, -0.56]].map(([x, y, z], i) => piece('rockC', [x, y, z], [0.13, 0.13, 0.17], shade(i > 1 ? '#f6e6cc' : skin, 1))), ...eyes(0.76, 0.25, 0.1, 0.06, glow),
+  ],
   // Sitting up, tail curled round, as if the place were hers.
   cat: (skin, glow) => [
     piece('rockB', [0, 0, -0.12], [0.5, 0.44, 0.56], shade(skin, 0.86)), piece('rockA', [0, 0.18, 0.02], [0.38, 0.4, 0.36], shade(skin, 1)),
@@ -156,6 +198,11 @@ const { sin, max } = Math, calm = (t, pace, much) => sin(t * pace) * much, peck 
 const nose = (y, z) => p => p.y >= y && p.dz >= z;
 const JOINTS = {
   cat: [[p => p.dx > 0.24 && p.y < 0.2, [0.1, 0.05, -0.3], t => [0, calm(t, 1.3, 0.16), 0]], [p => p.model === 'crystal' && p.y > 0.7, [0, 0.76, 0.08], t => [calm(t, 1.9, 0.05), 0, 0]], [nose(0.5, 0), [0, 0.5, 0.06], t => [calm(t, 0.8, 0.05), calm(t, 0.45, 0.28), calm(t, 0.6, 0.06)]]],
+  sheep: [[p => p.y >= 0.485 && p.dz > 0.2, [0, 0.5, 0.26], t => [calm(t, 0.8, 0.06), calm(t, 0.42, 0.18), calm(t, 0.5, 0.05)]], [p => p.dx === 0.1 && p.dz > 0.35, [0.1, 0.46, 0.34], t => [calm(t, 1.2, 0.12), 0, 0]]],
+  bat: [[p => Math.abs(p.dx) >= 0.2, [0, 0.58, -0.02], () => [0, 0, 0], (t, side) => [0, side * calm(t, 1.5, 0.16), side * calm(t, 1.5, 0.2)]], [p => p.y >= 0.6, [0, 0.62, 0.04], t => [calm(t, 0.8, 0.08), calm(t, 0.55, 0.3), calm(t, 0.45, 0.1)]], [() => true, [0, 1, 0], t => [calm(t, 0.9, 0.05), 0, calm(t, 0.7, 0.06)]]],
+  magpie: [[p => p.dz < -0.25, [0, 0.28, -0.2], t => [calm(t, 1.6, 0.1), 0, 0]], [p => p.y >= 0.44, [0, 0.47, 0.1], t => [calm(t, 0.8, 0.06), calm(t, 0.5, 0.22), calm(t, 0.6, 0.12)]]],
+  cow: [[p => p.dz < -0.55, [0, 0.42, -0.56], t => [0, 0, calm(t, 1.1, 0.16)]], [p => p.y >= 0.44 && p.dz > 0.18, [0, 0.5, 0.24], t => [calm(t, 0.9, 0.035), calm(t, 0.35, 0.1), calm(t, 0.45, 0.03)]]],
+  dog: [[p => p.dz < -0.4, [0, 0.1, -0.36], t => [0, calm(t, 2.4, 0.4), 0]], [p => p.y >= 0.5 && Math.abs(p.dx) > 0.19, [0, 0.8, 0.06], t => [0, 0, calm(t, 1.2, 0.05)]], [p => p.y >= 0.56 || p.y >= 0.5 && Math.abs(p.dx) > 0.19, [0, 0.58, 0.05], t => [calm(t, 0.7, 0.04) - 0.05, calm(t, 0.4, 0.12), calm(t, 0.5, 0.08)]]],
   frog: [[nose(0.38, 0), [0, 0.38, -0.1], t => [calm(t, 1.7, 0.035) - 0.02, 0, 0]], [p => p.y === 0.06, [0, 0.2, 0.18], t => [calm(t, 1.7, 0.08), 0, 0]]],
   goat: [[p => p.y === 0.33, [0, 0.46, 0.42], t => [0, 0, calm(t, 2.2, 0.3)]], [p => p.dz < -0.4, [0, 0.54, -0.42], t => [0, 0, calm(t, 2.4, 0.4)]], [p => p.y > 0.4 && p.dz > 0.04 && p.model !== 'pillar', [0, 0.55, 0.3], t => [calm(t, 0.9, 0.07) + 0.03, calm(t, 0.5, 0.2), 0]]],
   goose: [[p => p.dz < -0.4, [0, 0.35, -0.34], t => [0, calm(t, 2.6, 0.25), 0]], [p => Math.abs(p.dx) >= 0.2 && p.y >= 0.2 && p.y < 0.3, [0, 0.4, -0.1], t => [0, 0, 0], (t, side) => [side * max(0, calm(t, 1.4, 0.014)), 0, 0]], [nose(0.4, 0.2), [0, 0.4, 0.16], t => [calm(t, 1.1, 0.07), calm(t, 0.6, 0.26), 0]]],

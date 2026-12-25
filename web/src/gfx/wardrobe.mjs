@@ -75,6 +75,7 @@ function gripAt(rig, f, hold) {
 }
 function bowAt(rig, f) {
   const hand = read(rig, 'LeftHand', f), clip = clipOf(rig, f), at = hand.at.map((v, i) => v + hand.y[i] * 0.3);
+  if (rig.bowAim?.[f]) return framed(at, rig.bowAim[f], [0.22, 0, 1]);
   // Upright in front while shooting, slanting beside the leg the rest of the time.
   const up = clip === 'shoot' ? [0.12, 1, 0] : clip === 'run' ? [0.2, 0.7, -0.6] : [-0.12, 1, 0.1];
   return framed(at, up, clip === 'shoot' ? [0.1, 0, 1] : [0.95, 0.1, 0.3]);
@@ -95,32 +96,80 @@ const spin = ([x, y, z], [ax = 0, ay = 0, az = 0]) => {
 };
 const channel = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 
+// A shared ring where the arrow is nocked. Only this ring follows the
+// drawing hand; the two tips stay attached to the bow in the other palm.
+const STRING = [0, .5].flatMap(h => skin(ringOf(7, .5, h), ringOf(7, .5, h + .5)));
+const DRAW = [0, 0, .94, 1, 1, 1, 0, 0, 0];
+const STRING_BACK = .79;
+function stringPull(rig, f, bow) {
+  const draw = DRAW[f - rig.clips.shoot[0]];
+  if (!draw) return null;
+  const hand = read(rig, 'RightHand', f);
+  return hand.at.map((v, k) => draw * (v + .3 * hand.y[k] - bow.at[k] + STRING_BACK * bow.z[k]));
+}
+
 /** One model out of many pieces: { on, shape, at, size, turn, color, cls }. */
 export function bake(library, pieces, hold = 'blade') {
-  const { rig } = library, solid = [], colors = [], places = [];
+  const { rig } = library, solid = [], colors = [], places = [], runningString = [], nock = [];
   for (const { on, shape, at = [0, 0, 0], size = [1, 1, 1], turn = [0, 0, 0], color, cls = CLS.METAL } of pieces) {
     const [r, g, b] = channel(color);
-    for (const triangle of trianglesOf(library, shape)) for (const p of triangle) {
+    const cord = on === 'bow' && shape === 'tube';
+    const faces = cord ? STRING : trianglesOf(library, shape);
+    for (const triangle of faces) for (const p of triangle) {
       const q = spin([p[0] * size[0], p[1] * size[1], p[2] * size[2]], turn);
-      solid.push([q[0] + at[0], q[1] + at[1], q[2] + at[2]]); places.push(on);
+      // The arc is exported across Z. Align it along local Y in every pose.
+      let point = [q[0] + at[0], q[1] + at[1], q[2] + at[2]];
+      if (on === 'bow' && shape === 'bowlimb') point = [q[0], p[2] * 1.52, (p[1] - 1) * 1.24];
+      if (on === 'bow' && shape === 'leafy') point = [q[0], Math.sign(at[1]) * (1.3 + 0.58 * q[1]), -0.72 + q[2]];
+      if (cord) {
+        // While running the nock coincides with the top ring. The lower
+        // span is exactly the old straight string, the upper one folds flat.
+        runningString[solid.length] = [q[0], at[1] + (p[1] ? size[1] : 0), q[2] - STRING_BACK];
+        point = [q[0] * 1.36, point[1], q[2] * 1.36 - STRING_BACK];
+        if (p[1] === .5) nock[solid.length] = true;
+      }
+      solid.push(point); places.push(on);
       // A little light from above, so that a small thing keeps its volume.
-      const lit = 0.86 + 0.2 * p[1]; colors.push(Math.min(255, r * lit), Math.min(255, g * lit), Math.min(255, b * lit), cls);
+      const height = cord && p[1] === .5 && triangle.some(v => v[1] === 0) ? 1 : p[1];
+      const lit = 0.86 + 0.2 * height; colors.push(Math.min(255, r * lit), Math.min(255, g * lit), Math.min(255, b * lit), cls);
     }
   }
   const quantum = 14 / 32000, positions = new Int16Array(solid.length * 3 * rig.frames), wanted = [...new Set(places)];
+  // Each held object must move as one piece, even when its tip is above
+  // the shoulders. Retain only its vertex interval and the grip track.
+  const grips = [];
+  for (let i = 0; i < places.length;) {
+    const place = places[i], start = i++;
+    while (i < places.length && places[i] === place) i++;
+    if (place === 'grip' || place === 'bow' || place === 'offhand')
+      grips.push({ place, start, end: i, origins: [] });
+  }
   let low = [9, 9, 9], high = [-9, -9, -9];
   for (let f = 0; f < rig.frames; f++) {
     const frames = Object.fromEntries(wanted.map(place => [place, PLACES[place](rig, f, hold)]));
+    // Both hands cast; only the left drinks. Sling the occupied weapon
+    // behind the shoulder, leaving the draw, attacks and guard untouched.
+    const clip = clipOf(rig, f);
+    if (clip === 'drink' || clip === 'cast' || clip === 'call') {
+      const [x, y, z] = read(rig, 'Spine2', f).at;
+      if (frames.bow) frames.bow = framed([x, y - .58, z - .86], [.65, 1, .15], [0, 0, -1]);
+      if (frames.offhand) frames.offhand = framed([x + .54, y - .64, z - .73], [-.6, 1, -.08], [0, 0, 1]);
+      if (clip !== 'drink' && frames.grip) frames.grip = framed([x - .54, y - .78, z - .83], [.66, 1, -.08], [0, 0, 1]);
+    }
+    const pull = frames.bow && stringPull(rig, f, frames.bow);
+    const running = rig.bowAim?.[f];
+    for (const grip of grips) grip.origins.push(frames[grip.place].at);
     for (let i = 0; i < solid.length; i++) {
-      const a = frames[places[i]], p = places[i] === 'head' ? solid[i].map(v => v * HEAD) : solid[i];
+      const a = frames[places[i]], p = places[i] === 'head' ? solid[i].map(v => v * HEAD)
+        : running && runningString[i] ? runningString[i] : solid[i];
       for (let k = 0; k < 3; k++) {
-        const v = a.at[k] + a.x[k] * p[0] + a.y[k] * p[1] + a.z[k] * p[2];
+        const v = a.at[k] + a.x[k] * p[0] + a.y[k] * p[1] + a.z[k] * p[2] + (pull && nock[i] ? pull[k] : 0);
         positions[(f * solid.length + i) * 3 + k] = Math.round(v / quantum);
         if (!f) { low[k] = Math.min(low[k], v); high[k] = Math.max(high[k], v); }
       }
     }
   }
-  return { meta: { vertices: solid.length, frames: rig.frames, quantum, clips: rig.clips, min: low, max: high, kind: 'gear', yaw: 0 }, colors: new Uint8Array(colors), positions };
+  return { meta: { vertices: solid.length, frames: rig.frames, quantum, clips: rig.clips, min: low, max: high, kind: 'gear', yaw: 0 }, colors: new Uint8Array(colors), positions, grips };
 }
 
 // Seen from above at a dozen characters tall, a head of true size has no face. Those of

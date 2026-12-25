@@ -9,7 +9,24 @@ export const INK = 10; // a tag of its own: the colour of the piece, whatever th
 const p = (on, shape, at, size, tag, turn, color = '#ffffff') => ({ on, shape, at, size, cls: tag, turn, color });
 const mane = (size = [0.86, 0.5, 0.92], at = [0, 0.44, -0.07]) => p('head', 'helm', at, size, HAIR);
 
+// The four cuts share the same head anchor, not the same silhouette.
+const fringe = (x, y, z, length, lean) =>
+  p('head', 'cone', [x, y, z], [0.23, length, 0.24], HAIR, [166, 0, lean]);
 const EXTRAS = {
+  'hero-traveler': () => [mane([0.88, 0.44, 0.91], [0, 0.54, -0.12]),
+    p('head', 'ball', [-0.04, 0.72, 0.11], [0.72, 0.23, 0.38], HAIR, [0, 0, 12]),
+    fringe(-0.32, 0.61, 0.12, 0.47, -12), fringe(0.32, 0.61, 0.13, 0.39, 11),
+    fringe(-0.11, 0.72, 0.2, 0.21, -42),
+    p('head', 'cone', [-0.16, 0.72, -0.04], [0.34, 0.52, 0.34], HAIR, [-54, 0, 30])],
+  'hero-scout': () => [mane([0.87, 0.43, 0.92], [0, 0.52, -0.11]), p('head', 'hoop', [0, 0.58, -0.08], [0.93, 0.12, 0.97], LINING),
+    p('head', 'ball', [0, 0.6, -0.52], [0.3, 0.33, 0.32], CLASP),
+    p('head', 'cone', [0, 0.6, -0.63], [0.46, 1.14, 0.44], HAIR, [147, 0, 9]),
+    fringe(-0.32, 0.51, 0.17, 0.55, -14), fringe(0.32, 0.51, 0.17, 0.55, 14)],
+  'hero-guard': () => [mane([0.85, 0.34, 0.86], [0, 0.55, -0.09]), p('head', 'block', [0, -0.025, 0.22], [0.53, 0.21, 0.28], HAIR),
+    ...[-1, 1].map(s => p('head', 'block', [s * 0.27, 0.02, 0.16], [0.14, 0.32, 0.21], HAIR, [0, 0, -s * 13]))],
+  'hero-mystic': () => [mane([0.85, 0.41, 0.94], [0, 0.53, -0.11]), p('head', 'ball', [0, 0.77, -0.26], [0.57, 0.49, 0.56], HAIR),
+    p('head', 'hoop', [0, 0.77, -0.26], [0.5, 0.1, 0.46], CLASP),
+    ...[-1, 1].map(s => p('head', 'cone', [s * 0.32, 0.62, 0.1], [0.28, 0.91, 0.29], HAIR, [185, 0, s * 8]))],
   // Two eyes, larger than they are: the real ones are lost below a character.
   eyes: () => [-1, 1].map(s => p('head', 'block', [s * 0.155, 0.32, 0.31], [0.14, 0.17, 0.09], INK, [0, 0, 0], '#1c1420')),
   // Hair
@@ -37,6 +54,48 @@ const EXTRAS = {
   shawl: () => [p('chest', 'gown', [0, -0.55, -0.02], [1.75, 0.95, 1.25], LINING), p('chest', 'ball', [0, 0, 0.4], [0.2, 0.2, 0.16], CLASP)],
   staff: () => [p('grip', 'tube', [0, -1.7, 0], [0.13, 3.7, 0.13], LEATHER), p('grip', 'ball', [0, 1.9, 0], [0.34, 0.36, 0.34], CLASP)],
   hammer: () => [p('grip', 'tube', [0, -0.4, 0], [0.13, 1.5, 0.13], LEATHER), p('grip', 'block', [0, 1, 0], [0.34, 0.36, 0.74], TROUSERS)],
+  // A wedding on the road (tales/noce.mjs): wreath, veil and dry bouquet; a train on the shoulder; a fiddle; a chair on the back; two covered plates.
+  bride: () => [...[0, 1, 2, 3, 4, 5, 6, 7].map(i => p('head', 'ball', [Math.sin(i * 0.785) * 0.42, 0.62, Math.cos(i * 0.785) * 0.44 - 0.05], [0.19, 0.17, 0.19], INK, [0, 0, 0], i % 2 ? '#f08a96' : '#fff4dc')),
+    p('head', 'gown', [0, -1.7, -0.42], [1.3, 2.35, 0.3], INK, [0, 0, 0], '#f4f0ff'), p('grip', 'ball', [0, 0.1, 0.1], [0.34, 0.32, 0.34], INK, [0, 0, 0], '#d8a07a'), p('grip', 'ball', [0.13, 0.22, 0.14], [0.2, 0.2, 0.2], INK, [0, 0, 0], '#f0b0a0'), p('grip', 'cone', [0, -0.1, 0.1], [0.24, 0.4, 0.24], INK, [180, 0, 0], '#8a9a58')],
+  trainload: () => [p('chest', 'ball', [-0.42, 0.02, 0], [0.62, 0.44, 0.72], INK, [0, 0, 0], '#fbf8ff'), p('chest', 'block', [-0.46, -1.1, 0.3], [0.4, 1.15, 0.12], INK, [0, 0, 0], '#f4f0fa'), p('chest', 'block', [-0.46, -1.5, -0.36], [0.44, 1.6, 0.12], INK, [0, 0, 0], '#e8e4f4')],
+  fiddle: () => [p('grip', 'ball', [0, 0.25, 0.1], [0.36, 0.5, 0.16], INK, [0, 0, 0], '#b8622c'), p('grip', 'ball', [0, 0.6, 0.1], [0.28, 0.36, 0.15], INK, [0, 0, 0], '#c8743a'), p('grip', 'block', [0, 0.7, 0.13], [0.07, 0.66, 0.07], INK, [0, 0, 0], '#3a241c'), p('grip', 'block', [0.24, 0.2, 0.24], [0.04, 1.2, 0.04], INK, [0, 0, 38], '#fff4dc')],
+  backchair: () => [...[-1, 1].map(s => p('chest', 'tube', [s * 0.36, -1.15, -0.62], [0.1, 1.9, 0.1], INK, [0, 0, 0], '#a87040')), ...[0.1, 0.4, 0.66].map(y => p('chest', 'block', [0, y, -0.62], [0.74, 0.12, 0.09], INK, [0, 0, 0], '#b87c48')), p('chest', 'block', [0, -0.55, -0.88], [0.82, 0.12, 0.62], INK, [0, 0, 0], '#e8c070'), p('chest', 'block', [0.2, 0.1, -0.7], [0.2, 0.4, 0.05], INK, [0, 0, 0], '#f08a96')],
+  buttonhole: () => [p('chest', 'ball', [-0.24, -0.2, 0.4], [0.17, 0.17, 0.12], INK, [0, 0, 0], '#e8b0a0'), p('chest', 'block', [-0.24, -0.4, 0.38], [0.05, 0.18, 0.05], INK, [0, 0, 0], '#8a9a58')],
+  platters: () => ['l', 'r'].flatMap(s => [p(s + 'hand', 'tube', [0, 0.02, 0.24], [0.74, 0.07, 0.74], INK, [0, 0, 0], '#dfe6f2'), p(s + 'hand', 'cap', [0, 0.06, 0.24], [0.62, 0.42, 0.62], INK, [0, 0, 0], '#c4cede'), p(s + 'hand', 'ball', [0, 0.36, 0.24], [0.12, 0.12, 0.12], INK, [0, 0, 0], '#f0c860')]),
+  watchfire: () => [
+    p('chest', 'gown', [0, -0.27, -0.07], [1.72, 0.77, 1.23], LINING),
+    p('chest', 'hoop', [0, -0.25, -0.07], [1.79, 0.12, 1.29], CLASP),
+    p('chest', 'crystal', [0, -0.38, 0.55], [0.36, 0.49, 0.2], CLASP),
+    p('head', 'hoop', [0, 0.56, -0.045], [0.94, 0.085, 1], CLASP),
+    p('grip', 'tube', [0, -1.7, 0], [0.13, 3.37, 0.13], LEATHER),
+    p('grip', 'ball', [0, 1.44, 0], [0.35, 0.27, 0.35], CLASP),
+    ...sides(s => p('grip', 'rib', [s * 0.36, 1.55, 0], [0.32, 0.86, 0.41], CLASP, [0, s > 0 ? 180 : 0, 0])),
+    p('grip', 'flame', [0, 1.61, 0], [0.48, 0.72, 0.48], LIT),
+  ],
+  forgeKit: () => [
+    ...EXTRAS.hammer(),
+    ...sides((s, l) => [
+      q('grip', 'block', [0, 0.96, s * 0.36], [0.42, 0.44, 0.19], '#869099'),
+      q(l + 'arm', 'tube', [0, 0.05, 0], [0.46, 0.73, 0.48], '#482823'),
+      q(l + 'arm', 'hoop', [0, 0.09, 0], [0.49, 0.17, 0.51], '#a5aab0'),
+      p('chest', 'ball', [s * 0.26, -0.03, 0.38], [0.13, 0.13, 0.12], CLASP),
+      q('head', 'tube', [s * 0.19, 0.58, 0.29], [0.34, 0.13, 0.34], '#ce883e', [90, 0, 0]),
+      q('head', 'cap', [s * 0.19, 0.7, 0.29], [0.26, 0.13, 0.26], '#225060', [90, 0, 0]),
+    ]),
+    p('hips', 'hoop', [0, 0, 0], [1.12, 0.2, 0.92], TROUSERS),
+    p('hips', 'block', [0, -0.01, 0.45], [0.31, 0.24, 0.1], CLASP),
+  ],
+  herbalist: () => [
+    p('head', 'hoop', [0, 0.55, -0.05], [0.95, 0.11, 0.99], CLOAK),
+    ...[-2, -1, 0, 1, 2].map(i => q('head', 'ball', [i * 0.18, 0.53 + Math.abs(i) * 0.024, 0.41 - i * i * 0.044],
+      [0.19, 0.16, 0.14], i % 2 ? '#fff0c8' : '#fe895c')),
+    ...sides(s => q('head', 'leafy', [s * 0.31, 0.61, 0.17], [0.16, 0.45, 0.11], '#97c66b', [-25, 0, -s * 52])),
+    p('hips', 'hoop', [0, 0, 0], [1.05, 0.19, 0.95], LEATHER),
+    ...[-1, 0, 1].flatMap(i => [
+      q('hips', 'ball', [i * 0.23, -0.25, 0.49], [0.22, 0.29, 0.21], ['#a0edcf', '#f6b054', '#8bd6f8'][i + 1]),
+      p('hips', 'tube', [i * 0.23, 0, 0.49], [0.12, 0.13, 0.12], CLASP),
+    ]),
+  ],
 };
 // What makes a stranger of a figure: worn by the hostile ones, in colours of its own.
 const LIT = 29; // shines, in the colour of the clasp
@@ -73,13 +132,18 @@ export const STRANGE = {
 Object.assign(EXTRAS, STRANGE);
 export const EXTRA_IDS = Object.keys(EXTRAS);
 
-const UPRIGHT = new Set(['staff', 'harpoon', 'pick', 'rake', 'spade']); // held like a pole
+const UPRIGHT = new Set(['staff', 'watchfire', 'harpoon', 'pick', 'rake', 'spade']); // held like a pole
 /** The model of one of them. Coloured like the figure itself. */
 export function extraModel(library, id) {
   const name = 'extra:' + id;
   if (!library.rig || !EXTRAS[id]) return null;
   if (!library.get(name)) {
-    const model = bake(library, EXTRAS[id](), UPRIGHT.has(id) ? 'long' : 'heavy');
+    const pieces = EXTRAS[id]();
+    if (id.startsWith('hero-') || ['watchfire', 'forgeKit', 'herbalist'].includes(id)) for (const s of [-1, 1]) {
+      pieces.push(p('head', 'block', [s * 0.139, 0.36, 0.289], [0.13, 0.078, 0.056], INK, [0, s * 14, 0], '#221921'),
+        p('head', 'block', [s * 0.15, 0.467, 0.28], [0.18, 0.037, 0.045], INK, [0, s * 15, s * 9], '#522e25'));
+    }
+    const model = bake(library, pieces, UPRIGHT.has(id) ? 'long' : 'heavy');
     model.meta.kind = 'human'; library.models.set(name, model);
   }
   return name;

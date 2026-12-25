@@ -7,6 +7,15 @@ export const CLS = Object.freeze({
 
 export const RAMP_LENGTH = 12;
 
+// Rows 20..31. Three neighbouring cuts per tone: vary a surface without
+// changing the outline or making the texture depend on the frame counter.
+export const CUTS = Object.freeze([
+  '.:i?/caXGH%M', '.;!tV5uYK8WN', ",'rjzkH9AS#B", // woven cloth, hair
+  '.:cSoGe69Q8@', ',;ry5u3S5GHM', ".'zJtK4XwB%W", // hide, scales
+  '.:itCnuO0Q8B', ',;rVaoxZ6G%M', ".'jsQqkd9&WN", // stone
+  '.:!lI1tHK8M#', ',;/iTxZA4%NW', ".'|fr7VX50QB", // metal
+]);
+
 export const RAMPS = Object.freeze([
   '            ',
   ' ..,\'`:;"|/\\',

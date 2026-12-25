@@ -1,6 +1,7 @@
 // Which body each creature has. A beast is drawn by fauna.mjs, a person is the figure of
 // the game in clothes of its own. Appearance only: strength and habits stay in the engine.
 import { CLS } from './materials.mjs';
+import { TALE_LOOKS } from './tales/index.mjs';
 
 // skin, hair, leather, shirt, trousers, cloak, lining, clasp (the clasp is what shines).
 const person = (tall, colors, extras, more = {}) => {
@@ -10,7 +11,9 @@ const person = (tall, colors, extras, more = {}) => {
 const beast = (body, tall, tint, glow, more = {}) => ({ body, tall, tint, glow, ...more });
 
 export const SPECIES = {
-  // Valombre
+  // Valombre & Le Sentier de l'Aube
+  'prelude.wolf': beast('wolf', 1.32, '#96887c', '#ffd860', { briar: true }),
+  'prelude.warden': beast('golem', 2.55, '#9e9280', '#ffd870'),
   wolf: beast('wolf', 1.5, '#857a84', '#ffd040', { briar: true }),
   shade: beast('shade', 2.1, '#7a62b0', '#ffe070', { hover: 0.12 }),
   watcher: person(2.15, ['#c8b8a0', '#5a5048', '#5a4030', '#9a8a70', '#4a4038', '#7a6a52', '#a89068', '#ffb040'], ['lit', 'mask', 'lantern'], { hood: true, cape: true, arm: 'rustblade' }),
@@ -32,6 +35,8 @@ export const SPECIES = {
   'frost.foe1': person(2.3, ['#b8d8f0', '#e8f8ff', '#5a7aa8', '#8ab0d8', '#4a6890', '#5a88c0', '#c0e0ff', '#a0f4ff'], ['lit', 'frozen'], { arm: 'frost.weapon', armor: 'mail' }),
   // The wild wood
   'wild.foe0': beast('bramble', 1.6, '#6aa040', '#ffe050'),
+  'wild.loup': beast('wolf', 2.3, '#8a8490', '#ffd860', { dressed: true, dark: '#4a4452', pale: '#e8dcc8', mane: '#5a5464' }),
+  'frost.quarrel': beast('scribble', 3, '#7ab0e8', '#ff6a40'),
   'wild.foe1': person(2.4, ['#8a6438', '#6a9a38', '#6a4826', '#7a5630', '#5a4022', '#5a8a34', '#8ac048', '#d8ff70'], ['lit', 'bark', 'claws']),
   // The ash
   'ash.foe0': beast('salamander', 1.5, '#e85a28', '#fff080'),
@@ -150,6 +155,7 @@ Object.assign(SPECIES, {
 
 /** The keepers of the depths under the hand-written regions wear the bodies of the country above. */
 const DELVE = /^(?!isle\.)(.*)\.delve([123])$/;
+for (const { species } of TALE_LOOKS) Object.assign(SPECIES, species);
 export function speciesOf(key, drawn) {
   const known = SPECIES[key];
   // What the file of the region says stays, except the body.

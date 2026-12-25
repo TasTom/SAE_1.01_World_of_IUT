@@ -1,6 +1,8 @@
 // Small moving lights and flakes, drawn as points: each one lands on a single
 // glyph. Layout per particle: x, y, z, r, g, b, class / 255.
 import { CLS } from './materials.mjs';
+import { scatter } from './footfall.mjs';
+import { airMotes } from './regional-air.mjs';
 
 const AIR = {
   fireflies: { count: 46, color: [0.85, 1, 0.45], cls: CLS.EMISSIVE, fall: 0, drift: 0.35, low: 0.4, high: 2.4, blink: true },
@@ -26,12 +28,13 @@ const rnd = (i, k) => fract(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453);
 export class Particles {
   reset(scene) {
     this.air = AIR[scene.air] || AIR.dust;
+    this.heightAt = scene.ground?.heightAt;
     this.emitters = scene.emitters;
-    this.buffer = new Float32Array((this.air.count + 40 * 16) * 7);
+    this.buffer = new Float32Array((this.air.count + 40 * 16 + 720) * 7);
     this.length = 0;
   }
 
-  step(_delta, time, camera, halfX, halfZ, figures) {
+  step(_delta, time, camera, halfX, halfZ, figures, rain = 0, climate = null, steps = [], regionAir = null) {
     let at = 0;
     const out = this.buffer;
     const put = (x, y, z, color, cls, glow = 1) => {
@@ -40,30 +43,72 @@ export class Particles {
       out[at++] = color[0] * glow; out[at++] = color[1] * glow; out[at++] = color[2] * glow;
       out[at++] = cls / 255;
     };
+    scatter(steps,time,put);
     const air = this.air;
     const spanX = halfX * 2 + 6, spanZ = halfZ * 2 + 6;
-    for (let i = 0; i < air.count; i++) {
+    const snow = air === AIR.snow ? climate?.squall || 0 : 0;
+    const wind = climate?.wind || 0;
+    for (let i = 0; i < air.count + 170 * snow; i++) {
       // World anchored: particles wrap around the view instead of following it.
-      const baseX = rnd(i, 1) * spanX + Math.sin(time * air.drift + i) * 0.8;
+      const sweep = snow * (1.25 * Math.sin(time * .85 + i * .37) + .47 * Math.sin(time * 1.64 + i * .018));
+      const baseX = rnd(i, 1) * spanX + Math.sin(time * air.drift + i) * 0.8 + sweep;
       const baseZ = rnd(i, 2) * spanZ + Math.cos(time * air.drift * 0.8 + i * 1.7) * 0.6;
       const x = camera.x - spanX / 2 + fract((baseX - camera.x) / spanX + 0.5) * spanX;
       const z = camera.z - spanZ / 2 + fract((baseZ - camera.z) / spanZ + 0.5) * spanZ;
       const rise = air.high - air.low;
       const y = air.low + fract(rnd(i, 3) - (time * air.fall) / rise + (air.fall || air.still ? 0 : Math.sin(time * 0.7 + i) * 0.06)) * rise;
       const glow = air.blink ? Math.max(0, Math.sin(time * 1.8 + i * 3.1)) : 1;
-      if (glow > 0.15) put(x, y, z, air.colors ? air.colors[i % air.colors.length] : air.color, air.cls, glow);
+      if (glow > 0.15) put(x + (snow ? wind * (1-y*.22) : 0), y, z, air.colors ? air.colors[i % air.colors.length] : air.color, air.cls, glow * (1 - rain * .8));
+    }
+    for (let i = 0; i < 260 * rain; i++) {
+      const y = fract(rnd(i, 14) - time * .95) * 7;
+      const landing = camera.x + spanX * (fract(rnd(i, 11) - camera.x / spanX) - .5);
+      const slope = .12 + wind * .19;
+      const x = landing - slope * y;
+      const z = camera.z + spanZ * (fract(rnd(i, 12) - camera.z / spanZ) - .5);
+      const blue = [.54,.72,.87];
+      const floor = climate && this.heightAt ? this.heightAt(landing,z) : 0;
+      put(x,y+floor,z,blue,CLS.SNOW,.87);
+      put(x-(climate ? slope*.124 : .014),y+floor+.124,z,blue,CLS.SNOW,.51);
+      // The same drop has just wrapped to the top. Keep its splash at
+      // the landing point, even while the next drop leans in the wind.
+      if (climate && y > 5.8 && floor >= -.05) {
+        const age = (7-y)/1.2, hop = .04 + .42*age*(1-age);
+        for (const side of [-1,1])
+          put(landing+side*(.035+.16*age),floor+hop,z,blue,CLS.SNOW,1.26*(1-age*age));
+      }
     }
     const emit = (kind, x, y, z) => {
       const source = SOURCES[kind];
       if (!source || Math.abs(x - camera.x) > halfX + 2 || Math.abs(z - camera.z) > halfZ + 3) return;
       for (let i = 0; i < source.count; i++) {
         const age = fract(time / source.life + rnd(i, x + 7));
+        if (climate && kind==='smoke') {
+          const curl=age*(.36+age*.42), puff=.76+.31*Math.sin(3*time+x-6*age);
+          const u=x+curl*(.85+wind*2.4+.48*Math.sin(3.1*time+x-age*6));
+          const v=z+curl*.39*Math.cos(2.1*time+z-age*3);
+          for(let j=0;j<3;j++) put(u+(rnd(i,j+17)-.5)*curl,y+age*source.rise*source.life,
+            v+(rnd(i,j+82)-.5)*curl,[.59,.56,.54],CLS.SOIL,puff*(1-age*.74));
+          continue;
+        }
         const sway = Math.sin(time * 2 + i * 2.3) * source.spread * age;
         put(x + sway + (rnd(i, z) - 0.5) * source.spread * 0.5, y + age * source.rise * source.life, z + (rnd(i, x) - 0.5) * 0.4, source.color, source.cls, 1 - age * 0.7);
       }
     };
-    for (const e of this.emitters) emit(e.type, e.x, e.y, e.z);
-    for (const figure of figures) if (figure.look.emitter) emit(figure.look.emitter, figure.entity.x + 0.5, 0.7, figure.entity.y + 0.5);
+    for (const e of this.emitters) {
+      if (e.type !== 'cascade') { emit(e.type, e.x, e.y, e.z); continue; }
+      if (Math.abs(e.x - camera.x) > halfX + 2 || Math.abs(e.z - camera.z) > halfZ + 2) continue;
+      for (let i = 0; i < 36; i++) {
+        const fall = fract(time * 1.54 + rnd(i,e.x)), x = e.x + (rnd(i,7) - .5) * .86;
+        put(x,e.y - fall * fall * (e.y + .33),e.z + .43 * fall,[.62,.88,1],CLS.SNOW);
+        if (i % 3 === 0) put(x,-.26,e.z + .6 + fall * .63,[.8,.91,1],CLS.SNOW,1 - .6 * fall);
+      }
+    }
+    for (const figure of figures) if (figure.look.emitter) {
+      const at = figure.at || figure.entity;
+      emit(figure.look.emitter, at.x + 0.5, 0.7 * (figure.effectScale ?? 1), at.y + 0.5);
+    }
+    if (regionAir) airMotes(regionAir,time,camera,halfX,halfZ,put);
     this.length = at;
   }
 

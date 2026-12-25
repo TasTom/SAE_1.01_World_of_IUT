@@ -9,9 +9,16 @@ import { hash, noise, raiseThing } from './world-scene.mjs';
 import { weave } from '../zone-builder.mjs';
 import { cellSize } from './game-view.mjs';
 import { drawFx, FX_LANDS, FX_SECONDS } from './spell-fx.mjs';
+import { attackPose, recoil, weaponBlow, weaponFx, fragments, focusAt } from './combat-motion.mjs';
+import { approach, defenceFx, defencePose, defenceTrack, receive } from './defence-motion.mjs';
+import { actionFx, actionPose, closingModel, endingPose } from './hero-actions.mjs';
+import { creatureMotion, fallen, smooth } from './creature-motion.mjs';
+import { dragonFx, dragonMotion, keeperFx, keeperMotion, keeperPart } from './boss-motion.mjs';
+import { fieldPose, openChest, leverParts } from './field-motion.mjs';
+import { resident } from './ambient-life.mjs';
 
 const RECT = [-16, -12, 32, 20];
-const STRIKE_SECONDS = 0.5, FALL_SECONDS = 0.6;
+const STRIKE_SECONDS = 0.5;
 // How far into its blow a creature is: drawn back first (-0.4), then through (1), then at rest.
 export function striking(since) {
   const k = since / STRIKE_SECONDS; if (!(k > 0 && k < 1.3)) return 0;
@@ -78,8 +85,13 @@ export class StageView {
   show(cast) {
     const apply = () => {
       if (this.castKey !== cast.key) {
+        this.ending = null;
+        this.effects = [];
+        this.impacts = [];
         this.castKey = cast.key;
         const palette = { ...biome(cast.biomeName), ...cast.tone };
+        this.grit = (cast.hall ? palette.rock : palette.path).map(v => v / 255);
+        this.biome = cast.biomeName;
         this.renderer.setGround(stageGround(palette, cast.indoor, cast.hall, cast.walls));
         this.statics = cast.plain ? [] : this.#backdrop(palette, cast);
         this.indoor = cast.indoor;
@@ -89,16 +101,20 @@ export class StageView {
         this.figures = {};
       }
       this.mode = cast.mode;
+      this.angle = cast.angle;
+      if (cast.field && this.field?.item !== cast.field.item) this.field = { ...cast.field, at: this.time };
+      if (!cast.field) this.field = null;
       const before = this.figures, keep = side => before[side] || {};
       this.figures = {
         hero: cast.hero && { ...keep('hero'), look: cast.hero(this.library) },
-        foe: cast.foe && { ...keep('foe'), look: cast.foe(this.library) },
+        foe: cast.foe && { ...keep('foe'), look: cast.foe(this.library), rage: cast.enraged ? keep('foe').rage ?? this.time : undefined },
         friend: cast.friend && { ...keep('friend'), look: cast.friend(this.library) },
       };
       this.crowd = cast.foes?.length || 1; this.aim = 'foe';
       cast.foes?.forEach((one, index) => {
         const side = sideOf(index), old = before[side] || {};
-        this.figures[side] = { ...old, look: one.look(this.library), fell: one.down ? old.fell ?? this.time + (before[side] ? 1.1 : -9) : undefined };
+        this.figures[side] = { ...old, look: one.look(this.library), rage: one.enraged ? old.rage ?? this.time : undefined,
+          fell: one.down ? old.fell ?? (before[side] ? Math.max(this.time + .32, (old.hurt ?? 0) + .12) : this.time - 9) : undefined };
         if (one.target) this.aim = side;
       });
       this.#seat();
@@ -212,15 +228,32 @@ export class StageView {
    */
   play({ hero, foe, foes, friend }) {
     if (!this.motion || !this.figures.hero) return 0;
+    this.ending = null;
+    this.settleAt = this.time + .8;
     this.effects = [];
+    this.impacts = [];
+    const defence = this.figures.hero.defence = defenceTrack(hero, this.time);
+    this.figures.hero.hurt = undefined;
     let start = this.time, told = 0;
     const act = (side, one, targets, wait) => {
       const figure = this.figures[side]; if (!figure || !one) return;
       const lands = start + (FX_LANDS[one.fx] || 0.4), aims = targets.length ? targets : [{ side: side === 'hero' || side === 'friend' ? this.aim : 'hero', dealt: 0 }];
-      Object.assign(figure, { strike: start, act: one, toward: aims[0].side });
+      const incoming = side.startsWith('foe') && receive(defence, one, lands);
+      if (side.startsWith('foe')) this.settleAt = Math.max(this.settleAt, lands + (defence.guard ? .47 : .49));
+      Object.assign(figure, { strike: start, act: one, toward: aims[0].side, closing: incoming && one.fx === 'slash' });
       for (const [n, { side: other, dealt, after, note }] of aims.entries()) {
-        this.effects.push({ ...one, at: start + n * 0.05, from: side, to: other });
-        if (dealt > 0) { this.figures[other].hurt = lands; this.#say(other, '-' + dealt, { ...one, note, beside: other === 'hero' ? [0, -6, 6, -3][told++ % 4] : 0 }, lands - this.time); }
+        // The ward and physical contact are attached to the hero, once per
+        // blow. Keep all spell effects and numbers on their original clocks.
+        if (!(side === 'hero' && (defence.guard || one.clip === 'drink')) && !figure.closing && !one.missed)
+          this.effects.push({ ...one, at: start + n * 0.05, from: side, to: other });
+        if (dealt > 0) {
+          this.impacts.push({ at: lands, side: other, weak: !!note?.startsWith('point faible'), physical: one.fx === 'slash' });
+          if (!incoming) {
+            this.figures[other].hurt = lands;
+            this.figures[other].impact = side === 'hero' && weaponBlow(one) ? one.clip : null;
+          }
+          this.#say(other, '-' + dealt, { ...one, note, beside: other === 'hero' ? [0, -6, 6, -3][told++ % 4] : 0 }, lands - this.time);
+        }
         // Wounds, flames and thorns come after the blow, in a smaller voice.
         if (after > 0) this.#say(other, '-' + after, { element: 'after' }, lands - this.time + 0.45);
         if (after < 0) this.#say(other, '+' + -after, { element: 'soin' }, lands - this.time + 0.9);
@@ -229,11 +262,29 @@ export class StageView {
       start += wait;
     };
     act('friend', friend, (friend?.struck || []).map(one => ({ ...one, side: sideOf(one.index) })), 0.8);
+    defence.start = start;
     act('hero', hero, hero?.struck ? hero.struck.map(one => ({ ...one, side: sideOf(one.index) })) : hero ? [{ side: 'foe', dealt: hero.dealt, after: hero.after, note: hero.note }] : [], 0.8);
     const replies = foes || (foe ? [{ ...foe, index: 0 }] : []);
     for (const one of replies) act(sideOf(one.index), one, [{ side: 'hero', dealt: one.dealt, note: one.note }], replies.length > 1 ? 0.42 : 0);
     this.#wake();
     return start - this.time;
+  }
+
+  finish(result, done) {
+    if (!this.motion || !this.renderer || !this.figures.hero || this.mode !== 'duel') return false;
+    const at = this.settleAt ?? this.time;
+    this.ending = { result, at, done };
+    if (result === 'victory') for (let i = 0; i < this.crowd; i++) {
+      const actor = this.figures[sideOf(i)];
+      if (actor) actor.fell ??= at - .16;
+    }
+    this.#wake();
+    return true;
+  }
+
+  clearEnding() {
+    this.ending = null;
+    this.castKey = null;
   }
   // A number over someone's head, for a second.
   #say(side, text, { element, note, beside = 0 }, delay) {
@@ -242,8 +293,24 @@ export class StageView {
     this.element.append(word); setTimeout(() => word.remove(), 1500 + delay * 1000);
   }
 
-  strike(side, delay = 0) { const f = this.figures[side]; if (f) f.strike = this.time + delay; this.#wake(); }
-  hit(side, delay = 0) { const f = this.figures[side]; if (f) f.hurt = this.time + delay; this.#wake(); }
+  strike(side, delay = 0) {
+    const f = this.figures[side];
+    if (f && this.mode === 'bust') Object.assign(f, { fell: undefined, hurt: undefined });
+    if (f) f.strike = this.time + delay;
+    this.#wake();
+  }
+  fallPreview() {
+    const f = this.figures.foe;
+    if (this.mode !== 'bust' || !this.motion || !f?.look.bossKey) return;
+    Object.assign(f, { strike: undefined, hurt: this.time, fell: this.time + .17 });
+    this.#wake();
+  }
+  flinch() {
+    if (this.mode !== 'bust' || !this.motion || !this.figures.foe) return;
+    Object.assign(this.figures.foe, { strike: undefined, hurt: this.time, fell: undefined });
+    this.#wake();
+  }
+  hit(side, delay = 0) { const f = this.figures[side]; if (f) { f.hurt = this.time + delay; f.impact = null; } this.#wake(); }
 
   pause(paused) {
     this.paused = !!paused;
@@ -283,35 +350,110 @@ export class StageView {
     this.fade = this.motion ? Math.min(1, (performance.now() - this.enteredAt) / 250) : 1;
     const duel = this.mode === 'duel';
     const actors = [], lights = [];
+    const field = this.field;
+    const fieldTime = field ? (this.motion ? this.time - field.at : 2) : 0;
+      const gesture = field && fieldPose(field.item.type, fieldTime);
+    if (field) {
+      const kind = field.item.type, camp = kind === 'camp', pull = gesture?.pull ?? 1;
+      const prop = field.prop(this.library);
+      const pieces = kind === 'chest' && !field.item.keepsake ? openChest(pull) : kind === 'lever' ? leverParts(pull) : prop.parts;
+      for (const part of pieces) actors.push({ ...part, x: .64 + (part.dx || 0), y: part.y || 0, z: .27 + (part.dz || 0),
+        yaw: part.yaw || 0, id: 2005, clip: 'idle', clipTime: fieldTime, radius: 4 });
+      lights.push({ x: .66, y: .88, z: .37, color: camp ? [2,1,.32] : [1,.72,.27], radius: camp ? 4.5 : 2.45 });
+    }
+    const stand = side => ({ x: side === 'friend' ? this.seats.hero.x - 1.25 : this.seats[side]?.x ?? 0,
+      z: this.seats[side]?.z || 0, tall: this.figures[side]?.look.tall || 2.4, ahead: this.figures[side]?.look.ahead });
     const place = (figure, side, id) => {
       if (!figure) return;
       const { look } = figure;
       const direction = side === 'hero' ? 1 : -1;
-      const seat = duel ? this.seats[side] : { x: 0, z: 0 }, z = seat.z;
-      // The fallen sink, then are gone.
-      const sunk = figure.fell === undefined ? 0 : Math.max(0, (this.motion ? this.time : Infinity) - figure.fell) / FALL_SECONDS;
-      if (sunk >= 1) return;
-      let x = seat.x, clip = 'idle', clipTime = this.motion ? this.time + id : 0, once = false;
+      const seat = duel ? this.seats[side] : { x: 0, z: 0 };
+      const down = figure.fell === undefined ? -1 : this.time - figure.fell;
+      if (duel && figure.fell !== undefined && (!this.motion || down >= 1.2 && (!this.ending || figure.fell < this.ending.at - .81))) return;
+      const idleTime = this.motion ? this.time + id - Math.max(0, down - .49) : 0;
+      let x = seat.x, z = seat.z, clip = 'idle', clipTime = idleTime, once = false;
       const since = this.time - (figure.strike ?? -10);
-      if (since >= 0 && since < STRIKE_SECONDS) {
+      const dragon = this.motion && look.body === 'dragon'
+        ? dragonMotion(look.bossKey, since, down, figure.act?.fx) : null;
+      const player = duel && this.motion && side === 'hero';
+      const end = player && this.ending ? endingPose(this.ending.result, this.time - this.ending.at) : null;
+      const action = player && !end ? actionPose(figure.act, since) : null;
+      const reaction = duel && this.motion && side === 'hero' ? defencePose(figure.defence, this.time) : null;
+      const swing = duel && this.motion && side === 'hero' && weaponBlow(figure.act) && since >= 0 && since < .8
+        ? attackPose(figure.act.clip, since, seat, stand(figure.toward)) : null;
+      const poseNow = end || reaction || swing || action;
+      const speaking = !duel && this.motion && look.npc && look.parts[0]?.model === 'human' && !look.whole
+        ? resident('talk', this.time, 1) : null;
+      if (end || action && !reaction) {
+        x += poseNow.dx; clip = poseNow.clip; clipTime = poseNow.clipTime; once = true;
+      } else if (reaction) {
+        x += reaction.dx; clip = reaction.clip; clipTime = reaction.clipTime; once = true;
+        actors.push(...defenceFx(reaction, seat));
+      } else if (swing) {
+        x += swing.dx; z += swing.dz;
+        clip = swing.clip; clipTime = swing.clipTime; once = true;
+      } else if (this.motion && since >= 0 && since < STRIKE_SECONDS) {
         // Only whoever strikes with the hand crosses the ground; a spell is sent from afar.
         const near = !figure.act || figure.act.fx === 'slash' || ['smash', 'thrust', 'slash'].includes(figure.act.clip);
-        if (near && duel) x += direction * Math.sin((since / STRIKE_SECONDS) * Math.PI) * (side === 'hero' ? 1.5 : 1.3);
+        if (figure.closing && duel) {
+          const offset = seat.x - this.seats.foe.x;
+          x -= approach(since, FX_LANDS.slash, STRIKE_SECONDS, seat.x - this.seats.hero.x, look.ahead, hero.defence?.guard, offset);
+        } else if (near && duel) x += direction * Math.sin((since / STRIKE_SECONDS) * Math.PI) * (side === 'hero' ? 1.5 : 1.3);
         clip = side === 'hero' && figure.act?.clip || 'strike'; clipTime = since; once = true;
       }
+      if (duel && dragon?.breath) x = seat.x + .18 * dragon.load - .21 * dragon.strike;
       const hurt = this.time - (figure.hurt ?? -10);
-      const flash = hurt >= 0 && hurt < 0.35 ? (1 - hurt / 0.35) * 0.85 : 0;
-      if (flash) x -= direction * Math.sin(hurt * 45) * 0.12;
+      const flash = reaction?.flash ?? (hurt >= 0 && hurt < 0.35 ? (1 - hurt / 0.35) * 0.85 : 0);
+      if (flash && !reaction) x -= direction * recoil(hurt, figure.impact);
       if (side === 'hero' && hurt >= 0 && hurt < STRIKE_SECONDS && clip === 'idle') { clip = 'hurt'; clipTime = hurt; once = true; }
-      const hover = look.hover ? look.hover + Math.sin(this.time * 3) * 0.12 : 0, low = sunk * (look.tall || 2.4);
+      const rage = figure.rage == null ? 0 : this.motion ? smooth(this.time - figure.rage, .28, .91) : 1;
+      const beast = side !== 'hero' && this.motion ? creatureMotion(look.body, this.time + id, since, hurt, down,
+        !figure.act || figure.act.fx === 'slash', rage) : null;
+      const keeper = beast && keeperMotion(look, since, down, figure.act?.fx, beast.rage);
+      if (keeper) {
+        Object.assign(beast, { keeper, angle: 0, lift:keeper.lift, fold:keeper.fold });
+        if (duel && keeper.kind === 'prism' && since >= 0 && since < .7)
+          x = seat.x + .17*keeper.load - .26*keeper.drive;
+        if (keeper.human) {
+          clip = keeper.clip || 'idle'; clipTime = keeper.clip ? keeper.frame : idleTime;
+          once = !!keeper.clip;
+        }
+      }
+      if (dragon) Object.assign(beast, { dragon, angle: beast.hurt * .12, lift: dragon.lift });
+      const fallenBy = beast?.fall || 0, sunk = down >= 0;
+      const hover = (look.hover ? look.hover + Math.sin(this.time * 3) * 0.12 : 0) * (1 - fallenBy);
+      if (rage && !sunk) lights.push({ x, y: look.tall * .62, z: z + .85, color: [1.45 * rage, .28 * rage, .055 * rage], radius: look.tall * 1.24 });
       if (duel && side === this.aim && this.crowd > 1 && !sunk) actors.push({ model: 'disc', id: 2004, x: seat.x, y: 0.03, z, yaw: this.time * 0.8, scale: [1.5, 1, 1.1], tint: [1, 0.78, 0.3, 1], cls: CLS.EMISSIVE, flat: true, clip: 'idle', clipTime: 0, radius: 3 });
-      const yaw = duel ? direction * (Math.PI / 2) * (look.faced ? 0.5 : 0.82) : look.turning ? 0.35 + (this.motion ? Math.sin(this.time * 0.5) * 1.1 : 0) : 0.35;
+      if (field) x = -.56;
+      if (gesture) { clip = gesture.clip; clipTime = gesture.clipTime; once = true; }
+      const face = field ? 1.08 + (gesture?.yaw || 0) : duel ? direction * (Math.PI / 2) * (look.faced ? 0.5 : 0.82) + (poseNow?.yaw || 0)
+        : this.angle ?? (look.turning ? 0.35 + (this.motion ? Math.sin(this.time * 0.5) * 1.1 : 0) : 0.35);
+      const yaw = face + (keeper?.yaw || 0);
+      const dy = (poseNow?.dy || (beast?.lift || 0) * look.tall) + (keeper?.rise || 0);
+      if (keeper && (sunk || !figure.act?.missed)) for (const bit of keeperFx(keeper,x,z,look.mirror,
+        duel && figure.act?.fx === 'slash' ? stand('hero') : null))
+        actors.push({ ...bit, id:id+300 });
+      if (action && poseNow === action) actors.push(...actionFx(this.library.rig, action, { x, y: dy, z, yaw, scale: look.parts[0].scale }));
       // It gathers itself, strikes at half the run-up, and gives under a blow.
-      const pose = { t: this.motion ? this.time + id : 0, hit: striking(since) - (flash ? 0.45 * flash : 0) };
-      for (const part of alive(look, pose)) {
+      const pose = { t: idleTime, ...beast, hit: keeper?.hit ?? (this.motion ? striking(since) * (1 - fallenBy) : 0) };
+      if (beast && !look.live && beast.walk && clip === 'idle') { clip = 'run'; clipTime = since; }
+      if (sunk && !keeper?.human) clipTime = idleTime;
+      for (const [i, original] of alive(look, pose).entries()) {
+        const part = keeper ? keeperPart(original,keeper,i) : beast ? fallen(original, beast, look.tall) : original;
         if (part.far) continue;
+        const closing = keeper?.human && keeper.dead && !Array.isArray(part.scale);
         const [dx, dz] = turnedBy(part, yaw);
-        actors.push({ ...part, id, x: x + dx, y: (part.y || 0) + hover - low, z: z + dz, yaw: yaw + (part.yaw || 0), clip, clipTime, once, flash, radius: 8 });
+        if (dragon && part.muzzle && (down >= 0 || duel && dragon.flare && !figure.act?.missed)) {
+          const muzzle = { x:x+dx, y:part.y+dy+hover, z:z+dz };
+          const target = duel ? stand('hero') : muzzle;
+          const fx = dragonFx(dragon, muzzle, { ...target, y:(target.tall || 0)*.53 }, look.mirror);
+          for (const bit of fx.parts) actors.push({ ...bit, id: id+300 });
+          if (fx.light) lights.push(fx.light);
+        }
+        actors.push({ ...part, ...(end || gesture || closing ? { model: closingModel(this.library, part.model, !!gesture, !!closing), traveller: false } : {}),
+          id, x: x + dx, y: (part.y || 0) + hover + dy, z: z + dz, yaw: yaw + (part.yaw || 0),
+          clip, clipTime, once, flash, radius: 8, rest: keeper?.human && keeper.clip ? keeper.rest : gesture?.rest ?? poseNow?.rest, fieldBlend: gesture?.fieldBlend, idleTime, turn: poseNow?.turn ?? part.turn,
+          ...(speaking && !part.turn ? speaking.pose : {}) });
       }
     };
     place(hero, 'hero', 1999);
@@ -324,15 +466,31 @@ export class StageView {
       for (const part of alive(look, { t: this.motion ? this.time : 0, hit: striking(since) })) { const [dx, dz] = turnedBy(part, yaw); actors.push({ ...part, id: 2003, x: back + dx, y: (part.y || 0) + (look.hover || 0) + (this.motion ? Math.abs(Math.sin(this.time * 2.2)) * 0.05 : 0), z: 0.75 + dz, yaw: yaw + (part.yaw || 0), clip: 'idle', clipTime: this.motion ? this.time : 0, radius: 8 }); }
     }
     if (duel && this.effects?.length) {
-      const stand = side => ({ x: side === 'friend' ? this.seats.hero.x - 1.25 : this.seats[side]?.x ?? 0, z: this.seats[side]?.z || 0, tall: this.figures[side]?.look.tall || 2.4 });
       this.effects = this.effects.filter(one => this.time - one.at < FX_SECONDS);
       for (const [n, one] of this.effects.entries()) {
-        const from = stand(one.from), to = stand(one.to), { parts, light } = drawFx(one.fx, one.element, this.time - one.at, from, to, one.hits);
+        const from = stand(one.from), to = stand(one.to), age = this.time - one.at;
+        const { parts, light } = one.from === 'hero' && weaponBlow(one)
+          ? weaponFx(one, age, from, to) : drawFx(one.fx, one.element, age, from, to, one.hits);
         // The effects are drawn on one line; the ranks bend it.
         const depth = x => from.z + (to.z - from.z) * Math.max(0, Math.min(1, (x - from.x) / (to.x - from.x || 1)));
         for (const part of parts) actors.push({ ...part, z: part.z + depth(part.x), id: 2100 + n });
         if (light) lights.push(light);
       }
+    }
+    let push = 0, follow = 0;
+    if (duel && this.motion) for (const impact of this.impacts || []) {
+      const age = this.time - impact.at, sign = impact.side === 'hero' ? -1 : 1;
+      const focus = focusAt(age, this.crowd, this.motion);
+      if (focus > push) { push = focus; follow = sign * focus; }
+      if (impact.physical || impact.weak) actors.push(...fragments(age, stand(impact.side), sign, this.grit, impact.weak));
+    }
+    // A little reflected light from the backdrop. Keep it behind the faces.
+    if (duel && !this.indoor) {
+      const rim = this.hall ? [.71,.35,.14] : ({
+        darkwood: [.22,.61,.43], marsh: [.24,.55,.59], snow: [.39,.64,1], volcanic: [1,.29,.08],
+        desert: [.89,.58,.23], coast: [.21,.56,.78], crystal: [.63,.37,1],
+      })[this.biome];
+      if (rim) lights.push({ x: .4, y: 2.2, z: -2.3, radius: 6.4, color: rim });
     }
     // In a fight the second lamp is almost white: a creature is known by its colours.
     lights.push({ x: -2.5, y: 3, z: 3, color: [1.1, 0.75, 0.45], radius: 9 }, { x: 3.5, y: 2.5, z: 2.5, color: duel ? [0.78, 0.76, 0.86] : [0.35, 0.5, 1], radius: 8 });
@@ -340,18 +498,27 @@ export class StageView {
     const width = this.canvas.width, height = this.canvas.height;
     const all = Array.from({ length: this.crowd || 1 }, (_, index) => this.figures[sideOf(index)]?.look.tall || 0), tallest = Math.max(2.4, ...all, hero?.look.tall || 0), span = duel && this.span;
     const bustTall = foe?.look.figure || foe?.look.tall || 2.4;
+    // Some bosses spread out near the camera when they fall. Reserve
+    // headroom and foreground once, not a zoom on the last frame.
+    const broad = duel && Object.values(this.figures).some(f => f?.look.bossKey && f.look.body);
     // Frame both fighters whatever the size of the panel.
     const upp = duel
-      ? Math.max((span ? span.right - span.left : tallest * 0.85 * 2 + 4.5) / width, (tallest * 1.3 + 0.6) / height)
+      ? Math.max((span ? span.right - span.left : tallest * 0.85 * 2 + 4.5) / width, (tallest * (broad ? 1.51 : 1.3) + 0.6) / height)
       : Math.max((bustTall * (foe?.look.crest ? 1.42 : foe?.look.whole ? 1.3 : 0.95)) / height, foe?.look.whole ? ((foe.look.around || 0) * 2.15) / width : 0);
     // Several: the picture slides toward them, no further than it must.
-    this.lookAt = span ? Math.max(0, (span.left + span.right) / 2) : 0; this.upp = upp;
+    this.lookAt = (span ? Math.max(0, (span.left + span.right) / 2) : 0) + .081 * follow;
+    this.upp = upp * (1 - .021 * push);
     for (const spot of this.element.querySelectorAll('.aim-spot')) { const side = spot.dataset.side, half = Math.max(0.5, (this.figures[side]?.look.tall || 2) * 0.32) / (width * upp); spot.style.left = `${((this.#across(side) - half) * 100).toFixed(1)}%`; spot.style.width = `${(half * 200).toFixed(1)}%`; }
     this.renderer.draw({
-      camera: { x: this.lookAt, y: duel ? tallest * 0.62 : bustTall * (foe?.look.crest ? 0.62 : foe?.look.whole ? 0.55 : 0.7) + (foe?.look.hover || 0), z: 0, pitch: duel ? 0.3 : 0.14, unitsPerPixel: upp },
-      time: this.time, environment: environment(this.night, this.indoor, this.hall || this.sunless), statics: this.statics, actors, lights,
+      camera: { x: this.lookAt, y: duel ? tallest * 0.62 : bustTall * (foe?.look.crest ? 0.62 : foe?.look.whole ? 0.55 : 0.7) + (foe?.look.hover || 0), z: 0, pitch: duel ? 0.3 : 0.14, unitsPerPixel: this.upp },
+      time: this.time, environment: environment(this.night, this.indoor, this.sunless || this.hall), statics: this.statics, actors, lights,
       particles: null, hero: null, mist: this.night ? 0.22 : 0.1, wind: this.motion, night: this.night, moonX: 3, fade: this.fade,
     });
+    if (this.ending?.done && this.time >= this.ending.at + 1.39) {
+      const done = this.ending.done;
+      this.ending.done = null;
+      done();
+    }
   }
 
   destroy() {
