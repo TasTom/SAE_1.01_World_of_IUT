@@ -39,8 +39,17 @@ const ending = game => [
     'Quelque part, il fait encore nuit chez quelqu\'un. Vous remettez votre manteau.'] },
 ];
 
+const PRELUDE = [
+  { area: 'prelude', x: 5, y: 14, day: true, text: [
+    'Avant de descendre vers la vallée de Valombre, le chemin passe par une haute clairière balayée par le vent.',
+    'Un vieux gardien y entretient une lanterne, pour que personne n\'entre dans la nuit sans avoir repris son souffle.'] },
+  { area: 'prelude', x: 53, y: 14, day: true, alone: true, text: [
+    'Cinq petits arrêts avant Clairval : marcher, cueillir, se défendre, ouvrir une grille, puis saluer le gardien du seuil.',
+    'Si vous connaissez déjà la route, un raccourci vous attend dès le premier pas.'] },
+];
+
 export function taleOf(id, game) {
-  return id === 'prologue' ? PROLOGUE : id === 'ending' && game.saga.ending ? ending(game) : null;
+  return id === 'prelude' ? PRELUDE : id === 'prologue' ? PROLOGUE : id === 'ending' && game.saga.ending ? ending(game) : null;
 }
 // What the road adds up to, for the last page.
 export function tally(game) {

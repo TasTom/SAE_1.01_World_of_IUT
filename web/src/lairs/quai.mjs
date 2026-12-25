@@ -1,0 +1,97 @@
+// The first dungeon of le Long Au revoir: the left-luggage office, where everything nobody
+// came back for has been waiting, and putting on weight. One gets in by filling a form, one
+// goes on by weighing suitcases: nineteen kilos, not one more, not one less.
+const chute = (id, at, to, text) => ({ id, at, to, skin: 'chute', name: "Une glissière à bagages", tint: [1, 0.78, 0.4], text });
+const scale = (kilos, at, name, text) => ({ id: 'valise-' + kilos, kind: 'toggle', skin: 'suitcase', at, name, tint: [0.8, 0.5, 0.3], text: [text, "Elle part sur le tapis, et se couche sur la grande balance. " + kilos + " kilos."], off: ["Elle redescend de la balance, vexée, et revient à sa place par le tapis."] });
+export default {
+  name: "La Consigne", subtitle: "On revient dans cinq minutes", walls: 'wood', floor: 'stonefloor',
+  door: [56, 19], size: [104, 92], out: [52, 86], entry: [52, 83], exit: [60, 14],
+  sign: { name: "Un guichet, creusé dans la butte", text: ["\"CONSIGNE. Tout objet non réclamé sous un an et un jour sera regardé avec tristesse.\"", "Un escalier descend entre deux rangées d'étiquettes. Cela sent le cuir, la naphtaline, et un peu le saucisson."] },
+  tone: { wall: [188, 148, 112], rock: [128, 116, 116], paving: [196, 184, 172], wood: [160, 110, 76] }, light: [2, 1.55, 0.9],
+  rooms: [
+    { name: "Le Guichet", shape: [42, 76, 20, 13], floor: 'plank' },
+    { name: "Le Grand Comptoir", shape: [30, 59, 44, 11], floor: 'cloth1' },
+    { name: "Les Rayons de A à M", shape: [5, 36, 21, 32], floor: 'plank' },
+    { name: "Les Rayons de N à Z", shape: [78, 36, 21, 32], floor: 'plank' },
+    { name: "La Bascule", shape: [36, 35, 32, 15], floor: 'stonefloor' },
+    { name: "Les Jamais réclamés", shape: [6, 7, 24, 17], floor: 'linen' },
+    { name: "Les Objets trouvés", shape: [74, 7, 24, 17], floor: 'cloth3' },
+    { name: "L'Enlèvement des bagages", shape: { round: [52, 15, 15, 11], even: true }, floor: 'cloth4' },
+  ],
+  halls: [[49, 70, 6, 6], [26, 62, 4, 5], [74, 62, 4, 5], [49, 50, 6, 9], [15, 24, 6, 12], [84, 24, 6, 12], [49, 25, 6, 10]],
+  floors: [{ color: 'linen', at: [{ round: [52, 42, 10, 5], even: true }] }, { color: 'cloth3', at: [{ round: [52, 14, 9, 6], even: true }] }],
+  runners: [[[52, 86], [52, 16]], [[16, 64], [88, 64]]],
+  columns: [[38, 37], [64, 37], [38, 47], [64, 47], [31, 60], [71, 60], [44, 78], [58, 78]],
+  monuments: [
+    // Shelves of luggage, in rows: the aisles are the rest.
+    { model: 'luggage', blocks: [2, 1], wide: 2.8, tall: 2.8, even: true, at: [[8, 40], [12, 40], [21, 40], [8, 46], [12, 46], [21, 46], [8, 52], [12, 52], [21, 52], [8, 58], [21, 58]] },
+    { model: 'luggage', blocks: [2, 1], wide: 2.8, tall: 2.8, even: true, at: [[82, 40], [92, 40], [96, 40], [82, 46], [92, 46], [96, 46], [82, 52], [92, 52], [96, 52], [82, 58], [96, 58]] },
+    { model: 'luggage', blocks: [2, 1], wide: 3, tall: 3.4, even: true, at: [[9, 9], [14, 9], [22, 9], [27, 9], [9, 21], [43, 9], [61, 9], [40, 18]] },
+    { model: 'stationclock', wide: 1.5, tall: 4.4, even: true, at: [[46, 61], [59, 61]] },
+    { model: 'awning', blocks: [4, 1], wide: 5, tall: 3.4, even: true, at: [[38, 62], [66, 62]] },
+    { model: 'watertower', blocks: [2, 1], wide: 2.4, tall: 3.6, even: true, at: [[77, 9]] },
+    { model: 'bench', wide: 2, tall: 1, blocks: [2, 1], at: [[46, 85], [58, 85], [86, 20]] },
+  ],
+  torches: [[44, 82], [60, 82], [34, 68], [70, 68], [42, 67], [62, 67], [7, 38], [24, 43], [7, 55], [24, 65], [80, 38], [97, 43], [80, 55], [97, 65], [42, 37], [62, 37], [42, 48], [62, 48], [18, 30], [87, 30], [8, 15], [28, 15], [76, 15], [96, 15], [44, 20], [60, 20], [52, 8]],
+
+  passages: [
+    chute('glissiere-trouves', [95, 21], [34, 66], "Vous vous asseyez. Vous dites votre nom, à tout hasard. Vous arrivez au comptoir, la tête en bas, avec une étiquette au poignet."),
+    chute('glissiere-reclames', [8, 18], [69, 66], "Cela descend, cela tourne, cela sent le cuir. Au bout, on vous attend sur un comptoir. On ne vous attend pas : c'était pour la valise."),
+  ],
+  devices: [
+    { id: 'formulaire', kind: 'riddle', skin: 'stele', at: [48, 78], name: "Un formulaire, et son crayon attaché", options: ["\"Motif du dépôt : je n'en voulais plus.\"", "\"Motif du dépôt : j'en ai pour cinq minutes.\"", "\"Motif du dépôt : cela ne vous regarde pas.\""], answer: 1,
+      text: ["\"NOM. PRÉNOM. OBJET. MOTIF DU DÉPÔT.\" Une seule case est obligatoire : la dernière.", "Des milliers de formulaires, dans le bac, déjà remplis. Tous ont mis la même chose. On lit en transparence."],
+      done: ["Un tampon tombe du plafond : \"COMME TOUT LE MONDE.\"", "Derrière le guichet, un rideau de fer se roule en se plaignant."],
+      wrong: ["Le tampon tombe : \"REFUSÉ.\" Il rebondit une fois, pour insister.", "On vous rend le crayon. Il est attaché, de toute façon."] },
+    { id: 'ticket', skin: 'book', at: [16, 38], name: "Le grand registre des dépôts", tint: [0.86, 0.7, 0.44], text: ["Des colonnes, de A à M. Des noms, des heures, et une dernière colonne, \"Repris le\", toute blanche.", "Un ticket sert de marque-page. Au dos : \"Rayons de N à Z. Bon pour une personne.\" À l'est, un volet se lève."] },
+    scale(20, [36, 66], "Une valise de vingt kilos", "Elle est pleine de livres. Personne ne les a lus, mais on les a toujours emportés."),
+    scale(12, [10, 62], "Une valise de douze kilos", "Des chaussures de bal, une robe, et un programme. Le bal n'a pas eu lieu, ou alors sans elle."),
+    scale(7, [94, 62], "Une valise de sept kilos", "Une valise d'enfant. Un pyjama, un ours, et sept kilos de cailloux ramassés en vacances."),
+    { id: 'etiquette', skin: 'gift', at: [92, 12], name: "Un tampon encreur, sous une cloche", tint: [0.9, 0.36, 0.32], text: ["\"RÉCLAMÉ.\" C'est écrit à l'envers sur le caoutchouc. Il n'a jamais servi. L'encre est toute neuve.", "Vous l'essayez sur votre main. Au nord de la Bascule, le tapis à bagages se met en marche, avec un grand soupir."] },
+    { id: 'sangle', skin: 'suitcase', weakens: true, at: [25, 20], name: "Une grosse sangle, tendue à craquer", tint: [0.6, 0.44, 0.34], text: ["Elle passe à travers le mur. Au bout, quelque chose d'énorme est serré dedans depuis trop longtemps. Vous défaites un cran.", "De l'autre côté, on entend un \"aaah\" de cuir, et une chemise qui sort."] },
+  ],
+  gates: [
+    { id: 'rideau', box: [49, 72, 6, 1], skin: 'shutter', name: "Un rideau de fer", when: { done: ['formulaire'] }, text: ["\"FERMÉ. S'adresser au guichet.\" Vous êtes au guichet.", "Il y a un formulaire à remplir, juste derrière vous."] },
+    { id: 'volet', box: [76, 62, 1, 5], skin: 'shutter', name: "Le volet des rayons de N à Z", when: { done: ['ticket'] }, text: ["\"Sur présentation du ticket.\" Le volet a une petite moue.", "Les tickets sont dans le registre, chez les A à M, à l'ouest."] },
+    { id: 'balance', box: [49, 54, 6, 1], skin: 'gears', name: "L'aiguille de la grande balance", when: { set: { 'valise-20': false, 'valise-12': true, 'valise-7': true } }, text: ["Une aiguille grande comme une porte barre le couloir. Elle marque les kilos. Elle tremble un peu.", "\"Franchise : dix-neuf kilos. Pas un de plus. Pas un de moins non plus, on n'est pas des sauvages.\" Il y a trois valises à peser, éparpillées dans les rayons."] },
+    { id: 'grille', box: [84, 30, 6, 1], name: "La grille des objets trouvés", text: ["Une grille, et derrière, douze mille gants. \"Pour prouver que c'est à vous, décrivez l'objet.\"", "Il y a aussi une serrure. La clé doit être dans les rayons de N à Z : à la lettre T, comme trousseau."] },
+    { id: 'tapis', box: [49, 30, 6, 1], skin: 'thread', name: "Le tapis à bagages, arrêté", when: { done: ['etiquette'], slain: ['warden'] }, text: ["Des lanières de caoutchouc, lourdes, immobiles. Le tapis ne tourne plus : il n'y a plus rien à réclamer.", "Il faudrait un tampon. Et il faudrait que le Chariot cesse de passer et de repasser devant."] },
+  ],
+  key: { name: "Clé des objets trouvés", text: "Quelqu'un l'a trouvée. Il a fallu attendre un an et un jour." },
+  foes: [[46, 81, 0], [40, 65, 0], [63, 65, 1], [16, 48, 0, 1], [17, 57, 1], [86, 43, 1, 1], [87, 55, 0, 1], [42, 40, 1, 1], [59, 45, 0, 1], [18, 13, 1, 1], [80, 18, 0, 1], [88, 17, 1, 1]],
+  warden: { name: "Le Chariot qui tire à gauche", at: [52, 39], pattern: ['attack', 'load', 'heavy', 'attack', 'sunder'], look: { body: 'trolley', tall: 2.8, tint: '#b88a4c', glow: '#ffe2a0', light: [1.6, 1.3, 0.8], emitter: 'spark' },
+    bestiary: ["Il a une roue qui bloque. Il l'a dit. On lui a répondu que c'était pareil pour tous les chariots. Il tourne à gauche depuis ce jour-là.", "Il vous charge au deuxième temps, et il fonce au troisième. Gardez aux deux : le bagage d'abord, le choc ensuite.", "Une goutte d'huile"] },
+  boss: { name: "L'Excédent de bagages", at: [52, 13], art: 'colossus', pattern: ['load', 'attack', 'heavy', 'load', 'attack', 'sunder'], rage: ['load', 'attack', 'load', 'heavy', 'gather', 'crush'],
+    look: { body: 'luggager', great: true, tall: 4.2, tint: '#a4683c', glow: '#ffd890', light: [2, 1.5, 0.9], emitter: 'spark' },
+    bestiary: ["Tout ce que l'on a déposé pour cinq minutes. Il en est venu des milliers. Ils se sont tenu chaud, ils se sont empilés, et un jour ils se sont levés.", "Il vous charge deux fois par ronde. Ne gardez pas les bagages : une garde les lui rend tous. En colère, il prend son élan au cinquième temps, et c'est là qu'il faut frapper.", "\"Celle-ci est à moi\""],
+    fall: ["Il s'assied. Les sangles lâchent une à une. Cela fait un bruit de vacances. Il y a des chemises partout, et, tout en haut du tas, une manivelle rouge et blanche.", "Vous mettez un coup de tampon sur la plus vieille valise. \"RÉCLAMÉ.\" Elle est à vous, maintenant. Toutes les autres avancent d'une place dans la file."] },
+  prize: { slot: 'weapon', name: "Parapluie à manche d'épée", text: "Il était dans les objets trouvés, à la lettre E. Personne n'avait osé dire que c'était à lui.", trait: { patience: 0.2, calm: 0.1 } },
+  chests: [
+    { id: 'coffre-t', key: true, at: [92, 38], name: "Rayon T : trousseaux, timbales, tantes", loot: { elixir: 1 }, gold: 144 },
+    { id: 'coffre-m', at: [7, 65], name: "Rayon M : manteaux, manivelles, mandolines", loot: { tonic: 3 }, gold: 126 },
+    { id: 'coffre-gants', at: [77, 21], name: "Douze mille gants", loot: { elixir: 1 }, material: 3, gold: 160 },
+  ],
+  keepsakes: [{ id: 'accordeon', at: [11, 14], name: "Un accordéon, ticket trois cent douze", text: ["Il est dans son étui, avec une étiquette : \"Déposé pour une heure.\" Le soufflet a respiré tout seul, de temps en temps. Il n'y a pas de poussière dedans.", "Dans la poche de l'étui, un carnet : la liste des airs du bal. En face du dernier, une autre écriture a noté : \"Celle-là, on la danse. L.\""] }],
+  camps: [{ id: 'feu-guichet', at: [59, 82], name: "Le réchaud de l'employé", text: "L'employé est sorti cinq minutes. Il a laissé son café. Vous le lui gardez au chaud, et un peu pour vous." }, { id: 'feu-rayons', at: [24, 38], name: "Une pile de plaids écossais", text: "Vous en prenez un. Il gratte à la bonne température. Il y a un nom cousu dedans, que vous ne connaissez pas. Vous dites merci quand même." }],
+  signs: [
+    { id: 'tarif', at: [56, 67], name: "Le tarif, sous verre", text: ["\"Franchise : dix-neuf kilos. On peut peser plusieurs valises ensemble. On peut les reprendre. C'est même le principe.\"", "\"Une valise à la lettre D, une à la lettre P, une ici. L'une des trois est de trop. Il y en a toujours une.\""] },
+    { id: 'case', at: [20, 17], name: "Une valise brune, avec un galon", text: ["Elle n'a pas pris la poussière : quelqu'un est venu l'essuyer. Souvent. Dedans, une chemise repassée, un rasoir, un guide illustré, \"Les Ponts\", avec des passages soulignés, et des points d'interrogation dans la marge.", "Et un billet. Un aller, huit heures douze, place quinze. Poinçonné par personne.", "Sur l'étiquette : \"E., chef de gare. Déposé pour cinq minutes.\""] },
+    { id: 'registre', at: [90, 21], name: "Un registre d'objets trouvés", text: ["\"Un dentier. Un cerf-volant. Une demande en mariage, non ouverte. Une jambe de bois (la personne est repartie en courant).\"", "\"Un après-midi entier, trouvé banc numéro trois. Personne ne l'a réclamé. On l'a gardé. On y va parfois, avec les collègues.\""] },
+  ],
+  quest: {
+    giver: 'folk1', name: "Le ticket trois cent douze",
+    offer: ["Florentin vous montre son ticket. Il l'a plastifié.", "\"Une heure\", dit-il. \"C'était pour le bal de la gare. J'ai dit à Louise : je pose l'accordéon, je mange un morceau, et je te joue la dernière. Celle-là, on la danse. Et puis j'ai eu peur de l'avoir oubliée. L'air, je veux dire. Alors j'ai mangé lentement.\"", "\"Le lendemain, c'était gênant. Le surlendemain, encore plus. Allez-y, vous. La Consigne, au nord de la plaine. Trois cent douze. S'il est cassé, dites-moi qu'il est cassé. Cela m'arrangerait.\""],
+    reminder: "La Consigne s'ouvre au nord de la Plaine aux valises. L'accordéon doit être chez les Jamais réclamés, tout au fond à l'ouest.",
+    needs: [{ take: 'accordeon', label: "Accordéon trois cent douze retrouvé" }],
+    complete: ["\"Il est cassé ?\" demande Florentin. Vous dites que non. Il a l'air catastrophé.", "Il ouvre l'étui. Il lit le carnet. Il y a une écriture qui n'est pas la sienne. \"Elle est venue le voir\", dit-il. \"Elle savait où il était. Elle a dû croire que je ne voulais pas danser.\" Il passe les bretelles. Il se trompe à la troisième note. Il se trompe à la septième.", "Au buffet, une dame a posé sa tasse. Elle a les cheveux gris, et des chaussures plates. \"C'est un peu plus vite, au début\", dit Louise, sans se retourner."],
+    after: "Florentin joue tous les soirs, au buffet. Il connaissait tout, finalement. Il en rate une exprès, toujours la même, pour qu'on vienne lui montrer.",
+  },
+  steps: [
+    { until: { done: ['formulaire'] }, text: "Remplir le formulaire du guichet. Une seule case est obligatoire : le motif du dépôt." },
+    { until: { done: ['ticket'] }, text: "Trouver un ticket dans le grand registre, chez les A à M, à l'ouest du comptoir." },
+    { until: { opened: 'balance' }, text: "Peser exactement dix-neuf kilos : trois valises, une dans chaque rayon et une au comptoir. L'une est de trop." },
+    { until: { done: ['etiquette'] }, text: "Prendre la clé au rayon T, et chercher le tampon chez les Objets trouvés, au nord-est." },
+    { until: { slain: ['warden'] }, text: "Passer la grande balance, et arrêter le Chariot qui tire à gauche." },
+    { until: { slain: ['boss'] }, text: "Le tapis tourne. Alléger l'Excédent de bagages." },
+  ],
+};

@@ -53,7 +53,7 @@ export default {
     bestiary: ['Elle ratisse l\'automne depuis trois générations. Les feuilles retombent derrière elle.', 'Venin, drain, puis coup lourd ; gardez au quatrième temps et soignez-vous avant.', 'Chaleur'] },
   boss: { name: 'Le Jardinier d\'hiver', at: [52, 34], art: 'frost-boss', pattern: ['attack', 'sunder', 'drain', 'heavy'], rage: ['heavy', 'drain', 'heavy', 'mend'],
     look: { human: { variant: 'mystic', colors: ['#c8dcf0', '#f4f8ff', '#6a7a9a', '#a8c0e0', '#4a5a7a', '#5a80b0', '#d0e4ff', '#ffffff'] }, wears: ['shears'], glow: '#d0ecff', tall: 3.7, light: [0.7, 1.2, 2], emitter: 'spark' },
-    bestiary: ['Il taille tout ce qui dépasse. Le printemps dépassait.', 'Une fois furieux, il se soigne tous les quatre temps ; gardez votre braise pour ce moment.', 'Chaleur'],
+    bestiary: ['Il taille tout ce qui dépasse. Le printemps dépassait.', 'Une fois furieux, il se soigne tous les quatre temps ; gardez votre aura pour ce moment.', 'Chaleur'],
     fall: ['Le jardinier regarde un bourgeon sortir de sa manche. Il ne le coupe pas.', 'Il pose son sécateur contre la vitre et s\'en va, quelque part où il pleut.'] },
   prize: { slot: 'armor', name: 'Tablier de la première pousse', text: 'Du givre dehors, de la sève dedans.', trait: { pure: 1, after: 0.15 } },
   chests: [

@@ -35,7 +35,7 @@ export function wise(game, id, depth = 2) {
 export function plain(game) {
   // Reads the cards, no more: the bodyguard first, then whoever is the weakest.
   if (game.ui.foes) { const up = foesOf(game).filter(f => f.hp > 0); aimAt(game, (up.find(f => f.role === 'guard') || up.sort((a, b) => a.hp - b.hp)[0]).index); }
-  const s = stats(game), p = game.player, heavy = game.ui.foes ? foeBlow(game)?.bare >= Math.min(p.hp, s.maxHp * 0.25) : /^(COUP LOURD|ÉCRASEMENT)/.test(intent(game)), need = Number(/^ÉCRASEMENT.*Infligez (\d+)/.exec(intent(game))?.[1] || 0);
+  const s = stats(game), p = game.player, heavy = game.ui.foes ? foeBlow(game)?.bare >= Math.min(p.hp, s.maxHp * 0.25) : /^(COUP LOURD|ÉCRASEMENT)|UNE ÉTOILE TOMBE/.test(intent(game)), need = Number(/^ÉCRASEMENT.*Infligez (\d+)/.exec(intent(game))?.[1] || 0);
   // The two numbers written on the buttons.
   const blade = plainBlow(game, 'attack'), spark = p.mana >= sparkCost(game) ? plainBlow(game, 'magic') : 0, best = Math.max(blade, spark);
   if (need && best >= need) return blade >= need ? 'attack' : 'magic';

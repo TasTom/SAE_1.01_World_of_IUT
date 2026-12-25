@@ -21,7 +21,7 @@ export const RULES = [
   { id: 'gold', name: 'Rayon des bourses oubliées', text: 'Double or. Personne n\'est jamais revenu réclamer.', gold: 2, hp: 1.1 },
   { id: 'thread', name: 'Rayon mercerie', text: 'Ici, tout coud. Vos techniques aussi, si vous les laissez traîner.', pattern: ['attack', 'bind', 'attack', 'heavy'], xp: 1.15 },
   { id: 'ink', name: 'Rayon papeterie', text: 'Ici, tout rature. Vos protections ne tiendront pas longtemps.', pattern: ['attack', 'erase', 'attack', 'heavy'], xp: 1.15 },
-  { id: 'thirst', name: 'Rayon des verres vides', text: 'Les créatures boivent votre braise.', pattern: ['drain', 'attack', 'drain', 'heavy'], xp: 1.1 },
+  { id: 'thirst', name: 'Rayon des verres vides', text: 'Les créatures boivent votre aura.', pattern: ['drain', 'attack', 'drain', 'heavy'], xp: 1.1 },
   { id: 'school', name: 'Rayon des cahiers', text: 'On y apprend davantage. On y prend aussi davantage de coups.', bite: 1.2, xp: 1.35 },
 ];
 const mix = seed => { let h = Math.imul(seed ^ (seed >>> 15), 2246822519); h = Math.imul(h ^ (h >>> 13), 3266489917); return (h ^ (h >>> 16)) >>> 0; };

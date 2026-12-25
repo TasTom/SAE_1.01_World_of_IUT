@@ -1,6 +1,7 @@
 // One small coloured drawing per object. Each entry: the colour of its lines, the
 // colours of some characters, then the drawing itself, in ASCII only.
 // How to add one: docs/EQUIPMENT.md.
+import { TALE_PIECES } from './tales/index.mjs';
 const art = {};
 const draw = (id, base, tint, raw) => {
   const lines = raw.replace(/^\n/, '').replace(/\n$/, '').split('\n');
@@ -921,6 +922,45 @@ draw('battant', 'copper', { 'O': 'gold', '|': 'wood', '.': 'grey' }, r`
     (O)
    . ' .
 `);
+draw('treizieme', 'copper', { '*': 'white', '~': 'gold', '#': 'copper' }, r`
+     _
+    ( )
+   /###\
+   |~*~|
+   |~~~|
+   [###]
+`);
+draw('louche', 'grey', { '|': 'wood', '~': 'orange', '(': 'white', ')': 'white' }, r`
+    _
+   ( |
+     |
+  .__|
+ (~~~)
+  '-'
+`);
+draw('ombrelle', 'blue', { '|': 'wood', '^': 'gold', '~': 'violet' }, r`
+     ^
+   .~~~.
+  /~~~~~\
+     |
+     |
+     j
+`);
+draw('sabots', 'red', { '~': 'green', '*': 'green', '-': 'wood', 'v': 'wood' }, r`
+  .~~**~~.
+ .-.   .-.
+ | \_  | \_
+ |   ) |   )
+ 'v-v' 'v-v'
+`);
+draw('moufles', 'red', { '~': 'white', '*': 'white', '-': 'bone' }, r`
+   .-----.
+  _|     |_
+ /~~\   /~~\
+ |**|)_(|**|
+ |* |   |* |
+ '--'   '--'
+`);
 draw('verrier', 'amber', { '*': 'white', '~': 'orange' }, r`
      *
     /~\
@@ -1507,6 +1547,696 @@ draw('feast.fine', 'orange', { '|': 'red', '.': 'gold' }, r`
    . .| . .
     . . .
 `);
+// --- Les A-Peu-Pres
+draw('mimic.material', 'orange', { "'": 'bone', '.': 'copper' }, r`
+    .---.
+  /' o o \
+ (    u   )
+  \_ . . /
+    .---'
+`);
+draw('mimic.relic', 'gold', { '#': 'copper', '|': 'steel' }, r`
+  .---.
+ ( ### )==||
+ ( ### )==||
+  '---'   ||
+          ||
+`);
+draw('mimic.weapon', 'steel', { '#': 'wood', '=': 'gold' }, r`
+     #
+    =#=
+     ||
+     ||
+    =#=
+     #
+`);
+draw('mimic.armor', 'orange', { '*': 'pink', "'": 'bone', '~': 'copper' }, r`
+   __   __
+  /  \*/  \
+ |_|~ ' |_|
+   | ' ~|
+   \_~__/
+`);
+draw('mimic.lair.prize', 'gold', { '#': 'blue', '|': 'steel' }, r`
+   #######
+   # (_) #
+   ##| |##
+     | |
+     | |
+     (_)
+`);
+draw('mimic.lair.key', 'bone', { '=': 'steel', 'z': 'blue' }, r`
+          z
+        z
+  .-----.
+ (  ==o  )
+  '-----'
+`);
+draw('mimic.lair2.prize', 'copper', { '.': 'bone', '*': 'gold', '~': 'orange' }, r`
+    _/ \_
+   / * . \
+  /| . * |\
+   | *  .|
+   |~~~~~|
+   /     \
+`);
+draw('empreinte', 'orange', { '@': 'bone', '.': 'copper' }, r`
+    .@@.
+   ( @@ )
+  ( .  . )
+   \ __ /
+`);
+draw('noyau', 'wood', { '#': 'copper', "'": 'green' }, r`
+      '
+     ''
+   +----+
+   |#  #|
+   | ## |
+   +----+
+`);
+draw('sifflet', 'pink', { '~': 'bone', 'o': 'gold' }, r`
+  ______
+ |      \__
+ |  ()   __|
+  \____/  o
+    ~  ~
+`);
+draw('mimic.fine', 'green', { '*': 'pink', '|': 'wood' }, r`
+    _  _
+   (_*(_)
+  (_)*(_)
+    (_|
+      |
+`);
+
+// The great game of hide-and-seek: what was put somewhere safe, and stayed there.
+draw('cache.material', 'ice', { '*': 'red', "'": 'white', '~': 'gold' }, r`
+    .---.
+   / ' ~ \
+  |  ~*~  |
+   \ ~   /
+    '---'
+`);
+draw('cache.relic', 'blue', { '*': 'white', '~': 'gold' }, r`
+   __
+  |~~|
+  |  |__
+  |  * *\
+  (______)
+`);
+draw('cache.weapon', 'wood', { '~': 'red', '=': 'pink' }, r`
+      /=~~
+     /=  ~~
+    /
+   /
+  /
+ /
+`);
+draw('cache.armor', 'copper', { u: 'gold', ':': 'bone' }, r`
+   _/ \_
+  /u : u\
+ /|u : u|\
+  |u : u|
+  |u : u|
+  |__|__|
+`);
+draw('cache.lair.prize', 'red', { '#': 'gold', '+': 'blue', o: 'white' }, r`
+     ___
+    /o o\
+   /#+#+#\
+  /+#+#+#+\
+ /#+#+#+#+#\
+`);
+draw('cache.lair.key', 'gold', { '~': 'white', ',': 'blue' }, r`
+     __
+    (  )
+  ,~~||~~,
+   ~~||~~
+     |=
+`);
+draw('cache.lair2.prize', 'wood', { '~': 'red', '*': 'gold' }, r`
+     /\
+     ||
+     ||
+     ||
+  *~=++=~
+    ~##
+`);
+draw('cache.lair2.key', 'bone', { o: 'gold', '.': 'pink' }, r`
+   .--.
+  ( oo )
+   '.-'
+    |.
+    |_)
+    |)
+`);
+draw('tringle', 'gold', { '|': 'red', '~': 'pink' }, r`
+     __
+    /  \
+    \__/
+    _||_
+   |~|~|
+   |~|~|
+`);
+draw('calot', 'blue', { '~': 'white', '*': 'gold', "'": 'white' }, r`
+    .--.
+  /' ~~ \
+ |  ~**~ |
+ | ~**~  |
+  \ ~~  /
+    '--'
+`);
+draw('lampe', 'steel', { '*': 'gold', '=': 'red' }, r`
+         *
+  _____/ *
+ |==o==| *
+ |_____| *
+       \ *
+         *
+`);
+draw('cache.fine', 'green', { o: 'white', '|': 'green' }, r`
+    __o
+   /  o
+  /\ o
+ |  \|
+  \ |/
+   \|
+`);
+
+// The long goodbye: what one takes along, and what one leaves on the platform.
+draw('quai.material', 'red', { '*': 'grey', '|': 'green', '~': 'green', '.': 'steel', ':': 'steel' }, r`
+    .-~-.
+   ( (*) )
+    '-|-'
+     ~|
+      |~
+  .:..|.:.
+`);
+draw('quai.relic', 'bone', { '~': 'blue', E: 'red' }, r`
+   ________
+  /_______/|
+  |~~~~~~| |
+  |~    ~| |
+  |~  E ~|/
+  |~~~~~~|
+`);
+draw('quai.weapon', 'steel', { '|': 'wood', '=': 'red' }, r`
+   ______
+  <______]
+     ||
+     ||
+     ||
+     ==
+`);
+draw('quai.armor', 'bone', { o: 'gold', '=': 'wood' }, r`
+   _/\/\_
+  / |o | \
+ /| |o | |\
+  |=====|
+  | |o | |
+  |_|__|_|
+`);
+draw('quai.lair.prize', 'blue', { '|': 'steel', '~': 'gold', J: 'gold' }, r`
+     .^.
+   .' | '.
+  /___|___\
+      |
+     ~~~
+      J
+`);
+draw('quai.lair.key', 'gold', { '#': 'wood', '~': 'red' }, r`
+    __
+   /  \~~.
+   \__/  |#|
+    ||   '-'
+    |=
+    |=
+`);
+draw('quai.lair2.prize', 'red', { o: 'gold', '#': 'gold' }, r`
+   ##__##
+  /|o  o|\
+ / |o  o| \
+ |_|o  o|_|
+   |o  o|
+   |_/\_|
+`);
+draw('rondelle', 'gold', { '*': 'white', "'": 'copper' }, r`
+   ______
+ .'      '.
+(  * 5 *   )
+ '.______.'
+    ''''
+`);
+draw('billet', 'bone', { '#': 'red', o: 'grey', '>': 'blue' }, r`
+  _________
+ |#  ALLER |
+ |#  --->> |
+ )         (
+ |# 14   o |
+ '---------'
+`);
+draw('thermos', 'green', { '=': 'steel', '~': 'white', u: 'red' }, r`
+     ~ ~
+    [==]
+    |  |
+    |  | u_
+    |  | \_)
+    [==]
+`);
+draw('quai.fine', 'blue', { '*': 'white', "'": 'orange' }, r`
+     ' '
+    .--.
+   / *  \_
+  /   /   \
+  \__/_*__/
+`);
+
+// The country that whispers: things for the night, and what was put away so as to sleep.
+draw('murmure.material', 'gold', { '|': 'green', '\\': 'green', '/': 'green', '*': 'bone' }, r`
+     __/\
+   _/  \/
+    \ |
+   * \|  *
+  (*)|(*)
+     *
+`);
+draw('murmure.relic', 'bone', { '*': 'blue', '~': 'red' }, r`
+      (*)
+     .-|-.
+    /     \
+   |  ~ ~  |
+   [=======]
+    \     /
+`);
+draw('murmure.weapon', 'bone', { '=': 'red', '|': 'wood', '#': 'steel' }, r`
+  .=------=.
+  |= #### =|
+  '=------='
+      ||
+      ||
+      ==
+`);
+draw('murmure.armor', 'blue', { '=': 'red', o: 'gold', '~': 'bone' }, r`
+   _~~~~_
+  /|\  /|\
+ / | \/ | \
+ |_|=o==|_|
+   | || |
+   |_||_|
+`);
+draw('murmure.lair.prize', 'gold', { '|': 'wood', '~': 'red' }, r`
+        __/|
+   ___--   |
+  [___     |
+   || --__ |
+   ||     \|
+   ~~
+`);
+draw('murmure.lair.key', 'gold', { '*': 'red', '~': 'blue' }, r`
+      (*)
+     /~~~\
+     \_|_/
+       |
+       |=
+       |==
+`);
+draw('murmure.lair2.prize', 'blue', { '@': 'bone', o: 'gold' }, r`
+   _/\/\_
+  / @||@ \
+ /@| o  |@\
+ |_|@ @ |_|
+   | o  |
+   |_@_@|
+`);
+draw('sansbille', 'gold', { '*': 'red', "'": 'bone' }, r`
+     _||_
+   .' '' '.
+  (  ____  )
+   '. -- .'
+     '--'
+    *    *
+`);
+draw('sachet', 'bone', { '*': 'gold', '~': 'red' }, r`
+     \||/
+     ~~~~
+   .'    '.
+  /  100g  \
+  |  * * * |
+   '-.__.-'
+`);
+draw('pelote', 'red', { '/': 'steel', '\\': 'steel', '~': 'red' }, r`
+  \   __  /
+   \.'==/.
+   /\=//==\
+  | =\/=== |
+   \=/\==/~
+    '--'  ~~
+`);
+draw('murmure.fine', 'blue', { '*': 'white', '.': 'white' }, r`
+     ____
+    /\  /\
+   / .\/* \
+   \ * . ./
+    \ .* /
+     \__/
+`);
+
+// The country walked backwards: what a bakery takes back.
+draw('rebours.material', 'bone', { '*': 'white', '.': 'blue' }, r`
+    . * .
+   *  .  *
+   . _/\_ .
+    / *  \
+   '------'
+`);
+draw('rebours.relic', 'gold', { o: 'bone' }, r`
+    _.--.
+   /    /
+  |  o  \
+  |     /
+   \___/_
+`);
+draw('rebours.weapon', 'wood', { '=': 'gold' }, r`
+         __
+       _/ /
+     _/ _/
+    / _/
+   /_/
+  ==
+`);
+draw('rebours.armor', 'bone', { '=': 'red', o: 'gold' }, r`
+    o   o
+    \___/
+   /|===|\
+    |   |
+    |_o_|
+`);
+draw('rebours.lair.prize', 'gold', { '/': 'bone' }, r`
+          /)
+        ///
+      ///
+    ///
+   (/
+`);
+draw('rebours.lair.key', 'gold', { o: 'bone' }, r`
+      ___
+     ( o )
+     (___)
+       |
+       |_
+       |__
+`);
+draw('rebours.lair2.prize', 'blue', { '=': 'red', o: 'gold', '.': 'white' }, r`
+  _.    ._
+ / o\__/o \
+/_|  ..  |_\
+  | ==== |
+  |  ..  |
+  |______|
+`);
+draw('alliancepate', 'gold', { '*': 'white' }, r`
+     ____
+   .'    '.
+  (  .--.  )
+  (  '--'  )
+   '.____.'
+     *  *
+`);
+draw('timbre', 'blue', { '*': 'red', '~': 'bone' }, r`
+  .v.v.v.v.
+  >  ~~~  <
+  >  (*)  <
+  >  ~~~  <
+  '^'^'^'^'
+`);
+draw('pincee', 'bone', { '*': 'white', '~': 'red' }, r`
+      *  *
+    .  *
+    \    /
+    \~~~~/
+     \  /
+      \/
+`);
+draw('rebours.fine', 'gold', { '|': 'green', '\\': 'green', '/': 'green' }, r`
+     \ | /
+    \\|//
+     \|/
+      |
+      |
+     '^'
+`);
+// The country that keeps everything for later: linen, silver, and a ball not yet held.
+draw('housse.material', 'bone', { '*': 'white', o: 'blue' }, r`
+     .--.
+    / *  \
+   (  *   )
+    \____/
+     o  o
+`);
+draw('housse.relic', 'gold', { '=': 'red', o: 'bone' }, r`
+   ________
+  |o BAL   |
+  |========|
+  |_______o|
+`);
+draw('housse.weapon', 'blue', { '=': 'wood', '~': 'white' }, r`
+     ====
+    ||  ||
+   _||__||_
+  /  ~~   \
+ |_________|
+`);
+draw('housse.armor', 'violet', { '.': 'white', o: 'gold' }, r`
+    _     _
+   / \_o_/ \
+   |. |o| .|
+   |  |o|  |
+   |__|_|__|
+`);
+draw('housse.lair.prize', 'blue', { '*': 'white', '=': 'gold' }, r`
+         __
+        ||
+       ==
+      //
+   __//
+  (*__)
+`);
+draw('housse.lair.key', 'gold', { o: 'bone', '*': 'violet' }, r`
+      ___
+     (*o*)
+      \_/
+       |
+       |=
+       |=
+`);
+draw('housse.lair2.prize', 'red', { '.': 'white', o: 'gold', '=': 'bone' }, r`
+   __   __
+  /  \o/  \
+ /| =.|.= |\
+  | o | o |
+  |/\_|_/\|
+`);
+draw('ecrin', 'violet', { '*': 'white', o: 'gold' }, r`
+     _____
+    / * * \
+   |  (o)  |
+   |_______|
+    \_____/
+`);
+draw('boutonniere', 'red', { '*': 'gold', '|': 'green', '\\': 'green', '/': 'blue' }, r`
+      .-.
+     ( * )
+      '-'
+      \|
+       |/
+       /
+`);
+draw('reluire', 'bone', { '*': 'wood', '~': 'gold' }, r`
+    __  __
+   /  \/  \
+  |  *~~*  |
+   \  ~~  /
+    \/\/\/
+`);
+draw('housse.fine', 'bone', { '.': 'blue', o: 'white' }, r`
+     ____
+   .' o  '.
+  (  o  o  )
+   '.____.'
+`);
+// The country that knows everything: labels, chalk, and one question worth keeping.
+draw('savoir.material', 'bone', { o: 'gold', '~': 'red' }, r`
+ ~~.
+   '~.___
+   / o    |
+   \______|
+`);
+draw('savoir.relic', 'gold', { '(': 'white', ')': 'white' }, r`
+     ___
+    / _ \
+      _/ |
+     |__/
+      _
+     (_)
+`);
+draw('savoir.weapon', 'wood', { "'": 'gold', _: 'red' }, r`
+         /|
+       /'/
+     /'/
+   /'/
+  |_/
+`);
+draw('savoir.armor', 'blue', { o: 'white', '[': 'gold', ']': 'gold' }, r`
+    __ __
+   /  V  \
+  /|  o  |\
+   |[]o[]|
+   |__o__|
+`);
+draw('savoir.lair.prize', 'wood', { '#': 'red', '=': 'gold' }, r`
+     _____
+    |=====|
+    |#####|
+      ||
+      ||
+      []
+`);
+draw('savoir.lair.key', 'gold', { o: 'bone', '?': 'blue' }, r`
+      ___
+     ( ? )
+      \o/
+       |
+       |=
+       |=
+`);
+draw('savoir.lair2.prize', 'violet', { '*': 'gold', '^': 'white' }, r`
+    __^__
+   / * * \
+  /| *|  |\
+   |  | *|
+   |*_|__|
+`);
+draw('loupe', 'gold', { '~': 'blue', '*': 'white' }, r`
+    .--.
+   (* ~ )
+    '--'\
+         \
+`);
+draw('bille', 'blue', { '?': 'gold', '*': 'white' }, r`
+    .--.
+   / *  \
+  |  ??  |
+   \    /
+    '--'
+`);
+draw('craieecole', 'white', { '=': 'wood', '~': 'bone' }, r`
+      __
+     /  /
+    /==/
+   /  /
+  /__/ ~~
+`);
+draw('savoir.fine', 'amber', { '*': 'white' }, r`
+     ___
+   .' * '.
+  (   *   )
+   '.___.'
+`);
+// --- Le Ciel par terre
+draw('lune.material', 'gold', { '.': 'amber', '*': 'white' }, r`
+     /\
+  __/  \_
+  \  *  /
+   )  _.'.
+  /_/  . .
+     .
+`);
+draw('lune.relic', 'wood', { '~': 'bone', '*': 'gold' }, r`
+          *
+  ________
+ (~~|  |~~)
+ (~~|__|~~)
+  \_ __ _/
+`);
+draw('lune.weapon', 'steel', { ')': 'gold', '(': 'gold', '#': 'blue', '=': 'gold' }, r`
+     __
+    (  '
+     (_)
+      |
+     =#=
+      #
+`);
+draw('lune.armor', 'blue', { '*': 'gold', '_': 'white', '~': 'white' }, r`
+   __   __
+  / *\ / \
+ |_|  * |_|
+   |*   |
+   |  * |
+   \_~~_/
+`);
+draw('lune.lair.prize', 'blue', { '*': 'gold', '=': 'steel' }, r`
+  *======*
+  |      |
+  *\____/*
+        \
+         *
+          *
+`);
+draw('lune.lair.key', 'steel', { 'o': 'gold', '#': 'wood' }, r`
+    ____
+   /    \#
+  | o  o |#
+   \    /
+    |__|
+    |_|
+`);
+draw('lune.lair2.prize', 'violet', { '~': 'white', '*': 'gold' }, r`
+   ~~~~~~
+  ~/ ** \~
+  /| ** |\
+ / |    | \
+   | *  |
+  /___*__\
+`);
+draw('lune.lair2.key', 'copper', { '(': 'steel', ')': 'steel', '*': 'gold' }, r`
+    .--.
+   (    )
+    '--'
+    /|\
+   # | *
+  "  #  "
+`);
+draw('planete', 'orange', { '-': 'white', '=': 'white', '.': 'amber' }, r`
+     ____
+    /  . \_
+  _|--===-'
+ '-==-- . |
+    \____/
+`);
+draw('clou', 'steel', { '*': 'gold', '.': 'gold' }, r`
+   ______
+  |______|
+     ||
+     ||
+     \/
+   . ** .
+`);
+draw('carnet', 'violet', { '"': 'bone', '|': 'pink', '/': 'gold' }, r`
+   .-----.
+   |"""""| /
+   |"""  |/
+   |"""""/
+   |""  /|
+   '-----'
+`);
+draw('lune.fine', 'gold', { '|': 'green', '\\': 'green', '~': 'green' }, r`
+    ____
+  ~~    ~
+ |  .--._
+ |  (oo ) '
+  \  '--'
+   \|
+`);
 draw('oeuvre.lame', 'white', { '=': 'gold', '#': 'wood', '~': 'copper', 'o': 'red' }, r`
          _/
        _/~
@@ -1539,6 +2269,7 @@ draw('oeuvre.fiole', 'ice', { '~': 'violet', '.': 'white', '#': 'wood', 'v': 'da
     \ v /
 `);
 
+for (const { item, drawing } of TALE_PIECES) draw(item.id, drawing.base, drawing.tint, drawing.raw);
 export const ITEM_ART = art;
 // The drawing cut into runs of one colour: [[text, colour], ...] per line.
 export function paintedLines({ base, tint, lines }) {

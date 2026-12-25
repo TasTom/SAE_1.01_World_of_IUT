@@ -1,0 +1,102 @@
+// The first dungeon of le Pays à voix basse: the warehouse where every noise was taken, in the
+// first week. Its boards creak. One goes from rug to rug (`creaks`): nine creaks in a row, and
+// somebody says hush. The noises, shut in together for twelve years, have become somebody.
+const loud = ["Vos boîtes ont eu peur. Vous avez marché trop longtemps sans tapis, et toute l'étagère se met à trembler.", "\"CRRRIC.\" Quelqu'un souffle, à l'étage. Vous restez sur un pied. Cela ne suffit pas.", "Une boîte sursaute, et une autre lui répond. Vous reculez avant qu'elles ne se mettent à parler toutes ensemble."];
+const small = (id, step, at, name, tint, text) => ({ id, kind: 'order', step, group: 'betes', skin: 'noisecrate', at, name, tint, text, wrong: ["La boîte s'ouvre, et toutes les autres s'ouvrent aussi. C'est une ferme entière, à six heures du matin.", "Vous les refermez en vous excusant. Il faut commencer par le plus petit bruit, et monter doucement."] });
+export default {
+  name: "Le Dépôt des bruits", subtitle: "Défense de rire, même un peu", walls: 'wood', floor: 'plank',
+  door: [196, 151], size: [104, 92], out: [52, 87], entry: [52, 84], exit: [60, 14],
+  sign: { name: "Une trappe, matelassée des deux côtés", text: ["\"DÉPÔT DES BRUITS. Ouvert la première semaine. Bien refermer derrière soi.\"", "Vous posez l'oreille. Il y a quelqu'un qui retient sa respiration. Ils sont plusieurs milliers."] },
+  tone: { wall: [186, 160, 150], rock: [130, 120, 130], paving: [200, 188, 190], wood: [176, 130, 100] }, light: [2, 1.6, 1.05],
+  rooms: [
+    { name: "Le Vestiaire", shape: [42, 76, 20, 13], floor: 'linen' },
+    { name: "La Salle des boîtes", shape: [28, 54, 48, 17], floor: 'plank' },
+    { name: "Les Bruits de maison", shape: [5, 40, 20, 30], floor: 'cloth3' },
+    { name: "Les Bruits de ferme", shape: [79, 40, 20, 30], floor: 'cloth2' },
+    { name: "La Cage de Bertrande", shape: [36, 32, 32, 16], floor: 'cloth4' },
+    { name: "Le Temps qu'il faisait", shape: [6, 8, 24, 20], floor: 'cloth1' },
+    { name: "Les Voix", shape: [74, 8, 24, 20], floor: 'cloth1' },
+    { name: "Le Fond du Dépôt", shape: { round: [52, 14, 15, 10], even: true }, floor: 'cloth4' },
+  ],
+  halls: [[49, 70, 6, 7], [24, 60, 5, 5], [75, 60, 5, 5], [49, 47, 6, 8], [14, 27, 6, 14], [84, 27, 6, 14], [49, 23, 6, 10]],
+  floors: [{ color: 'linen', at: [{ round: [52, 40, 9, 5], even: true }] }, { color: 'cloth3', at: [{ round: [52, 14, 9, 6], even: true }] }],
+  // From a rug to the next: nine boards, not one more.
+  creaks: {
+    limit: 9, says: loud,
+    at: [{ box: [28, 55, 48, 15] }, { box: [5, 44, 20, 26] }, { box: [79, 40, 20, 30] }, { box: [6, 8, 24, 16] }, { box: [74, 8, 24, 16] }],
+    rugs: [
+      { color: 'cloth4', at: [[48, 67, 8, 4], [42, 64, 3, 3], [35, 60, 5, 4], [28, 60, 3, 5], [49, 56, 6, 4], [63, 60, 5, 4], [73, 60, 3, 5]] },
+      { color: 'cloth1', at: [[20, 60, 5, 5], [13, 64, 4, 3], [6, 58, 4, 4], [13, 52, 3, 3], [18, 46, 4, 3]] },
+      { color: 'cloth4', at: [[79, 60, 5, 5], [86, 66, 3, 3], [94, 60, 4, 3], [86, 52, 4, 3], [93, 46, 4, 4], [84, 40, 6, 4]] },
+      { color: 'cloth3', at: [[20, 18, 4, 3], [10, 19, 3, 3], [8, 11, 4, 3], [22, 10, 5, 3], [90, 18, 4, 3], [80, 17, 3, 3], [76, 10, 4, 3], [92, 9, 5, 4]] },
+    ],
+  },
+  columns: [[38, 34], [64, 34], [38, 45], [64, 45], [44, 78], [58, 78]],
+  monuments: [
+    { model: 'noiseshelf', blocks: [3, 1], wide: 3.8, tall: 3.4, even: true, at: [[32, 55], [38, 55], [44, 55], [60, 55], [66, 55], [72, 55], [32, 69], [38, 69], [66, 69], [72, 69]] },
+    { model: 'noiseshelf', blocks: [3, 1], wide: 3.8, tall: 3.4, even: true, at: [[8, 41], [22, 41], [9, 68], [22, 68], [82, 48], [96, 54], [96, 68], [81, 68]] },
+    { model: 'noiseshelf', blocks: [3, 1], wide: 3.8, tall: 3.4, even: true, at: [[9, 9], [16, 9], [27, 14], [78, 26], [94, 26], [84, 9], [88, 9], [43, 9], [61, 9]] },
+    { model: 'sockbell', wide: 4, tall: 5.4, blocks: [2, 2], even: true, at: [[44, 38], [60, 38]] },
+    { model: 'nightlamp', wide: 1.4, tall: 2.6, even: true, at: [[46, 64], [58, 64], [47, 85], [57, 85]] },
+    { model: 'pillowpile', blocks: [2, 1], wide: 2.8, tall: 2.2, even: true, at: [[44, 82], [60, 82], [9, 26], [26, 26], [40, 18]] },
+  ],
+  torches: [[44, 80], [60, 80], [30, 62], [74, 62], [44, 66], [60, 66], [52, 57], [7, 48], [22, 52], [7, 64], [22, 62], [81, 44], [97, 48], [81, 62], [97, 62], [38, 40], [66, 40], [46, 33], [58, 33], [17, 34], [87, 36], [8, 16], [28, 20], [76, 16], [96, 16], [44, 20], [60, 20], [52, 7]],
+
+  passages: [{ id: 'monteplats', at: [96, 11], to: [50, 69], skin: 'dumbwaiter', name: "Un monte-plats, capitonné", tint: [1, 0.82, 0.5], text: "Vous vous pliez en quatre. Cela descend sans un bruit, avec un tout petit goût de soupe. Vous vous dépliez au milieu des boîtes." }],
+  devices: [
+    { id: 'chaussons', kind: 'riddle', skin: 'slipper', at: [47, 79], name: "Des chaussons de visiteur", tint: [0.86, 0.5, 0.54], options: ["Ceux à grelots, ils sont à votre taille", "Ceux de la tante, trop grands, en feutre", "Des sabots, vernis, très élégants"], answer: 1,
+      text: ["\"PRIÈRE DE SE CHAUSSER.\" Il y a trois paires dans le casier. On sent bien qu'il y a une bonne réponse.", "Au mur, un dessin : un pied, une planche, et une tache rouge en forme d'étoile."],
+      done: ["Vous flottez dedans. On n'entend rien du tout. Vous avez l'impression d'être quelqu'un d'autre, quelqu'un de très bien élevé.", "Au nord, un rideau de laine s'écarte."],
+      wrong: ["Vous faites un pas. On l'entend jusque dans la salle d'à côté. Quelqu'un gémit dans une boîte.", "Vous les remettez dans le casier, un par un, en tenant le grelot."] },
+    { id: 'burette', skin: 'oilcan', at: [7, 60], name: "Une burette d'huile", tint: [0.94, 0.74, 0.38], text: ["Elle était rangée avec les bruits de maison, entre \"escalier, troisième marche\" et \"porte du buffet, la nuit\". C'est ce qui les faisait taire, avant.", "Vous en mettez une goutte dans la rigole. Elle court le long du plancher, elle traverse toute la salle. À l'est, une grille s'ouvre en disant merci."] },
+    small('chat', 0, [87, 67], "Une boîte : \"CHAT, qui demande à sortir\"", [0.94, 0.72, 0.46], ["\"Mi ?\" fait la boîte. Un seul, tout fin, au bout d'une phrase que l'on n'a pas entendue.", "On a tout de suite envie de se lever et d'ouvrir une porte."]),
+    small('canard', 1, [88, 53], "Une boîte : \"CANARD, vexé\"", [0.6, 0.76, 0.5], ["\"Coin.\" Il n'a pas l'air convaincu.", "Il a dû préparer cela pendant douze ans. Il est un peu déçu du résultat."]),
+    small('ane', 2, [96, 61], "Une boîte : \"ÂNE, au lever du jour\"", [0.62, 0.62, 0.74], ["Vous soulevez le couvercle d'un doigt. \"HI...\" Vous attendez. \"...HAN\", dit-il enfin, tout doucement, pour vous faire plaisir.", "Au nord de la Salle des boîtes, une cage se déverrouille. Personne n'a hurlé. On n'en revient pas."]),
+    { id: 'tonnerre', skin: 'noisecrate', weakens: true, at: [24, 11], name: "Une caisse : \"ORAGE du 9 août, complet\"", tint: [0.5, 0.56, 0.84], text: ["Elle est cerclée de fer. Il y a un éclair qui dépasse sous le couvercle. Vous la poussez contre le mur, bien à plat, de l'autre côté duquel quelque chose tape.", "\"Broum\", dit la caisse, sans élever la voix. Au fond du Dépôt, on se tait, d'un coup, comme des élèves."] },
+    { id: 'boite', skin: 'gift', at: [77, 11], name: "Une boîte vide, avec son étiquette", tint: [0.9, 0.84, 0.7], text: ["\"GRINCEMENT, un. De famille.\" Tout était prêt. On n'a jamais osé aller le chercher.", "Vous la mettez sous votre bras. Au nord de la Cage, le rembourrage se dégonfle avec un long soupir."] },
+  ],
+  gates: [
+    { id: 'laine', box: [49, 73, 6, 1], skin: 'thread', name: "Un rideau de laine", when: { done: ['chaussons'] }, text: ["Le rideau vous arrête, sans méchanceté. Il regarde vos semelles.", "\"PRIÈRE DE SE CHAUSSER.\" Le casier est juste derrière vous."] },
+    { id: 'ferme', box: [77, 60, 1, 5], name: "La grille des bruits de ferme", when: { done: ['burette'] }, text: ["Vous la poussez d'un doigt. \"Hiii\", commence-t-elle. Vous retirez le doigt.", "Il faudrait de l'huile. On a dû la ranger à l'ouest, avec les bruits de maison."] },
+    { id: 'cage', box: [49, 50, 6, 1], skin: 'softdoor', name: "La porte de la Cage", when: { done: ['chat', 'canard', 'ane'] }, text: ["\"NE S'OUVRE QU'AUX GENS QUI SAVENT FAIRE DOUCEMENT.\"", "Il doit y avoir de quoi le prouver chez les bêtes, à l'est. Du plus petit bruit au plus grand."] },
+    { id: 'grille', box: [84, 33, 6, 1], name: "La grille des voix", text: ["\"VOIX. Usage strictement personnel.\" Derrière, on entend beaucoup de gens en train de ne rien dire.", "Il faut une clé. On a dû la donner à garder à une vache : il y a une cloche, chez les bêtes, dans l'angle du nord."] },
+    { id: 'capiton', box: [49, 27, 6, 1], skin: 'softdoor', name: "Le capiton du fond", when: { done: ['boite'], slain: ['warden'] }, text: ["Trois épaisseurs de matelas. Quelque chose frappe de l'autre côté : des casseroles, une trompette, et un poing.", "On n'y va pas les mains vides. Il faudrait une boîte. Et il faudrait que le Réveil-matin ait fini de trembler."] },
+  ],
+  key: { name: "Clé des voix", text: "Elle tinte. On lui a mis un petit bonnet." },
+  foes: [[47, 82, 0], [37, 62, 0], [52, 57, 1], [65, 62, 0, 1], [15, 65, 1], [14, 53, 0, 1], [20, 47, 1, 1], [81, 61, 0, 1], [94, 48, 1, 1], [44, 43, 1, 1], [22, 19, 0, 1], [86, 24, 1, 1]],
+  warden: { name: "Le Réveil-matin bâillonné", at: [52, 39], pattern: ['attack', 'lull', 'attack', 'sunder', 'heavy'], look: { body: 'alarmclock', tall: 2.9, tint: '#d8685c', glow: '#ffe2a0', light: [1.6, 1.2, 0.8], emitter: 'spark' },
+    bestiary: ["Il devait sonner à sept heures, le premier matin. On lui a noué une écharpe autour des cloches. Depuis, il sonne en dedans. Cela lui a donné des tics. Et des tacs.", "Il chante au deuxième temps, d'une toute petite voix de laine, et il tape au cinquième. Répondez-lui par quelque chose de bruyant, cela le soulage.", "Qu'on lui dise l'heure"] },
+  boss: { name: "Le Vacarme", at: [52, 12], art: 'colossus', pattern: ['attack', 'lull', 'heavy', 'attack', 'sunder', 'attack'], rage: ['attack', 'heavy', 'lull', 'attack', 'gather', 'crush'],
+    look: { body: 'racket', great: true, tall: 4.2, tint: '#c88a4c', glow: '#ffd070', light: [2, 1.5, 0.9], emitter: 'spark' },
+    bestiary: ["Une assiette, une dispute, trois trompettes, un chien, et une porte claquée en partant. On les a mis dans la même pièce, sans lumière. Ils ont fait connaissance.", "Il chantonne une fois par ronde, très faux, exprès. En colère, il s'élance au cinquième temps. S'il vous trouve endormi, c'est tout l'orchestre qui vous tombe dessus.", "\"Vous pouvez recommencer ? C'était très beau\""],
+    fall: ["Il se défait. Les casseroles roulent, les trompettes s'assoient. Il reste un petit bruit, au milieu, tout nu : c'est un rire. Quelqu'un l'avait déposé là par politesse.", "Vous ouvrez la boîte vide. Vous dites : \"Un grincement, s'il vous plaît. Je le rendrai.\" Il y a une bousculade, et on vous tend le bon."] },
+  prize: { slot: 'weapon', name: "Porte-voix d'apparat", text: "Il en reste un mot, au fond. Il sort au premier coup.", trait: { opener: 0.25, magic: 0.06 } },
+  chests: [
+    { id: 'coffre-vache', key: true, at: [95, 47], name: "Une cloche de vache, bourrée de foin", loot: { elixir: 1 }, gold: 154 },
+    { id: 'coffre-ete', at: [9, 12], name: "\"PLUIE sur un toit de tôle, une nuit entière\"", loot: { elixir: 1 }, material: 3, gold: 168 },
+    { id: 'coffre-rires', at: [81, 18], name: "Un tiroir de fous rires", loot: { tonic: 3 }, gold: 136 },
+  ],
+  keepsakes: [{ id: 'battant', at: [91, 19], name: "Un battant de cloche, dans un châle", text: ["Il pèse autant qu'un veau. On l'a couché sur un oreiller, et on lui a bordé le châle jusqu'au menton.", "Une étiquette : \"LA de Bertrande. Un peu bas. À reprendre demain matin.\" L'écriture est appliquée. Le mot \"demain\" est souligné deux fois."] }],
+  camps: [{ id: 'feu-vestiaire', at: [57, 80], name: "Un poêle qui bout sans siffler", text: "La vapeur sort par un petit tricot. Vous mettez les mains autour. Quelqu'un, dans une boîte, dit \"ah\" à votre place." }, { id: 'feu-meteo', at: [12, 25], name: "Un reste de soleil, rangé trop tôt", text: "Il fait bon. Il y a un bourdonnement, très loin, et une porte de jardin. Vous fermez les yeux dessus." }],
+  signs: [
+    { id: 'reglement', at: [57, 77], name: "Le règlement du plancher", text: ["\"Les planches craquent. Les tapis, non.\"", "\"Neuf craquements de suite au plus. Au dixième, tout le Dépôt se réveille, et l'on vous ramène au dernier tapis.\"", "\"Il n'est pas interdit de marcher sur un coussin. Il est interdit d'en être fier tout haut.\""] },
+    { id: 'voix', at: [94, 11], name: "Une boîte, haute comme une armoire", text: ["Elle ne tremble pas. Elle attend, les deux mains contre le couvercle. Le bois est tiède.", "\"VOIX, une. Grande. Déposée par Marius, crieur, pour la nuit.\" C'est l'écriture d'un employé.", "Dessous, au crayon, d'une autre main, qui a hésité : \"À rendre à la petite.\""] },
+    { id: 'inventaire', at: [6, 42], name: "L'inventaire de la première semaine", text: ["\"Lundi : les cloches, les coqs. Mardi : la vaisselle. Mercredi : on a demandé aux enfants. Ils ont tout apporté dans leurs mains.\"", "\"Jeudi : l'orage est venu de lui-même. Il a laissé un éclair en caution.\"", "\"Vendredi : plus rien. On s'est regardés. On a trouvé cela très beau. On a eu un peu froid.\""] },
+  ],
+  quest: {
+    giver: 'folk1', name: "Le la de Bertrande",
+    offer: ["Télesphore tire sur sa corde. Rien ne vient. Il compte midi, jusqu'à douze, en pliant les genoux.", "\"Une cloche sans battant, c'est une jupe\", dit-il. \"Je le lui ai retiré moi-même. Je lui ai dit : c'est pour une nuit, ma grosse. Elle n'a rien répondu. Forcément.\"", "\"Il est au Dépôt, à l'est, au bout du chemin du sud. Avec les voix. J'ai insisté : pas avec les casseroles. Rapportez-le. Je ne le remettrai pas, hein. Je voudrais juste le lui montrer.\""],
+    reminder: "Le Dépôt des bruits s'ouvre à l'est, au bout du chemin du sud des Trois Bruits. Le battant est chez les Voix, au nord-est.",
+    needs: [{ take: 'battant', label: "Battant de Bertrande retrouvé" }],
+    complete: ["Télesphore prend le battant dans ses bras. Il ne plie pas. Il a les bras pour cela. Il monte avec, sept étages, en chaussettes.", "\"Je le lui ai montré\", dit-il en redescendant. \"Et puis elle m'a regardé. Alors je l'ai remis. J'ai gardé la chaussette. On ne sonne pas. Mais elle peut.\" Il s'essuie le front. \"Ce n'est pas du tout pareil, de se taire, quand on peut.\"", "À midi, il tire sur la corde. On n'entend rien. Mais dans toutes les maisons, les verres ont frissonné, et tout le monde a levé la tête en même temps."],
+    after: "Bertrande sonne midi, maintenant. Un la, un peu bas. Télesphore dit que c'est exprès. Il lui a laissé la chaussette pour l'hiver.",
+  },
+  steps: [
+    { until: { done: ['chaussons'] }, text: "Choisir de bons chaussons, au Vestiaire." },
+    { until: { done: ['burette'] }, text: "Les planches craquent : neuf pas de suite au plus entre deux tapis. Trouver de l'huile chez les Bruits de maison, à l'ouest." },
+    { until: { done: ['chat', 'canard', 'ane'] }, text: "Passer la grille de l'est, et ouvrir les boîtes des bêtes, du plus petit bruit au plus grand." },
+    { until: { done: ['boite'] }, text: "Prendre la clé dans la cloche de vache, et trouver une boîte vide chez les Voix, au nord-est." },
+    { until: { slain: ['warden'] }, text: "La Cage de Bertrande est ouverte, au nord de la Salle des boîtes. Dire l'heure au Réveil-matin." },
+    { until: { slain: ['boss'] }, text: "Le capiton est dégonflé. Aller demander un grincement au Vacarme." },
+  ],
+};

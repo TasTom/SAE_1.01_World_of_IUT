@@ -20,7 +20,7 @@ export const MASSES = {
   // `blankFrom` and south of `blankBelow`.
   far: { origin: [160, 16], rough: 11, blankFrom: 240, blankBelow: 50, coast: [[134, 34], [142, 15], [160, 6], [190, 4], [214, 12], [232, 28], [246, 12], [268, 2], [292, 8], [306, 30], [286, 44], [274, 56], [290, 70], [308, 82], [304, 106], [284, 122], [264, 112], [252, 94], [236, 104], [226, 122], [206, 128], [190, 114], [176, 122], [160, 110], [144, 116], [134, 100], [138, 84], [130, 70], [135, 58], [128, 46]],
     rivers: [{ wide: 0.7, points: [[170, 26], [170, 50], [174, 70], [178, 94], [179, 118]] }] },
-  third: { origin: [0, 0], rough: 12, blankFrom: -Infinity, coast: [[238, 192], [256, 182], [276, 190], [292, 204], [306, 192], [300, 176], [322, 166], [346, 172], [358, 188], [376, 182], [388, 166], [412, 170], [430, 188], [420, 204], [440, 218], [450, 240], [430, 256], [404, 248], [388, 232], [366, 236], [360, 256], [334, 264], [314, 250], [292, 244], [276, 258], [252, 254], [246, 236], [262, 222], [240, 210]] },
+  third: { origin: [0, 0], rough: 12, blankFrom: -Infinity, coast: [[238, 192], [256, 182], [276, 190], [292, 204], [306, 192], [300, 176], [322, 166], [346, 172], [358, 188], [376, 182], [388, 166], [412, 170], [430, 188], [420, 204], [440, 218], [450, 240], [430, 256], [408, 262], [390, 266], [372, 262], [364, 254], [360, 256], [334, 264], [314, 250], [292, 244], [276, 258], [252, 254], [246, 236], [262, 222], [240, 210]] },
 };
 // Islands: ground says what they are made of, name is written on the sea beside them.
 const isle = (at, ground, blobs, more = {}) => ({ origin: at, ground, blobs, rough: 3.5, beach: 3, ...more });
@@ -43,6 +43,9 @@ export const LETTERS = [
 ];
 const SHIPS = [[24, 142], [160, 184], [214, 60], [300, 158], [196, 240], [268, 104]], SERPENT = [176, 232], COMPASS = [34, 212];
 
+// Josse, Philémon, Honoré, then Pélagie, Colline, Albertine: where they are after a night there.
+const DOOR_COLOURS = [[72, 78, 104], [66, 170, 96], [244, 206, 64], [70, 124, 224], [178, 104, 226], [222, 66, 58]];
+
 export const LANDS = {
   valombre: { mass: 'old', at: [57, 71], pull: 1, lair: [68, 60], roof: '#b8643c', wall: '#e8d0a0' },
   fen: { mass: 'old', at: [31, 85], pull: 1, lair: [44, 99], roof: '#6a8a58', wall: '#a88a60' },
@@ -63,24 +66,37 @@ export const LANDS = {
   quilt: { mass: 'far', at: [225, 42], pull: 1.1, lair: [215, 29], lair2: [240, 50], hamlet: [241, 34], roof: '#d86a70', wall: '#f0dcb8' },
   ink: { mass: 'far', at: [230, 86], pull: 1.1, lair: [221, 99], lair2: [243, 84], hamlet: [232, 71], roof: '#5a5c9a', wall: '#f0e8d4' },
   feast: { mass: 'far', at: [272, 27], pull: 1.1, lair: [263, 15], lair2: [288, 21], hamlet: [265, 41], roof: '#d8544c', wall: '#fff4e4' },
+  // `reach`: a land still alone in the mist is only cleared as far as this.
+  mimic: { mass: 'third', at: [283, 214], pull: 1, reach: [23, 18], lair: [292, 226], lair2: [296, 211], hamlet: [272, 224], roof: '#e8887a', wall: '#fbecd2' },
+  lune: { mass: 'third', at: [315, 206], pull: 1.05, reach: [21, 19], lair: [326, 217], lair2: [327, 197], hamlet: [306, 220], roof: '#4a5cb0', wall: '#d0d4f4' },
+  cache: { mass: 'third', at: [347, 201], pull: 1.05, reach: [19, 19], lair: [357, 213], lair2: [343, 186], hamlet: [337, 214], roof: '#c0683c', wall: '#f4dfb4' },
+  quai: { mass: 'third', at: [373, 204], pull: 1.05, reach: [23, 21], lair: [380, 193], lair2: [396, 211], hamlet: [385, 216], roof: '#4a6090', wall: '#e8d8bc' },
+  murmure: { mass: 'third', at: [412, 190], pull: 1.05, reach: [22, 22], lair: [421, 199], lair2: [402, 179], hamlet: [416, 178], roof: '#98a6d0', wall: '#fbf0e6' },
+  rebours: { mass: 'third', at: [420, 231], pull: 1.05, reach: [22, 22], lair: [409, 241], lair2: [434, 240], hamlet: [411, 221], roof: '#d8844c', wall: '#fff0d8' },
+  housse: { mass: 'third', at: [385, 242], pull: 1.05, reach: [21, 20], lair: [374, 249], lair2: [398, 251], hamlet: [381, 231], roof: '#c8607c', wall: '#f4ecd8' },
+  savoir: { mass: 'third', at: [345, 240], pull: 1.05, reach: [21, 20], lair: [334, 246], lair2: [357, 249], hamlet: [350, 229], roof: '#4668a8', wall: '#fbecc8' },
 };
 export const STOPS = {
   crossroads: { mass: 'old', at: [63, 52], label: 'Le Carrefour' },
   citadel: { mass: 'old', at: [65, 33], label: 'La Citadelle' },
   outlands: { mass: 'far', at: [143, 70], label: 'Le Relais' },
 };
+// A cleared edge of a land still under the mist: hidden until somebody sets foot there. `reach`: how far one sees.
+export const SHORES = { large: { mass: 'third', at: [252, 208], reach: [19, 14] } };
 export const ROADS = [
   ['crossroads', 'valombre'], ['crossroads', 'citadel'], ['crossroads', 'peaks'], ['crossroads', 'coast'], ['crossroads', 'fen'], ['crossroads', 'frost'], ['crossroads', 'wild'],
   ['crossroads', 'dunes'], ['crossroads', 'ash'], ['crossroads', 'veil'], ['crossroads', 'moor'], ['moor', 'outlands', 'pass1', 'pass2', 'pass3', 'pass4', 'pass5'],
   ['outlands', 'gold'], ['outlands', 'bone'], ['outlands', 'spore'], ['outlands', 'rust'], ['outlands', 'reef'], ['outlands', 'hour'],
   ['hour', 'quilt'], ['hour', 'ink'], ['quilt', 'feast'],
+  ['large', 'mimic'], ['mimic', 'lune'], ['lune', 'cache'], ['cache', 'quai'], ['quai', 'murmure'], ['murmure', 'rebours'], ['rebours', 'housse'], ['housse', 'savoir'],
 ];
-const placed = (id, point) => { const [ox, oy] = MASSES[(LANDS[id] || STOPS[id]).mass].origin; return [point[0] + ox, point[1] + oy]; };
-export const spotOf = id => (ISLES[id] ? ISLES[id].origin : placed(id, (LANDS[id] || STOPS[id]).at));
+const placeIn = id => LANDS[id] || STOPS[id] || SHORES[id];
+const placed = (id, point) => { const [ox, oy] = MASSES[placeIn(id).mass].origin; return [point[0] + ox, point[1] + oy]; };
+export const spotOf = id => (ISLES[id] ? ISLES[id].origin : placed(id, placeIn(id).at));
 export const lairOf = id => placed(id, LANDS[id].lair);
 // Any other spot a land names: `lair2`, `hamlet`.
 export const placeOf = (id, key) => placed(id, LANDS[id][key]);
-const IDS = Object.keys(LANDS), ISLE_IDS = Object.keys(ISLES), MASS_LIST = [...Object.values(MASSES), ...Object.values(ISLES)], CONTINENTS = Object.keys(MASSES).length;
+const IDS = Object.keys(LANDS), ISLE_IDS = Object.keys(ISLES), SHORE_IDS = Object.keys(SHORES), MASS_IDS = Object.keys(MASSES), MASS_LIST = [...Object.values(MASSES), ...Object.values(ISLES)], CONTINENTS = Object.keys(MASSES).length;
 const LANDS_OF = Object.keys(MASSES).map(mass => IDS.flatMap((id, k) => (LANDS[id].mass === mass ? [k] : [])));
 
 // --- Noise ----------------------------------------------------------------------
@@ -282,6 +298,78 @@ const GROUND = {
     const odd = ((Math.floor(x / 3.4) + Math.floor(y / 3)) % 2 + 2) % 2, d = noise(x / 1.3, y / 1.3, 353) * 26, fold = 0.8 + fbm(x / 12, y / 10, 354) * 2.2;
     if (odd) paint(fold, 206 + d, 74 + d, 70 + d, CROP); else paint(fold, 238 + d, 226 + d, 208 + d, SAND);
   },
+  mimic(x, y) {
+    // Wet paint, laid in wide strokes, and folded once: a crease of blue, and the same trees on each side.
+    const fold = y - 215 + (fbm(x / 9, 3, 360) - 0.5) * 5, far = Math.abs(fold); if (far < 1.15) { const d = noise(x / 1.4, y / 1.4, 361) * 30; paint(-0.1, 74 + d, 144 + d, 196 + d * 0.6, SEA); return; }
+    const v = far + 40, lift = 0.8 + fbm(x / 8, v / 8, 362) * 2.2; if (wood(x, v, lift, 1.9, 0.2, 1.9, [[240, 150, 138], [248, 188, 132], [214, 146, 198]], 364)) return;
+    const band = ((Math.floor((v + x * 0.3 + fbm(x / 7, v / 7, 367) * 9) / 3.1) % 4) + 4) % 4, d = noise(x / 3, v * 1.6, 368) * 26, [r, g, b] = [[134, 194, 158], [246, 212, 140], [118, 176, 156], fold < 0 ? [250, 226, 206] : [168, 208, 172]][band]; paint(lift, r + d - 12, g + d - 12, b + d - 12, GRASS);
+  },
+  lune(x, y) {
+    // Night, lying on the ground: a river of milk, and the stars where they fell.
+    const milk = Math.abs(y - 205 - (x - 315) * 0.35 + (fbm(x / 8, 4, 370) - 0.5) * 9), h = 0.8 + fbm(x / 8, y / 8, 371) * 1.8;
+    if (milk < 1.7) { const d = noise(x / 1.2, y / 1.2, 372) * 34; paint(-0.05, 206 + d, 214 + d, 236 + d * 0.5, SNOW); return; }
+    const gx = Math.floor(x / 2.6), gy = Math.floor(y / 2.4), q = rand(gx, gy, 373), away = Math.hypot(x - (gx + 0.2 + rand(gx, gy, 374) * 0.6) * 2.6, y - (gy + 0.2 + rand(gx, gy, 375) * 0.6) * 2.4);
+    if (q < 0.34 && away < 0.3 + q * 0.9) { paint(h + 0.3, 255, 222 - q * 60, 124, FIRE, 1.02); return; }
+    if (wood(x, y, h, 1.8, 0.2, 1.8, [[92, 108, 204], [126, 104, 200], [84, 150, 206]], 376)) return;
+    const deep = fbm(x / 11, y / 11, 377), d = noise(x / 1.6, y / 1.6, 378) * 18; paint(h, 48 + deep * 26 + d, 60 + deep * 34 + d, 128 + deep * 48 + d, CROP);
+  },
+  cache(x, y) {
+    // A target: ring after ring of hedge, and the nearer the middle, the warmer the grass.
+    const away = Math.hypot(x - 347, (y - 201) * 1.12) + (fbm(x / 7, y / 7, 380) - 0.5) * 3, ring = away / 4.6, part = ring - Math.floor(ring), gap = noise(Math.atan2(y - 201, x - 347) * 2.4 + Math.floor(ring) * 9, 3, 381), h = 0.7 + fbm(x / 9, y / 9, 382) * 1.6;
+    const near = clamp(1 - away / 21), d = noise(x / 1.6, y / 1.6, 383) * 26;
+    if (away > 4 && part < 0.24 && gap > 0.26) { const leaf = 0.8 + noise(x * 1.5, y * 1.5, 384) * 0.4; paint(h + 1.7, (84 + near * 96) * leaf, (138 - near * 14) * leaf, 66 * leaf, TREE); return; }
+    if (wood(x, y, h, 1.8, 0.12, 1.9, [[206, 146, 74], [120, 158, 84], [222, 116, 72]], 385)) return;
+    paint(h, 118 + near * 128 + d, 164 + near * 22 + d, 112 - near * 26 + d * 0.5, GRASS);
+  },
+  quai(x, y) {
+    // Strips of wheat and grass on each side of one straight line; poppies along the ballast.
+    const off = Math.abs(y - 208), h = 0.7 + fbm(x / 10, y / 10, 390) * 1.4, d = noise(x / 1.5, y / 1.5, 391) * 24;
+    if (off < 1.7 && x > 366) { const tie = Math.floor(x * 1.25) % 2 === 0, rail = Math.abs(off - 0.72) < 0.26; if (rail) { paint(1.5, 196, 204, 220, ROCK, 0.3); return; } paint(1.2, ...(tie && off < 1.25 ? [112, 78, 60] : [158 + d, 148 + d, 142 + d]), ROCK); return; }
+    if (off < 3 && noise(x * 1.7, y * 1.7, 392) > 0.62) { paint(h, 232, 78, 62, GRASS); return; }
+    if (off > 5 && wood(x, y, h, 1.8, 0.1, 1.9, [[124, 164, 92], [168, 178, 88], [206, 168, 88]], 393)) return;
+    const strip = ((Math.floor((x * 0.42 + y + fbm(x / 9, y / 9, 396) * 5) / 3.4) % 4) + 4) % 4, [r, g, b] = [[232, 202, 112], [156, 182, 100], [206, 196, 130], [130, 166, 98]][strip];
+    paint(h, r + d - 10, g + d - 10, b + d - 10, strip % 2 ? GRASS : CROP);
+  },
+  murmure(x, y) {
+    // A quilt over the hills: wide squares of pastel cloth, a stitch along each seam, lime trees.
+    const u = x * 0.94 + y * 0.34 + fbm(x / 11, y / 11, 400) * 4, v = y * 0.94 - x * 0.34 + fbm(x / 11, y / 11, 401) * 4, size = 5.4, i = Math.floor(u / size), j = Math.floor(v / size), fu = u / size - i, fv = v / size - j, edge = Math.min(fu, 1 - fu, fv, 1 - fv);
+    const puff = 0.8 + Math.sqrt(Math.max(0, Math.min(1, edge * 3))) * 1.7, d = noise(x / 1.4, y / 1.4, 402) * 16;
+    if (edge < 0.07) { paint(0.7, ...(Math.floor((fu + fv) * 11) % 2 ? [252, 244, 236] : [206, 178, 190]), GRASS); return; }
+    if ((i * 5 + j * 3) % 4 === 0 && wood(x, y, puff, 1.8, 0.16, 1.9, [[150, 178, 122], [190, 194, 128], [214, 190, 150]], 403)) return;
+    const pick = (((i * 7 + j * 11) % 5) + 5) % 5, [r, g, b] = [[236, 188, 194], [176, 190, 228], [246, 232, 206], [182, 204, 166], [208, 190, 224]][pick];
+    paint(puff, r + d - 8, g + d - 8, b + d - 8, GRASS);
+  },
+  rebours(x, y) {
+    // Fields ploughed in rings, gold and crust and sky: every furrow comes back where it began.
+    const u = x + fbm(x / 13, y / 13, 410) * 5, v = y + fbm(x / 13, y / 13, 411) * 5, cx = Math.floor(u / 17), cy = Math.floor(v / 14), du = u - cx * 17 - 8.5, dv = (v - cy * 14 - 7) * 1.18, far = Math.sqrt(du * du + dv * dv), ring = Math.floor(far / 2.1), crest = Math.sin(far / 2.1 * Math.PI), d = noise(x / 1.4, y / 1.4, 412) * 16;
+    if (ring % 4 === 3 && wood(x, y, 0.9, 1.8, 0.14, 1.9, [[222, 150, 70], [204, 92, 90], [232, 188, 92]], 413)) return;
+    const [r, g, b] = [[240, 200, 108], [214, 136, 86], [244, 214, 140], [132, 170, 204]][((ring + cx * 3 + cy) % 4 + 4) % 4];
+    paint(0.8 + crest * 0.8, r + d - 8, g + d - 8, b + d - 8, GRASS);
+  },
+  housse(x, y) {
+    // Everything under a sheet: pale mounds that one could take for hills, rows of roses and lavender.
+    const v = y + fbm(x / 12, y / 12, 420) * 5, lump = domes(x, y, 4.4, 422, 0.55), d = noise(x / 1.5, y / 1.5, 423) * 14;
+    if (lump > 0.3) { const [r, g, b] = [[244, 238, 222], [240, 222, 230], [226, 230, 244]][Math.floor(noise(x / 7, y / 7, 424) * 2.99)]; paint(0.9 + lump * lump * 3, r + d - 8, g + d - 8, b + d - 8, GRASS); return; }
+    const stripe = ((Math.floor(v / 3.2) % 3) + 3) % 3;
+    if (stripe === 0 && wood(x, y, 0.9, 2.1, 0.16, 1.9, [[208, 130, 138], [146, 92, 168], [112, 156, 116]], 425)) return;
+    const [r, g, b] = [[214, 150, 160], [168, 128, 184], [182, 196, 146]][stripe];
+    paint(0.75, r + d - 7, g + d - 7, b + d - 7, GRASS);
+  },
+  savoir(x, y) {
+    // Everything has its label: tidy plots, a white card planted in each, and one dark slate plateau.
+    const u = x + fbm(x / 11, y / 11, 431) * 3, v = y + fbm(x / 12, y / 12, 430) * 3, d = noise(x / 1.5, y / 1.5, 432) * 14;
+    const plateau = 1 - Math.hypot((x - 9) / 9, (y + 9) / 7);
+    if (plateau > 0) {
+      const chalk = ((v % 2.4) + 2.4) % 2.4 < 0.55 && noise(u / 1.2, v / 2, 433) > 0.42, [r, g, b] = chalk ? [228, 228, 214] : [62, 100, 82];
+      paint(2.2 + step(0, 0.3, plateau) * 2, r + d - 7, g + d - 7, b + d - 7, ROCK); return;
+    }
+    if (x < -3 && y < 1 && wood(x, y, 0.9, 2.1, 0.16, 2, [[140, 170, 72], [206, 178, 78], [92, 146, 106]], 435)) return;
+    const cu = ((u % 6.4) + 6.4) % 6.4, cv = ((v % 5.4) + 5.4) % 5.4;
+    if (cu < 0.7 || cv < 0.7) { paint(0.5, 204 + d, 164 + d, 108 + d, GRASS); return; }
+    if (cu > 2.8 && cu < 4.3 && cv > 2.2 && cv < 3.3) { paint(2.1, 252, 240, 206, GRASS); return; }
+    const [r, g, b] = [[222, 196, 92], [134, 178, 94], [204, 128, 100], [154, 134, 190]][Math.floor(noise(Math.floor(u / 6.4) * 3.7, Math.floor(v / 5.4) * 2.9, 434) * 3.99)];
+    paint(0.8, r + d - 7, g + d - 7, b + d - 7, GRASS);
+  },
   // --- The islands, around their own middle.
   cursed(x, y) {
     const away = Math.hypot(x, y * 1.2), turn = Math.atan2(y, x), core = clamp(1 - away / 17), h = 1 + step(0.15, 0.5, core) * 4.5 + ridged(x / 5, y / 5, 230) * 1.8;
@@ -327,6 +415,13 @@ const GROUND = {
   furnace(x, y) { GROUND.ash(121 + x, 83 + y); },
   ice(x, y) { const h = ridged(x / 7, y / 7, 280) * 9 + ridged(x / 3, y / 3, 283) * 2, blue = noise(x / 2.4, y / 4, 286); paint(h, 178 + blue * 60, 220 + blue * 30, 252, SNOW); },
   skerry(x, y) { if (wood(x, y, 1.6, 1.8, 0.3, 1.5, PINE, 290)) return; const d = noise(x / 1.6, y / 1.6, 293) * 44; paint(1.2 + ridged(x / 3, y / 3, 294) * 1.8, 118 + d, 122 + d, 104 + d, ROCK); },
+  // The first beach: marram on the dunes, and one hill, that rises, but gently.
+  large(x, y) {
+    const up = Math.max(0, 1 - Math.hypot((x - 11) / 11, (y + 10) / 8)) ** 0.8 * 7, dune = step(-1, -7, y + fbm(x / 5, y / 5, 320) * 5), d = noise(x / 2.1, y / 1.6, 323) * 34;
+    if (dune > 0.6 && wood(x + 40, y + 40, up + 1, 1.7, 0.3, 1.3, GREEN, 326)) return;
+    if (up > 0.5 || dune > 0.5) { paint(0.9 + up + d * 0.02, 112 + d, 152 + d, 78 + d * 0.4, GRASS); return; }
+    const ripple = Math.sin(y * 3.4 + noise(x / 4, y / 4, 329) * 7) * 0.14; paint(0.8 + ripple, 226 + d * 0.8, 200 + d * 0.8, 144 + d * 0.6, SAND);
+  },
   palms(x, y) { if (wood(x, y, 1, 1.9, 0.62, 2, GREEN, 296)) return; const d = noise(x / 2, y / 2, 299) * 30; paint(0.9, 226 + d, 204 + d, 146 + d, SAND); },
 };
 
@@ -421,7 +516,7 @@ export function drawWorldMap({ state, lit = () => false, lair = () => null, scal
   // The relief is measured more finely than it is written: 2 by 3.5 points a character.
   const W = cols * 2, H = rows * 3.5, dx = 0.5 / scale, dy = dx, i0 = col0 * 2, j0 = row0 * 3.5, size = W * H;
   const height = new Float32Array(size), red = new Float32Array(size), green = new Float32Array(size), blue = new Float32Array(size), matter = new Uint8Array(size), glow = new Float32Array(size), owner = new Uint8Array(size), side = new Uint32Array(size);
-  const FIRST_ISLE = IDS.length, BLANK = 254, NONE = 255, states = [...IDS.map(state), ...ISLE_IDS.map(id => ISLES[id].state || 'known')];
+  const FIRST_ISLE = IDS.length, BLANK = 254, NONE = 255, states = [...IDS.map(state), ...ISLE_IDS.map(id => ISLES[id].state || 'known'), ...SHORE_IDS.map(state)], FIRST_SHORE = FIRST_ISLE + ISLE_IDS.length;
   const pack = ([r, g, b]) => (Math.round(clamp(r, 0, 255)) << 16) | (Math.round(clamp(g, 0, 255)) << 8) | Math.round(clamp(b, 0, 255)) | 0x1000000;
 
   for (let j = 0, at = 0; j < H; j++) for (let i = 0; i < W; i++, at++) {
@@ -433,12 +528,19 @@ export function drawWorldMap({ state, lit = () => false, lair = () => null, scal
       GROUND[ground](lx, ly); ({ h, r, g, b, m } = o); shine = o.glow; owner[at] = FIRST_ISLE + mass - CONTINENTS; if (o.side) side[at] = pack(o.side);
     } else {
       const wx = lx + (fbm(lx / 13, ly / 13, 1) - 0.5) * 20, wy = ly + (fbm(lx / 13, ly / 13, 5) - 0.5) * 16;
+      // A shore somebody walked on is out of the mist, as far as one sees from there.
+      const near0 = SHORE_IDS.findIndex((id, k) => states[FIRST_SHORE + k] !== 'hidden' && SHORES[id].mass === MASS_IDS[mass] && Math.hypot((lx - SHORES[id].at[0]) / SHORES[id].reach[0], (ly - SHORES[id].at[1]) / SHORES[id].reach[1]) + fbm(x / 6, y / 6, 330) * 0.5 < 1.22);
+      if (near0 >= 0) {
+        const id = SHORE_IDS[near0], [cx, cy] = SHORES[id].at; GROUND[id](lx - cx, ly - cy); height[at] = Math.max(o.h * soft, 0.15); matter[at] = o.m; owner[at] = FIRST_SHORE + near0; red[at] = o.r; green[at] = o.g; blue[at] = o.b;
+        if (shore < 0.7) { red[at] = 246; green[at] = 232; blue[at] = 196; matter[at] = SAND; } continue;
+      }
       let first = 0, second = 0, near = Infinity, next = Infinity;
       for (const k of LANDS_OF[mass]) {
         const { at: [cx, cy], pull } = LANDS[IDS[k]], away = Math.sqrt((wx - cx) ** 2 + ((wy - cy) * 1.15) ** 2) / pull;
         if (away < near) { second = first; next = near; near = away; first = k; } else if (away < next) { next = away; second = k; }
       }
-      const blank = lx > blankFrom + fbm(lx / 16, ly / 11, 9) * 26 && ly > blankBelow + fbm(lx / 11, ly / 16, 13) * 14;
+      const { at: middle, reach } = LANDS[IDS[first]];
+      const blank = reach ? Math.hypot((lx - middle[0]) / reach[0], (ly - middle[1]) / reach[1]) + fbm(x / 6, y / 6, 330) * 0.5 > 1.25 : lx > blankFrom + fbm(lx / 16, ly / 11, 9) * 26 && ly > blankBelow + fbm(lx / 11, ly / 16, 13) * 14;
       owner[at] = blank ? BLANK : first;
       if (blank || states[first] === 'hidden') {
         const puff = domes(x, y * 1.35, 9, 170, 0.8), curl = domes(x, y * 1.35, 4.4, 174, 0.75), bank = fbm(x / 22, y / 12, 178);
@@ -523,7 +625,18 @@ export function drawWorldMap({ state, lit = () => false, lair = () => null, scal
     if (LANDS[id].hamlet && state(id) === 'seen' && lair(id + '.hamlet')) { const [a, b] = placeOf(id, 'hamlet'); flatten(a, b, 4.5); for (const [u, v, w] of [[-2, -1, 2.2], [1.9, -1.2, 2], [0.2, 1.6, 2.2]]) raise(a + u, b + v, w, 1.6, 1.5, tiles, stones); lamps.push([a, b, 6, 0.3]); }
     for (const [key, spot] of [[id, door], ...(LANDS[id].lair2 ? [[id + '.lair2', placeOf(id, 'lair2')]] : [])]) { const found = state(id) === 'seen' && lair(key); if (!found) continue; const [a, b] = spot; flatten(a, b, 4); raise(a - 1.3, b, 1.1, 1.4, 3.2, [150, 140, 150], [128, 118, 130], { peak: 0.6, windows: 0 }); raise(a + 1.3, b, 1.1, 1.4, 3.2, [150, 140, 150], [128, 118, 130], { peak: 0.6, windows: 0 }); raise(a, b - 0.6, 1.6, 0.8, 2.6, [150, 140, 150], found === 'won' ? [120, 230, 130] : [255, 84, 60], { peak: 0.5, windows: 0, light: 0.2 }); }
   }
-  const landmark = (id, draw) => { if (state(id) !== 'hidden') draw(...MASSES[(LANDS[id] || STOPS[id]).mass].origin); };
+  const landmark = (id, draw) => { if (state(id) !== 'hidden') draw(...MASSES[placeIn(id).mass].origin); };
+  // The street without walls: six doors, two rows, and a lantern on each. Until it is laid, they stand on the raft.
+  landmark('large', () => {
+    const [x, y] = spotOf('large'), laid = lit('large'), frame = [214, 164, 98], wood = [168, 118, 70];
+    const door = (u, v, c, afloat) => { raise(x + u, y + v, 3, 0.7, 0.5, frame, frame, { peak: 0.1, windows: 0, afloat }); raise(x + u, y + v, 2.4, 0.6, 3.4, frame, c, { peak: 0.2, windows: 0, afloat }); raise(x + u, y + v, 0.7, 0.4, afloat ? 4.6 : 0.8, [255, 226, 130], frame, { peak: 0.2, windows: 0, light: 1.1, afloat }); };
+    // Albertine may have kept hers on another island: her mat is there all the same.
+    const red = lair('large.red');
+    if (laid) { flatten(x, y, 7); DOOR_COLOURS.forEach((c, i) => { const [u, v] = [(i % 3 - 1) * 6 - 0.5, i < 3 ? -2.6 : 3.4]; if (i < 5 || red) door(u, v, c); brush(x + u, y + v + 1.1, 0.7, at => set(at, height[at], [220, 96, 70], ROAD)); lamps.push([x + u, y + v, 5, 0.4]); }); }
+    else { raise(x - 9, y + 14.6, 17, 3.4, 0.8, [206, 150, 92], wood, { peak: 0, windows: 0, afloat: true }); DOOR_COLOURS.forEach((c, i) => { if (i < 5 || red) door(i * 2.7 - 15.7, 14, c, true); }); lamps.push([x - 9, y + 14, 9, 0.3]); }
+    // The sign, once something is written on it. Or beside it.
+    if (lair('large')) { raise(x + 2.5, y + 8.6, 3.4, 0.6, 1.8, [255, 250, 236], [250, 240, 216], { peak: 0.2, windows: 0 }); lamps.push([x + 2.5, y + 8.6, 4, 0.3]); }
+  });
   landmark('coast', (ox, oy) => { const [x, y] = [ox + 11.5, oy + 66]; raise(x, y, 1.7, 1.7, 5.6, [214, 70, 56], [250, 246, 236], { peak: 1.6, point: true, windows: 0.2 }); lamps.push([x, y - 4, 7, 0.5]); });
   landmark('gold', (ox, oy) => { for (const [x, y] of [[146, 53], [164, 41], [166, 57]]) { raise(ox + x, oy + y, 1.8, 1.8, 3, [168, 92, 52], [250, 238, 212], { peak: 1.4, point: true, windows: 0.1 }); } });
   landmark('moor', (ox, oy) => { for (let k = 0; k < 9; k++) { const turn = k / 9 * Math.PI * 2; raise(ox + 137 + Math.cos(turn) * 4.2, oy + 43 + Math.sin(turn) * 2.9, 0.9, 0.9, 2.4 + rand(k, 1, 212), [218, 212, 226], [158, 150, 172], { peak: 0.2, windows: 0 }); } });
@@ -540,6 +653,80 @@ export function drawWorldMap({ state, lit = () => false, lair = () => null, scal
   landmark('feast', (ox, oy) => {
     for (const [x, y, tall] of [[260, 29, 9], [280, 16, 11], [284, 33, 8], [272, 13, 7]]) { raise(ox + x, oy + y, 1.7, 1.5, tall, [255, 250, 236], [236, 226, 206], { peak: 0.2, windows: 0 }); raise(ox + x, oy + y, 0.8, 0.7, tall + 1.4, [255, 196, 70], [246, 236, 216], { peak: 1.6, point: true, windows: 0 }); lamps.push([ox + x, oy + y - tall * 0.7, 9, 0.45]); }
     for (const [w, tall, roof] of [[5.4, 2, [240, 120, 140]], [3.8, 3.8, [255, 246, 232]], [2.2, 5.6, [240, 120, 140]]]) raise(ox + 291, oy + 12, w, w * 0.8, tall, roof, [232, 184, 116], { peak: 0.2, windows: 0 });
+  });
+  // A house on its roof, two flowers that mill, and the doors nobody asked for.
+  landmark('mimic', (ox, oy) => {
+    const cream = [251, 236, 210], sky = [96, 146, 210], coral = [236, 124, 110], gold = [255, 214, 120];
+    for (const [x, y] of [[277, 206], [290, 219]]) raise(ox + x, oy + y, 1.9, 1.5, 3.4, [248, 150, 170], cream, { peak: 2.4, point: true, windows: 0.12 });
+    [[270, 212, coral], [275, 219, gold], [289, 207, sky], [297, 217, coral], [283, 224, [110, 196, 160]], [266, 219, sky]].forEach(([x, y, c], i) => { raise(ox + x, oy + y, 1.7, 0.5, 2.6 + i % 3 * 0.7, cream, c, { peak: 0.2, windows: 0 }); });
+    lamps.push([ox + 277, oy + 206, 5, 0.25]);
+  });
+  // The crescent that ran aground, and the ladders of forty years.
+  landmark('lune', (ox, oy) => {
+    const pale = [250, 240, 206], wood = [196, 146, 98];
+    // Both lie on the ground: the moon on its back, each ladder where it fell.
+    const lay = (x, y, r, up, colour, shine = 0) => brush(ox + x, oy + y, r, at => { if (matter[at] !== FIRE) set(at, 3 + up, colour, ROCK, shine); });
+    for (let i = 0; i <= 60; i++) { const u = i / 60 * 2 - 1, turn = Math.PI / 2 - u * 2.15; lay(303 + Math.cos(turn) * 4.9 + (1 - u * u) * 0.6, 212.6 + Math.sin(turn) * 5, 0.3 + 1.35 * (1 - u * u), 0.3 + 0.5 * (1 - u * u), i % 9 === 4 ? [226, 212, 176] : pale, 0.32); }
+    lamps.push([ox + 303, oy + 216, 9, 0.5]);
+    for (const [x, y, dx, dy, long] of [[321, 216, 0.12, -0.99, 15], [334, 214, -0.2, -0.98, 12], [309, 200, -0.25, -0.97, 10]]) {
+      for (let k = 0; k <= long * 3; k++) for (const s of [-1.4, 1.4]) lay(x + dx * k / 3 - dy * s, y + dy * k / 3 + dx * s, 0.3, 0.2, wood, 0.15);
+      for (let k = 1; k < long; k += 2) for (let s = -1.2; s <= 1.2; s += 0.3) lay(x + dx * k - dy * s, y + dy * k + dx * s, 0.28, 0.1, [236, 196, 140], 0.15);
+    }
+    for (const [x, y] of [[311, 211], [320, 199], [331, 212]]) { raise(ox + x, oy + y, 1.5, 1.2, 2.6, [255, 220, 120], [250, 190, 90], { peak: 1.4, point: true, windows: 0 }); lamps.push([ox + x, oy + y, 5, 0.3]); }
+  });
+  // The wardrobe, doors ajar; the bed at the end of the corridor; sheets out to dry.
+  landmark('cache', (ox, oy) => {
+    const wood = [176, 112, 68], dark = [116, 70, 46], linen = [252, 246, 232];
+    const [x, y] = [ox + 348, oy + 192]; raise(x, y, 5, 2.2, 7.4, [206, 142, 88], wood, { peak: 0.5, windows: 0 }); raise(x, y + 1.3, 1.5, 0.5, 6.2, [255, 214, 120], [255, 206, 108], { peak: 0, windows: 0 });
+    for (const s of [-1, 1]) raise(x + s * 2.7, y + 1.9, 1.1, 1.2, 6.6, [206, 142, 88], dark, { peak: 0.1, windows: 0 }); lamps.push([x, y + 2, 7, 0.45]);
+    raise(ox + 333, oy + 197.2, 5.6, 0.6, 3.6, dark, wood, { peak: 0.1, windows: 0 }); raise(ox + 333, oy + 198.4, 5, 1.5, 2.9, linen, linen, { peak: 0.3, windows: 0 }); [[214, 82, 72], [240, 192, 96], [92, 140, 204], [214, 82, 72]].forEach((c, k) => raise(ox + 331.1 + k * 1.27, oy + 200.6, 1.27, 2.6, 2.2, c, c, { peak: 0.1, windows: 0 }));
+    [[359, 199, linen], [361.4, 199.4, [244, 178, 168]], [363.8, 199.8, [168, 200, 232]], [350, 220, linen], [352.4, 220.3, [250, 220, 150]]].forEach(([u, v, c]) => { raise(ox + u, oy + v, 1.9, 0.4, 2.7, c, c, { peak: 0, windows: 0 }); });
+    for (let k = 0; k < 7; k++) { const turn = k / 7 * Math.PI * 2 + 0.3; lamps.push([ox + 347 + Math.cos(turn) * 14, oy + 201 + Math.sin(turn) * 12, 3, 0.4]); }
+  });
+  // One brass bed as large as a parish, somebody small in it, and the moon that was left on.
+  landmark('murmure', (ox, oy) => {
+    const brass = [246, 206, 116], linen = [252, 246, 238], rose = [232, 158, 170], blue = [150, 170, 222];
+    raise(ox + 422, oy + 187.5, 7.6, 3.6, 1.8, linen, rose, { peak: 0.2, windows: 0 }); for (let k = 0; k < 4; k++) raise(ox + 419.4 + k * 1.8, oy + 188.2, 1.7, 2, 2.5, k % 2 ? blue : rose, k % 2 ? blue : rose, { peak: 0.6, windows: 0 }); raise(ox + 417.6, oy + 187, 1.6, 2.2, 3, linen, linen, { peak: 0.6, windows: 0 });
+    for (const [u, v, tall] of [[417, 185.4, 5.4], [417, 189.6, 5.4], [427, 185.4, 3.6], [427, 189.6, 3.6]]) raise(ox + u, oy + v, 0.7, 0.7, tall, brass, brass, { peak: 0.6, point: true, windows: 0 }); raise(ox + 417, oy + 187.5, 0.5, 4, 4, brass, brass, { peak: 0.1, windows: 0 });
+    raise(ox + 429.6, oy + 183.4, 0.7, 0.7, 7.4, linen, linen, { peak: 0.2, windows: 0 }); brush(ox + 429, oy + 183, 1.2, at => set(at, height[at] + 0.6, [255, 238, 176], FIRE, 1.1)); lamps.push([ox + 429, oy + 184, 7, 0.5]);
+    raise(ox + 404.8, oy + 197, 2, 1.8, 4.4, blue, rose, { peak: 2, point: true, windows: 0.6 }); [[405, 184, 1.4], [407, 185, 1], [409, 200, 1.4]].forEach(([u, v, r], i) => brush(ox + u, oy + v, r, at => { if (matter[at] !== FIRE) set(at, height[at] + 1.4, [rose, blue, linen][i], GRASS, 0.2); }));
+  });
+  // The bakery as wide as a village, one brioche still warm, a post with a single arrow, and
+  // a waterfall that climbs back where it came from.
+  landmark('rebours', (ox, oy) => {
+    const crust = [216, 132, 76], dough = [244, 190, 100], cream = [255, 240, 214], red = [206, 76, 70], water = [120, 180, 232];
+    raise(ox + 417, oy + 232, 5.4, 3, 3.4, crust, cream, { peak: 1.6, windows: 0.85 }); raise(ox + 413.8, oy + 230.8, 1.1, 1.1, 6.2, [190, 122, 108], [190, 122, 108], { peak: 0.1, windows: 0 }); lamps.push([ox + 417, oy + 234, 7, 0.45]);
+    brush(ox + 424.6, oy + 229.4, 2.6, at => set(at, height[at] + 2.6, dough, GRASS)); brush(ox + 424.6, oy + 229, 1.1, at => set(at, height[at] + 1.8, [236, 170, 84], GRASS)); brush(ox + 424.6, oy + 228.8, 0.6, at => set(at, height[at] + 0.6, cream, GRASS));
+    raise(ox + 408, oy + 224, 0.5, 0.5, 4.6, [150, 102, 68], [150, 102, 68], { peak: 0.1, windows: 0 }); raise(ox + 406.6, oy + 224.1, 2.6, 0.5, 5.2, red, cream, { peak: 0.1, windows: 0 });
+    for (let k = 0; k < 5; k++) raise(ox + 431 + (k % 2) * 0.3, oy + 222 + k * 1.1, 1.6, 1.1, 4.6 - k * 0.7, k % 2 ? water : [196, 224, 248], water, { peak: 0.2, windows: 0 });
+    [[412, 238, 1.8, red], [414.4, 238.6, 2.4, crust], [427, 237, 1.8, water], [429.4, 236.4, 2.6, crust]].forEach(([u, v, tall, c]) => raise(ox + u, oy + v, 1.8, 1.4, tall, c, cream, { peak: 0.9, windows: 0.4 }));
+  });
+  // The bandstand lit at last, a yellow dress on its stand, lanterns, and houses under their sheets.
+  landmark('housse', (ox, oy) => {
+    const cream = [246, 240, 224], rose = [220, 96, 132], gold = [252, 200, 76], oak = [150, 100, 66];
+    raise(ox + 386, oy + 241, 5.6, 3.2, 3.8, rose, cream, { peak: 2.8, point: true, windows: 0.85, glass: gold }); lamps.push([ox + 386, oy + 243, 7, 0.45]);
+    brush(ox + 393, oy + 238, 1.6, at => set(at, height[at] + 2.6, gold, GRASS)); brush(ox + 393, oy + 238, 0.9, at => set(at, height[at] + 2, gold, GRASS)); brush(ox + 393, oy + 238, 0.55, at => set(at, height[at] + 1.4, [240, 214, 184], GRASS));
+    for (const [u, v, tall, c] of [[378, 236.6, 2.2, cream], [380.8, 235.8, 3, [238, 220, 230]], [395, 244.4, 2.4, cream], [391.6, 246.4, 1.8, [226, 230, 244]]]) raise(ox + u, oy + v, 2.4, 1.8, tall, c, c, { peak: 1.5, windows: 0.3 });
+    for (let k = 0; k < 6; k++) { const u = 380.6 + k * 2.2, v = 247 + Math.sin(k * 1.7) * 0.8; raise(ox + u, oy + v, 0.5, 0.5, 2.6, oak, oak, { peak: 0.1, windows: 0 }); brush(ox + u, oy + v, 0.7, at => set(at, height[at] + 0.8, k % 2 ? [255, 176, 112] : [255, 122, 152], FIRE, 1.05)); lamps.push([ox + u, oy + v + 1, 3.5, 0.3]); }
+    for (const [u, v, c] of [[376.4, 242.6, [214, 64, 90]], [378.2, 243.8, [150, 40, 90]], [379.6, 242.2, [240, 164, 48]]]) raise(ox + u, oy + v, 1.2, 1.2, 1.8, cream, c, { peak: 0.6, windows: 0 });
+  });
+  // The school with no pupils, the great slate, a globe, and labels as far as one can read.
+  landmark('savoir', (ox, oy) => {
+    const cream = [251, 236, 204], blue = [70, 104, 168], gold = [252, 200, 76], slate = [52, 90, 74], oak = [150, 100, 66], white = [248, 244, 230];
+    raise(ox + 344, oy + 240, 5.6, 3.2, 3.6, cream, blue, { peak: 2.4, windows: 0.9, glass: gold }); lamps.push([ox + 344, oy + 242, 7, 0.45]);
+    for (let k = 0; k < 5; k++) raise(ox + 350.5 + k * 1.5, oy + 231.4, 1.6, 0.8, 3.4, slate, slate, { peak: 0.1, windows: 0 });
+    for (const u of [349.6, 357.6]) raise(ox + u, oy + 231.4, 0.6, 0.9, 4, oak, oak, { peak: 0.1, windows: 0 });
+    raise(ox + 337, oy + 236.6, 0.7, 0.7, 2.6, oak, oak, { peak: 0.1, windows: 0 }); brush(ox + 337, oy + 236.6, 1.5, at => set(at, height[at] + 2.4, [92, 164, 204], ROCK));
+    for (let k = 0; k < 6; k++) { const u = 339 + k * 2.4, v = 248 + Math.sin(k * 1.9) * 0.9; raise(ox + u, oy + v, 0.4, 0.4, 2.2, oak, oak, { peak: 0.1, windows: 0 }); brush(ox + u, oy + v, 0.8, at => set(at, height[at] + 0.8, k % 2 ? white : [242, 202, 112], GRASS)); }
+  });
+  // The 8.12, nine coaches and all its steam; the clock, and the luggage of those who come along.
+  landmark('quai', (ox, oy) => {
+    const slate = [66, 88, 128], cream = [240, 228, 200], red = [204, 70, 58], iron = [46, 54, 68], brass = [248, 206, 110];
+    for (let k = 0; k < 4; k++) raise(ox + 379.5 + k * 3.3, oy + 208, 2.9, 1.5, 2.3, slate, k % 2 ? cream : red, { peak: 0.3, windows: 0.95 });
+    raise(ox + 392.6, oy + 208, 2.6, 1.4, 2.1, iron, iron, { peak: 0.2, windows: 0 }); raise(ox + 395.4, oy + 208, 2.4, 1.3, 1.7, iron, red, { peak: 0.2, windows: 0 }); raise(ox + 396.3, oy + 208, 0.6, 0.6, 3.6, brass, iron, { peak: 0.1, windows: 0 }); lamps.push([ox + 397, oy + 209, 6, 0.5]);
+    [[395.4, 204.6, 1.1], [393.6, 202.9, 1.4], [391.2, 201.7, 1.7]].forEach(([u, v, r]) => brush(ox + u, oy + v, r, at => { if (matter[at] !== FIRE) set(at, 5, [246, 242, 240], SNOW, 0.3); }));
+    raise(ox + 367, oy + 200.5, 1.6, 1.4, 6, slate, cream, { peak: 1.8, point: true, windows: 0 }); brush(ox + 367, oy + 201.3, 0.6, at => set(at, height[at] + 0.4, [255, 236, 170], FIRE, 1.1)); lamps.push([ox + 367, oy + 202, 5, 0.4]);
+    [[365, 212, 2.2, [176, 108, 66]], [367.4, 212.6, 1.7, slate], [366.2, 212.2, 3.4, red], [387, 199, 2, [176, 108, 66]], [389, 199.5, 2.8, [122, 146, 90]]].forEach(([u, v, tall, c]) => raise(ox + u, oy + v, 1.8, 0.9, tall, c, c, { peak: 0.1, windows: 0 }));
   });
   landmark('citadel', () => { const [x, y] = spotOf('citadel'), stone = [132, 124, 150], roof = [86, 76, 118]; flatten(x, y, 6); raise(x, y - 0.8, 4.4, 2.6, 4.2, roof, stone, { peak: 2.2, windows: 0.3 }); for (const [u, v, t] of [[-3.4, -1.6, 5.4], [3.4, -1.6, 5.4], [-3.4, 1.8, 3.8], [3.4, 1.8, 3.8], [0, -2, 7.6]]) raise(x + u, y + v, 1.6, 1.6, t, roof, stone, { peak: 2, point: true, windows: 0.4 }); raise(x, y + 1.9, 5.4, 0.8, 1.8, stone, [104, 96, 122], { peak: 0, windows: 0 }); });
   landmark('outlands', () => { const [x, y] = spotOf('outlands'); flatten(x, y, 5); raise(x - 1.6, y - 0.6, 4.2, 2.4, 2.2, [206, 112, 62], [236, 206, 150], { windows: 0.8 }); raise(x + 2.3, y + 0.4, 2.2, 2, 1.5, [186, 98, 58], [226, 196, 144], { windows: 0.8 }); lamps.push([x, y, 9, 0.4]); });

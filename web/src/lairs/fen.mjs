@@ -47,7 +47,7 @@ export default {
     bestiary: ['Il a ouvert et fermé la même vanne cinquante ans. On ne lui a jamais dit d\'arrêter.', 'Il empoisonne avant de frapper lourd ; gardez au troisième temps.', 'Feu'] },
   boss: { name: 'La Mère des citernes', at: [46, 59], art: 'leech', pattern: ['attack', 'drain', 'venom', 'heavy'], rage: ['drain', 'heavy', 'attack', 'heavy'],
     look: { body: 'worm', tall: 3.4, tint: '#5c7a4a', glow: '#ff7050', light: [1.4, 0.7, 0.5], emitter: 'spark' },
-    bestiary: ['Le roi gardait toute l\'eau pour lui. Elle, elle gardait le roi. Il n\'en reste rien.', 'Elle boit votre braise puis frappe lourd ; brûlez ses œufs avant de la réveiller.', 'Feu'],
+    bestiary: ['Le roi gardait toute l\'eau pour lui. Elle, elle gardait le roi. Il n\'en reste rien.', 'Elle boit votre aura puis frappe lourd ; brûlez ses œufs avant de la réveiller.', 'Feu'],
     fall: ['La sangsue se vide d\'un coup, comme une outre. Quarante ans d\'eau douce filent vers les jardins.', 'Au fond du bassin brille une armure que la rouille n\'a pas osé toucher.'] },
   prize: { slot: 'armor', name: 'Harnais du porteur d\'eau', text: 'Légère, sèche, même sous la pluie.', trait: { flask: 0.3 } },
   chests: [

@@ -44,7 +44,7 @@ export default {
   key: { name: 'Dent du douzième dragon', text: 'Longue comme le bras. Elle manque à une mâchoire, en haut de l\'échine.' },
   foes: [[24, 14, 0], [33, 14, 1], [52, 14, 0], [70, 13, 1, 1], [12, 25, 0], [14, 49, 1, 1], [32, 48, 0, 1], [62, 48, 1, 1], [73, 50, 0, 1], [82, 48, 1, 1], [94, 50, 0, 1]],
   warden: { name: 'La Mère des vautours', at: [47, 45], pattern: ['attack', 'drain', 'attack', 'heavy'], look: { model: 'bat', tall: 2.6, tint: '#c09a70', glow: '#fff0d0' },
-    bestiary: ['Elle a pondu dans un crâne. Les petits trouvent la vue très bien.', 'Un drain au deuxième temps, un coup lourd au quatrième ; gardez la braise entre les deux.', 'Feu'] },
+    bestiary: ['Elle a pondu dans un crâne. Les petits trouvent la vue très bien.', 'Un drain au deuxième temps, un coup lourd au quatrième ; gardez l\'aura entre les deux.', 'Feu'] },
   boss: { name: 'Le Rongeur d\'échine', at: [102, 16], art: 'wolf', pattern: ['attack', 'sunder', 'attack', 'heavy', 'drain'], rage: ['heavy', 'attack', 'heavy', 'sunder'],
     look: { model: 'wolf', tall: 3.7, tint: '#e8dcc0', wears: ['spines'], glow: '#fff4d8', light: [1.6, 1.2, 0.7], emitter: 'spark' },
     bestiary: ['Il ronge le même os depuis mille ans. L\'os gagne.', 'Il brise la garde bien avant son coup lourd ; libérez les souffles pour l\'engourdir.', 'Froid'],

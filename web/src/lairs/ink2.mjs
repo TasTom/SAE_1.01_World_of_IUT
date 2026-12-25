@@ -62,7 +62,7 @@ export default {
   ],
   foes: [[52, 21, 2], [47, 40, 2], [62, 33, 3], [20, 39, 3, 1], [18, 28, 2, 1], [82, 37, 3, 1], [91, 32, 2, 1], [52, 53, 2], [58, 59, 3, 1], [40, 63, 2, 1], [21, 62, 3, 1], [14, 61, 2, 1], [88, 71, 3, 1]],
   warden: { name: "Le Plongeur", at: [22, 67], pattern: ['attack', 'drain', 'erase', 'heavy'], look: { body: 'octopus', tall: 2.8, tint: '#2c4a6a', glow: '#ffe0a0', light: [0.7, 1.1, 1.9], emitter: 'spark' },
-    bestiary: ["Il est descendu chercher un mot. Il a oublié lequel, puis pourquoi, puis de remonter.", "Il boit la braise avant d'effacer vos effets, puis frappe lourd. Gardez au dernier temps.", "Lumiere"] },
+    bestiary: ["Il est descendu chercher un mot. Il a oublié lequel, puis pourquoi, puis de remonter.", "Il boit l'aura avant d'effacer vos effets, puis frappe lourd. Gardez au dernier temps.", "Lumiere"] },
   boss: { name: "Le Point final", at: [52, 90], art: 'leech', pattern: ['attack', 'erase', 'heavy', 'erase', 'mend'], rage: ['heavy', 'attack', 'heavy', 'erase'],
     look: { body: 'blot', tall: 3.8, tint: '#16162c', glow: '#f0f0ff', hover: 0.2, light: [1.4, 1.5, 2.6], emitter: 'spark' },
     bestiary: ["Rond, noir, sans rancune. Il a terminé onze mille phrases et n'en a commencé aucune.", "Il se reforme au cinquième temps ; à mi-vie il frappe lourd un temps sur deux.", "Une majuscule"],

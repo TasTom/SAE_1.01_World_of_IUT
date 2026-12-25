@@ -1,0 +1,93 @@
+// The first dungeon of le Grand Cache-cache: under the bed. Its monster is afraid of
+// children. Everything here is found the way a child finds things: among many hiding places
+// that look alike, one is right, and the others say cold, warm or hot (kind 'seek').
+const seek = (group, skin, name, tint, spots, found, text, wrong) => spots.map((at, i) => ({ id: i === found ? group : group + '-' + (i + 1), kind: 'seek', group, skin, at, name, tint, wrong, ...(i === found ? { found: true, text } : { text: [] }) }));
+const sleeve = (id, at, to, text) => ({ id, at, to, skin: 'tube', name: "Une manche de pull, tombée là", tint: [0.95, 0.55, 0.45], text });
+export default {
+  name: "Le Dessous du lit", subtitle: "Là où l'on ne passe pas le balai", walls: 'wood', floor: 'plank',
+  door: [152, 22], size: [122, 70], out: [12, 43], entry: [12, 40], exit: [112, 45],
+  sign: { name: "Une frange de couvre-lit", text: ["Un tissu à fleurs descend du ciel et s'arrête à une main du sol. Derrière, il fait noir, et cela respire.", "Quelqu'un a glissé un papier dessous. Une grosse écriture, qui tremble : \"IL N'Y A PAS DE MONSTRE ICI. MERCI DE NE PAS REGARDER.\""] },
+  tone: { wall: [170, 128, 112], rock: [126, 112, 130], paving: [186, 164, 150], wood: [168, 118, 88] }, light: [2, 1.5, 0.9],
+  rooms: [
+    { name: "La Frange", shape: [5, 28, 17, 18], floor: 'linen' },
+    { name: "Les Pantoufles", shape: [30, 22, 30, 30], floor: 'cloth1' },
+    { name: "Le Long de la plinthe", shape: [32, 5, 26, 11], floor: 'plank' },
+    { name: "Les Chaussettes seules", shape: [32, 57, 26, 10], floor: 'cloth2' },
+    { name: "Sous le sommier", shape: [70, 22, 20, 30], floor: 'cloth3' },
+    { name: "Le Tiroir du bas", shape: [72, 57, 18, 9], floor: 'linen' },
+    { name: "Le Fond, contre le mur", shape: { round: [106, 37, 12, 15], even: true }, floor: 'cloth1' },
+  ],
+  halls: [[22, 35, 8, 5], [42, 16, 6, 6], [42, 52, 6, 5], [60, 35, 10, 5], [90, 35, 6, 5]],
+  floors: [{ color: 'cloth4', at: [{ round: [106, 37, 7, 9], even: true }] }, { color: 'linen', at: [{ round: [45, 37, 8, 6], even: true }] }],
+  runners: [[[12, 43], [12, 37], [92, 37]]],
+  columns: [[31, 23], [57, 23], [31, 49], [57, 49], [71, 23], [87, 23], [71, 49], [87, 49]],
+  monuments: [
+    { model: 'cartons', blocks: [2, 1], wide: 2.6, tall: 2.2, even: true, at: [[8, 30], [19, 44], [75, 25], [86, 46], [54, 13]] },
+    { model: 'spool', paint: 'cloth4', blocks: [2, 2], wide: 2, tall: 1.5, even: true, at: [[38, 31], [53, 43], [78, 47], [88, 63]] },
+    { model: 'giftpile', blocks: [2, 1], wide: 2.4, tall: 1.8, even: true, at: [[82, 25], [83, 59], [101, 27]] },
+    { model: 'searchlamp', wide: 1.1, tall: 2.8, even: true, at: [[7, 41], [98, 33], [114, 33]] },
+    { model: 'sheetline', blocks: [3, 1], wide: 3.4, tall: 2.6, even: true, at: [[17, 30], [106, 25], [47, 13]] },
+    { model: 'bench', wide: 2, tall: 1, blocks: [2, 1], at: [[80, 34], [80, 41], [36, 13]] },
+  ],
+  torches: [[8, 32], [19, 32], [8, 44], [26, 34], [36, 28], [54, 33], [36, 42], [54, 46], [45, 20], [36, 9], [50, 8], [45, 55], [40, 60], [53, 62], [65, 34], [75, 30], [85, 30], [75, 44], [85, 44], [78, 61], [86, 61], [99, 30], [113, 30], [106, 48]],
+
+  passages: [
+    sleeve('manche-tiroir', [56, 64], [75, 62], "Vous entrez par le poignet. Il fait chaud, cela gratte, et vous ressortez par le col, dans un tiroir."),
+    sleeve('manche-retour', [87, 60], [50, 48], "L'autre manche. Vous sortez au milieu des pantoufles, décoiffé."),
+    sleeve('manche-frange', [88, 40], [17, 34], "Celle-ci est très longue. C'était un pull pour quand il serait grand."),
+  ],
+  devices: [
+    ...seek('chausson', 'slipper', "Une pantoufle, grande comme une barque", [0.86, 0.42, 0.4], [[35, 27], [46, 26], [56, 28], [34, 34], [35, 45], [43, 49], [52, 40], [56, 46]], 5,
+      ["Vous plongez le bras. Tout au bout, contre les orteils, il y a un mouton de poussière, minuscule, roulé en boule. Il ronfle.", "Vous le posez par terre. Il file vers la plinthe, au nord, et le troupeau qui bouchait le passage le suit en bêlant."],
+      ["Vide. Il reste la forme d'un pied.", "Une miette de biscuit, et rien d'autre.", "Un bouton roule au fond. Ce n'est pas ce que vous cherchez."]),
+    ...seek('interrupteur', 'button', "Un bouton, le long de la plinthe", [1, 0.84, 0.4], [[35, 8], [39, 12], [45, 7], [51, 11], [55, 7]], 0,
+      ["Clic. Une veilleuse s'allume quelque part, une petite, ronde et jaune.", "Au sud, une ombre avec de très grandes mains devient l'ombre d'un manteau. Elle a l'air gênée."],
+      ["Clic. Rien. C'était un bouton de chemise.", "Clic. Rien. C'était un bouton de culotte."]),
+    ...seek('doudou', 'sock', "Une chaussette, avec une bosse", [0.5, 0.66, 0.92], [[35, 59], [38, 65], [44, 60], [49, 65], [54, 59]], 3,
+      ["Vous retournez la chaussette. Il en sort un doudou : un lapin qui n'a plus qu'une oreille, et sur le ventre, brodé : \"Pas pour les enfants\".", "Il est au monstre. Il est tout mouillé. Vous le mettez à sécher sur votre épaule."],
+      ["La bosse était une autre chaussette. Elles étaient deux. Elles vous en veulent.", "La bosse était un nœud."]),
+    { id: 'histoire', skin: 'book', weakens: true, at: [80, 63], name: "Un livre d'images, à l'envers", tint: [0.6, 0.8, 0.95], text: ["Vous lisez tout haut, dans le tiroir. C'est l'histoire d'un petit monstre qui a peur qu'il y ait un enfant sur son lit.", "Au fond, contre le mur, quelqu'un d'énorme écoute la fin, et se détend un peu."] },
+  ],
+  gates: [
+    { id: 'moutons', box: [42, 18, 6, 1], skin: 'fluff', name: "Un troupeau de poussière", when: { done: ['chausson'] }, text: ["Trente moutons de poussière, serrés les uns contre les autres. On passe un bras, puis on éternue.", "Il leur en manque un. Ils ne bougeront pas sans lui. Il doit dormir au chaud, dans une pantoufle."] },
+    { id: 'ombre', box: [42, 54, 6, 1], skin: 'shade', name: "Une ombre à grandes mains", when: { done: ['interrupteur'] }, text: ["Une ombre, avec des doigts jusqu'au plafond. Vous savez très bien que c'est un manteau. Vous n'y allez pas quand même.", "Il faudrait de la lumière. Il y a toujours un interrupteur, le long d'une plinthe."] },
+    { id: 'latte', box: [64, 35, 1, 5], name: "Une latte qui ferme à clé", text: ["Une grille de lattes, et une serrure. Elle ferme de l'intérieur. Quelqu'un tient beaucoup à ne pas être dérangé.", "Les gens qui ont peur mettent la clé dans une chaussette."] },
+    { id: 'couette', box: [92, 35, 1, 5], skin: 'sheet', name: "Une couette, tirée jusqu'au menton", when: { done: ['doudou'], slain: ['warden'] }, text: ["Une couette, tendue en travers. Elle tremble. Dessous, une grosse voix dit : \"Il n'y a personne.\"", "Il lui faut son doudou. Et il faut que le Balai arrête de passer."] },
+  ],
+  key: { name: "Clé de la latte", text: "Elle est enveloppée dans un mouchoir, lui-même dans une chaussette, elle-même dans une autre." },
+  foes: [[17, 40, 0], [26, 37, 0], [39, 37, 1], [50, 36, 0, 1], [50, 28, 1], [40, 24, 0, 1], [42, 10, 1, 1], [41, 62, 0, 1], [52, 62, 1, 1], [76, 32, 1, 1], [84, 40, 0, 1], [77, 41, 1, 1]],
+  warden: { name: "Le Grand Balai", at: [82, 36], pattern: ['attack', 'sunder', 'hide', 'heavy'], look: { body: 'broomer', tall: 3.4, tint: '#d8a85c', glow: '#ffe2a0', light: [1.6, 1.3, 0.8], emitter: 'spark' },
+    bestiary: ["Il passe une fois par an, au printemps, et il en fait toute une histoire. Le reste du temps, il attend derrière la porte, debout, pour qu'on l'admire.", "Il se cache au troisième temps, et il surgit avec son coup lourd. Gardez au troisième : on ne balaie pas bien quand on rougit.", "Un paillasson"] },
+  boss: { name: "Le Monstre de dessous le lit", at: [107, 36], art: 'colossus', pattern: ['attack', 'hide', 'heavy', 'attack', 'drain'], rage: ['hide', 'heavy', 'attack', 'hide', 'gather', 'crush'],
+    look: { body: 'underbed', great: true, tall: 4, tint: '#6a78b8', glow: '#ffe9a0', light: [1.6, 1.5, 2.1], emitter: 'spark' },
+    bestiary: ["Il a des dents, des griffes, trois yeux, et une couverture sur la tête. Chaque soir, avant de dormir, il regarde s'il n'y a pas un enfant sur le lit.", "Il se cache, puis il surgit avec son coup lourd. En colère, il se cache deux fois, et la seconde annonce un élan. Gardez dès qu'il disparaît : il est nul à ce jeu.", "\"Bonne nuit\", et la porte entrouverte"],
+    fall: ["Il s'assied, la couverture sur les genoux. Vous lui rendez son lapin. Il le renifle. \"Il est parti, le monsieur qui crie des prénoms ?\" Vous dites que oui. Vous dites aussi que l'enfant est très bien élevé.", "\"Je sais\", dit le Monstre. \"Il est resté ici, la première nuit. Il m'a demandé la permission.\" Loin au sud, il lâche les branches de la haie."] },
+  prize: { slot: 'armor', name: "Couverture par-dessus la tête", text: "Rien ne peut vous arriver là-dessous. C'est une règle, et tous les monstres la connaissent.", trait: { calm: 0.12, wall: 1 } },
+  chests: [
+    { id: 'coffre-chaussette', key: true, at: [34, 63], name: "Une chaussette dans une chaussette", loot: { elixir: 1 }, gold: 136 },
+    { id: 'coffre-plinthe', at: [48, 14], name: "Tout ce qui a roulé sous un meuble", loot: { tonic: 3 }, gold: 118 },
+    { id: 'coffre-tiroir', at: [74, 59], name: "Le fond du tiroir du bas", loot: { elixir: 1 }, material: 3, gold: 152 },
+  ],
+  keepsakes: [{ id: 'veilleuse', at: [102, 45], name: "Une veilleuse en forme de champignon", text: ["Elle est tombée derrière un lit, il y a longtemps. Le Monstre l'a gardée allumée.", "Dessous, au feutre, une grande personne a écrit : \"Gustave, 6 ans. Ne pas éteindre avant qu'il dorme.\""] }],
+  camps: [{ id: 'feu-frange', at: [18, 38], name: "Une lampe de poche debout", text: "Vous mettez la main devant. Le bout de vos doigts devient rouge. On dort toujours mieux après avoir vérifié." }, { id: 'feu-sommier', at: [73, 46], name: "Une bouillotte tombée du lit", text: "Elle est tiède depuis un très vieil hiver. Vous vous mettez autour." }],
+  signs: [
+    { id: 'jeu', at: [32, 40], name: "Une craie, et des traits au sol", text: ["\"Regarder dedans. Si c'est vide, écouter.\"", "\"Très froid : c'est loin. Froid : c'est un peu loin. Tiède : on y va. Chaud : c'est à côté. On ne triche pas, et on ne boude pas.\""] },
+    { id: 'premiere-nuit', at: [39, 9], name: "Un dessin, au dos d'une latte", text: ["Deux bonshommes sous un lit. Un petit, et un très gros, avec trois yeux. Ils se tiennent la main. Le gros a l'air d'avoir le plus peur.", "\"Il ne sait pas compter jusqu'à cent. Je lui ai appris jusqu'à douze.\""] },
+    { id: 'liste', at: [85, 33], name: "Une liste, écrite très gros", text: ["\"CHOSES QUI FONT PEUR. Les pieds nus. Les genoux. Quand ça rit. Quand ça saute sur le lit. Le prénom Marceau, crié le soir.\"", "\"Choses qui ne font pas peur : la poussière. Lapin.\""] },
+  ],
+  quest: {
+    giver: 'folk1', name: "Une petite lampe pour les autres",
+    offer: ["Gustave vérifie sa lampe. Il est toujours midi.", "\"Il y a un endroit que je n'ai pas fouillé. Un seul. Le Dessous du lit, au nord, là où la voix dit \"C'est tiède\". J'ai dit au village que je l'avais fait. J'ai dit : rien à signaler. Cela fait trente ans que cela me réveille.\"", "\"Il y avait une veilleuse, là-dessous, un champignon. Elle est tombée quand j'étais... elle était à un ami. Si vous la voyez. Prenez cette lampe. Non. Rendez-la-moi. Allez-y avec la vôtre.\""],
+    reminder: "Le Dessous du lit s'ouvre au nord, dans C'est tiède. La veilleuse en forme de champignon doit être tout au fond, contre le mur.",
+    needs: [{ take: 'veilleuse', label: "Veilleuse champignon retrouvée" }],
+    complete: ["Gustave lit ce qui est écrit dessous. Il s'essuie les mains sur son tablier avant de la prendre.", "\"Elle marchait encore ?\" Vous dites que quelqu'un s'en était occupé. Quelqu'un de gros, avec trois yeux. \"Il avait peur du noir ?\" demande Gustave. Beaucoup, dites-vous.", "Il éteint sa petite lampe. Il regarde autour de lui, comme si quelque chose allait venir. Rien ne vient. \"J'irai la lui rapporter\", dit Gustave. \"À la nuit tombée. Il ne faut pas le laisser comme cela.\""],
+    after: "Gustave descend tous les soirs au Dessous du lit. Ils laissent la porte entrouverte. On ne sait pas lequel des deux l'a demandé.",
+  },
+  steps: [
+    { until: { done: ['chausson'] }, text: "Regarder dans les pantoufles. Vide, elles disent si l'on chauffe : un mouton de poussière dort dans l'une d'elles." },
+    { until: { done: ['interrupteur'] }, text: "Le troupeau s'est écarté, au nord. Trouver le vrai interrupteur, le long de la plinthe." },
+    { until: { done: ['doudou'], has: ['key'] }, text: "L'ombre n'est plus qu'un manteau, au sud. Fouiller les chaussettes : un doudou, et une clé." },
+    { until: { slain: ['warden'] }, text: "Ouvrir la latte, à l'est, et arrêter le Grand Balai." },
+    { until: { slain: ['boss'] }, text: "La couette est baissée. Rassurer le Monstre de dessous le lit." },
+  ],
+};

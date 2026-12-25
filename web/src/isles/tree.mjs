@@ -30,7 +30,7 @@ export default {
     { name: 'Bolet veilleur', pattern: ['venom', 'attack', 'drain'], at: [[34, 24, 0], [58, 17, 1], [80, 30, 1], [52, 60, 2]], bestiary: ['Il éclaire l\'ombre, et prend très mal qu\'on la dissipe.', 'Son poison ouvre le combat ; un soin le dissipe.', 'Lame'] },
   ],
   boss: { name: 'L\'Ombre du premier arbre', at: [57, 48], pattern: ['attack', 'drain', 'erase', 'heavy'], rage: ['drain', 'erase', 'heavy', 'mend'],
-    bestiary: ['L\'arbre était la première branche. L\'ombre est venue après, et elle a grandi plus vite que lui.', 'Elle boit la braise et efface vos protections ; menez un combat court.', 'Lumiere'],
+    bestiary: ['L\'arbre était la première branche. L\'ombre est venue après, et elle a grandi plus vite que lui.', 'Elle boit l\'aura et efface vos protections ; menez un combat court.', 'Lumiere'],
     fall: ['L\'ombre se couche, enfin, à l\'endroit où une ombre doit être : derrière l\'arbre, et à sa taille.', 'Le jour entre dans l\'île par le côté. Les gens sortent avec la main au-dessus des yeux.'] },
   monuments: [
     { model: 'greattree', giant: true, blocks: [9, 6], wide: 13, tall: 15, even: true, at: [[56, 36]] },

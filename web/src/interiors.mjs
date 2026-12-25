@@ -307,10 +307,10 @@ const KEEPERS = {
     ],
     service: {
       kind: 'upgrade', stat: 'mana', amount: 2, item: 'coast.material', count: 1,
-      label: 'Faire souffler un verre à braise (+2 braise max) / 1 Verre de mer',
-      hint: 'Maud peut souffler un verre qui retient la braise plus longtemps.',
+      label: 'Faire souffler un verre à aura (+2 aura max) / 1 Verre de mer',
+      hint: 'Maud peut souffler un verre qui retient l\'aura plus longtemps.',
       done: 'Maud souffle sur ses doigts : un seul verre de mer par voyageur.',
-      result: 'Maud souffle une bulle de verre bleu et la coud à votre ceinture. La braise y tient plus longtemps. Braise max +2.',
+      result: 'Maud souffle une bulle de verre bleu et la coud à votre ceinture. L\'aura y tient plus longtemps. Aura max +2.',
     },
   },
   'dunes.town|AUBERGE': {
@@ -410,10 +410,10 @@ const KEEPERS = {
     ],
     service: {
       kind: 'upgrade', stat: 'mana', amount: 1, item: 'veil.material', count: 2,
-      label: 'Faire graver un écho dans votre garde (+1 braise max) / 2 Cristal d\'écho',
+      label: 'Faire graver un écho dans votre garde (+1 aura max) / 2 Cristal d\'écho',
       hint: 'Nym peut graver un écho dans le cristal fixé à votre garde.',
       done: 'Nym pose le cristal : un écho suffit, deux faussent la voix.',
-      result: 'Nym grave un cercle dans le cristal et le fixe à votre garde. Votre braise revient un peu plus vite. Braise max +1.',
+      result: 'Nym grave un cercle dans le cristal et le fixe à votre garde. Votre aura revient un peu plus vite. Aura max +1.',
     },
   },
   'moor.town|AUBERGE': {

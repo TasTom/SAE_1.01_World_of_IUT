@@ -7,6 +7,10 @@ import { ISLE_ERRANDS } from './isles/index.mjs';
 import { VALOMBRE_QUESTS } from './valombre-quests.mjs';
 import { ZONE_REGIONS } from './regions/index.mjs';
 import { lairId, lairLevels, lairQuest, lairsOf } from './lair-builder.mjs';
+import { ACT_NAME, ACT_QUESTS } from './act.mjs';
+import { NOCE_NAME, NOCE_QUESTS } from './noces.mjs';
+import { LARGE_NAME, LARGE_QUESTS } from './large.mjs';
+import { CONFINS_NAME, CONFINS_QUESTS } from './confins.mjs';
 
 export const TOWN_QUESTS = [
   {
@@ -192,9 +196,37 @@ export const TOWN_QUESTS = [
 ];
 
 // Town errands and those of the large zone share one set of rules and one save.
-export const ALL_ERRANDS = [...TOWN_QUESTS, ...VALOMBRE_QUESTS, ...ZONE_REGIONS.flatMap(region => region.errands || []), ...ZONE_REGIONS.flatMap(lairsOf).map(lairQuest), ...ISLE_ERRANDS];
+export const ALL_ERRANDS = [...TOWN_QUESTS, ...VALOMBRE_QUESTS, ...ZONE_REGIONS.flatMap(region => region.errands || []), ...ZONE_REGIONS.flatMap(lairsOf).map(lairQuest), ...ISLE_ERRANDS, ...ACT_QUESTS, ...NOCE_QUESTS, ...LARGE_QUESTS, ...CONFINS_QUESTS];
 // The story of a great region, in order: { region: [quest, ...] }.
 export const CHAPTERS = Object.fromEntries(ZONE_REGIONS.map(({ story, errands }) => [story.id, (errands || []).filter(quest => quest.chapter)]).filter(([, told]) => told.length));
+// The tale of a region: optional, told in steps, with witnesses, wrong answers and a choice that stays.
+// { region: { name, steps: [quest, ...] } }. The region file names it (`tale`), its errands carry `tale: 1, 2...`.
+// Two belong to no region: the act of the Registry, after the end (act.mjs), and the great quest of the Old
+// Lands (noces.mjs). `road`: it crosses a whole continent, and has no page in the Registry.
+export const TALES = { ...Object.fromEntries(ZONE_REGIONS.filter(region => region.tale).map(({ story, tale, errands }) => [story.id, { name: tale, steps: errands.filter(quest => quest.tale) }])), act: { name: ACT_NAME, steps: ACT_QUESTS }, noce: { name: NOCE_NAME, steps: NOCE_QUESTS, road: true }, large: { name: LARGE_NAME, steps: LARGE_QUESTS, road: true }, confins: { name: CONFINS_NAME, steps: CONFINS_QUESTS, road: true } };
+export function taleLine(quest) {
+  const tale = quest.tale && TALES[quest.id.split('.')[0]];
+  return tale ? `${tale.name}, ${quest.tale} sur ${tale.steps.length} : ${quest.name}` : null;
+}
+// What a finished tale leaves in the mouth of the others, according to what was decided.
+export const echoOf = (game, person) => Object.values(TALES).flatMap(({ steps }) => {
+  const last = steps.at(-1); return game.townQuests.completed.includes(last.id) ? last.echo?.[person]?.[game.townQuests.choices[last.id]] || [] : [];
+});
+export const afterOf = (game, quest) => quest.options?.find(option => option.value === game.townQuests.choices[quest.id])?.after || quest.after;
+// Something that cannot wait: so many steps from the moment it is picked up. One at a time.
+export const raceLeft = (game, quest) => {
+  const race = game.townQuests?.race; if (!quest?.race || race?.quest !== quest.id || game.steps < race.from) return 0;
+  return Math.max(0, quest.race.steps - (game.steps - race.from));
+};
+// Things to light one after the other: how many are, in the right order.
+export const rowLit = (game, quest) => (game.townQuests?.events.includes('row:' + quest.id) ? quest.row.order.length : game.townQuests?.row?.quest === quest.id ? game.townQuests.row.lit : 0);
+// One thing against another, until the last: what is in hand, and whose turn it is to want it.
+export const heldFor = (game, quest) => (game.townQuests?.events.includes('swap:' + quest.id) ? quest.swap.end : game.townQuests?.swap?.quest === quest.id ? game.townQuests.swap.held : quest.swap.start);
+export function dealOf(game, quest, person) {
+  const deal = quest.swap?.deals[person]; if (!deal || !game.townQuests.accepted.includes(quest.id) || game.townQuests.completed.includes(quest.id)) return null;
+  const chain = [quest.swap.start]; while (chain.at(-1) !== quest.swap.end) chain.push(Object.values(quest.swap.deals).find(one => one.wants === chain.at(-1)).gives);
+  return chain.indexOf(heldFor(game, quest)) <= chain.indexOf(deal.wants) ? deal : null;
+}
 // Said when a request leads into a dungeon.
 export const LAIR_ADVICE = Object.fromEntries(ZONE_REGIONS.flatMap(lairsOf).map(region => {
   const { story, lair } = region, { from, to } = lairLevels(story.rank, lair);
@@ -208,13 +240,17 @@ export function newTownQuests() {
 }
 
 // Some requests wait for others: `requires` lists them.
-export const questOpen = (game, quest) => (quest.requires || []).every(id => game.townQuests?.completed.includes(id));
+// `over`: only once the great story has ended.
+export const questOpen = (game, quest) => (!quest.over || !!game.saga?.ending) && (quest.requires || []).every(id => game.townQuests?.completed.includes(id));
 
 // The errand a resident is holding: the first one not done yet, else the last.
 export function townQuestFor(giverId, game) {
-  const held = ALL_ERRANDS.filter(quest => quest.giver === giverId && (!game || questOpen(game, quest)));
+  // Some begin with one and end with another (`ends`), once everything is done.
+  const held = ALL_ERRANDS.filter(quest => (quest.ends && game && townQuestStatus(game, quest).ready ? quest.ends : quest.giver) === giverId && (!game || questOpen(game, quest)));
   if (!held.length) return null;
-  return held.find(quest => !game?.townQuests?.completed.includes(quest.id)) || held.at(-1);
+  const open = held.filter(quest => !game?.townQuests?.completed.includes(quest.id));
+  // A tale under way comes before what the same person has to ask besides.
+  return open.find(quest => game && quest.tale && quest.requires) || open[0] || held.at(-1);
 }
 
 export function recordTownEvent(game, event) {
@@ -227,7 +263,7 @@ export function recordTownEvent(game, event) {
 export function townQuestStatus(game, quest) {
   const state = game.townQuests || newTownQuests();
   const requirements = quest.needs.map(need => [
-    need.ids ? `${need.label} (${need.ids.filter(id => (need.kind === 'slain' ? game.defeated : game.looted).includes(id)).length}/${need.count || need.ids.length})` : need.label,
+    need.event === 'swap:' + quest.id ? `${need.label} (en main : ${quest.swap.things[heldFor(game, quest)]})` : need.event === 'race:' + quest.id && raceLeft(game, quest) ? `${need.label} (${quest.race.stops ? `étape ${game.townQuests.race.at + 1}/${quest.race.stops.length}, ` : ''}encore ${raceLeft(game, quest)} pas)` : need.event === 'row:' + quest.id ? `${need.label} (${rowLit(game, quest)}/${quest.row.order.length})` : need.ids ? `${need.label} (${need.ids.filter(id => (need.kind === 'slain' ? game.defeated : game.looted).includes(id)).length}/${need.count || need.ids.length})` : need.label,
     requirementMet(game, state, need),
   ]);
   return {

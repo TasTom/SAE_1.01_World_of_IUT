@@ -90,6 +90,7 @@ small { font-size: 14px; }
 .map .stonefloor { color: #424e49; }
 .map .plank { color: #9c7f5d; }
 .map .flagstone { color: #6b7168; }
+.map .paving { color: #b0a184; }
 .map .water { color: #719faf; }
 .map .flower { color: #caa59b; }
 .map .magic { color: #b5a6d1; }

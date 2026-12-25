@@ -9,6 +9,7 @@ import { stats, perks, canPrepare, canForget } from './engine.mjs';
 
 const pct = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.round(Math.abs(v) * 1000) / 10}`.replace('.', ',') + ' %';
 const HARD = ['', 'Facile à prendre en main', 'Demande un peu d’attention', 'Pour qui aime prévoir'];
+import { trialLine } from './trials.mjs';
 export const demoOf = spell => ({ clip: spell.clip, fx: spell.fx, element: spell.element, hits: spell.hits || (spell.blade || spell.ember ? 1 : 0) });
 
 export function pathViews({ h, button, modalHeader, stageBox }) {
@@ -20,8 +21,9 @@ export function pathViews({ h, button, modalHeader, stageBox }) {
     const max = game ? stats(game).ember : 0, power = v => Math.round(v * (1 + SPELL_GROWTH * (rank - 1)) * 100) + ' %', out = [];
     if (spell.blade) out.push(`${power(spell.blade)} d’un coup d’arme`); if (spell.ember) out.push(`${power(spell.ember)} d’un sort simple`); if (spell.plant) out.push(`${power(spell.plant)}, dans ${spell.delay} tours`);
     if (spell.hits) out.push(`${spell.hits} coups`); if (reachLine(spell)) out.push(reachLine(spell).replace(/\.$/, '').replace(/^./, c => c.toLowerCase())); if (spell.heal) out.push(`soigne ${power(spell.heal)}`); if (spell.shield) out.push(`encaisse ${power(spell.shield)} de la vie`);
-    if (game) out.push(costOf(game, spell, max, perks(game).thrift) ? `${costOf(game, spell, max, perks(game).thrift)} braise` : 'gratuit'); else out.push(spell.share ? `${Math.round(spell.share * 100)} % de la braise` : 'gratuit');
+    if (game) out.push(costOf(game, spell, max, perks(game).thrift) ? `${costOf(game, spell, max, perks(game).thrift)} aura` : 'gratuit'); else out.push(spell.share ? `${Math.round(spell.share * 100)} % de l'aura` : 'gratuit');
     const rest = game ? restOf(game, spell, perks(game).brisk) : spell.rest; out.push(`revient après ${rest} tour${rest > 1 ? 's' : ''}`);
+    if (trialLine(spell.id)) out.push(trialLine(spell.id).replace(/^./, c => c.toLowerCase()));
     return out.join(' · ');
   }
 
@@ -65,8 +67,13 @@ export function pathViews({ h, button, modalHeader, stageBox }) {
   }
   function tree(game, picked) {
     const path = pathOf(game), id = NODE_BY_ID[picked]?.path === path.id ? picked : path.branches[0].nodes[0].id;
+    const progress = branch => {
+      const known = branch.nodes.reduce((sum, n) => sum + rankIn(game,n.id),0);
+      const max = branch.nodes.reduce((sum,n) => sum + n.ranks,0);
+      return h('div', { class: 'branch-progress' }, h('meter', { min: 0, max, value: known, 'aria-label': 'Rangs acquis : ' + branch.name }), known + ' / ' + max);
+    };
     return h('div', { class: 'tree-page' }, h('div', { class: 'tree' }, path.branches.map(branch => h('div', { class: 'branch' }, h('p', { class: 'branch-name' }, h('strong', {}, branch.name), ' ', chip(branch.element, branch.element ? null : 'Survie')),
-      branch.nodes.map((one, i) => [i ? h('span', { class: 'link' + (rankIn(game, branch.nodes[i - 1].id) ? ' lit' : ''), 'aria-hidden': 'true' }, '│') : null, node(game, one, id)])))),
+      progress(branch), branch.nodes.map((one, i) => [i ? h('span', { class: 'link' + (rankIn(game, branch.nodes[i - 1].id) ? ' lit' : ''), 'aria-hidden': 'true' }, '|') : null, node(game, one, id)])))),
       h('div', { class: 'tree-side' }, stageBox(path.id), detail(game, id)));
   }
   function affinities(game) {

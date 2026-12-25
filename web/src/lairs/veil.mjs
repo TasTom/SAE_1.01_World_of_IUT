@@ -37,7 +37,7 @@ export default {
     bestiary: ['Il recoud les livres avec ce qu\'il a sous la main. Souvent, c\'est une main.', 'Cinq temps : gardez au dernier, juste après le brise-garde.', 'Lumiere'] },
   boss: { name: 'L\'Index', at: [50, 8], art: 'veil-boss', pattern: ['attack', 'drain', 'sunder', 'heavy'], rage: ['drain', 'heavy', 'drain', 'heavy'],
     look: { body: 'index', tall: 3.6, tint: '#8a4a70', glow: '#b48cff', hover: 0.35, light: [1.2, 0.8, 2.2], emitter: 'spark' },
-    bestiary: ['La liste de tout ce qu\'il ne faut pas lire. À force, elle est devenue passionnante.', 'Elle vide votre braise quand elle s\'emporte ; frappez à la lame et gardez au coup lourd.', 'Lumiere'],
+    bestiary: ['La liste de tout ce qu\'il ne faut pas lire. À force, elle est devenue passionnante.', 'Elle vide votre aura quand elle s\'emporte ; frappez à la lame et gardez au coup lourd.', 'Lumiere'],
     fall: ['Les livres tombent un par un, ouverts, à des pages que personne n\'avait lues.', 'Le cristal chuchote un dernier titre. C\'est le vôtre. Il n\'est pas rayé.'] },
   prize: { slot: 'weapon', name: 'Coupe-papier du censeur', text: 'Il a coupé mille histoires. Il vous en doit une.', trait: { bleed: 0.7 } },
   chests: [

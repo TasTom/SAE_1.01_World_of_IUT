@@ -1,4 +1,4 @@
-import { REGIONS, EPILOGUE_REGIONS, FAR_REGIONS, ALL_REGIONS, REGION_BY_ID, QUESTS, RECIPES } from './campaign-content.mjs';
+import { REGIONS, EPILOGUE_REGIONS, FAR_REGIONS, THIRD_REGIONS, ALL_REGIONS, REGION_BY_ID, QUESTS, RECIPES } from './campaign-content.mjs';
 import { benchChoice, practice } from './trades-play.mjs';
 import { flasksOf, madeFor, tradeLevel, tradeOfKind } from './trades.mjs';
 import { WORLD, ITEMS, areaFor, expeditionFloor } from './world.mjs';
@@ -25,6 +25,17 @@ export function questStatus(game, quest) {
 }
 
 const done = (game, r) => game.campaign.completed.includes(r.id + '.main');
+// What is left to do once a region of the land without a name has its answer.
+const AFTER = {
+  mimic: { title: 'Elle a appris à dire bonjour', text: 'À l\'est, passé le dernier pli, la nuit a commencé. {town} garde des quêtes et des profondeurs.' },
+  lune: { title: 'La lune est mieux, vue d\'en bas', text: 'Derrière la Piste, un sentier descend vers des centaines de lanternes. Il fait jour, et on cherche quelqu\'un. {town} garde des quêtes et des profondeurs.' },
+  cache: { title: 'On l\'a trouvé', text: 'Derrière la dernière haie, à l\'est, un train respire. Il est à quai depuis vingt-six ans. {town} garde des quêtes et des profondeurs.' },
+  quai: { title: 'Le coup de sifflet', text: 'Au bout de la voie, à l\'est, le mécanicien coupe la vapeur. Il y a un écriteau : "Chut." {town} garde des quêtes et des profondeurs.' },
+  rebours: { title: 'Pardon', text: 'À l\'ouest, passé la forge, des draps blancs sèchent depuis sept ans. {town} garde des quêtes et des profondeurs.' },
+  housse: { title: 'Ce soir', text: 'Plus loin, la brume tient encore le reste du pays. {town} garde des quêtes et des profondeurs.' },
+  savoir: { title: 'Je ne sais pas', text: 'Plus loin, la brume tient encore le reste du pays. {town} garde des quêtes et des profondeurs.' },
+  murmure: { title: 'Il fait jour', text: 'À l\'est de la Chambre, un chemin repart. Il a l\'air de rentrer chez lui. {town} garde des quêtes et des profondeurs.' },
+};
 // What the story of a region asks next, told to a traveller who stands in it.
 function regionObjective(game, r, chapter) {
   const told = CHAPTERS[r.id]?.find(quest => !game.townQuests.completed.includes(quest.id));
@@ -45,7 +56,8 @@ function regionObjective(game, r, chapter) {
 export function campaignObjective(game) {
   // Beyond the eight fires, the region underfoot speaks first.
   const here = REGION_BY_ID[areaFor(game).region];
-  if (here && !done(game, here) && !REGIONS.includes(here)) return regionObjective(game, here, 'AU-DELÀ DES HUIT FEUX');
+  if (here && !done(game, here) && !REGIONS.includes(here)) return regionObjective(game, here, THIRD_REGIONS.includes(here) ? 'LA TERRE SANS NOM' : 'AU-DELÀ DES HUIT FEUX');
+  if (THIRD_REGIONS.includes(here)) return { chapter: 'LA TERRE SANS NOM', ...(AFTER[here.id] || AFTER.mimic), text: (AFTER[here.id] || AFTER.mimic).text.replace('{town}', here.town) };
   if (FAR_REGIONS.includes(here) || game.area === 'outlands') {
     const next = FAR_REGIONS.find(r => !done(game, r));
     return { chapter: 'LES CONFINS / ' + FAR_REGIONS.filter(r => done(game, r)).length + '/' + FAR_REGIONS.length, title: next ? 'Les cartes blanches' : 'Les Confins ont un nom',
@@ -235,7 +247,7 @@ export function campaignChoose(game, option, api) {
 }
 
 export function fastTravel(game, areaId) {
-  if (game.ui || !areaFor(game)?.safe || !WORLD[areaId]?.safe || !game.visited.includes(areaId)) return false;
+  if (game.ui || !areaFor(game)?.safe || !WORLD[areaId]?.safe || WORLD[areaId].interior || !game.visited.includes(areaId)) return false;
   game.area = areaId;
   Object.assign(game, areaId === 'village' ? { x: 30, y: 19 } : areaId === 'crossroads' ? { x: 31, y: 14 } : WORLD[areaId].arrive ? { x: WORLD[areaId].arrive[0], y: WORLD[areaId].arrive[1] } : { x: 30, y: 19 });
   game.log.push('Voyage vers ' + WORLD[areaId].name + '.'); game.log = game.log.slice(-12);

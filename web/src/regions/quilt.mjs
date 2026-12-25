@@ -43,7 +43,7 @@ export default {
       ["Elle a mangé trois champs, une étable et la moitié d'un discours.", "Elle recoud une technique au deuxième temps ; jouez la bonne avant elle.", "Feu"],
       ["Ils cherchent la main qui les a perdus. Ils essaient toutes celles qu'ils croisent.", "Ils ouvrent l'armure avant le coup lourd ; gardez au troisième temps.", "Lame"],
       ["Chaque épingle est un conseil qu'on lui a donné.", "Elle coud, puis frappe lourd ; gardez une technique de côté pour le pas d'après.", "Feu"],
-      ["Il a porté cent robes et n'est jamais allé au bal.", "Il boit la braise puis vous coud : dépensez avant qu'il ne prenne.", "Lame"],
+      ["Il a porté cent robes et n'est jamais allé au bal.", "Il boit l'aura puis vous coud : dépensez avant qu'il ne prenne.", "Lame"],
     ],
     boss: ["Un pays dessiné d'un seul trait, sans raccord et sans personne. On l'a jeté. Il est revenu avec des ciseaux.", "Deux coutures par ronde et un seul soin, tout à la fin : gardez votre plus gros coup pour ce tour-là.", "Une main qui tremble"],
   },

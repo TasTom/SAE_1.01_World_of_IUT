@@ -35,6 +35,14 @@ const PACT_LIST = [
   ['quilt.keep.foe', 'Le Grand Patron', 'Servir. Une fois.', 'Kovak l\'a déplié, l\'a trouvé parfait, et l\'a accroché au mur. Personne ne marche sur un mur.'],
   ['ink.keep.foe', 'Le Grand Correcteur', 'Que l\'histoire ne finisse pas.', 'Kovak garde la dernière page. Il dit qu\'elle est très belle.'],
   ['feast.keep.foe', 'Le Dernier Convive', 'Qu\'ils reviennent.', 'Celui qui avait frappé à la porte, ce jour-là, c\'était Kovak.'],
+  ['mimic.keep.foe', 'La terre qui n\'avait vu personne', 'Être prête, le jour où quelqu\'un reviendrait.', 'Kovak avait dit "À bientôt", par politesse. Ce n\'était pas un pacte. Elle l\'a tenu quand même.'],
+  ['lune.keep.foe', 'Désiré, qui a la lune', 'Décrocher la lune, comme il l\'avait dit.', 'Kovak a prêté le tournevis. Il n\'a pas demandé pour quoi faire. Il s\'en veut un peu : la question était bonne.'],
+  ['cache.keep.foe', 'Marceau, très bien caché', 'Savoir si quelqu\'un le chercherait.', 'Tous les soirs, dans la glace de l\'armoire, Kovak a demandé s\'il voulait sortir. "Encore un peu." Il n\'a pas insisté. Il dit qu\'il aurait dû.'],
+  ['quai.keep.foe', 'Edmond, chef de gare', 'Cinq minutes.', 'Kovak les a données, toutes les cinq minutes, pendant vingt-six ans. Il dit que c\'est l\'homme le plus raisonnable qu\'il ait connu. Il ne le dit pas gaiement.'],
+  ['murmure.keep.foe', 'Marius, crieur public', 'Toute la nuit.', 'Kovak a demandé, au matin, si l\'on pouvait ouvrir les volets. Tout un pays lui a fait chut. Il a bien vu que l\'on tenait à cette nuit. Il l\'a gardée.'],
+  ['housse.keep.foe', 'Victorine, couturière', 'Un jour assez beau.', 'Kovak en a gardé un de côté. Tous les matins, il le lui propose. Elle répond qu\'il y aura mieux. Il a fini par le dire lui aussi, et il n\'aime pas l\'entendre.'],
+  ['savoir.keep.foe', 'Gervais, cordonnier', 'Savoir répondre.', 'Kovak connaissait la réponse aux oiseaux. Il voulait seulement entendre quelqu\'un dire : je ne sais pas.'],
+  ['rebours.keep.foe', 'Gaston, boulanger', 'Reprenez tout.', 'Kovak a demandé deux fois quel mot. Il n\'aime pas le travail à peu près. On lui a dit "tout" : il a pris beaucoup de soin à tout.'],
 ];
 export const PACTS = PACT_LIST.map(([foe, who, wanted, price], i) => ({ id: 'pact-' + (i + 1), foe, who, wanted, price }));
 export const pactsFound = game => PACTS.filter(pact => slain(game, pact.foe));
@@ -177,6 +185,15 @@ export const SCENES = [
     'Il n\'y a plus de salle. Il y a un puits, au milieu d\'une place, sous des étoiles à l\'envers. C\'est Clairval, vu d\'en dessous.',
     'Sept braseros l\'entourent. Ils n\'ont jamais servi. Quelqu\'un les a pourtant astiqués tous les jours.',
     '"Tu peux les allumer", dit Kovak. "Tous les sept. Je serai plus faible. Je préfère que tu le saches."'] },
+  // After the act of the Registry: the two words were said by the one who owed them.
+  { id: 'two-words', title: 'Une petite lumière', when: g => g.saga.ending === 'give' && g.townQuests.completed.includes('act.tale6') && g.area === 'village', text: [
+    'Au fond du puits, la petite lumière a changé de place. Elle est montée d\'un cran, pour mieux entendre.',
+    '"Il l\'a dit ?" demande Kovak. Vous dites que oui. "En entier ?" En entier.',
+    'Il ne répond pas tout de suite. "Il a une plus belle voix que moi", dit-il. "Je ne m\'en souvenais plus."'] },
+  { id: 'grimace', title: 'Quelqu\'un dans le puits', safe: true, when: g => g.saga.ending === 'break' && g.townQuests.completed.includes('act.tale6') && g.area === 'village', text: [
+    'Alban est penché sur le puits. Il a les mains sur la margelle, et les manches sèches.',
+    'Dans l\'eau, un vieil homme le regarde. Il lève un sourcil. L\'autre aussi. Ils se recoiffent, chacun de son côté.',
+    '"Il a vieilli", dit Alban. Il a l\'air content pour lui.'] },
 ];
 export const SCENE_BY_ID = Object.fromEntries(SCENES.map(scene => [scene.id, scene]));
 

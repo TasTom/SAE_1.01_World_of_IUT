@@ -32,7 +32,7 @@ export const topAt = rank => Math.min(TRADE_MAX, needAt(rank) + AHEAD);
 export const lessonOf = (xp, amount, rank) => Math.max(0, Math.min(amount, FLOORS[Math.min(topAt(rank), levelFor(xp) + 2) - 1] - xp));
 
 // The level the finest things of a country ask for. Everything else is open to anyone.
-export const needAt = rank => Math.max(1, rank * 5);
+export const needAt = rank => Math.min(TRADE_MAX, Math.max(1, rank * 5));
 export const WORTH = { common: rank => 10 + 8 * rank, fine: rank => 16 + 13 * rank, order: rank => 22 + 17 * rank, piece: rank => 60 + 50 * rank, elixir: rank => 12 + 9 * rank };
 export const pickOf = (level, fine) => (fine ? 1 + Math.floor(level / 40) : 2 + Math.floor(level / 25));
 // A trade well known wastes nothing: half a percent of the gold per level.
@@ -63,6 +63,14 @@ const LANDS = {
   quilt: ['cueillette', 'Bobine perdue', fine('mine', 'Quelque chose sous l\'ourlet', 'Bouton de jais', 'Il manque à un manteau, quelque part. Le manteau s\'en est remis.')],
   ink: ['mine', 'Croûte d\'encre', fine('cueillette', 'Un roseau taillé', 'Roseau à plumes', 'Il pousse déjà taillé. Le premier trait est toujours de lui.')],
   feast: ['mine', 'Pan de salière', fine('cueillette', 'Trois fils rouges', 'Safran de nappe', 'Un brin suffit pour une marmite de géant. Les cuisiniers en rêvent la nuit.')],
+  mimic: ['mine', 'Talus d\'argile', fine('cueillette', 'Un trèfle qui en fait trop', 'Trèfle à cinq feuilles', 'On lui avait dit que quatre portait bonheur. Elle a voulu bien faire.')],
+  lune: ['mine', 'Pointe cassée', fine('cueillette', 'Une fleur qui regarde en bas', 'Tournelune', 'Elle suivait la lune, toutes les nuits. Depuis qu\'elle est par terre, elle a un torticolis et elle est heureuse.')],
+  cache: ['mine', 'Trou à billes', fine('cueillette', 'Une clochette qui se tait', 'Muguet de cachette', 'Il fleurit derrière les meubles. On le trouve à l\'odeur, et on fait semblant de ne pas l\'avoir vu.')],
+  quai: ['cueillette', 'Coquelicots entre deux traverses', fine('mine', 'Un éclat sous le charbon', 'Escarbille bleue', 'Elle a sauté du foyer un matin, à huit heures onze. Elle attend la minute suivante pour s\'éteindre.')],
+  murmure: ['cueillette', 'Tilleul en chaussettes', fine('mine', 'Une pierre qui absorbe les pas', 'Silence taillé', 'On le tient à la lumière et l\'on cesse de parler. À l\'intérieur, il neige très lentement.')],
+  housse: ['cueillette', 'Naphtaline sous un coussin', fine('mine', 'Un bouton sous une latte', 'Bouton de nacre', 'Tombé d\'une chemise que l\'on n\'a jamais mise. Il attend encore sa boutonnière.')],
+  savoir: ['cueillette', 'Une étiquette sous un caillou', fine('mine', 'Un point sous une pierre', 'Point de bronze', 'Il a été fondu pour la fin d\'une phrase que personne n\'a dite. Il pèse plus lourd qu\'il n\'en a l\'air.')],
+  rebours: ['mine', 'Croûte de sel revenue', fine('cueillette', 'Un épi qui remonte en graine', 'Blé d\'avant-hier', 'Il a déjà été moissonné, moulu, pétri et mangé. Il est revenu. On n\'ose pas recommencer tout de suite.')],
 };
 export const COUNTRIES = [{ id: 'valombre', name: 'Valombre', town: 'Clairval', rank: 0, wild: 'forest', material: 'moonleaf' },
   ...ALL_REGIONS.map(r => ({ id: r.id, name: r.name, town: r.town, rank: r.rank, wild: r.id + '.wild', material: r.id + '.material' }))]
@@ -80,7 +88,7 @@ export const orderPay = (game, land) => Math.round(priceAt(12, Math.min(game.pla
 
 // One jewel of each country's set can be made where it comes from.
 const JEWELS = { fen: 'etain', peaks: 'battant', coast: 'medaille', dunes: 'verrier', frost: 'bourgeon', wild: 'alveole', ash: 'parjure', veil: 'souffleur', moor: 'bouillotte', gold: 'gerbe', bone: 'osselet', spore: 'filtre',
-  rust: 'feuille', reef: 'coquillage', hour: 'remontoir', quilt: 'de', ink: 'buvard', feast: 'rond' };
+  rust: 'feuille', reef: 'coquillage', hour: 'remontoir', quilt: 'de', ink: 'buvard', feast: 'rond', mimic: 'empreinte', lune: 'planete', cache: 'tringle', quai: 'rondelle', murmure: 'sansbille', rebours: 'alliancepate', housse: 'ecrin', savoir: 'loupe' };
 export const PIECES = Object.fromEntries(Object.entries(JEWELS).map(([region, item]) => [item, { item, trade: 'bijou', region, need: needAt(REGION_BY_ID[region].rank), rank: REGION_BY_ID[region].rank,
   cost: { [region + '.material']: 5, [region + '.fine']: 3 }, gold: 60 + 45 * REGION_BY_ID[region].rank }]));
 // A round of elixirs from the finest plant or stone of the country.
@@ -93,10 +101,10 @@ export const MASTER_FINE = 2;
 export const MASTER_NEED = 90, MASTER_GOLD = 6000, MASTER_RANK = 20;
 const master = (item, trade, region, lands) => ({ item, trade, region, need: MASTER_NEED, rank: 18, master: true, gold: MASTER_GOLD, cost: Object.fromEntries(lands.map(id => [id + '.fine', 3])) });
 export const MASTERPIECES = [
-  master('oeuvre.lame', 'forge', 'peaks', ['valombre', 'peaks', 'gold', 'rust', 'ash', 'hour']),
-  master('oeuvre.habit', 'couture', 'quilt', ['quilt', 'coast', 'moor', 'bone', 'ink', 'reef']),
-  master('oeuvre.anneau', 'bijou', 'veil', ['fen', 'wild', 'spore', 'veil', 'reef', 'dunes']),
-  master('oeuvre.fiole', 'alchimie', 'spore', ['frost', 'spore', 'feast', 'ash', 'dunes', 'valombre']),
+  master('oeuvre.lame', 'forge', 'peaks', ['valombre', 'peaks', 'gold', 'rust', 'quai', 'hour', 'savoir']),
+  master('oeuvre.habit', 'couture', 'quilt', ['quilt', 'coast', 'moor', 'bone', 'ink', 'mimic', 'rebours']),
+  master('oeuvre.anneau', 'bijou', 'veil', ['fen', 'wild', 'cache', 'veil', 'reef', 'dunes', 'housse']),
+  master('oeuvre.fiole', 'alchimie', 'spore', ['frost', 'spore', 'feast', 'ash', 'lune', 'murmure']),
 ];
 export const MASTER_ARMS = [
   { id: 'oeuvre.lame', kind: 'weapon', name: 'La Lame sans signature', text: 'Vous avez cherché où signer. Ce n\'était plus la peine.', trait: { opener: 0.2, attack: 0.05 } },

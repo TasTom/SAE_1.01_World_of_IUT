@@ -12,13 +12,18 @@ export const WEAK = 1.3, RESIST = 0.75;
 export const againstElement = (one, other) => (!one || !other ? 1 : one === other ? RESIST : ELEMENTS[other].beatenBy === one ? WEAK : 1);
 
 // --- What each creature is made of ------------------------------------------------
-const LAND = { valombre: 'terre', fen: 'eau', peaks: 'terre', coast: 'eau', dunes: 'feu', frost: 'eau', wild: 'terre', ash: 'feu', veil: 'air', moor: 'air', gold: 'terre', bone: 'terre', spore: 'terre', rust: 'air', reef: 'eau', hour: 'air', quilt: 'air', ink: 'eau', feast: 'feu',
+const LAND = { valombre: 'terre', fen: 'eau', peaks: 'terre', coast: 'eau', dunes: 'feu', frost: 'eau', wild: 'terre', ash: 'feu', veil: 'air', moor: 'air', gold: 'terre', bone: 'terre', spore: 'terre', rust: 'air', reef: 'eau', hour: 'air', quilt: 'air', ink: 'eau', feast: 'feu', mimic: 'terre', lune: 'air', cache: 'terre', quai: 'air', murmure: 'eau', rebours: 'feu', housse: 'terre', savoir: 'air',
   turtle: 'terre', atoll: 'eau', ice: 'eau', wrecks: 'eau', tree: 'terre', furnace: 'feu', cursed: 'air' };
 // A few are not of their country. The first word that fits decides.
 const KIND = [
+  [/étoile boudeuse/i, 'feu'], [/petite ourse|grande ourse|escabeau/i, 'terre'], [/comète/i, 'eau'],
+  [/marchand de sable|sommeil de plomb/i, 'terre'], [/ours somnambule|réveil-matin/i, 'feu'], [/vacarme|mouton qui/i, 'air'],
+  [/boomerang|dernier mot|porte claquée/i, 'air'], [/écrevisse|soupière/i, 'eau'], [/colis en retour/i, 'terre'],
+  [/parapluie oublié/i, 'eau'], [/contrôleur sans|l'excédent|grosse caisse/i, 'terre'], [/huit-heures/i, 'feu'],
+  [/drap qui fait/i, 'air'], [/carton qui avance|cadeau jamais/i, 'feu'], [/rideau à souliers|monstre de dessous/i, 'eau'],
   [/givre|glace|neige|hiver|noy|crabe|carpe|grenouille|marin|matelot|sangsue|huître|perle|citernes|lagon|vannes|éclus|amiral|proue|quartier-maître|tortue|escargot|plongeur|tache/i, 'eau'],
   [/scorie|salamandre|braise|fusion|cendre|feu|fondeur|fournaise|souffleur|théière|flan|desséché|geôlier|couteau|soleil|dragon/i, 'feu'],
-  [/corbeau|vautour|moustique|mite|plume|ombre|écho|éclat|mirage|minute|hibou|poule|oie|reflet|souvenir|copiste|index|papillon|spectre|errant/i, 'air'],
+  [/corbeau|vautour|moustique|mite|plume|ombre|écho|éclat|mirage|minute|hibou|poule|oie|reflet|souvenir|copiste|index|papillon|spectre|errant|nuage|fausse porte/i, 'air'],
   [/pierre|roche|écorce|ronce|souche|cerf|biche|golem|colosse|pétrifié|taupe|araignée|os |fossoyeur|sanglier|cochon|truie|âne|bolet|charançon|épouvantail|martel|loup|chien/i, 'terre'],
 ];
 export const RING = ['feu', 'air', 'terre', 'eau'];
@@ -43,7 +48,7 @@ export const ARM_OF = {
   'ash.weapon': arm('sword', 'feu'), 'veil.weapon': arm('sword', 'air'), 'veil.lair.prize': arm('sword'), 'moor.weapon': arm('scythe', 'air'), 'gold.weapon': arm('flail', 'terre'), 'gold.lair.prize': arm('flail', 'terre'),
   'bone.weapon': arm('spear', 'terre'), 'spore.weapon': arm('sickle', 'terre'), 'spore.lair.prize': arm('staff', 'eau'), 'rust.weapon': arm('axe', 'air'), 'rust.lair.prize': arm('umbrella', 'air'),
   'reef.weapon': arm('spear', 'eau'), 'hour.weapon': arm('spear', 'air'), 'hour.lair.prize': arm('spear', 'feu'), 'quilt.weapon': arm('shears', 'air'), 'quilt.lair2.prize': arm('spear'),
-  'ink.weapon': arm('quill', 'eau'), 'ink.lair.prize': arm('hammer', 'terre'), 'feast.weapon': arm('fork', 'feu'), 'feast.lair2.prize': arm('shovel', 'feu'), 'court.blade': arm('sword'), 'court.shear': arm('shears', 'air'), 'oeuvre.lame': arm('sword'),
+  'ink.weapon': arm('quill', 'eau'), 'ink.lair.prize': arm('hammer', 'terre'), 'feast.weapon': arm('fork', 'feu'), 'feast.lair2.prize': arm('shovel', 'feu'), 'mimic.weapon': arm('sword', 'terre'), 'mimic.lair.prize': arm('hammer', 'air'), 'lune.weapon': arm('sword', 'air'), 'lune.lair.prize': arm('hammer', 'terre'), 'cache.weapon': arm('staff', 'air'), 'cache.lair2.prize': arm('sword', 'terre'), 'quai.weapon': arm('hammer', 'terre'), 'quai.lair.prize': arm('umbrella', 'eau'), 'murmure.weapon': arm('hammer', 'eau'), 'murmure.lair.prize': arm('hammer', 'feu'), 'housse.weapon': arm('hammer', 'feu'), 'savoir.weapon': arm('sword', 'air'), 'savoir.lair.prize': arm('hammer', 'terre'), 'housse.lair.prize': arm('hammer', 'eau'), 'rebours.weapon': arm('hammer', 'feu'), 'rebours.lair.prize': arm('sword', 'terre'), 'court.blade': arm('sword'), 'court.shear': arm('shears', 'air'), 'oeuvre.lame': arm('sword'),
 };
 // How a plain blow is told: the name of the action, what the traveller does.
 export const FAMILIES = {

@@ -51,8 +51,8 @@ export function homeChoose(game, option, { open, log, rest }) {
     rest(game);
     const dream = DREAMS[game.home.nights % DREAMS.length];
     game.home.nights++; arriveHome(game);
-    log(game, 'Une nuit dans votre lit. Vie et braise restaurées.');
-    open(game, 'dialog', 'Une nuit', [dream, 'Vos PV et votre braise sont restaurés.', ...(game.home.guest ? ['On remue de la vaisselle, à côté. Vous avez de la visite.'] : [])], 'fire');
+    log(game, 'Une nuit dans votre lit. Vie et aura restaurées.');
+    open(game, 'dialog', 'Une nuit', [dream, 'Vos PV et votre aura sont restaurés.', ...(game.home.guest ? ['On remue de la vaisselle, à côté. Vous avez de la visite.'] : [])], 'fire');
     return true;
   }
   const piece = PIECE_BY_ID[option.piece];

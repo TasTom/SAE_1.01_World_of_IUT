@@ -2,7 +2,7 @@
 // Closed until the fire of the valley burns again, then furnished piece by piece.
 // It fills by itself with what the road brings back: souvenirs, visitors, a cat.
 // Nobody says whose house it was. Everything in it does.
-import { ALL_REGIONS } from './campaign-content.mjs';
+import { ALL_REGIONS, THIRD_REGIONS } from './campaign-content.mjs';
 import { HALLS } from './court.mjs';
 import { chroniclesKnown, pactsFound } from './saga.mjs';
 
@@ -51,7 +51,7 @@ export const homeTraits = game => (game.home?.done || []).map(id => PIECE_BY_ID[
 
 // --- What the road brings back --------------------------------------------------
 // One keepsake for each regional fire, one for each isle: [name, words]. {town} is
-// the town of the region. `show` picks its shape: the exhibit Kovak kept, given back.
+// the town of the region. Its shape is the exhibit Kovak kept, given back, or its own.
 const KEEPSAKES = {
   fen: ['Un berceau de poupée', 'La fille de l\'éclusière vous l\'a prêté. Il est sec. Elle a beaucoup insisté sur ce point.'],
   peaks: ['Une clochette de mine', 'À {town}, on la sonnait pour dire qu\'il restait quelqu\'un en bas. On l\'a sonnée une dernière fois, puis on vous l\'a donnée.'],
@@ -71,6 +71,14 @@ const KEEPSAKES = {
   quilt: ['Une bobine de fil', 'Pour raccommoder. "Quoi ?" avez-vous demandé. On a eu l\'air surpris : "Ce que vous voudrez."'],
   ink: ['Une plume', 'Elle a écrit une fin, puis une suite. Elle préfère la suite.'],
   feast: ['Une part de gâteau', 'Pour vous, c\'est un gâteau entier. Pour eux, c\'était une miette, posée avec beaucoup de délicatesse.'],
+  mimic: ['Une poignée de porte', 'Vissée au mur, elle ne donne sur rien. Le soir, on frappe, derrière. Vous dites : "Entrez." Il ne se passe rien, très gentiment.', 'door', 'cloth1'],
+  lune: ['L\'assiette de trop', 'Suzanne la mettait tous les soirs, retournée. Elle n\'en a plus besoin : il en a choisi une autre, moins jolie. Chez vous, elle est à l\'endroit.', 'plate', 'linen'],
+  cache: ['Une armoire de poupée', 'Deux chaussettes en dépassent. Il l\'a faite lui-même. "C\'est pour vous entraîner", a-t-il dit. Vous l\'ouvrez, le matin. Vous faites semblant d\'être surpris.', 'cupboard', 'wheat'],
+  quai: ['Le sifflet du chef de gare', 'Il n\'en a plus besoin : Raoul a le sien. Il y a encore un peu d\'eau dedans. Vous n\'avez sifflé qu\'une fois, tout bas. Le chat est parti pour la journée. Il est revenu le soir.', 'whistle', 'metal'],
+  murmure: ['Le réveil de Solange', 'Elle vous l\'a donné : elle n\'en a plus besoin, elle a une fille qui parle fort. Il est réglé sur sept heures. Il sonne vers neuf heures et demie, tout doucement, quand il voit que vous bougez.', 'alarm', 'metal'],
+  housse: ['La pince à linge d\'Aimée', 'Elle vous l\'a donnée. Elle tenait un drap, depuis le jour de sa naissance. Il n\'y a plus de drap. Il lui faut un nouveau métier.', 'peg', 'wood'],
+  savoir: ['L\'étiquette blanche', 'Gervais vous l\'a donnée. Il a cherché longtemps quoi écrire dessus. Il a fini par dire qu\'il ne savait pas. Il avait l\'air très content.', 'tag', 'linen'],
+  rebours: ['La boîte à miettes de Louis', 'Neuf ans de brioche, miette après miette, dans une boîte de fer. Il vous la donne : il n\'en a plus besoin, il la mange chaude, le dimanche, à côté de son frère.', 'box', 'gold'],
 };
 const ISLE_KEEPSAKES = {
   turtle: ['Une écaille', 'Elle s\'est détachée toute seule. La Tortue n\'a rien senti. Elle a quand même dit : "De rien." Trois jours plus tard.', 'scale', 'cloth3'],
@@ -82,11 +90,17 @@ const ISLE_KEEPSAKES = {
 };
 const ROWS = [2, 5, 8], SLOT_X = 22;
 const slot = i => ({ x: SLOT_X + i % 8, y: ROWS[Math.floor(i / 8)] });
+const kept = region => {
+  const hall = HALLS.find(h => h.like === region.id), [name, words, show = hall.show, paint = hall.paint] = KEEPSAKES[region.id];
+  return { id: region.id, name, words: words.replaceAll('{town}', region.town), from: region.name, show, paint, has: game => game.campaign.completed.includes(region.id + '.main') };
+};
 export const SOUVENIRS = [
-  ...ALL_REGIONS.map(region => { const hall = HALLS.find(h => h.like === region.id), [name, words] = KEEPSAKES[region.id];
-    return { id: region.id, name, words: words.replaceAll('{town}', region.town), from: region.name, show: hall.show, paint: hall.paint, has: game => game.campaign.completed.includes(region.id + '.main') }; }),
+  ...ALL_REGIONS.filter(region => !THIRD_REGIONS.includes(region)).map(kept),
   ...Object.entries(ISLE_KEEPSAKES).map(([id, [name, words, show, paint]]) => ({ id: 'isle-' + id, name, words, show, paint, has: game => game.defeated.includes('isle.' + id + '.boss') })),
 ].map((souvenir, i) => ({ ...souvenir, ...slot(i) }));
+// The three shelves are full: what comes from the land without a name has its own, by the south wall.
+const THIRD_ROW = 15;
+THIRD_REGIONS.forEach((region, i) => SOUVENIRS.push({ ...kept(region), x: SLOT_X + i, y: THIRD_ROW }));
 export const souvenirsHome = game => (homeOpen(game) ? SOUVENIRS.filter(s => s.has(game)) : []);
 
 // --- Who comes to dinner ----------------------------------------------------------
@@ -106,6 +120,8 @@ export const GUESTS = [
   { id: 'gaspard', name: 'Gaspard, qui porte', art: 'orren', when: game => game.reserve.best >= 10, gift: { elixir: 3 }, text: ['Gaspard a tout mangé, puis il a chanté, puis il a porté la table dehors pour qu\'on ait plus de place, puis il l\'a rapportée.', '"Je connais la fin de la berceuse", dit-il. Il la chante. C\'est la même note que le début.'], again: ['Gaspard fredonne la fin de la berceuse. Le chat fait semblant de dormir.'] },
   { id: 'kovak', name: 'Kovak', art: 'hero', when: game => game.saga.ending === 'give', gift: { elixir: 5 }, text: ['Il a frappé. Il a attendu qu\'on dise "entrez". Il s\'est assis sur la petite chaise, celle du bord.', '"Je connais cette pièce", dit-il. "Je l\'ai gardée longtemps. Mais à l\'envers : le lit était de l\'autre côté."', 'Il a apporté quelque chose, dans un mouchoir. Une braise. "On m\'en a donné une. J\'en ai fait deux. Tiens. C\'est pour toi."'], again: ['Kovak regarde le chat dormir. "Il va se réveiller ?" demande-t-il. Vous dites que oui. Il a l\'air content.'] },
   { id: 'nobody', name: 'Une tasse encore tiède', art: 'fire', still: true, when: game => game.saga.ending === 'break', gift: { elixir: 5 }, text: ['La chaise en face est vide. La tasse aussi, et elle est tiède.', 'Dans le fond du thé, il reste un peu de ciel. Il vous fait une grimace.', 'Vous la lui rendez.'], again: ['La tasse est vide et tiède. On a mangé les biscuits. On a laissé le dernier, par politesse.'] },
+  { id: 'alban', name: 'Alban', art: 'hero', when: game => game.townQuests.completed.includes('act.tale6'), gift: { elixir: 3 }, text: ['Alban a frappé chez lui. Il a attendu qu\'on lui ouvre. "C\'est chez vous", dit-il. "Moi, je passais."', 'Il s\'assied. Il regarde le petit lit, longtemps, puis la table. "Il manque une chaise haute", dit-il. Puis : "Non. Non, il n\'en manque pas."', 'Il a tout mangé. Il a fait la vaisselle, et il a rangé chaque chose à l\'ancienne place.'], again: ['Alban est venu raconter l\'histoire des sept bonshommes au chat. Le chat la connaît. Il préfère la fin d\'avant.'] },
+  { id: 'clerk', name: 'Le greffier', art: 'hero', when: game => game.townQuests.completed.includes('act.tale6'), gift: { tonic: 5 }, text: ['Le greffier s\'est assis, il s\'est relevé, il s\'est rassis. "C\'est la première fois que je m\'assieds sans rien sur les genoux", dit-il. "On ne sait pas où mettre ses mains."', '"J\'ai retrouvé où j\'allais, il y a vingt ans, avec mon parapluie. J\'allais acheter du pain."', 'Il a apporté le pain.'], again: ['Le greffier a compté les cuillères, par plaisir. Il n\'a rien noté.'] },
 ];
 export const GUEST_BY_ID = Object.fromEntries(GUESTS.map(g => [g.id, g]));
 export const GUEST_IDS = new Set(GUESTS.map(g => g.id));
@@ -191,6 +207,7 @@ export function buildHome() {
   const entity = (id, [x, y], type, glyph, name, extra = {}) => area.entities.push({ id: HOME + '.' + id, x, y, type, glyph, name, ...extra });
   furniture(PIECE_BY_ID.hearth.cells, 'chimney', { tall: 2.5 });
   for (const row of ROWS) furniture([SLOT_X, row, 8, 1], 'sideboard', { tall: 0.72 });
+  furniture([SLOT_X, THIRD_ROW, 8, 1], 'sideboard', { tall: 0.72 });
   for (const p of PIECES) {
     if (p.id !== 'hearth' && p.id !== 'window') furniture(p.cells, 'bare');
     entity(p.id, p.at, 'homepiece', '?', p.name, { piece: p.id });

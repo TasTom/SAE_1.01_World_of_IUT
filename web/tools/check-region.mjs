@@ -18,7 +18,7 @@ try {
   for (const part of lairsOf(region)) if (part.lair) for (const e of buildLair(part).entities) known.add(e.id);
   if (region.hamlet) buildHamlet(region);
   for (const errand of region.errands || []) {
-    if (!known.has(errand.giver)) throw new Error('Quete ' + errand.id + ' : le donneur ' + errand.giver + ' n existe pas.');
+    if (!known.has(errand.giver) && !errand.giver.startsWith(errand.town + '.')) throw new Error('Quete ' + errand.id + ' : le donneur ' + errand.giver + ' n existe pas.');
     for (const need of errand.needs) {
       const ids = need.kind === 'slain' ? need.ids : need.kind === 'looted' ? need.ids || [need.id] : need.kind === 'defeated' ? [need.id] : need.kind === 'event' && need.event.startsWith('read:') ? [need.event.slice(5)] : [];
       for (const id of ids) if (!known.has(id)) throw new Error('Quete ' + errand.id + ' : ' + id + ' n existe pas.');

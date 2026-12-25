@@ -42,7 +42,7 @@ export default {
       ["Elle est tombée d'une plume, un jour de colère. Elle n'a jamais séché.", "Elle efface vos effets au deuxième temps ; ne posez rien juste avant.", "Lumiere"],
       ["Un mot qu'on a voulu faire taire. Il a très mal pris la chose.", "Il efface, ouvre l'armure, puis frappe lourd : gardez au quatrième temps.", "Feu"],
       ["Elle a été oie, puis plume, puis poète. Elle regrette l'étang.", "Un coup, une rature, un coup, puis le lourd : soignez-vous sur la rature.", "Feu"],
-      ["Il a lu tout le monde et trouve que la fin est toujours la même.", "Il boit la braise, puis efface vos effets. La lame sèche fait l'affaire.", "Lame"],
+      ["Il a lu tout le monde et trouve que la fin est toujours la même.", "Il boit l'aura, puis efface vos effets. La lame sèche fait l'affaire.", "Lame"],
     ],
     boss: ["Huit bras, huit plumes, et une seule page qu'il ne veut pas finir. C'est la plus longue lettre d'adieu du monde.", "Il efface deux fois par ronde : frappez à la lame, et posez vos effets juste après sa rature.", "Un point"],
   },
@@ -147,6 +147,7 @@ export default {
     since: 10,
     size: [176, 228],
     entry: [88, 224],
+    back: [88, 226],
     hamlet: [22, 50],
 
     parts: [

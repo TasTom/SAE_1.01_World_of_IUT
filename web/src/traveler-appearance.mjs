@@ -38,7 +38,7 @@ export const TRAVELER_APPEARANCES = Object.freeze([
     id: 'mystic',
     name: 'Mystique',
     tagline: 'Silhouette haute, cape longue',
-    description: 'Une cape plus ample et une silhouette plus haute. Aucun effet sur la braise.',
+    description: 'Une cape plus ample et une silhouette plus haute. Aucun effet sur l\'aura.',
   },
 ]);
 

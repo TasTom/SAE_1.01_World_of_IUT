@@ -131,6 +131,30 @@ const LIST = [
   ['birthday', 'feast.wild', 'La bougie des mille ans', { by: 'candle', near: [142, 62] }, 'Entre le Surtout et les Assiettes creuses.', [
     'Elle était là pour un anniversaire. Personne ne se rappelle l\'âge, et il serait délicat de demander.',
     'La cire a coulé sur trois maisons. On y a percé des fenêtres.']],
+  ['daisymill', 'mimic.wild', 'Le moulin-marguerite', { by: 'petalmill', near: [86, 72] }, 'Au milieu du Presque-Pareil, près de la grande route.', [
+    'La terre avait vu un moulin, et elle avait vu une marguerite. Le même jour. Il fait une farine très légère, et un peu de miel.',
+    'Quelqu\'un a arraché un pétale, pour jouer. Il est tombé sur "un peu".']],
+  ['orrery', 'lune.wild', 'Le manège des planètes', { by: 'orrery', near: [176, 112] }, 'Sous le Plafond effondré, au bord de la route.', [
+    'De grosses boules tournaient autour d\'une petite lampe, tout là-haut. Elles continuent, un peu penchées. Il y en a une qui grince.',
+    'Une pancarte, à hauteur d\'enfant : "Un tour, un an." Un petit garçon fait la queue. Il voudrait avoir douze ans pour ce soir.']],
+  ['tallbed', 'cache.wild', 'Le lit du bout du couloir', { by: 'bigbed', near: [108, 36] }, 'Au nord, derrière la grande haie.', [
+    'Il faut un escabeau pour y monter. Le couloir a disparu. Le lit est resté au bout.',
+    'Quelqu\'un regarde dessous tous les matins, à genoux. Quelqu\'un d\'autre regarde dessus tous les soirs, de dessous. Ils ne se sont jamais dit bonjour.']],
+  ['bigclock', 'quai.wild', 'La grande horloge du quai', { by: 'stationclock', near: [23, 82] }, 'Sur le grand quai, sous les marquises.', [
+    'L\'aiguille fait cinq petits bonds, puis elle revient. Elle a poli un creux dans le cadran, à force. Elle a l\'air de s\'excuser.',
+    'Dans le verre, on voit le quai, derrière soi. Il y a un monsieur très grand, très poli, qui regarde sa montre. On se retourne. Il n\'y a que le quai.']],
+  ['bigmobile', 'murmure.wild', 'Le grand mobile', { by: 'cribmobile', near: [128, 57] }, 'Dans les Dormeuses, près de la grande croisée.', [
+    'Une lune, un bateau, un mouton. Ils tournent, sans vent, au-dessus de personne. On se couche dans l\'herbe, pour voir. Il y a déjà la maire, et deux bergers.',
+    'Juste avant de fermer les yeux, on remarque un détail : il manque un fil. Ce qui pend au bout tient tout de même. Il ne voulait pas déranger.']],
+  ['remontante', 'rebours.wild', 'La cascade qui remonte', { by: 'upfall', near: [104, 95] }, 'Dans la Rive d\'en face, près du pont.', [
+    'L\'eau monte, sans se presser. En haut, elle rentre dans sa source avec un bruit de bouchon. Ce qui était tombé remonte aussi : des feuilles, un sabot, une vieille excuse.',
+    'On met la main dessous. On la retire sèche. La cascade a repris ses gouttes, et vous laisse un peu de calme à la place.']],
+  ['unplayed', 'housse.wild', 'Le bal qui n\'a pas eu lieu', { by: 'bandstand', near: [150, 30] }, 'Au nord du pays, près du grand kiosque.', [
+    'Sur le kiosque, les instruments sont rangés sous leurs housses, et les lampions attendent, roulés, dans une caisse. Personne n\'est là.',
+    'On s\'assied. Au bout d\'un long moment, on entend quatre notes. Puis rien. Puis, très bas, quelqu\'un qui fredonne la suite.']],
+  ['stillblank', 'savoir.wild', 'La page blanche', { by: 'bigslate', near: [150, 146] }, 'Au sud du pays, près d\'un grand tableau noir.', [
+    'Derrière le grand tableau, une page est restée dans l\'herbe. Les deux côtés sont blancs. Aucune étiquette, ni dessus ni dessous.',
+    'Vous restez un moment à ne pas savoir ce qu\'il y aura dessus. C\'est la chose la plus reposante du pays.']],
   // --- The isles
   ['turtleeye', 'isle.turtle', 'L\'œil de l\'île', { by: 'eye', near: [98, 38] }, 'Tout au bout, du côté de la tête.', [
     'Il s\'ouvre une fois par génération, regarde qui est là, et se rendort.',

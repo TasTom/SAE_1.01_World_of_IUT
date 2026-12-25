@@ -9,19 +9,24 @@ import { buildAbbeyDungeon } from './abbey-dungeon.mjs';
 import { ISLES_PLAYED } from './isles/index.mjs';
 import { buildIsle, isleEnemies } from './isle-builder.mjs';
 import { buildCourt, courtEnemies, COURT_ARMS, HALLS } from './court.mjs';
-import { buildCampaignContent, REGIONS, EPILOGUE_REGIONS, FAR_REGIONS, ALL_REGIONS, REGION_BY_ID } from './campaign-content.mjs';
+import { buildCampaignContent, REGIONS, EPILOGUE_REGIONS, FAR_REGIONS, THIRD_REGIONS, ALL_REGIONS, REGION_BY_ID } from './campaign-content.mjs';
 import { generateFloor } from './dungeons.mjs';
 import { composeValombre } from './valombre-scenery.mjs';
 import { composeRegion } from './regional-scenery.mjs';
 import { WONDERS, raiseWonders } from './wonders.mjs';
 import { looseStrays, strayEnemies } from './strays.mjs';
 import { buildEvenings, hangGlasses } from './evenings.mjs';
+import { ACT_ENEMIES, buildRoad, layAct } from './act.mjs';
+import { PRELUDE_ENEMIES, buildPrelude } from './prelude.mjs';
+import { buildMeadow, layNoce, noceEnemies } from './noces.mjs';
+import { buildShore, largeEnemies, layLarge } from './large.mjs';
+import { buildStage, confinsEnemies, layConfins } from './confins.mjs';
 import { layTable, seatVisitors } from './table.mjs';
 import { buildHome, HOME, HOME_DOOR, HOME_ENTRY } from './home.mjs';
 import { buildInteriors } from './interiors.mjs';
 import { addTownsfolk } from './townsfolk.mjs';
 import { buildValombre, FROM_VILLAGE, FROM_ABBEY } from './valombre-zone.mjs';
-export { REGIONS, EPILOGUE_REGIONS, FAR_REGIONS, ALL_REGIONS, REGION_BY_ID };
+export { REGIONS, EPILOGUE_REGIONS, FAR_REGIONS, THIRD_REGIONS, ALL_REGIONS, REGION_BY_ID };
 // Playable plans use ASCII tiles; detailed illustrations have their own production pipeline.
 export const WIDTH = 65;
 export const HEIGHT = 27;
@@ -328,7 +333,7 @@ const casting = { valombre: ['Loup des ronces', 'Ombre affamée'], citadel: ['Ga
 const cast = like => casting[like] || REGION_BY_ID[like].foes.slice(0, 2);
 Object.assign(ENEMIES, courtEnemies(cast));
 // `overseas`: apart from the historical places, which the tests count and freeze.
-const voyage = [...ISLES_PLAYED.map(buildIsle), ...buildCourt(cast, like => REGION_BY_ID[like]?.theme || like), ...buildEvenings(like => REGION_BY_ID[like]?.theme || like)].map(area => Object.assign(area, { overseas: true }));
+const voyage = [...ISLES_PLAYED.map(buildIsle), ...buildCourt(cast, like => REGION_BY_ID[like]?.theme || like), ...buildEvenings(like => REGION_BY_ID[like]?.theme || like), buildRoad(), buildMeadow(), buildShore(), buildStage()].map(area => Object.assign(area, { overseas: true }));
 // Rings and charms: known to the bag like any object, some waiting in a chest.
 for (const [id, trinket] of Object.entries(TRINKETS)) {
   if (ITEMS[id]) throw new Error('Objet en double : ' + id);
@@ -338,7 +343,9 @@ for (const [id, trinket] of Object.entries(TRINKETS)) {
 for (const [id, item] of Object.entries(ITEMS)) if (ITEM_ART[id]) Object.assign(item, { art: ITEM_ART[id].lines, paint: ITEM_ART[id] });
 ITEMS.cinderblade.trait = { burn: 0.25 };
 Object.assign(ENEMIES, expansion.enemies);
-Object.assign(ENEMIES, strayEnemies());
+// What a tale brings with a body, a rhythm and words of its own (`own` in its duel).
+for (const { story, zone } of ZONE_REGIONS) for (const { foe, name, own } of zone.duels || []) if (own) ENEMIES[`${story.id}.${own.key}`] = { ...ENEMIES[`${story.id}.foe${foe}`], name, pattern: own.pattern, element: own.element };
+Object.assign(ENEMIES, strayEnemies(), PRELUDE_ENEMIES, ACT_ENEMIES, noceEnemies(ENEMIES), largeEnemies(ENEMIES), confinsEnemies(ENEMIES));
 const initialExpedition = { region: 'fen', seed: 1, run: 0 };
 // The house opens on its first hall; a ferryman waits at the port of Port-Lanterne.
 voyage.find(area => area.id === 'isle.cursed').entities.find(e => e.to === 'court.h1').tx = voyage.find(area => area.id === 'court.h1').entry[0];
@@ -368,7 +375,7 @@ const interiors = buildInteriors(builders, {
 });
 // The cottage beside the herbalist is a house of its own: its door leaves the hall of Lys.
 Object.assign(startingAreas[0].doors.find(door => door.x === HOME_DOOR.x && door.y === HOME_DOOR.y), { id: 'door-home', name: 'Porte de la petite maison', to: HOME, tx: HOME_ENTRY.x, ty: HOME_ENTRY.y, gate: 'home' });
-export const WORLD = Object.fromEntries([...startingAreas, ...expansion.areas, ...interiors, buildHome(), ...voyage, ...floors].map(area => [area.id, area]));
+export const WORLD = Object.fromEntries([...startingAreas, buildPrelude(builders), ...expansion.areas, ...interiors, buildHome(), ...voyage, ...floors].map(area => [area.id, area]));
 // Last of all, once every place stands: the large things worth a detour.
 for (const id of new Set(WONDERS.map(wonder => wonder.area))) raiseWonders(WORLD[id]);
 layTable(WORLD.crossroads, WORLD.outlands);
@@ -376,6 +383,7 @@ hangGlasses(WORLD);
 seatVisitors(voyage);
 looseStrays(WORLD);
 sowCrops(WORLD);
+layAct(WORLD); layNoce(WORLD); layLarge(WORLD); layConfins(WORLD);
 export const ALL_ENTITIES = Object.values(WORLD).flatMap(area => area.entities);
 for (const e of ALL_ENTITIES) if (e.type === 'chest' && inChest[e.id]) e.loot = { ...e.loot, [inChest[e.id]]: 1 };
 for (const arm of COURT_ARMS) { const chest = ALL_ENTITIES.find(e => e.id === arm.chest); chest.loot = { ...chest.loot, [arm.id]: 1 }; }

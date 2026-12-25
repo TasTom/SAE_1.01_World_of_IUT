@@ -5,6 +5,11 @@ import { strikeName } from './attacks.mjs';
 import { FAR_REGIONS, ZONE_REGIONS } from './regions/index.mjs';
 import { lairId, lairsOf } from './lair-builder.mjs';
 import { natureOf } from './elements.mjs';
+import { ACT_BESTIARY } from './act.mjs';
+import { PRELUDE_BESTIARY } from './prelude.mjs';
+import { NOCE_BESTIARY } from './noces.mjs';
+import { LARGE_BESTIARY } from './large.mjs';
+import { CONFINS_BESTIARY } from './confins.mjs';
 
 // A read-only codex for the combat encounters. Fixed kills are permanent through
 // game.defeated; delve kills are marked for the current expedition without a save change.
@@ -15,7 +20,7 @@ const PROLOGUE = {
   },
   shade: {
     kind: 'Creature', text: 'Une silhouette sans visage qui se nourrit des nuits sans feu.',
-    tactic: 'Son drain vide la braise ; gardez deux points pour une étincelle décisive.', weak: 'Lame',
+    tactic: 'Son drain vide l\'aura ; gardez deux points pour une étincelle décisive.', weak: 'Lame',
   },
   watcher: {
     kind: 'Creature',
@@ -29,29 +34,29 @@ const PROLOGUE = {
   },
   'last-king': {
     kind: 'Boss final', text: 'Le souverain qui a brisé les royaumes et porte les serments des huit régions.',
-    tactic: 'Il alterne drain, coup lourd et soin ; gardez de la braise pour les soins d\'urgence.', weak: 'Les huit feux',
+    tactic: 'Il alterne drain, coup lourd et soin ; gardez de l\'aura pour les soins d\'urgence.', weak: 'Les huit feux',
   },
 };
 
 const FOES = {
   fen: [
     ['Sangsue de tourbe', 'Un corps annelé et une bouche circulaire qui pompe la chaleur des vivants.', 'Son venin revient chaque tour ; une fiole le dissipe.', 'Feu'],
-    ['Noyé des digues', 'Un gardien noyé qui tire sa force des eaux montantes.', 'Son drain absorbe la braise ; gardez pour la reconstituer.', 'Lame'],
+    ['Noyé des digues', 'Un gardien noyé qui tire sa force des eaux montantes.', 'Son drain absorbe l\'aura ; gardez pour la reconstituer.', 'Lame'],
   ],
   peaks: [
     ['Araignée des filons', 'Une araignée de cuivre qui tisse dans les galeries chaudes.', 'Elle brise la garde ; ne comptez pas seulement sur l\'armure.', 'Feu'],
-    ['Mineur pétrifié', 'Un mineur dont le serment a coulé dans le métal.', 'Son drain vide la braise ; frappez avant qu\'il ne se referme.', 'Lame'],
+    ['Mineur pétrifié', 'Un mineur dont le serment a coulé dans le métal.', 'Son drain vide l\'aura ; frappez avant qu\'il ne se referme.', 'Lame'],
   ],
   coast: [
     ['Crabe des épaves', 'Une carapace de verre et de coquillages qui garde les cales.', 'Son venin s\'accroche ; un soin le dissipe.', 'Feu'],
-    ['Marin sans visage', 'Un matelot qui revient chaque aube sans jamais descendre à terre.', 'Il draine la braise ; gardez pour ne pas rester à sec.', 'Lame'],
+    ['Marin sans visage', 'Un matelot qui revient chaque aube sans jamais descendre à terre.', 'Il draine l\'aura ; gardez pour ne pas rester à sec.', 'Lame'],
   ],
   dunes: [
     ['Scorpion de verre', 'Un scorpion dont le dard réfracte la lumière du faux soleil.', 'Son venin punit les longs combats ; terminez vite.', 'Lame'],
     ['Garde du mirage', 'Un garde de sel qui protège les reflets du palais.', 'Il brise la garde ; esquivez les coups lourds.', 'Feu'],
   ],
   frost: [
-    ['Loup de givre', 'Un loup pâle dont le souffle gèle les pierres.', 'Il brise la garde ; gardez la braise pour l\'étincelle.', 'Feu'],
+    ['Loup de givre', 'Un loup pâle dont le souffle gèle les pierres.', 'Il brise la garde ; gardez l\'aura pour l\'étincelle.', 'Feu'],
     ['Chevalier sous glace', 'Un chevalier prisonnier d\'une armure de glace.', 'Ses coups lourds sont lents ; gardez au bon moment.', 'Feu'],
   ],
   wild: [
@@ -63,30 +68,30 @@ const FOES = {
     ['Armure en fusion', 'Un serment coulé dans une armure encore rouge.', 'Elle brise la garde ; frappez quand elle se refroidit.', 'Feu'],
   ],
   veil: [
-    ['Éclat vivant', 'Un fragment de cristal qui répète les voix des lecteurs.', 'Son drain vide la braise ; écoutez le rythme de ses échos.', 'Lame'],
+    ['Éclat vivant', 'Un fragment de cristal qui répète les voix des lecteurs.', 'Son drain vide l\'aura ; écoutez le rythme de ses échos.', 'Lame'],
     ['Copiste sans ombre', 'Un copiste qui recopie les souvenirs sans jamais les vivre.', 'Il alterne drain et brise-garde ; gardez votre armure.', 'Feu'],
   ],
   moor: [
-    ['Chien de bruyère', 'Un chien maigre qui court devant le vent et disparaît dans les herbes hautes.', 'Il mord puis recule ; gardez la braise pour le surprendre au retour.', 'Feu'],
-    ['Ombre des fosses', 'Une forme basse qui se lève des tourbières quand le feu s\'éloigne.', 'Son drain refroidit la braise ; restez près des pierres claires.', 'Lame'],
+    ['Chien de bruyère', 'Un chien maigre qui court devant le vent et disparaît dans les herbes hautes.', 'Il mord puis recule ; gardez l\'aura pour le surprendre au retour.', 'Feu'],
+    ['Ombre des fosses', 'Une forme basse qui se lève des tourbières quand le feu s\'éloigne.', 'Son drain refroidit l\'aura ; restez près des pierres claires.', 'Lame'],
   ],
 };
 
 const BOSSES = {
   fen: ['Le Roi des vannes', 'Un roi momifié qui ferme encore les vannes de son palais noyé.', 'Il empoisonne puis rassemble les eaux ; gardez avant le coup lourd.', 'Feu'],
   peaks: ['Le Colosse sourd', 'Une machine de pierre et de bronze construite pour creuser, puis pour sceller.', 'Ses coups lourds écrasent ; gardez et visez le résonateur.', 'Feu'],
-  coast: ['L\'Amiral sans retour', 'Le capitaine qui refuse de quitter son navire et retient tout son équipage.', 'Il alterne brise-garde, poison et drain ; gardez de la braise.', 'Feu'],
+  coast: ['L\'Amiral sans retour', 'Le capitaine qui refuse de quitter son navire et retient tout son équipage.', 'Il alterne brise-garde, poison et drain ; gardez de l\'aura.', 'Feu'],
   dunes: ['Le Prince aux sept reflets', 'Un prince qui collectionne les reflets pour ne jamais voir son âge.', 'Ses miroirs brisent la garde ; frappez quand un reflet vacille.', 'Lumiere'],
   frost: ['La Reine immobile', 'La reine qui a arrêté les saisons pour conserver son jardin.', 'Elle gèle l\'armure et les soins ; gardez la chaleur pour la fin.', 'Chaleur'],
   wild: ['Le Cerf sans mémoire', 'Un cerf qui a porté tant de souvenirs qu\'il a oublié le sien.', 'Il charge en coup lourd ; gardez puis frappez ses flancs.', 'Feu'],
   ash: ['Le Fondeur de serments', 'Le forgeron qui coule les serments brisés dans le métal vivant.', 'Il brise la garde et embrase le sol ; gardez avant le creuset.', 'Eau'],
-  veil: ['Le Bibliothécaire aveugle', 'Le gardien qui a interdit la douleur, puis l\'amour, puis toute histoire.', 'Il draine et se soigne ; gardez la braise pour l\'étincelle.', 'Lumiere'],
+  veil: ['Le Bibliothécaire aveugle', 'Le gardien qui a interdit la douleur, puis l\'amour, puis toute histoire.', 'Il draine et se soigne ; gardez l\'aura pour l\'étincelle.', 'Lumiere'],
   moor: ['Le Berger de pierre', 'Un veilleur de pierre qui rassemble les feux errants pour les empêcher de bouger.', 'Il frappe lentement mais brise la garde ; gardez pour le contourner.', 'Vent'],
 };
 
 const DELVE = [
   ['Guetteur', 'Une sentinelle de la première salle, encore attachée à son poste.', 'Il teste votre garde avec un venin ou un coup lourd.', 'Feu'],
-  ['Errant', 'Une ombre qui erre entre les salles et connaît tous les raccourcis.', 'Il draine la braise ; gardez pour ne pas rester sans sortie.', 'Lame'],
+  ['Errant', 'Une ombre qui erre entre les salles et connaît tous les raccourcis.', 'Il draine l\'aura ; gardez pour ne pas rester sans sortie.', 'Lame'],
   ['Geôlier', 'Le gardien du dernier palier, qui compte les prisonniers et les clefs.', 'Ses coups lourds ouvrent la garde ; soignez avant la dernière salle.', 'Feu'],
 ];
 
@@ -108,6 +113,8 @@ export const BESTIARY = (() => {
       const [name, text, tactic, weak] = FOES[region.id][index];
       entries.push({ id, name, region: region.name, kind: 'Creature', text, tactic, weak });
     }
+    // Those a tale brings, and that exist nowhere else.
+    for (const { name, own } of ZONE_REGIONS.find(one => one.story.id === region.id)?.zone.duels || []) if (own) { const [text, tactic, weak] = own.bestiary; entries.push({ id: region.id + '.' + own.key, name, region: region.name, kind: 'Creature', text, tactic, weak }); }
     const [name, text, tactic, weak] = BOSSES[region.id];
     entries.push({ id: region.id + '.boss', name, region: region.name, kind: 'Boss', text, tactic, weak });
     for (const place of LAIRS[region.id]) for (const [part, label] of [['warden', 'Donjon'], ['boss', 'Boss de donjon']]) {
@@ -131,6 +138,7 @@ export const BESTIARY = (() => {
   page('court.foe', 'Les reflets', 'Creature', COURT_BESTIARY.foe); page('court.warden', 'Le Conservateur', 'Gardien', COURT_BESTIARY.warden);
   HALLS.forEach((hall, i) => page(`court.h${i + 1}.boss`, hall.boss, 'Boss', [hall.words + ' ' + COURT_BESTIARY.boss[0], COURT_BESTIARY.boss[1], COURT_BESTIARY.boss[2]]));
   page('kovak', 'Kovak', 'Boss', COURT_BESTIARY.kovak);
+  entries.push(...PRELUDE_BESTIARY, ACT_BESTIARY, ...NOCE_BESTIARY, ...LARGE_BESTIARY, ...CONFINS_BESTIARY);
   entries.push({ id: 'bete', name: 'Les bêtes perdues', region: 'Un peu partout', kind: 'Creature', text: 'Kovak a pris leur nom à la maison. Ce que l\'on oublie grandit, et n\'en est pas plus heureux.',
     tactic: 'Chacune a sa manière, et chacune a un avis de recherche en ville. Il dit comment elle aime qu\'on l\'aborde.', weak: 'Son nom' });
   return Object.fromEntries(entries.map(entry => [entry.id, entry]));

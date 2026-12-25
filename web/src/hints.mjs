@@ -23,7 +23,7 @@ const better = game => Object.keys(game.bag).some(id => game.bag[id] > 0 && ['we
 
 export const HINTS = [
   { id: 'walk', when: g => g.steps < 5 && !g.flags.metMira, text: 'Marchez avec [Z] [Q] [S] [D] ou les flèches. Deux touches ensemble : en diagonale.', touch: 'La croix, en bas à gauche, vous fait marcher.' },
-  { id: 'talk', when: g => !g.flags.metMira, text: 'Un "!" flotte au-dessus de Mira : approchez-vous, puis [E].', touch: 'Un "!" flotte au-dessus de Mira : approchez-vous, puis touchez Agir.' },
+  { id: 'talk', when: g => g.area !== 'prelude' && !g.flags.metMira, text: 'Un "!" flotte au-dessus de Mira : approchez-vous, puis [E].', touch: 'Un "!" flotte au-dessus de Mira : approchez-vous, puis touchez Agir.' },
   { id: 'gear', when: g => better(g), text: 'Vous portez moins bien que ce que contient votre sac : [I] pour vous équiper.', touch: 'Vous portez moins bien que ce que contient votre sac. Ouvrez [I], en bas.' },
   { id: 'set', when: g => scattered(g), text: 'Deux objets de votre sac vont ensemble : [I], puis Panoplies. Portés tous les deux, ils donnent davantage.', touch: 'Deux objets de votre sac vont ensemble : ouvrez [I], en bas, puis Panoplies.' },
   { id: 'road', when: g => g.flags.metMira && g.area === 'village' && !g.visited.includes('forest'), text: '[J] garde vos quêtes, [M] montre la carte. La forêt commence à l\'est du village.', touch: 'Vos quêtes et l\'atlas sont dans la barre du bas. La forêt commence à l\'est du village.' },
@@ -32,12 +32,12 @@ export const HINTS = [
   { id: 'several', fight: true, when: g => !!g.ui.foes, text: 'Ils sont plusieurs : [←] et [→], ou un clic, pour choisir qui frapper. Le garde du corps prend la moitié des coups des autres : lui d\'abord, ou un sort de groupe.', touch: 'Ils sont plusieurs : touchez celui que vous visez. Le garde du corps prend la moitié des coups des autres.' },
   { id: 'pane', fight: true, when: g => !!glassOf(g), text: 'Il est sous verre : un seul coup ne lui prend qu\'une part de sa vie. Les très grands coups fendent le verre ; brûlures et plaies passent dessous.' },
   { id: 'heavy', fight: true, when: g => ['heavy', 'crush'].includes(foePlan(g)), text: 'Voilà un coup lourd : c\'est le moment de Garde [3].' },
-  { id: 'ember', fight: true, when: g => g.player.mana < sparkCost(g), text: 'Plus de braise. Garde [3] vous en rend, Lame [1] n\'en demande pas.' },
+  { id: 'ember', fight: true, when: g => g.player.mana < sparkCost(g), text: 'Plus d\'aura. Garde [3] vous en rend, Lame [1] n\'en demande pas.' },
   { id: 'flask', fight: true, when: g => g.player.hp < stats(g).maxHp * 0.45 && potionInfo(g).count > 0, text: 'Soin [4] boit une fiole, trois au plus par combat. Le tour adverse vient quand même.' },
   { id: 'half', fight: true, when: g => combatEnemy(g).boss && g.ui.hp > combatEnemy(g).hp / 2, text: 'Un gardien change souvent de rythme à la moitié de sa vie. Gardez une fiole pour ce moment.' },
   { id: 'wounds', when: g => wild(g) && g.player.hp < stats(g).maxHp * 0.5, text: 'Un feu de camp soigne tout, sans rien demander. Sinon, [H] boit une fiole.', touch: 'Un feu de camp soigne tout, sans rien demander. Sinon, il y a les fioles du [I].' },
   { id: 'technique', when: g => knownTechniques(g).length > 0 && !g.techniques.ready.length, text: 'Vous connaissez une technique : au calme, [T] pour l\'emporter en combat.', touch: 'Vous connaissez une technique : ouvrez [T], en bas, pour l\'emporter en combat.' },
-  { id: 'ready', fight: true, when: g => g.techniques.ready.length > 0, text: 'Vos techniques sont sous les actions, à partir de [6]. Elles coûtent de la braise, puis se reposent.', touch: 'Vos techniques sont sous les actions. Elles coûtent de la braise, puis se reposent.' },
+  { id: 'ready', fight: true, when: g => g.techniques.ready.length > 0, text: 'Vos techniques sont sous les actions, à partir de [6]. Elles coûtent de l\'aura, puis se reposent.', touch: 'Vos techniques sont sous les actions. Elles coûtent de l\'aura, puis se reposent.' },
   { id: 'way', when: g => !g.path && !!WORLD[g.area]?.safe && g.player.level > 2, text: 'Vous n\'avez pas de voie. [X] en montre six : des sorts, des affinités, un arbre à monter. La première est offerte.', touch: 'Vous n\'avez pas de voie. Ouvrez [X], en bas : six voies, et la première est offerte.' },
   { id: 'point', when: g => !!g.path && (treeLeft(g) > 0 || giftsLeft(g) > 1), text: 'Un niveau donne des points. [X] pour les placer dans votre arbre et vos affinités.', touch: 'Un niveau donne des points. Ouvrez [X], en bas, pour les placer.' },
   { id: 'element', fight: true, when: g => !!g.path && g.ui.turn > 1 && ELEMENTS[elementOfFoe(g)], text: 'Chaque créature craint un élément, écrit sous sa vie. Une flèche marque les sorts qui le visent.' },

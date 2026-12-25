@@ -25,7 +25,7 @@ export default {
   ],
   foes: [
     { name: 'Crabe d\'écaille', pattern: ['attack', 'sunder', 'attack'], at: [[45, 36, 0], [62, 46, 1], [33, 52, 0], [78, 30, 1], [79, 52, 2]], bestiary: ['Il vit sur la tortue, entre deux plaques. Il la croit morte et s\'est déclaré propriétaire.', 'Il pince l\'armure un coup sur trois ; frappez avant la pince.', 'Feu'] },
-    { name: 'Moustique-lune', pattern: ['attack', 'drain'], at: [[34, 32, 0], [54, 28, 1], [56, 54, 1], [82, 20, 2]], bestiary: ['Il pique la tortue depuis un siècle. Elle n\'a rien remarqué.', 'Il boit la braise un coup sur deux ; tuez-le vite.', 'Lame'] },
+    { name: 'Moustique-lune', pattern: ['attack', 'drain'], at: [[34, 32, 0], [54, 28, 1], [56, 54, 1], [82, 20, 2]], bestiary: ['Il pique la tortue depuis un siècle. Elle n\'a rien remarqué.', 'Il boit l\'aura un coup sur deux ; tuez-le vite.', 'Lame'] },
   ],
   boss: { name: 'Le Grand Amarreur', at: [101, 42], pattern: ['attack', 'sunder', 'bind', 'heavy'], rage: ['heavy', 'bind', 'attack', 'heavy'],
     bestiary: ['Un bernard-l\'ermite qui a pris un cabestan pour coquille. Il attache tout ce qui pourrait partir.', 'Sa corde coud vos techniques ; jouez la meilleure juste avant.', 'Feu'],

@@ -24,9 +24,12 @@ export function bandXp(rank) {
   return sum;
 }
 // Shares of a band. The first six make up the story of a region and total 1; the rest is optional.
-export const XP_SHARE = { main: 0.40, memory: 0.12, supplies: 0.08, boss: 0.22, foe: 0.09, errand: 0.08, delve: 0.10, delveFoe: 0.012, lair: 0.15, warden: 0.04, oath: 0.10 };
+// Whoever does everything there is leaves about two levels ahead, no more: keep the sum of what is
+// optional near 0.6 (tests/region-balance.test.mjs) when a region is given something new.
+// `road`: a step of the great quest of a continent, which crosses all its regions.
+export const XP_SHARE = { main: 0.40, memory: 0.12, supplies: 0.08, boss: 0.22, foe: 0.09, errand: 0.04, delve: 0.07, delveFoe: 0.0055, lair: 0.09, warden: 0.025, oath: 0.06, tale: 0.04, road: 0.02 };
 // A great region: the story counts its four chapters and its two dungeons as well.
-export const GREAT_SHARE = { main: 0.16, memory: 0.05, supplies: 0.03, boss: 0.12, foe: 0.03, chapter: 0.10, lair: 0.07, warden: 0.02, errand: 0.035, delve: 0.04, delveFoe: 0.0045, oath: 0.05 };
+export const GREAT_SHARE = { main: 0.16, memory: 0.05, supplies: 0.03, boss: 0.12, foe: 0.03, chapter: 0.10, lair: 0.07, warden: 0.02, errand: 0.02, delve: 0.025, delveFoe: 0.0025, oath: 0.03, tale: 0.02, road: 0.01 };
 export const xpShare = (rank, part) => Math.round(bandXp(rank) * (isGreat(rank) ? GREAT_SHARE : XP_SHARE)[part]);
 
 // Flasks give more to a hardy traveller, so they and what makes them cost more.

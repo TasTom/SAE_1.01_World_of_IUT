@@ -50,6 +50,7 @@ const markOf = e => (/^(rift-|bounty\.)/.test(e.id) ? `${e.id} ${e.name} ${level
 
 /** How many stand together on this spot of the map, the one that is seen included. */
 export function packSize(e) {
+  if (e.pack) return e.pack.length;
   const base = ENEMIES[e.enemy], level = levelOf(e);
   if (!base || base.boss || e.elite || e.minor?.brute || e.minor?.sized?.rage || e.enemy.startsWith('bete.') || level < 3 || !kinOf(e.enemy).length) return 1;
   if (/warden$/.test(e.enemy)) return level < 20 ? 2 : level < 60 ? 3 : 4;
@@ -59,6 +60,7 @@ export function packSize(e) {
 }
 /** The company of a creature: its own part, then the others. Empty when it is alone. */
 export function packOf(e) {
+  if (e.pack) return e.pack;
   const size = packSize(e); if (size < 2) return [];
   const kin = kinOf(e.enemy), first = Math.floor(hashOf(markOf(e) + '/r') * 3), chief = /warden$/.test(e.enemy), part = chief ? CHIEF[size] : levelOf(e) < 10 ? YOUNG : PART[size];
   // Two crushing blows on the same turn would leave no answer: the first one keeps his.

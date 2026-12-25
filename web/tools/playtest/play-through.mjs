@@ -5,7 +5,7 @@ import { WORLD, ITEMS, ENEMIES } from '../../src/world.mjs';
 import * as E from '../../src/engine.mjs';
 import { ALL_REGIONS, REGION_BY_ID, QUESTS, RECIPES } from '../../src/campaign-content.mjs';
 import { regionBand } from '../../src/region-balance.mjs';
-import { ALL_ERRANDS, townQuestStatus, questOpen } from '../../src/town-quests.mjs';
+import { ALL_ERRANDS, TOWN_QUEST_BY_ID, townQuestStatus, questOpen, dealOf, heldFor } from '../../src/town-quests.mjs';
 import { questStatus } from '../../src/campaign.mjs';
 import { knownTechniques, knownSpells, TECHNIQUE_BY_ID } from '../../src/techniques.mjs';
 import { PATH_BY_ID } from '../../src/paths.mjs';
@@ -19,7 +19,10 @@ import { canPick } from '../../src/trades-play.mjs';
 import { SETS, SET_OF, setsWorn, heldOf } from '../../src/sets.mjs';
 import { leftIn } from '../../src/gear.mjs';
 
-const { interact, choose, closeDialog, entities, nearby, stats, combatAction, combatEnemy, equip, areaFor } = { ...E, areaFor: g => areaOf(g) };
+const { interact, choose, closeDialog, entities, nearby, stats, combatEnemy, equip, areaFor } = { ...E, areaFor: g => areaOf(g) };
+// GESTE=miss, ok, good or perfect: how the hard spells are always done, with the luck of the blows (always the same draw).
+let draw = 7; const luck = () => (draw = draw * 48271 % 2147483647) / 2147483647, grade = process.env.GESTE;
+const combatAction = (g, choice) => E.combatAction(g, choice, grade ? { grade, roll: luck() } : undefined);
 import { areaFor as areaOf } from '../../src/world.mjs';
 const HOW = ['plain', 'novice'].includes(process.argv[2]) ? process.argv[2] : 'wise', UNTIL = process.argv[3], LOG = process.env.LOG;
 const game = E.createGame(), clock = { walk: 0, turns: 0, fights: 0, talks: 0 }, troubles = [], told = new Set(), losses = {};
@@ -93,7 +96,7 @@ function useful(c) {
   const g = game, q = c.quest && (QUESTS[c.quest] || null);
   switch (c.action) {
     case 'quest-accept': return true; case 'quest-claim': { const s = questStatus(g, q); return s.ready && !s.completed; }
-    case 'town-quest': return true; case 'herbquest': return true; case 'story-choice': return c.answer === 0; case 'region-puzzle': return c.answer === REGION_BY_ID[c.region].answer;
+    case 'town-quest': if (c.mode === 'swap') return dealOf(g, TOWN_QUEST_BY_ID[c.quest], c.person)?.wants === heldFor(g, TOWN_QUEST_BY_ID[c.quest]); if (c.mode === 'brew') return !TOWN_QUEST_BY_ID[c.quest].brew[c.picks.length - 1].options.find(o => o.value === c.picks.at(-1)).wrong; return !TOWN_QUEST_BY_ID[c.quest].options?.find(o => o.value === c.value)?.wrong; case 'herbquest': return true; case 'story-choice': return c.answer === 0; case 'region-puzzle': return c.answer === REGION_BY_ID[c.region].answer;
     case 'world-ending': return c.answer === 0; case 'ending': return c.ending === 'give'; case 'face-kovak': return true; case 'keeper': return true;
     case 'rune': return c.rune === ['root', 'moon', 'flame'][g.flags.runeStep]; case 'saga': return c.answer !== 1;
     case 'device': { const e = areaFor(g).entities.find(x => x.id === c.device); return c.answer === e.answer; }
@@ -115,6 +118,8 @@ function talk() {
   for (let i = 0; i < 40 && game.ui && game.ui.kind !== 'combat'; i++) {
     const at = (game.ui.choices || []).findIndex(c => !spent.has(JSON.stringify(c)) && useful(c)); if (at < 0) break;
     const c = game.ui.choices[at], mark = JSON.stringify(c); if (choose(game, at) === false || !['rune', 'buy', 'trade-order', 'trade-batch'].includes(c.action)) spent.add(mark);
+    if (c.mode === 'accept' && TOWN_QUEST_BY_ID[c.quest].row) { closeAll(); for (const id of TOWN_QUEST_BY_ID[c.quest].row.order) { use(entities(game).find(e => e.id === id)); closeAll(); } use(entities(game).find(e => e.id === TOWN_QUEST_BY_ID[c.quest].giver)); }
+    if (c.mode === 'race') { closeAll(); const { race: run, ends, giver: from } = TOWN_QUEST_BY_ID[c.quest]; for (const id of run.stops || [entities(game).find(e => e.race === c.quest).id]) { use(entities(game).find(e => e.id === id)); closeAll(); } const giver = entities(game).find(e => e.id === (ends || from)); if (!townQuestStatus(game, TOWN_QUEST_BY_ID[c.quest]).ready) { trouble('trop tard : ' + c.quest); return; } use(giver); }
   }
   if (game.ui?.kind === 'combat') battle();
   closeAll(); outfit();
@@ -138,6 +143,7 @@ const seen = new Set();
 const touched = e => (e.type === 'device' ? game.looted.includes(e.id) : seen.has(e.id));
 function openGate(e) { return e.type === 'gate' && e.needs && game.bag[e.needs]; }
 function wanted(e, g = game) {
+  if (e.row || e.stop) return false;
   if (e.type === 'device') return ['once', 'riddle'].includes(e.kind) && !g.looted.includes(e.id);
   if (e.type === 'leftthing') return true;
   if (e.type === 'portal' && /^court\.s/.test(e.to)) return !process.env.NOEVENINGS && !g.visited.includes(e.to);
@@ -184,7 +190,7 @@ function clear(limit) {
 function service() { const done = new Set(); for (let i = 0; i < 60; i++) { const far = flood(), e = entities(game).filter(x => FOLK.has(x.type) && !done.has(x.id)).map(x => ({ x, s: stand(x, far) })).filter(o => o.s).sort((a, b) => a.s.d - b.s.d)[0]; if (!e) break; done.add(e.x.id); use(e.x, far); talk(); after(); } }
 
 // --- From place to place ----------------------------------------------------------
-const doorsOf = id => { const a = WORLD[id]; return a ? [...a.entities, ...(a.doors || [])].filter(e => (e.type === 'portal' || e.type === 'door') && e.to !== id) : []; };
+const doorsOf = id => { const a = WORLD[id]; return a ? [...a.entities, ...(a.doors || []), ...(a.crew || [])].filter(e => (e.type === 'portal' || e.type === 'door') && e.to !== id) : []; };
 function route(goal) { const from = new Map([[game.area, null]]), queue = [game.area]; for (const id of queue) { if (id === goal) break; for (const e of doorsOf(id)) if (WORLD[e.to] && !from.has(e.to) && !shut.has(e.id)) { from.set(e.to, [id, e.id]); queue.push(e.to); } }
   if (!from.has(goal)) return null; const way = []; for (let at = goal; from.get(at); at = from.get(at)[0]) way.unshift(from.get(at)[1]); return way; }
 let shut = new Set();
@@ -193,10 +199,22 @@ function go(goal) {
   for (let guard = 0; guard < 60 && game.area !== goal; guard++) {
     closeAll();
     if (E.fastTravel(game, goal)) break;
+    // The first beach is reached by the raft of the cursed isle, not by the ferry.
+    if (goal === 'large.greve') { if (game.area !== 'isle.cursed' && !go('isle.cursed')) return false; const raft = entities(game).find(e => e.id === 'isle.cursed.radeau'); if (!raft || !use(raft)) return trouble('radeau hors d atteinte'); continue; }
+    if (/^mimic\./.test(goal) && !/^(mimic\.|large\.greve$)/.test(game.area)) { if (!go('large.greve')) return false; continue; }
+    // The night lies behind the land that learnt to say hello.
+    if (/^lune\./.test(goal) && !/^(lune\.|mimic\.|large\.greve$)/.test(game.area)) { if (!go('mimic.town')) return false; continue; }
+    if (/^cache\./.test(goal) && !/^(cache\.|lune\.|mimic\.|large\.greve$)/.test(game.area)) { if (!go('lune.town')) return false; continue; }
+    if (/^quai\./.test(goal) && !/^(quai\.|cache\.|lune\.|mimic\.|large\.greve$)/.test(game.area)) { if (!go('cache.town')) return false; continue; }
+    if (/^murmure\./.test(goal) && !/^(murmure\.|quai\.|cache\.|lune\.|mimic\.|large\.greve$)/.test(game.area)) { if (!go('quai.town')) return false; continue; }
+    if (/^rebours\./.test(goal) && !/^(rebours\.|murmure\.|quai\.|cache\.|lune\.|mimic\.|large\.greve$)/.test(game.area)) { if (!go('murmure.town')) return false; continue; }
+    if (/^savoir\./.test(goal) && !/^(savoir\.|housse\.|rebours\.|murmure\.|quai\.|cache\.|lune\.|mimic\.|large\.greve$)/.test(game.area)) { if (!go('housse.town')) return false; continue; }
+    if (/^housse\./.test(goal) && !/^(housse\.|rebours\.|murmure\.|quai\.|cache\.|lune\.|mimic\.|large\.greve$)/.test(game.area)) { if (!go('rebours.town')) return false; continue; }
     const court = id => /^court\./.test(id);
     if (court(goal) && !court(game.area)) {
       if (game.area !== 'isle.cursed') { if (!go('isle.cursed')) return false; continue; }
       use(entities(game).find(e => e.id === 'isle.cursed.court')); const c = game.ui?.choices?.findIndex(o => o.action === 'frame') ?? -1; if (c >= 0) choose(game, c); closeAll(); continue; }
+    if (!court(goal) && game.area === 'court.well' && use(entities(game).find(e => e.id === 'court.well.out'))) { closeAll(); if (game.area !== 'court.well') continue; }
     if (!court(goal) && court(game.area)) { const smith = entities(game).find(e => e.type === 'mirrorsmith'); if (smith && use(smith)) { choose(game, game.ui.choices.findIndex(o => o.action === 'frame' && o.to === 0)); closeAll(); continue; } }
     if (/^isle\./.test(goal) || /^isle\./.test(game.area)) { const boat = entities(game).find(e => e.type === 'ferry'); if (boat && use(boat)) { const c = game.ui.choices.findIndex(o => o.to === (/^isle\./.test(goal) ? goal : 'coast.town')); if (c >= 0) { choose(game, c); continue; } closeAll(); } if (game.area === 'coast.town') return trouble('pas de barque vers ' + goal); if (/^isle\./.test(goal) && !/^isle\./.test(game.area) && !/^court/.test(game.area)) { if (!go('coast.town')) return false; continue; } }
     const way = route(goal); if (!way) { trouble('aucune route vers ' + goal); return false; }
@@ -215,7 +233,20 @@ function go(goal) {
 const inside = town => (WORLD[town].doors || []).map(d => d.to).filter(id => WORLD[id]?.interior);
 // A town is walked again only if something happened since, its halls only for the first visits and once the region is put right.
 const tours = {};
+// The trials of the tales have their own tests (tests/ordeal-*.test.mjs, tests/tales.test.mjs): here they are granted,
+// for two minutes each, so that the traveller sees how every tale ends and meets its creature.
+const granted = [];
+function grant() {
+  for (const quest of ALL_ERRANDS) if (quest.tale && game.townQuests.accepted.includes(quest.id) && !game.townQuests.completed.includes(quest.id))
+    for (const { event } of quest.needs) if (event && !game.townQuests.events.includes(event) && (/^(trial|lead):/.test(event) || ['frost.tale3', 'noce.tale3', 'large.tale3', 'confins.tale4'].includes(quest.id))) { delete game.townQuests.trial; delete game.townQuests.lead; game.townQuests.events.push(event); clock.walk += 120 * WALK_SPEED; granted.push(event); }
+}
+// What an errand asks to be read or lifted in a refuge, where nobody searches everything.
+function read() {
+  const asked = new Set(ALL_ERRANDS.filter(q => game.townQuests.accepted.includes(q.id) && !game.townQuests.completed.includes(q.id)).flatMap(q => q.needs.map(n => String(n.event || '')).filter(event => event.startsWith('read:') && !game.townQuests.events.includes(event)).map(event => event.slice(5))));
+  for (const e of entities(game).filter(e => asked.has(e.id))) { use(e); closeAll(); }
+}
 function towns(list) { for (const town of list) {
+  grant();
   const tour = tours[town] ??= { count: 0, was: '', done: -1 }, now = [game.defeated.length, game.looted.length, game.townQuests.completed.length, game.townQuests.accepted.length, game.campaign.completed.length, game.townQuests.events?.length, game.player.level > 30 ? 0 : game.player.gold].join();
   const due = ALL_ERRANDS.some(q => {
     if (game.townQuests.completed.includes(q.id)) return false;
@@ -224,9 +255,9 @@ function towns(list) { for (const town of list) {
   });
   if (tour.was === now && !due) continue;
   const halls = tour.count < 2 || tour.done !== game.campaign.completed.length; tour.count++; tour.done = game.campaign.completed.length;
-  if (!go(town)) continue; clear(-1); service(); const camp = entities(game).find(e => e.type === 'camp'); if (camp && use(camp)) closeAll(); ready(); if (halls) for (const hall of inside(town)) { if (go(hall)) { clear(-1); service(); ready(); } } go(town);
+  if (!go(town)) continue; clear(-1); service(); read(); service(); const camp = entities(game).find(e => e.type === 'camp'); if (camp && use(camp)) closeAll(); ready(); if (halls) for (const hall of inside(town)) { if (go(hall)) { clear(-1); service(); ready(); } } go(town);
   tour.was = [game.defeated.length, game.looted.length, game.townQuests.completed.length, game.townQuests.accepted.length, game.campaign.completed.length, game.townQuests.events?.length, game.player.level > 30 ? 0 : game.player.gold].join(); } }
-const errandsLeft = place => ALL_ERRANDS.filter(q => q.town.startsWith(place)).filter(q => !game.townQuests.completed.includes(q.id));
+const errandsLeft = place => ALL_ERRANDS.filter(q => (/^(act|noce|confins|large)\./.test(q.id) ? q.id : q.town).startsWith(place)).filter(q => !game.townQuests.completed.includes(q.id));
 function delve(region) {
   const town = region + '.town'; if (!go(town)) return false; const rift = entities(game).find(e => e.type === 'rift'); if (!rift || !use(rift)) return trouble('faille hors d atteinte ' + region);
   choose(game, 0);
@@ -250,13 +281,21 @@ function masterpieces() {
   for (const one of MASTERPIECES) if (go(one.region + '.town')) service();
   say(`   chefs-d'oeuvre : ${MASTERPIECES.filter(one => game.bag[one.item]).length} sur 4, en ${Math.round(minutes() - since)} min`);
 }
+// The land behind the first beach opens once the beach itself is told.
+const ORDER = { mimic: 82.5, lune: 82.6, cache: 82.7, quai: 82.8, murmure: 82.9, rebours: 83, housse: 83.1, savoir: 83.2 };
 const units = [
   { id: 'valombre', from: 1, to: 10, towns: ['village'], wilds: ['forest', 'abbey'] },
   ...ALL_REGIONS.map(r => ({ id: r.id, ...regionBand(r.rank), region: r, towns: [r.id + '.town', ...(WORLD[r.id + '.hamlet'] ? [r.id + '.hamlet'] : [])], wilds: [r.id + '.wild', r.id + '.lair', ...(WORLD[r.id + '.lair2'] ? [r.id + '.lair2'] : [])], rift: r.id })),
   ...Object.keys(WORLD).filter(id => /^isle\./.test(id)).map(id => { const [from, to] = WORLD[id].levels.split(' à ').map(Number); return { id, from, to, towns: [], wilds: [id] }; }),
   ...Array.from({ length: 24 }, (_, i) => ({ id: 'court.h' + (i + 1), from: 79 + i * 5, to: 84 + i * 5, towns: [], wilds: ['court.h' + (i + 1)] })),
+  // The two weddings: their road goes through the towns; the meadow comes last, by the Crossroads.
+  { id: 'noce', from: 36, to: 37, towns: ['crossroads'], wilds: ['noce.pre'] },
+  { id: 'large', from: 82, to: 83, towns: [], wilds: ['turtle', 'atoll', 'ice', 'wrecks', 'tree', 'furnace', 'cursed'].map(id => 'isle.' + id).concat('large.greve') },
+  { id: 'confins', from: 54, to: 55, towns: ['outlands'], wilds: ['confins.scene'] },
   { id: 'court.well', from: 199, to: 200, towns: [], wilds: ['court.well'] },
-].sort((a, b) => a.from - b.from);
+  // The act of the Registry: the well, the three who saw him pass, the Crossroads, the road below, the small bed.
+  { id: 'act', from: 200, to: 201, towns: ['village', 'moor.town', 'reef.town', 'hour.town', 'crossroads'], wilds: ['in-village-maison', 'act.road'] },
+].sort((a, b) => (ORDER[a.id] || a.from) - (ORDER[b.id] || b.from));
 // SAVE=file writes the state before a unit; LOAD=file starts from it.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { encode, decode } from '../../src/save.mjs';
@@ -272,24 +311,27 @@ for (const unit of units) {
   let runs = 0; const rifts = units.filter(u => u.rift && u.to <= game.player.level + 3 && game.visited.includes(u.rift + '.town'));
   while (game.campaign.finale && game.player.level < unit.from && game.player.level >= 40 && runs < 14) { runs++; if (!descend()) runs++; }
   while (!game.campaign.finale && game.player.level < unit.from - 1 && rifts.length && runs < 30) { runs++; if (!delve(rifts.at(-1).rift)) runs += 2; }
-  for (let pass = 0, was = ''; pass < 6; pass++) {
+  for (let pass = 0, was = ''; pass < 20; pass++) {
     const now = JSON.stringify([game.defeated.length, game.looted.length, game.townQuests.completed.length, game.campaign.completed.length, game.townQuests.accepted.length, game.townQuests.events?.length]); if (now === was) break; was = now;
     towns(unit.towns); if (pass === 1 && unit.rift && errandsLeft(unit.id + '.').some(q => q.needs.some(n => String(n.event).startsWith('rift')))) delve(unit.rift);
     if (COLLECTS && pass === 1 && unit.rift && leftIn(unit.id) && !game.bag[leftIn(unit.id).id]) delve(unit.rift);
-    for (const wild of unit.wilds) for (let again = 0; again < 3; again++) { if (!go(wild)) break; const how = clear(unit.to + 3); if (game.area === wild) service(); if (!how) break; }
+    for (const wild of unit.wilds) for (let again = 0; again < 3; again++) { if (!go(wild)) break; if (/^(act|isle|large)/.test(unit.id)) { if (unit.id !== 'act') { service(); grant(); } read(); } const how = clear(unit.to + 3); if (game.area === wild) service(); if (!how) break; }
     if (unit.towns.length) towns(unit.towns);
     if (unit.id === 'veil' && !game.defeated.includes('last-king')) { go('citadel'); clear(99); seen.delete('world-ending'); clear(99); if (!game.campaign.finale) trouble('épilogue non joue'); }
   }
-  if (COLLECTS && TRADING && unit.id === 'feast') masterpieces();
+  if (COLLECTS && TRADING && unit.id === 'rebours') masterpieces();
   // The braziers of the Crossroads and of the Relay, for what has just been put right.
   for (const hub of ['crossroads', 'outlands']) if (game.visited.includes(hub) && (WORLD[hub].crew || []).some(e => e.type === 'roadfire' && fireReady(game, e.region)) && go(hub)) clear(-1);
   const left = errandsLeft(unit.id === 'valombre' ? 'village' : unit.id + '.').map(q => q.id + (game.townQuests.accepted.includes(q.id) ? ' [' + townQuestStatus(game, q).requirements.filter(r => !r[1]).map(r => r[0]).join(' ; ') + ']' : questOpen(game, q) ? ' (jamais prise)' : ' (fermee)'));
   const main = unit.region && !game.campaign.completed.includes(unit.id + '.main') ? ' HISTOIRE NON FINIE ' + questStatus(game, QUESTS[unit.id + '.main']).requirements.filter(r => !r[1]).map(r => r[0]).join(' ; ') : '';
   const t = minutes(); say(`${unit.id.padEnd(12)} conseil ${unit.from}-${unit.to}  joue ${enter}${runs ? ' (+' + runs + ' exp.)' : ''} -> ${game.player.level}  ${Math.round(t - mark)} min (total ${(t / 60).toFixed(1)} h)  or ${gold} -> ${game.player.gold}${COLLECTS ? '  metiers ' + TRADES.map(t => tradeLevel(game, t.id)).join('/') : ''}${main}${left.length ? '\n     quêtes restantes : ' + left.join(', ') : ''}`); mark = t;
-  try { validateState(snapshot(game)); } catch (error) { say('   SAUVEGARDE REFUSEE : ' + error.message); process.exit(1); }
+  try { validateState(snapshot(game)); } catch (error) { say('   SAUVEGARDE REFUSEE : ' + error.message + ' (' + game.area + ' ' + game.x + ',' + game.y + ')'); process.exit(1); }
   if (UNTIL === unit.id) break;
 }
-after(); say(`${process.env.WAY ? PATH_BY_ID[process.env.WAY].name + ' ' : ''}fin : niveau ${game.player.level}, ${(minutes() / 60).toFixed(1)} h estimees, ${clock.fights} combats, ${clock.turns} tours, exploits ${game.deeds.length}, metiers ${TRADES.map(t => tradeLevel(game, t.id)).join('/')}, ${game.steps} pas, soirs d'avant ${game.looted.filter(id => /^court\.s\d+\.laisse$/.test(id)).length}, fin "${game.saga.ending}", ${descents} descentes, rayon ${game.reserve.best}, objets ${game.reserve.found.length}`);
+after();
+// KEEP=file.json : the game as it stands at the end, ready for whatever is written next.
+if (process.env.KEEP) { closeAll(); writeFileSync(process.env.KEEP, JSON.stringify({ save: encode(game), clock, seen: [...seen], next: null })); }
+say(`${process.env.WAY ? PATH_BY_ID[process.env.WAY].name + ' ' : ''}fin : niveau ${game.player.level}, ${(minutes() / 60).toFixed(1)} h estimees, ${clock.fights} combats, ${clock.turns} tours, exploits ${game.deeds.length}, metiers ${TRADES.map(t => tradeLevel(game, t.id)).join('/')}, ${game.steps} pas, soirs d'avant ${game.looted.filter(id => /^court\.s\d+\.laisse$/.test(id)).length}, fin "${game.saga.ending}", ${descents} descentes, rayon ${game.reserve.best}, objets ${game.reserve.found.length}`);
 say('Ennuis (' + troubles.length + ') :\n' + troubles.filter(t => !/hors d atteinte : /.test(t) || process.env.ALL).slice(0, 60).join('\n'));
 if (process.env.RHYTHM) {
   const hours = Math.ceil(minutes() / 60), kinds = [...new Set(beats.map(b => b.kind))];

@@ -5,6 +5,7 @@ import { FROM_VILLAGE, FROM_ABBEY, ABBEY_ENTRY } from './valombre-zone.mjs';
 import { newCampaign, REGIONS, ALL_REGIONS, REGION_BY_ID, QUESTS, DISCOVERIES } from './campaign-content.mjs';
 import { DEFAULT_TRAVELER_APPEARANCE, TRAVELER_APPEARANCE_IDS } from './traveler-appearance.mjs';
 import { ALL_ERRANDS, TOWN_EVENTS, TOWN_CHOICES } from './town-quests.mjs';
+const stopsOf = race => ALL_ERRANDS.find(quest => quest.id === race.quest)?.race.stops;
 import { TECHNIQUES, ARTS, READY_MAX, readyMax, isKnown, knownTechniques, newTechniques } from './techniques.mjs';
 import { PATH_BY_ID, NODE_BY_ID, AFFINITIES, AFFINITY_MAX, treePoints, giftPoints, newPath } from './paths.mjs';
 import { NEW_WORN, RINGS_MAX, TRINKETS, inChest } from './gear.mjs';
@@ -15,10 +16,11 @@ import { ZONE_REGIONS } from './regions/index.mjs';
 import { newSaga, SCENE_BY_ID, PACT_GIFTS, ENDINGS } from './saga.mjs';
 import { validateBounties } from './bounties.mjs';
 import { validateReserve, SHELVES } from './reserve.mjs';
-import { validateHome } from './home.mjs';
+import { validateHome, HOME, HOME_ENTRY } from './home.mjs';
 import { validateTable } from './table.mjs';
 import { DEED_IDS } from './deeds.mjs';
 import { WONDER_IDS } from './wonders.mjs';
+import { ORDEALS } from './ordeals/index.mjs';
 import { validateStrays } from './strays.mjs';
 import { validateTrades } from './trades.mjs';
 import { HINT_IDS } from './hints.mjs';
@@ -77,8 +79,8 @@ function validateCampaign(raw) {
     choices[key] = value;
   }
   const cp = raw.checkpoint;
-  // A large zone holds fires of its own far from any town.
-  requireValue(record(cp) && Object.hasOwn(WORLD, cp.area) && (WORLD[cp.area].safe || WORLD[cp.area].large) && walkable(cp.area, cp.x, cp.y), 'Point de repos invalide.');
+  // A large zone or the prelude ridge holds fires of its own far from any town.
+  requireValue(record(cp) && Object.hasOwn(WORLD, cp.area) && (WORLD[cp.area].safe || WORLD[cp.area].large || cp.area === 'prelude') && walkable(cp.area, cp.x, cp.y), 'Point de repos invalide.');
   const e = raw.expedition;
   requireValue(record(e) && Object.hasOwn(REGION_BY_ID, e.region) && integer(e.seed, 0, 4294967295) && integer(e.run) && integer(e.completed, 0, e.run) && typeof e.rewarded === 'boolean', 'Expédition invalide.');
   requireValue((e.deep === undefined || integer(e.deep, 1, SHELVES)) && (e.porter === undefined || (e.porter === true && e.deep > 0)), 'Descente invalide.');
@@ -148,6 +150,8 @@ export function validateState(raw) {
   raw = leaveScreens(raw, campaign.discoveries);
   // A dungeon door may now stand where the traveller stopped: step beside it.
   if (!(raw.atlas >= 8) && /\.wild$/.test(raw.area) && Number.isFinite(raw.x) && Number.isFinite(raw.y)) raw = { ...raw, ...besideDoor(raw) };
+  // The little house gains a shelf now and then: whoever stood there is back at the door.
+  if (raw.area === HOME && Number.isFinite(raw.x) && Number.isFinite(raw.y) && !walkable(HOME, Math.round(raw.x), Math.round(raw.y))) raw = { ...raw, ...HOME_ENTRY };
   // Positions are continuous: the tile under the hero must be open ground.
   requireValue(Number.isFinite(raw.x) && Number.isFinite(raw.y) && walkable(raw.area, Math.round(raw.x), Math.round(raw.y), campaign.expedition), 'Position de sauvegarde invalide.');
   requireValue(!String(raw.area).startsWith('rift-') || campaign.expedition.run > 0, 'Aucune expédition active.');
@@ -173,6 +177,19 @@ export function validateState(raw) {
   const townChoices = townQuests.choices ?? {};
   requireValue(record(townChoices)
     && Object.entries(townChoices).every(([id, value]) => TOWN_CHOICES[id]?.has(value)), 'Choix de rue invalides.');
+  const race = townQuests.race ?? null;
+  requireValue(race === null || (record(race) && townQuests.accepted.includes(race.quest) && ALL_ERRANDS.some(quest => quest.id === race.quest && quest.race) && integer(race.from, 0, 2147483647)
+    && (stopsOf(race)?.length ? integer(race.at, 0, stopsOf(race).length - 1) : race.at === undefined)), 'Course invalide.');
+  const swap = townQuests.swap ?? null;
+  requireValue(swap === null || (record(swap) && townQuests.accepted.includes(swap.quest) && ALL_ERRANDS.some(quest => quest.id === swap.quest && quest.swap && Object.hasOwn(quest.swap.things, swap.held))), 'Échange invalide.');
+  const row = townQuests.row ?? null;
+  requireValue(row === null || (record(row) && townQuests.accepted.includes(row.quest) && ALL_ERRANDS.some(quest => quest.id === row.quest && quest.row && integer(row.lit, 1, quest.row.order.length - 1))), 'Suite de feux invalide.');
+  const lead = townQuests.lead ?? null, led = lead && ALL_ERRANDS.find(quest => quest.id === lead.quest)?.lead;
+  requireValue(lead === null || (record(lead) && led && townQuests.accepted.includes(lead.quest) && !townQuests.events.includes('lead:' + lead.quest) && integer(lead.looks, 0, led.looks - 1) && integer(lead.from, 0, 2147483647)
+    && [lead.x, lead.y].every(v => Number.isFinite(v) && v >= 0 && v < 1000)), 'Marche invalide.');
+  const trial = townQuests.trial ?? null;
+  requireValue(trial === null || (record(trial) && Object.hasOwn(ORDEALS, trial.quest) && townQuests.accepted.includes(trial.quest) && !townQuests.events.includes('trial:' + trial.quest) && record(trial.state)
+    && JSON.stringify(trial.state).length < 2000 && ORDEALS[trial.quest].valid(trial.state) === true), 'Épreuve invalide.');
   const bag = {};
   for (const [key, count] of Object.entries(raw.bag)) {
     requireValue(Object.hasOwn(ITEMS, key) && integer(count, 0, 1000000), 'Objet ou quantité invalide.');
@@ -183,6 +200,7 @@ export function validateState(raw) {
   requireValue(booleans.every(key => typeof raw.flags[key] === 'boolean') && integer(raw.flags.runeStep, 0, 3), 'État des quêtes invalide.');
   requireValue(idList(raw.defeated, enemyIds) && idList(raw.looted, lootIds), 'État du monde invalide.');
   requireValue(idList(raw.visited, new Set(Object.keys(WORLD))) && raw.visited.includes(raw.area), 'Régions visitées invalides.');
+  requireValue(raw.fading === undefined || (record(raw.fading) && Object.entries(raw.fading).every(([id, left]) => raw.looted.includes(id) && integer(left, 1, 1000))), 'Ce qui se défait est invalide.');
   requireValue(!raw.flags.herbsReturned || raw.flags.herbsAccepted, 'Quête secondaire incohérente.');
   requireValue(!bag.key || raw.flags.runeStep === 3, 'État des runes incohérent.');
   requireValue(!bag.ember || raw.defeated.includes('sentinel'), 'État de la braise incohérent.');
@@ -193,8 +211,9 @@ export function validateState(raw) {
   Object.assign(game, { area: raw.area, x: raw.x, y: raw.y, steps: raw.steps, bag, appearance,
     bonus: { ...bonus }, services: [...services],
     townQuests: { accepted: [...townQuests.accepted], completed: [...townQuests.completed],
-      events: [...townQuests.events], choices: { ...townChoices } },
-    defeated: [...raw.defeated], looted: [...raw.looted], visited: [...raw.visited], campaign });
+      events: [...townQuests.events], choices: { ...townChoices }, ...(race ? { race: { quest: race.quest, from: race.from, ...(race.at === undefined ? {} : { at: race.at }) } } : {}), ...(swap ? { swap: { quest: swap.quest, held: swap.held } } : {}), ...(row ? { row: { quest: row.quest, lit: row.lit } } : {}),
+      ...(lead ? { lead: { quest: lead.quest, x: lead.x, y: lead.y, looks: lead.looks, from: lead.from } } : {}), ...(trial ? { trial: { quest: trial.quest, state: structuredClone(trial.state) } } : {}) },
+    defeated: [...raw.defeated], looted: [...raw.looted], visited: [...raw.visited], campaign, ...(raw.fading && Object.keys(raw.fading).length ? { fading: { ...raw.fading } } : {}) });
   game.player = { level: p.level, xp: p.xp, gold: p.gold, hp: p.hp, mana: p.mana,
     weapon: p.weapon, armor: p.armor, skills: { blade: p.skills.blade, ember: p.skills.ember, guard: p.skills.guard } };
   game.path = validatePath(raw.path, p.level);
@@ -217,7 +236,7 @@ export function validateState(raw) {
   game.difficulty = raw.difficulty ?? DEFAULT_DIFFICULTY;
   requireValue(Object.hasOwn(DIFFICULTIES, game.difficulty), 'Difficulté inconnue.');
   const maximum = stats(game);
-  requireValue(integer(p.hp, 1, maximum.maxHp) && integer(p.mana, 0, maximum.maxMana), 'Vie ou braise invalide.');
+  requireValue(integer(p.hp, 1, maximum.maxHp) && integer(p.mana, 0, maximum.maxMana), 'Vie ou aura invalide.');
   for (const key of booleans) game.flags[key] = raw.flags[key];
   game.flags.runeStep = raw.flags.runeStep;
   requireValue(Array.isArray(raw.log) && raw.log.length <= 12 && raw.log.every(s => typeof s === 'string' && s.length <= 300 && /^[ -~À-ÿŒœ]*$/.test(s)), 'Journal invalide.');

@@ -1,0 +1,88 @@
+// The second dungeon of le Pays qui sait tout: the observatory where every star has its name.
+// One lights a child's own constellation in her order, shuts the lenses that already know, and
+// answers a door that asks what is behind it. Margot's notebook of unasked questions is here.
+const star = (id, step, at, name, tint, text) => ({ id, kind: 'order', step, group: 'dessin', skin: 'dial', at, name, tint, text,
+  wrong: ["L'aiguille revient à zéro avec un petit claquement. Ce n'était pas cet ordre-là. Toutes les étoiles s'éteignent."] });
+const lens = (id, at, name, tint, text, off) => ({ id, kind: 'toggle', skin: 'wheel', at, name, tint, text: [text], off: [off] });
+export default {
+  part: 'lair2',
+  name: "L'Observatoire", subtitle: "Toutes les étoiles ont un nom", walls: 'block', floor: 'plank',
+  door: [222, 98], size: [108, 92], out: [53, 87], entry: [53, 84], exit: [46, 14],
+  sign: { name: "Une porte ronde, à hublot", text: ["\"OBSERVATOIRE. Astres catalogués : tous.\"", "Sous l'écriteau, une autre main : \"Alors pourquoi on regarde ?\" On a essayé de l'effacer."] },
+  tone: { wall: [150, 118, 166], rock: [110, 88, 126], paving: [222, 200, 180], wood: [156, 106, 74] }, light: [2.6, 1.9, 1.4],
+  rooms: [
+    { name: "Le Vestiaire des savants", shape: [42, 76, 22, 13], floor: 'cloth3' },
+    { name: "La Salle des cartes", shape: [26, 52, 56, 20], floor: 'cloth4' },
+    { name: "La Coupole", shape: { round: [53, 34, 18, 11], even: true }, floor: 'plank' },
+    { name: "La Bibliothèque du ciel", shape: [83, 24, 20, 24], floor: 'cloth2' },
+    { name: "La Salle de la Lune", shape: [5, 24, 20, 24], floor: 'cloth1' },
+    { name: "La Grande Lunette", shape: [34, 6, 40, 14], floor: 'cloth4' },
+  ],
+  halls: [[51, 70, 5, 8], [50, 44, 7, 9], [71, 32, 12, 5], [24, 32, 14, 5], [51, 18, 6, 8]],
+  floors: [{ color: 'plank', at: [[32, 56, 44, 10]] }, { color: 'cloth2', at: [{ round: [53, 34, 8, 5], even: true }] }, { color: 'cloth3', at: [[40, 8, 28, 9]] }],
+  columns: [[61, 78], [45, 78], [79, 54], [29, 54], [79, 68], [29, 68], [69, 10], [39, 10]],
+  monuments: [
+    { model: 'bookstack', blocks: [4, 2], wide: 5.2, tall: 2.8, even: true, at: [[68, 60], [52, 60], [36, 60], [95, 30], [8, 30]] },
+    { model: 'cardfiles', blocks: [3, 1], wide: 3.8, tall: 3.6, even: true, at: [[96, 26], [86, 26], [18, 26], [8, 26], [62, 90]] },
+    { model: 'globestand', wide: 2.4, tall: 3.4, even: true, at: [[77, 66], [31, 66], [67, 30], [39, 30], [71, 16], [37, 16]] },
+    { model: 'telescope', wide: 2.6, tall: 3.4, even: true, at: [[99, 42], [87, 42], [8, 42], [65, 10], [43, 10]] },
+    { model: 'bigslate', blocks: [3, 2], wide: 4.6, tall: 3.6, even: true, at: [[59, 8]] },
+    { model: 'manyarrows', wide: 2.4, tall: 3.2, even: true, at: [[60, 77], [46, 87], [63, 68]] },
+    { model: 'bigtag', blocks: [2, 1], wide: 2.8, tall: 2.8, even: true, at: [[92, 46], [20, 46]] },
+  ],
+  torches: [[72, 58], [61, 56], [45, 56], [34, 58], [64, 33], [42, 33], [57, 40], [49, 40], [57, 28], [49, 28], [15, 34], [61, 78], [45, 78], [55, 72], [79, 54], [29, 54], [79, 70], [29, 70], [67, 40], [39, 40], [67, 28], [39, 28], [100, 26], [84, 26], [100, 46], [84, 46], [22, 26], [6, 26], [22, 46], [6, 46], [71, 8], [35, 8], [71, 18], [35, 18]],
+
+  devices: [
+    star('casserole', 0, [37, 57], "Le bouton \"Casserole\"", [1, 0.66, 0.4], ["Au plafond, sept points s'allument en forme de casserole, avec sa queue."]),
+    star('chaussette', 1, [69, 57], "Le bouton \"Chaussette\"", [0.96, 0.56, 0.7], ["Une chaussette s'allume à côté, trouée au talon. Personne n'aurait trouvé ça sur une carte."]),
+    star('chat', 2, [53, 66], "Le bouton \"Chat en retard\"", [0.66, 0.88, 1], ["Le chat arrive le dernier, la queue d'abord. Le plafond est complet. La porte de la coupole tourne."]),
+    lens('lentilleoiseaux', [61, 34], "La lunette du toit aux oiseaux", [0.6, 0.9, 0.6], "Vous ouvrez le volet. On voit un nid, et personne ne sait combien il y a d'oeufs.", "Le volet se referme sur le toit."),
+    lens('lentillelune', [45, 34], "La lunette de la Lune", [0.86, 0.88, 1], "Vous ouvrez. La Lune, avec tous ses noms écrits sur chaque cratère.", "Le volet se referme. La Lune redevient un peu mystérieuse."),
+    lens('lentillemargot', [53, 28], "La lunette tournée vers l'échoppe", [1, 0.84, 0.46], "Vous ouvrez. Très loin, une fenêtre éclairée. Quelqu'un attend derrière, on ne sait pas quoi.", "Le volet se referme sur la fenêtre."),
+    lens('lentillecompte', [53, 42], "La lunette à compter les étoiles", [1, 0.6, 0.4], "Vous ouvrez. Un compteur s'affole : \"neuf mille deux cent six, neuf mille deux cent sept...\"", "Le compteur se tait. On respire."),
+    { id: 'porte-devinette', kind: 'riddle', skin: 'phrase', at: [11, 36], name: "Un hublot qui parle", tint: [1, 0.86, 0.52], answer: 2,
+      text: ["\"Voilà neuf ans que personne ne m'a surpris\", dit le hublot. \"Dites-moi ce qu'il y a derrière moi.\""],
+      options: ["\"Une salle ronde.\"", "\"La Lune, sûrement.\"", "\"Je ne sais pas.\""], wrong: ["\"Je le savais\", soupire le hublot, et il se recouche."] },
+    { id: 'couvercle', skin: 'switch', weakens: true, at: [48, 16], name: "Le couvercle de la grande lunette", tint: [0.9, 0.92, 1], text: ["Vous posez le couvercle sur la lentille. Clac.", "La Lunette sursaute : pour la première fois depuis neuf ans, il y a quelque chose qu'elle ne voit pas."] },
+  ],
+  gates: [
+    { id: 'porte-coupole', box: [50, 46, 7, 1], skin: 'softdoor', name: "La porte de la coupole", when: { done: ['casserole', 'chaussette', 'chat'] }, text: ["\"ON N'ENTRE QUE SI L'ON CONNAÎT LE CIEL.\" En dessous, à la craie : \"Le mien.\"", "Trois gros boutons dans la salle, et un dessin d'enfant près de l'entrée."] },
+    { id: 'porte-lune', box: [29, 32, 1, 5], skin: 'thread', name: "Le rideau de la Lune", when: { set: { lentilleoiseaux: true, lentillelune: false, lentillemargot: true, lentillecompte: false } }, text: ["Un rideau noir, cousu de petites étoiles numérotées.", "Une carte épinglée : \"Pour passer, ne regardez que ce dont on ne sait pas la fin.\""] },
+    { id: 'porte-lunette', box: [51, 22, 6, 1], skin: 'softdoor', name: "La porte de la Grande Lunette", when: { done: ['porte-devinette'], slain: ['warden'] }, text: ["Une porte de cuivre, sans poignée.", "Il faudrait que l'astronome vous laisse passer, et que le hublot de la Salle de la Lune soit satisfait."] },
+  ],
+  foes: [[57, 80, 0], [47, 80, 3], [73, 62, 2], [35, 62, 1], [61, 70, 3, 1], [45, 70, 0], [63, 36, 2, 1], [41, 36, 3, 1], [95, 36, 0, 1], [89, 40, 1, 1], [17, 38, 2, 1], [11, 44, 1, 1], [61, 12, 3, 1], [43, 12, 2, 1]],
+  warden: { name: "L'Astronome sans surprise", at: [19, 34], pattern: ['attack', 'guess', 'heavy', 'attack', 'sunder'], look: { body: 'stargazer', tall: 3, tint: '#4a3a78', glow: '#ffd890', light: [1.6, 1.3, 0.8], emitter: 'spark' },
+    bestiary: ["Il a prévu toutes les éclipses jusqu'à la fin des temps, puis il n'a plus eu aucune raison de se lever le soir.", "Il devine au deuxième temps, frappe lourd au troisième et brise la garde au cinquième.", "Une étoile qui ne serait pas dans le catalogue"] },
+  boss: { name: "La Lunette qui a tout vu", at: [53, 10], art: 'colossus', pattern: ['attack', 'heavy', 'guess', 'attack', 'gather', 'crush'], rage: ['guess', 'heavy', 'attack', 'gather', 'crush', 'attack'],
+    look: { body: 'greatscope', great: true, tall: 4.8, tint: '#c8924c', glow: '#cfe4ff', light: [2.2, 1.7, 1], emitter: 'spark' },
+    bestiary: ["Elle a regardé si loin qu'elle a fait le tour et s'est vue de dos. Depuis, elle a l'air très lasse.", "Elle devine au troisième temps. Son élan part au cinquième : c'est le moment de la percer. En colère, elle commence par deviner.", "\"Fermer les yeux\""],
+    fall: ["Elle baisse le nez, lentement, et regarde le plancher : un clou, une miette, un cheveu.", "Elle n'avait jamais vu quelque chose de si près. Elle reste là, fascinée."] },
+  prize: { slot: 'armor', name: "Manteau d'astronome", text: "Bleu nuit doublé de jaune, avec des étoiles cousues au hasard. Aucune n'est au bon endroit.", trait: { brace: 0.2, calm: 0.08 } },
+  chests: [
+    { id: 'coffre-vestiaire', at: [61, 87], name: "La poche d'un grand manteau", loot: { elixir: 1 }, gold: 188 },
+    { id: 'coffre-globes', at: [6, 46], name: "Un globe qui s'ouvre", loot: { elixir: 1 }, material: 3, gold: 204 },
+    { id: 'coffre-cartes', at: [100, 46], name: "Le tiroir des cartes du ciel", loot: { tonic: 3 }, gold: 170 },
+  ],
+  keepsakes: [{ id: 'caillou', at: [84, 24], name: "Un caillou percé d'un trou", text: ["Gris, lisse, avec un trou juste assez grand pour l'oeil. Pas d'étiquette : elle a glissé par le trou.", "Personne ne sait à quoi il sert. Vous regardez à travers. Vous voyez la même chose, en rond."] }],
+  camps: [{ id: 'feu-vestiaire', at: [45, 87], name: "Un brasero sous les manteaux", text: "Les manteaux sèchent. Il ne pleuvra qu'à seize heures, mais ils aiment prendre de l'avance." }, { id: 'feu-lune', at: [6, 34], name: "La veilleuse de la Lune", text: "Une petite lampe ronde. Elle imite la Lune, sans aucun nom dessus." }],
+  signs: [
+    { id: 'dessin', at: [65, 70], name: "Un dessin d'enfant, épinglé", text: ["Des points reliés au crayon gras. \"MON CIEL, par Margot, 5 ans.\"", "\"D'ABORD la casserole. APRÈS la chaussette. Le chat EN DERNIER parce qu'il est en retard.\""] },
+    { id: 'consigne', at: [43, 82], name: "Une consigne aux visiteurs", text: ["\"Quatre lunettes dans la coupole : le toit aux oiseaux, la Lune, l'échoppe et le compteur.\"", "\"La Lune et le compteur savent déjà tout. Pour le reste, on ne sait pas comment ça finit.\""] },
+    { id: 'carnet', at: [99, 34], name: "Un carnet d'écolière, sur un pupitre", text: ["\"QUESTIONS QUE JE NE POSE PAS.\" Des centaines, numérotées, toutes barrées : \"c'est écrit quelque part\".", "\"212. Est-ce que les poissons s'ennuient ?\" Barrée. \"340. Qui était maman quand elle avait mon âge ?\" Barrée.", "La dernière n'est pas barrée. \"Est-ce que papa voudrait bien, une fois, ne pas savoir, avec moi ?\""] },
+  ],
+  quest: {
+    place: 'hamlet', giver: 'folk2', name: "Le caillou qui ne sert à rien",
+    offer: ["Juliette vous tire par la manche pour que vous vous baissiez.", "\"Ma grande cousine dit qu'il y a, à l'Observatoire, un caillou avec un trou. Et que personne ne sait à quoi il sert. Personne du tout.\"", "\"Je voudrais le voir. Je voudrais chercher à quoi il sert jusqu'à mes sept ans.\""],
+    reminder: "L'Observatoire s'ouvre dans la Combe aux devinettes. Le caillou percé est dans la Bibliothèque du ciel.",
+    needs: [{ take: 'caillou', label: "Caillou percé retrouvé" }],
+    complete: ["Juliette le prend, le lèche, le met à son oeil, à son oreille, sur son nez.", "\"C'est pour voir en rond\", dit-elle. Puis : \"Non. C'est pour faire des bagues aux escargots.\" Puis : \"Non.\"", "Elle s'en va, le caillou serré dans le poing, avec l'air le plus occupé du monde."],
+    after: "Juliette en est à sa quatre-vingtième explication. Ernestine les approuve toutes.",
+  },
+  steps: [
+    { until: { opened: 'porte-coupole' }, text: "Allumer le ciel de Margot dans la Salle des cartes, dans l'ordre de son dessin." },
+    { until: { opened: 'porte-lune' }, text: "Dans la Coupole, ne laisser ouvertes que les lunettes dont on ne sait pas la fin." },
+    { until: { slain: ['warden'] }, text: "Passer l'Astronome, dans la Salle de la Lune." },
+    { until: { opened: 'porte-lunette' }, text: "Répondre au hublot, dans la Salle de la Lune, puis ouvrir la Grande Lunette, au nord." },
+    { until: { slain: ['boss'] }, text: "Calmer la Lunette qui a tout vu, et lire le carnet." },
+  ],
+};

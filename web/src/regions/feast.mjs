@@ -147,6 +147,7 @@ export default {
     since: 10,
     size: [262, 150],
     entry: [257, 74],
+    back: [260, 74],
     hamlet: [24, 21],
 
     parts: [

@@ -22,10 +22,10 @@ const PATH_LIST = [
         d('Cendres tenaces', 'Vos brûlures mordent davantage.', { burn: 0.14 }),
         s('Brasier d\'aube', 'Tout ce que vous avez de chaleur, d\'un coup. Consomme la Chaleur : +30 % par point.', { wide: 0.7, ember: 1.3, spend: 0.3, burn: 6, share: 0.16, rest: 6 }, 'burst', 'call')] },
       { name: 'Tirage', element: 'air', nodes: [
-        s('Appel d\'air', 'Vous aspirez l\'air autour de lui. Il vous en reste un peu de braise.', { ember: 1, mana: 0.07, share: 0, rest: 2 }, 'gust'),
-        d('Poumons de forge', 'Plus de braise en réserve.', { mana: 0.04 }),
+        s('Appel d\'air', 'Vous aspirez l\'air autour de lui. Il vous en reste un peu d\'aura.', { ember: 1, mana: 0.07, share: 0, rest: 2 }, 'gust'),
+        d('Poumons de forge', 'Plus d\'aura en réserve.', { mana: 0.04 }),
         s('Écran de fumée', 'Le coup annoncé passe à côté. Le vôtre, ensuite, part de nulle part.', { veil: true, aim: 1.5, share: 0.08, rest: 6 }, 'smoke'),
-        d('Bon tirage', 'Vos techniques coûtent moins de braise.', { thrift: 0.04 }),
+        d('Bon tirage', 'Vos techniques coûtent moins d\'aura.', { thrift: 0.04 }),
         s('Tornade de braises', 'Elle tourne, elle revient, et chaque mal qu\'il subit la nourrit.', { wide: 0.6, ember: 1, perWoe: 0.35, echo: 0.5, share: 0.14, rest: 5 }, 'gust', 'call')] },
       { name: 'Cendre', element: null, nodes: [
         s('Manteau de cendre', 'Une couche de cendre encaisse à votre place, jusqu\'à un sixième de votre vie.', { shield: 0.17, share: 0.08, rest: 6 }, 'shield', 'call'),
@@ -42,8 +42,8 @@ const PATH_LIST = [
         s('Vague', 'Une vague courte, qui va où vous la poussez.', { wide: 0.35, ember: 1.2, share: 0.05, rest: 1 }, 'wave'),
         d('Eau vive', 'Vos sorts d\'eau frappent plus fort.', { eau: 0.03 }),
         s('Contre-courant', 'La vague frappe, puis repasse : la cible est touchée encore au tour suivant.', { ember: 0.95, echo: 0.8, share: 0.1, rest: 4 }, 'wave'),
-        d('Source claire', 'Un peu de braise revient à chaque tour.', { kindle: 0.005 }),
-        s('Grande marée', 'Dépense TOUTE votre braise. Plus il y en a, plus la mer est haute.', { wide: 0.7, ember: 1, all: 2.5, share: 0.1, rest: 6 }, 'wave', 'call')] },
+        d('Source claire', 'Un peu d\'aura revient à chaque tour.', { kindle: 0.005 }),
+        s('Grande marée', 'Dépense TOUTE votre aura. Plus il y en a, plus la mer est haute.', { wide: 0.7, ember: 1, all: 2.5, share: 0.1, rest: 6 }, 'wave', 'call')] },
       { name: 'Vase', element: 'terre', nodes: [
         s('Vase', 'De la vase jusqu\'aux genoux. Ses coups perdent un tiers de leur force.', { wide: 0.4, ember: 0.9, weaken: 4, share: 0.07, rest: 4 }, 'mud'),
         d('Fond du lit', 'Vos sorts de terre frappent plus fort.', { terre: 0.03 }),
@@ -93,7 +93,7 @@ const PATH_LIST = [
       { name: 'Embrun', element: 'eau', nodes: [
         s('Taille d\'embrun', 'Une coupure fine et salée. Elle saigne 4 tours.', { blade: 1, bleed: 5, share: 0.06, rest: 3 }, 'slash', 'slash'),
         d('Sel des marées', 'Vos sorts d\'eau frappent plus fort.', { eau: 0.03 }),
-        s('Reflux', 'Vous frappez en reculant. Un peu de braise vous suit.', { blade: 1, mana: 0.1, guard: 0.6, share: 0, rest: 4 }, 'wave', 'slash'),
+        s('Reflux', 'Vous frappez en reculant. Un peu d\'aura vous suit.', { blade: 1, mana: 0.1, guard: 0.6, share: 0, rest: 4 }, 'wave', 'slash'),
         d('Coupures nettes', 'Vos plaies saignent davantage.', { bleed: 0.14 }),
         s('Fil de givre', 'La lame gèle en route. Ses coups lourds ne sont plus que des coups pendant 4 tours.', { blade: 1.45, chill: 5, share: 0.13, rest: 6 }, 'slash', 'thrust')] },
       { name: 'Esquive', element: null, nodes: [
@@ -103,7 +103,7 @@ const PATH_LIST = [
         d('Poignet souple', 'Plus d\'attaque.', { attack: 0.02 }),
         s('Tourbillon', 'Vous n\'êtes plus là. Puis vous êtes derrière : le coup suivant est presque triple.', { veil: true, aim: 2.6, share: 0.12, rest: 9 }, 'gust', 'call')] }] },
   { id: 'ronceur', name: 'Ronceur', plural: 'Ronceurs', elements: ['terre', 'feu'], cast: false, hard: 3, tint: '#d04858',
-    tag: 'La plaie qui rend fort', text: 'Il paie en vie ce que les autres paient en braise. Au bord du gouffre, il est terrible.',
+    tag: 'La plaie qui rend fort', text: 'Il paie en vie ce que les autres paient en aura. Au bord du gouffre, il est terrible.',
     trait: { leech: 0.02, armor: -0.06 }, spark: { name: 'Épine', text: 'Une épine part de votre paume' },
     gauge: { name: 'Soif', max: 5, thirst: true, text: 'Moins il vous reste de vie, plus la Soif monte : +6 % de dégâts par point.' },
     branches: [
@@ -140,11 +140,11 @@ const PATH_LIST = [
         s('Goutte à goutte', 'Une goutte maintenant, une autre plus tard.', { ember: 0.95, echo: 0.6, share: 0.06, rest: 2 }, 'wave'),
         d('Eau comptée', 'Vos sorts d\'eau frappent plus fort.', { eau: 0.03 }),
         s('Seconde gelée', 'Ses coups lourds gèlent, et les autres faiblissent.', { wide: 0.4, ember: 0.9, chill: 4, weaken: 4, share: 0.1, rest: 6 }, 'spikes'),
-        d('Rien ne se perd', 'Vos techniques coûtent moins de braise.', { thrift: 0.04 }),
-        s('Minute volée', 'Il perd son tour. Vous, vous en gagnez un peu de braise.', { wide: 0.3, ember: 0.8, stun: true, mana: 0.15, share: 0.06, rest: 9 }, 'aura', 'call')] },
+        d('Rien ne se perd', 'Vos techniques coûtent moins d\'aura.', { thrift: 0.04 }),
+        s('Minute volée', 'Il perd son tour. Vous, vous en gagnez un peu d\'aura.', { wide: 0.3, ember: 0.8, stun: true, mana: 0.15, share: 0.06, rest: 9 }, 'aura', 'call')] },
       { name: 'Remontoir', element: null, nodes: [
         s('Avance', 'Vous gardez à moitié. La technique suivante ne coûte rien et n\'a pas besoin de repos.', { guard: 0.5, free: true, share: 0.06, rest: 5 }, 'aura', 'guard'),
-        d('Grand ressort', 'Plus de braise en réserve.', { mana: 0.04 }),
+        d('Grand ressort', 'Plus d\'aura en réserve.', { mana: 0.04 }),
         s('Retour en arrière', 'Le dernier coup reçu n\'a presque pas eu lieu.', { patch: 0.95, heal: 0.06, guard: 0.7, share: 0.08, rest: 4 }, 'heal', 'call'),
         d('Boîtier solide', 'Plus de vie.', { hp: 0.035 }),
         s('Minuit', 'Toutes vos techniques sont prêtes, et vos dégâts montent de moitié pendant 3 tours.', { refresh: true, might: 4, share: 0.08, rest: 14 }, 'aura', 'call')] }] },

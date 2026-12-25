@@ -2,7 +2,7 @@
 // back a thing, was given a chair, and stayed. Once the case is open, the right words
 // make them stand up: they go home by the Crossroads, where a place is laid for each.
 // Beside the roads stand the braziers one lights for the regions put right.
-import { ALL_REGIONS, REGION_BY_ID } from './campaign-content.mjs';
+import { THIRD_REGIONS, ALL_REGIONS, REGION_BY_ID } from './campaign-content.mjs';
 import { HALLS, bandXp, hallId } from './court.mjs';
 import { regionBand } from './region-balance.mjs';
 import { xpToNext } from './progression.mjs';
@@ -201,6 +201,14 @@ const FIRES = {
   quilt: ['La flamme est faite de petits morceaux de flamme, cousus.', 'Une couture lâche, une étincelle s\'en va. Personne ne la rattrape.'],
   ink: ['Vous écrivez "feu" dans la cendre, du bout d\'un bâton. Il n\'en faut pas plus.', 'Le mot a brûlé. Le feu est resté.'],
   feast: ['Il faut une échelle pour allumer celui-ci. On vous l\'a gardée.', 'De la Table des Géants, on doit le voir comme une bougie. On doit le voir quand même.'],
+  mimic: ['Vous l\'allumez. De l\'autre côté du pli, un autre feu s\'allume, tout seul, un peu plus à gauche.', 'Il vous regarde faire. Il vous tient compagnie de loin. C\'est assez réussi.'],
+  lune: ['Vous l\'allumez par terre, entre les étoiles. Il y en a une qui se pousse pour lui faire de la place.', 'De là-haut, on doit le voir. Quelqu\'un fera un vœu dessus.'],
+  cache: ['Vous l\'allumez. Derrière un buisson, quelqu\'un retient son souffle.', 'Vous dites, assez fort : "Il fait frais, ce soir." Un peu plus tard, il y a une personne de plus autour du feu. Personne n\'en parle.'],
+  quai: ['Vous l\'allumez. Au loin, quelqu\'un vérifie l\'heure.', 'On s\'assied autour, les valises d\'abord. On dit que l\'on ne reste pas. On ôte son manteau. On demande ce qu\'il y a dans la marmite.'],
+  housse: ['Vous le découvrez : le feu attendait sous un drap, en boule, tout prêt.', 'On s\'assied sur les chaises neuves, pour une fois. Quelqu\'un sort la belle soupière et y met une soupe de tous les jours. Elle lui va très bien.'],
+  savoir: ['Vous le découvrez : quelque chose cuit sous un couvercle, et personne ne sait quoi. Gervais non plus.', 'On soulève le couvercle tous ensemble. Ce sont des lentilles. Tout le monde applaudit comme pour un miracle.'],
+  rebours: ['Vous lui tournez le dos. Il prend aussitôt, vexé.', 'On s\'assied autour à l\'envers, les pieds vers le feu et le nez vers la nuit. Quelqu\'un fait griller une tranche, qui redevient du pain frais. Personne ne se plaint.'],
+  murmure: ['Vous soufflez dessus sans souffler. Il prend quand même.', 'On s\'assied autour en chaussettes. Quelqu\'un raconte une histoire drôle, avec les mains. On rit par les épaules. Puis une bûche craque, et tout le monde la regarde sévèrement.'],
 };
 export const ROAD_FIRES = ALL_REGIONS.map(region => ({ id: region.id, name: region.name, text: FIRES[region.id], xp: Math.round(xpToNext(regionBand(region.rank).to) * 0.1) }));
 export const FIRE_OF = Object.fromEntries(ROAD_FIRES.map(fire => [fire.id, fire]));
@@ -225,7 +233,7 @@ export function layTable(hub, relay) {
   ];
   (hub.flora ??= []).push(...TABLES.map(([x, y], n) => standing('longtable', [x, y, LONG, 1], LONG, 3.4, 9300 + n)),
     standing('supplywagon', [10, 17, 4, 2], 5, 3.8, 9310), standing('supplywagon', [44, 17, 4, 2], 5, 3.8, 9311), standing('waypost', [27, 9, 2, 1], 3.6, 5.4, 9312));
-  (relay.crew ??= []).push(...roads(relay).map(e => (e.x > 60 ? fire(e.id.slice(5), e.x - 1, e.y - 2) : fire(e.id.slice(5), e.x + 3, e.y))));
+  (relay.crew ??= []).push(...roads(relay).map(e => (e.x > 60 ? fire(e.id.slice(5), e.x - 1, e.y - 2) : fire(e.id.slice(5), e.x + 3, e.y))), ...THIRD_REGIONS.map((region, i) => (i < 4 ? fire(region.id, 4, 13 - i * 4) : fire(region.id, 4 + (i - 4) * 8, 17))));
 }
 // In a hall, the chair stands by a case of the last room, out of the way of the fight.
 export function seatVisitors(halls) {

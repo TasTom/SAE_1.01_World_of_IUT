@@ -17,9 +17,18 @@ import hour from './hour.mjs';
 import quilt from './quilt.mjs';
 import ink from './ink.mjs';
 import feast from './feast.mjs';
+import mimic from './mimic.mjs';
+import lune from './lune.mjs';
+import cache from './cache.mjs';
+import quai from './quai.mjs';
+import murmure from './murmure.mjs';
+import rebours from './rebours.mjs';
+import housse from './housse.mjs';
+import savoir from './savoir.mjs';
 
-export const ZONE_REGIONS = [fen, peaks, coast, dunes, frost, wild, ash, veil, moor, gold, bone, spore, rust, reef, hour, quilt, ink, feast];
-// Beyond the ninth fire: regions whose file holds everything, village included.
+export const ZONE_REGIONS = [fen, peaks, coast, dunes, frost, wild, ash, veil, moor, gold, bone, spore, rust, reef, hour, quilt, ink, feast, mimic, lune, cache, quai, murmure, rebours, housse, savoir];
+// Regions whose file holds everything, village included: the Confins, then the land
+// without a name (`land: 'third'`), which campaign-content.mjs keeps apart.
 export const FAR_REGIONS = ZONE_REGIONS.filter(region => region.town);
 // The newest atlas: a save older than a zone's `since` is moved into that zone.
 // 8: the zones received the doors of their dungeons.

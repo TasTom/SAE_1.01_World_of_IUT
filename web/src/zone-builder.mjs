@@ -19,7 +19,8 @@ export function noise(x, y, salt) {
 // Cloth instead of soil. `quilt` [w, h]: pieces of every kind held by a thread.
 // `check` n: a table cloth of two colours. `lines` n: a page, written every n rows.
 // Gives [character, ground], or null.
-export function weave({ quilt, check, lines, ground }, x, y) {
+// `strokes` n: paint laid with a wide brush, in bands that wander.
+export function weave({ quilt, check, lines, strokes, ground }, x, y) {
   const grain = hash(x, y, 4);
   if (quilt) {
     // Rows of pieces, each row pushed aside, no two neighbours of the same cloth.
@@ -30,6 +31,10 @@ export function weave({ quilt, check, lines, ground }, x, y) {
   if (lines) {
     const written = y % lines === 0 && noise(x / 2.2, y, 44) > 0.26 && noise(x / 15, y / 11, 45) > 0.24;
     return written ? ['-', 'script'] : [grain < 0.05 ? '.' : ' ', ground[noise(x / 8, y / 8, 3) > 0.56 ? 1 : 0]];
+  }
+  if (strokes) {
+    const band = Math.floor((y + x * 0.35 + (noise(x / 13, y / 10, 46) - 0.5) * strokes * 3) / strokes), tail = noise(x / 5, y * 1.7, 47) > 0.8 ? 1 : 0;
+    return [grain < 0.08 ? ',' : grain < 0.2 ? '.' : ' ', ground[(((band + tail) % ground.length) + ground.length) % ground.length]];
   }
   if (!check) return null;
   const odd = (Math.floor(x / check) + Math.floor(y / check)) % 2;
@@ -57,7 +62,8 @@ export function reachableCells(area, from, { closed = true } = {}) {
 }
 
 // Raises each monument of a list on free cells, and blocks them. `spread` sows a
-// box [x, y, w, h, step] on a loose lattice, away from the spots of `keep`.
+// box [x, y, w, h, step] on a loose lattice, away from the spots of `keep`. `flat: true`
+// lies on the ground and is walked on (rails); `row` [from, to, step] lays them end to end.
 export function raiseMonuments(area, groups, { inside, free, put, fail, keep = [] }) {
   let raised = 0;
   for (const group of groups || []) {
@@ -73,8 +79,10 @@ export function raiseMonuments(area, groups, { inside, free, put, fail, keep = [
         if (hash(i, j, salt + 2) < share && inside(x, y) && !keep.some(([a, b]) => Math.abs(a - x) < w / 2 + 2.5 && Math.abs(b - y) < h / 2 + 2.5)) spots.push([x, y]);
       }
     }
+    if (group.row) { const [[ax, ay], [bx, by], step] = group.row, n = Math.floor(Math.hypot(bx - ax, by - ay) / step); for (let i = 0; i <= n; i++) spots.push([Math.round(ax + (bx - ax) * i / n), Math.round(ay + (by - ay) * i / n)]); }
     for (const [cx, cy] of spots) {
       if (!inside(cx, cy)) fail('un monument est hors de la carte (' + cx + ', ' + cy + ').');
+      if (group.flat) { area.flora.push({ x: cx, z: cy + 0.5, kind: 'monument', model: group.model, key: 7001 + raised++ * 17, cells: [], wide: group.wide, tall: group.tall }); continue; }
       const left = cx - (w >> 1), top = cy - (h >> 1), cells = [];
       for (let y = top; y < top + h; y++) for (let x = left; x < left + w; x++) if (inside(x, y) && free(x, y)) cells.push([x, y]);
       if (cells.length < w * h) continue; // Never on a way.
@@ -206,16 +214,24 @@ export function buildZone(region) {
   }
 
   // 5. Ridges: a band of boulders along a broken line. Ways cut passes through.
-  const crag = new Map();
+  // `hedge: true`: the same band, planted instead of piled up.
+  const crag = new Map(), hedges = new Set();
   for (const ridge of zone.ridges || []) along(ridge.points, (cx, cy) => disc(cx, cy, ridge.width, (x, y) => {
     const block = (x & ~1) + ',' + (y & ~1);
-    if (!crag.has(block)) crag.set(block, ridge.height || 1);
+    if (!crag.has(block)) { crag.set(block, ridge.height || 1); if (ridge.hedge) hedges.add(block); }
   }));
   for (const [block, height] of crag) {
     const [left, top] = block.split(',').map(Number);
     const cells = [[left, top], [left + 1, top], [left, top + 1], [left + 1, top + 1]]
       .filter(([x, y]) => inside(x, y) && !trodden[y][x]);
     if (!cells.length) continue;
+    if (hedges.has(block)) {
+      for (const [x, y] of cells) put(x, y, (x + y) % 2 ? 'o' : '(', 'leaf', true);
+      const at = salt => (hash(left, top, salt) - 0.5) * 0.5;
+      area.flora.push({ x: left + 1 + at(14), z: top + 1 + at(15), kind: 'bush', wide: 2.5 + hash(left, top, 13) * 0.5, key: left * 131 + top, cells });
+      if (hash(left, top, 16) < 0.05) area.flora.push({ x: left + 1, z: top + 0.7, kind: zone.cragPlant || 'pine', wide: 1.8 + hash(left, top, 19) * 0.6, key: left * 131 + top + 7, cells: [] });
+      continue;
+    }
     for (const [x, y] of cells) put(x, y, '^', 'slate', true);
     // Off the lattice and of every size, so a cliff never reads as a row of blocks.
     const key = left * 131 + top;
@@ -242,7 +258,7 @@ export function buildZone(region) {
     entities.push({ id: entityId, x, y, type, glyph, name, ...extra });
   };
   const n = tierOf(story.rank), rank = story.rank, great = isGreat(rank), material = id + '.material', at = zone.places;
-  add(id + '.wild.back', [1, zone.entry[1]], 'portal', '<', story.town, { to: id + '.town', tx: 62, ty: 14 });
+  add(id + '.wild.back', zone.back || [1, zone.entry[1]], 'portal', '<', story.town, { to: id + '.town', tx: 62, ty: 14 });
   const named = (name, level) => name + ' niv. ' + level;
   add(id + '.wild.foe', at.foes[0], 'enemy', 's', named(story.foes[0], foeLevel(rank, 0)), { enemy: id + '.foe0' });
   add(id + '.crypt.foe', at.foes[1], 'enemy', 's', named(story.foes[great ? 2 : 0], foeLevel(rank, great ? 2 : 0)), { enemy: id + (great ? '.foe2' : '.foe0') });
@@ -263,8 +279,14 @@ export function buildZone(region) {
   }
   for (const camp of zone.camps || []) add(`${id}.${camp.id}`, camp.at, 'camp', '*', camp.name, { region: id });
   for (const chest of zone.chests || []) add(`${id}.${chest.id}`, chest.at, 'chest', '$', chest.name, { loot: chest.loot, gold: chest.gold });
-  for (const sign of zone.signs || []) add(`${id}.${sign.id}`, sign.at, 'notice', '|', sign.name, { text: sign.text });
-  for (const person of zone.people || []) add(`${id}.${person.id}`, person.at, 'townsfolk', person.name[0], person.name, { text: [person.text], art: 'hero' });
+  for (const sign of zone.signs || []) add(`${id}.${sign.id}`, sign.at, 'notice', '|', sign.name, { text: sign.text, ...(sign.after ? { after: sign.after } : {}), ...(sign.gone ? { gone: sign.gone } : {}), ...(sign.race ? { race: sign.race, won: sign.won } : {}),
+    ...Object.fromEntries(['row', 'stop', 'look', 'tint', 'verb', 'buried', 'wide', 'trial'].filter(key => sign[key]).map(key => [key, sign[key]])) });
+  // Somebody a story brings: one creature, a little stronger, there only when `after` holds.
+  for (const { id: key, at: spot, foe, name, level, after, hold, dawn, wait, says, own } of zone.duels || []) add(`${id}.${key}`, spot, 'enemy', 'G', named(name, level), {
+    enemy: id + '.' + (own ? own.key : 'foe' + foe), after, ...(hold ? { hold, dawn, ...(wait ? { wait } : {}), ...(says ? { says } : {}) } : {}), minor: { name, level, brute: true, xp: 3 * xpShare(rank, 'delveFoe'), gold: 8 + n * 2 },
+  });
+  for (const person of zone.people || []) add(`${id}.${person.id}`, person.at, 'townsfolk', person.name[0], person.name, { text: [person.text], art: 'hero', ...(person.after ? { after: person.after } : {}), ...(person.gone ? { gone: person.gone } : {}),
+    ...Object.fromEntries(['sight', 'beast', 'size', 'like'].filter(key => person[key]).map(key => [key, person[key]])) });
 
   for (const e of entities) disc(e.x, e.y, e.type === 'camp' ? 4 : 2.5, (x, y) => { clear[y][x] = true; });
   for (const [x, y, radius] of zone.clearings || []) disc(x, y, radius, (i, j) => { clear[j][i] = true; });
@@ -274,6 +296,13 @@ export function buildZone(region) {
     const [x, y] = zone.hamlet;
     add(id + '.wild.hamlet', [x, y], 'portal', '>', region.hamlet.name, { to: id + '.hamlet', tx: region.hamlet.arrive[0], ty: region.hamlet.arrive[1] });
     disc(x, y, 3, (i, j) => { clear[j][i] = true; });
+  }
+
+  // The way to the next region, for a land where they follow one another.
+  if (zone.onward) {
+    const { at: spot, to, name, after } = zone.onward;
+    add(id + '.wild.onward', spot, 'portal', '>', name, { to: to + '.town', tx: 2, ty: 14, after });
+    disc(...spot, 3, (i, j) => { clear[j][i] = true; });
   }
 
   // The door of each dungeon of the region: a mouth of stone facing the traveller.
@@ -317,11 +346,11 @@ export function buildZone(region) {
   // The barrier closes every open cell of one column (x) or one row (y), until
   // the puzzle is solved.
   if (zone.barrier) {
-    const { id: key, x: column, y: row, from, to, name, text } = zone.barrier;
+    const { id: key, x: column, y: row, from, to, name, text, skin } = zone.barrier;
     let count = 0;
     for (let i = from; i <= to; i++) {
       const [x, y] = row === undefined ? [column, i] : [i, row];
-      if (!blocked[y][x]) add(`${id}.${key}-${++count}`, [x, y], 'gate', '#', name, { group: key, discovery: id + '.puzzle', text, ...(row === undefined ? {} : { across: true }) });
+      if (!blocked[y][x]) add(`${id}.${key}-${++count}`, [x, y], 'gate', '#', name, { group: key, discovery: id + '.puzzle', text, ...(skin ? { skin } : {}), ...(row === undefined ? {} : { across: true }) });
     }
     if (!count) fail('la barrière ne barre aucun passage.');
   }

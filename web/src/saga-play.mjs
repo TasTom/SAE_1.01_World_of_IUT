@@ -79,7 +79,7 @@ export function sagaInteract(game, e, api) {
 }
 
 // The moments where he is only a voice, or an absence: the page shows nobody.
-const UNSEEN = new Set(['reflection', 'first-word', 'eight', 'beyond', 'storm', 'shore']);
+const UNSEEN = new Set(['reflection', 'first-word', 'eight', 'beyond', 'storm', 'shore', 'two-words', 'grimace']);
 
 // A moment of the story whose time has come: called by the interface between two
 // actions, never in the middle of a talk.

@@ -3,6 +3,7 @@
 // `trait` in src/lairs/*.mjs). Pure data and wording; the engine applies them.
 // Traits and balance notes: docs/EQUIPMENT.md.
 import { tierOf } from './region-balance.mjs';
+import { TALE_PIECES } from './tales/index.mjs';
 export const RINGS_MAX = 2;
 export const NEW_WORN = () => ({ rings: [], charm: null });
 
@@ -10,6 +11,7 @@ const find = (slot, name, text, trait, from) => ({ kind: slot, name, text, trait
 
 // from   chest: entity id | market: region id, price from its rank | depths: end of an expedition
 //        delve: region id, end of an expedition in the depths of that region
+//        errand: the last step of the tale of a region
 //        craft: region id, a masterpiece made at its workshop (trades.mjs)
 export const TRINKETS = {
   ronce: find('ring', 'Anneau de ronce', 'Il pique surtout les autres.', { thorns: 0.2 }, { chest: 'valombre-chest-quarry' }),
@@ -36,7 +38,30 @@ export const TRINKETS = {
   signet: find('ring', 'Anneau de reliure', 'Il tient ensemble ce qui voudrait finir.', { finish: 0.35, attack: 0.05 }, { chest: 'ink.lair2.coffre-relieur' }),
   saliere: find('charm', 'Pincée de sel noir', 'Jetée par-dessus l\'épaule, elle revient toujours dans la poche.', { woe: 0.1, opener: 0.3 }, { chest: 'feast.lair.coffre-epices' }),
   rond: find('ring', 'Rond de serviette', 'Au nom de quelqu\'un qui n\'est jamais venu dîner.', { brace: 0.4, hp: 0.06 }, { chest: 'feast.lair2.coffre-argenterie' }),
+  empreinte: find('ring', 'Bague à votre doigt', 'Elle était à votre taille avant que vous n\'arriviez. Elle était même déjà un peu usée.', { opener: 0.25, attack: 0.06 }, { chest: 'mimic.lair.coffre-boutons' }),
+  noyau: find('charm', 'Noyau carré', 'Il donne un arbre à angles droits. C\'est très commode, pour les cabanes.', { hp: 0.1, regen: 0.01 }, { chest: 'mimic.lair2.coffre-noyaux' }),
 
+  planete: find('ring', 'Anneau de planète', 'C\'est le plus petit. Les autres ne passaient pas la porte.', { luck: 0.05, magic: 0.06 }, { chest: 'lune.lair2.coffre-objets' }),
+  clou: find('charm', 'Clou de ciel', 'Il tenait une étoile. Il est content de tenir encore à quelque chose.', { opener: 0.2, luck: 0.04 }, { chest: 'lune.lair.coffre-clous' }),
+
+  tringle: find('ring', 'Anneau de rideau', 'On l\'a passé au doigt pour jouer. Il ne s\'enlève plus, et ce n\'est pas grave.', { patience: 0.2, armor: 0.05 }, { chest: 'cache.lair.coffre-plinthe' }),
+  calot: find('charm', 'Le gros calot', 'La plus belle bille de la cour. On la prête. On ne l\'échange pas.', { luck: 0.04, finish: 0.18 }, { chest: 'cache.lair2.coffre-bougies' }),
+
+  rondelle: find('ring', 'Rondelle de rail', 'Une pièce de monnaie, posée sur la voie par un enfant. Le train a mis trois semaines à passer dessus.', { brace: 0.25, hp: 0.06 }, { chest: 'quai.lair.coffre-m' }),
+  billet: find('charm', 'Un billet aller', 'Poinçonné une fois. Au dos, un numéro de place. La place est prise.', { patience: 0.2, luck: 0.04 }, { chest: 'quai.lair2.coffre-signaux' }),
+
+  sansbille: find('ring', 'Grelot sans bille', 'On l\'a vidé pour qu\'il se taise. Il se secoue encore, par habitude, et il a l\'air de rire.', { firm: 1, opener: 0.12 }, { chest: 'murmure.lair.coffre-rires' }),
+  sachet: find('charm', 'Sachet de sable fin', 'Cent grammes, non périmé. Jetez-en une pincée sur ce qui vous tient éveillé.', { finish: 0.15, kindle: 0.02 }, { chest: 'murmure.lair2.coffre-sable' }),
+
+  ecrin: find('ring', 'Bague dans son écrin', 'Offerte pour une grande occasion. Elle n\'en a pas vu une seule. Elle brille comme au premier matin.', { patience: 0.2, opener: 0.08 }, { chest: 'housse.lair.coffre-habits' }),
+  boutonniere: find('charm', 'Épingle de boutonnière', 'Une fleur en soie, jamais fanée, piquée d\'une épingle jamais piquée. Elle porte bonheur à qui la met aujourd\'hui.', { luck: 0.04, hp: 0.06 }, { chest: 'housse.lair2.coffre-cadeaux' }),
+  loupe: find('ring', 'Anneau loupe', 'Il grossit tout, sauf ce qu\'on sait déjà. On se surprend à regarder sa propre main pendant une heure.', { opener: 0.18, patience: 0.1 }, { chest: 'savoir.lair.coffre-archives' }),
+  bille: find('charm', 'Bille à énigme', 'Il y a quelque chose dedans. On ne voit pas quoi. C\'est la seule du pays.', { luck: 0.04, opener: 0.1 }, { chest: 'savoir.lair2.coffre-globes' }),
+  alliancepate: find('ring', 'Alliance de pâte durcie', 'Roulée entre deux doigts, à trois heures du matin, en attendant que l\'eau chauffe. Elle sent encore le beurre.', { patience: 0.2, regen: 0.008 }, { chest: 'rebours.lair.coffre-nappes' }),
+  timbre: find('charm', 'Timbre de retour', '"Retour à l\'envoyeur". On le colle sur soi. Cela fait réfléchir les gens.', { thorns: 0.1, brace: 0.15 }, { chest: 'rebours.lair2.coffre-lit' }),
+
+  reluire: find('charm', 'Chiffon à reluire', 'Celui d\'Antonin. Il a fait luire sept cents paires de souliers. Il lustre aussi ce qu\'on a de meilleur.', { finish: 0.12, patience: 0.12 }, { market: 'housse' }),
+  craieecole: find('charm', 'Craie d\'institutrice', 'Adélaïde en avait gardé une boîte neuve. Elle écrit très bien les questions, et très mal les réponses.', { finish: 0.1, opener: 0.14 }, { market: 'savoir' }),
   etain: find('ring', 'Anneau d\'étain', 'Gravé dessus : "Buvez d\'abord, plaignez-vous après."', { flask: 0.25 }, { market: 'fen' }),
   mineur: find('ring', 'Bague de mineur', 'Elle tire légèrement vers le bas, du côté où il y a quelque chose.', { gather: 1 }, { market: 'peaks' }),
   medaille: find('charm', 'Médaille de Saint-Personne', 'Il protège tous ceux dont personne ne s\'occupe.', { wall: 2 }, { market: 'coast' }),
@@ -48,6 +73,13 @@ export const TRINKETS = {
   epingle: find('charm', 'Épingle de nourrice', 'Elle s\'ouvre au bon moment. Rarement pour vous.', { bleed: 0.5, thorns: 0.15 }, { market: 'quilt' }),
   plumier: find('charm', 'Plumier de voyage', 'Une plume, un canif, un reste de courage.', { kindle: 0.03, thrift: 0.2 }, { market: 'ink' }),
   bavoir: find('charm', 'Bavoir de cérémonie', 'Brodé : "Je ne partage pas."', { leech: 0.06, flask: 0.2 }, { market: 'feast' }),
+  sifflet: find('charm', 'Sifflet sans trou', 'On souffle : rien. Tous les chiens du pays arrivent.', { magic: 0.08, thrift: 0.15 }, { market: 'mimic' }),
+
+  carnet: find('charm', 'Carnet de bal', 'Toutes les danses sont prises. Sauf la deuxième.', { luck: 0.06, regen: 0.01 }, { market: 'lune' }),
+  lampe: find('charm', 'Lampe de poche', 'On l\'allume sous la couverture. Personne ne voit rien. Tout le monde le sait.', { mana: 0.08, patience: 0.15 }, { market: 'cache' }),
+  thermos: find('charm', 'Thermos de quai', 'Du café, pour deux. On en laisse toujours un fond, au cas où.', { flask: 0.2, regen: 0.01 }, { market: 'quai' }),
+  pelote: find('charm', 'Pelote de poche', 'Rouge. Le bout de laine sort par un trou de la doublure. On ne se perd plus, et l\'on tricote en marchant.', { armor: 0.06, after: 0.1 }, { market: 'murmure' }),
+  pincee: find('charm', 'Pincée en cornet', 'Du sel ou du sucre. Gaston refuse de le dire, et Louis donne la réponse inverse.', { flask: 0.15, after: 0.08 }, { market: 'rebours' }),
 
   nageoire: find('charm', 'Écaille de sommeil', 'Tombée toute seule. La tortue en a d\'autres.', { hp: 0.08, regen: 0.01 }, { chest: 'isle.turtle.chest-shell' }),
   secret: find('ring', 'Anneau de confidence', 'Il connaît quelqu\'un qui connaît votre secret.', { magic: 0.08, opener: 0.2 }, { chest: 'isle.atoll.chest-reef' }),
@@ -69,6 +101,11 @@ export const TRINKETS = {
   // The two masterpieces of a jeweller and of an alchemist.
   'oeuvre.anneau': find('ring', 'L\'Anneau des six pays', 'Six pierres qui ne se connaissaient pas. Elles s\'entendent très bien.', { attack: 0.05, magic: 0.05, armor: 0.04 }, { craft: 'veil' }),
   'oeuvre.fiole': find('charm', 'La Fiole sans fond', 'Elle l\'est vraiment. Ne la penchez pas trop.', { flask: 0.25, kindle: 0.01 }, { craft: 'spore' }),
+  treizieme: find('charm', 'La Treizième lampe', 'Elle éclaire à hauteur d\'enfant. On voit mieux les cailloux.', { kindle: 0.02, regen: 0.008 }, { errand: 'peaks.tale5' }),
+  louche: find('charm', 'Louche des Morvan', 'Elle sert toujours un peu plus que la part.', { flask: 0.15, after: 0.08 }, { errand: 'coast.tale5' }),
+  ombrelle: find('charm', 'Ombrelle de Selim', 'Un rond d\'ombre à soi. On peut y inviter quelqu\'un, en se serrant.', { calm: 0.12, wall: 1 }, { errand: 'dunes.tale5' }),
+  moufles: find('charm', 'Moufles de Maren', 'Une pour chacun, et un cordon trop court pour se fâcher.', { patience: 0.15, regen: 0.01 }, { errand: 'frost.tale5' }),
+  sabots: find('charm', 'Sabots de Lilou', 'Pointure huit ans. On y entend encore compter, très loin, jusqu\'à cent.', { opener: 0.15, after: 0.06 }, { errand: 'wild.tale5' }),
   bougie: find('charm', 'Bougie noire', 'Elle éclaire ce qui saigne et ce qui brûle.', { burn: 0.4, bleed: 0.4, hp: -0.06 }, { depths: true }),
   passeur: find('ring', 'Bague du passeur', 'Il ne demandait jamais son dû deux fois.', { kindle: 0.05, after: 0.1 }, { depths: true }),
   craie: find('charm', 'Cœur de craie', 'Il bat lentement, et laisse un peu de blanc sur les doigts.', { hp: 0.22, attack: -0.06, magic: -0.06 }, { depths: true }),
@@ -86,6 +123,7 @@ export const TRINKETS = {
   coquillage: find('charm', 'Coquillage sourd', 'On l\'approche de l\'oreille, et c\'est lui qui écoute.', { mana: 0.15, kindle: 0.02 }, { delve: 'reef' }),
   remontoir: find('ring', 'Remontoir', 'Un quart de tour chaque matin. À gauche, surtout pas.', { thrift: 0.2, patience: 0.15 }, { delve: 'hour' }),
 };
+for (const { page, item, errand } of TALE_PIECES) TRINKETS[item.id] = find('charm', item.name, item.text, item.trait, { errand: errand || page.region + '.tale5' });
 for (const [id, t] of Object.entries(TRINKETS)) t.id = id;
 export const inChest = Object.fromEntries(Object.values(TRINKETS).filter(t => t.from.chest).map(t => [t.from.chest, t.id]));
 export const soldIn = region => Object.values(TRINKETS).find(t => t.from.market === region) || null;
@@ -95,32 +133,41 @@ export const DEPTHS = Object.values(TRINKETS).filter(t => t.from.depths).map(t =
 // Every trait and how it is told. A trait not listed here does not exist.
 const percent = value => `${value > 0 ? '+' : '-'}${Math.round(Math.abs(value) * 100)} %`;
 export const TRAITS = {
-  hp: v => `${percent(v)} de vie`, mana: v => `${percent(v)} de braise`, armor: v => `${percent(v)} de défense`,
+  hp: v => `${percent(v)} de vie`, mana: v => `${percent(v)} d'aura`, armor: v => `${percent(v)} de défense`,
   attack: v => `${percent(v)} d'attaque`, magic: v => `${percent(v)} de magie`,
   opener: v => `Premier coup du combat ${percent(v)}`, finish: v => `Coups ${percent(v)} contre un adversaire presque à terre`,
   patience: v => `Le coup qui suit une garde ${percent(v)}`, woe: v => `Coups ${percent(v)} pour chaque mal que subit la cible`,
   burn: v => `Brûlures ${percent(v)}`, bleed: v => `Saignements ${percent(v)}`,
   leech: v => `Rend ${Math.round(v * 100)} % des dégâts de vos coups en vie`, thorns: v => `Renvoie ${Math.round(v * 100)} % des coups reçus`,
-  calm: v => `Coups lourds reçus ${percent(-v)}`, wall: v => `Les ${v} premiers tours, coups reçus réduits de moitié`,
-  regen: v => `Rend ${Math.round(v * 100)} % de la vie à chaque tour`, kindle: v => `Rend ${Math.round(v * 100)} % de la braise à chaque tour`,
+  calm: v => `Coups lourds reçus ${percent(-v)}`, wall: v => `${v > 1 ? `Les ${v} premiers tours` : 'Le premier tour'}, coups reçus réduits de moitié`,
+  regen: v => `Rend ${Math.round(v * 100)} % de la vie à chaque tour`, kindle: v => `Rend ${Math.round(v * 100)} % de l'aura à chaque tour`,
   after: v => `Rend ${Math.round(v * 100)} % de la vie après une victoire`, flask: v => `Fioles ${percent(v)}`,
   thrift: v => `Techniques : coût ${percent(-v)}`, brisk: v => `Techniques : repos -${v} tour`,
   mercy: () => 'Une fois par combat, un coup mortel vous laisse 1 PV', pure: () => 'Le poison ne prend pas', firm: () => 'L\'armure ne peut pas être brisée',
   loose: () => 'Vos techniques ne peuvent pas être cousues', dry: () => 'Rien ne peut raturer vos protections', brace: v => `Écrasements reçus ${percent(-v)}`,
   feu: v => `Feu ${percent(v)}`, eau: v => `Eau ${percent(v)}`, terre: v => `Terre ${percent(v)}`, air: v => `Air ${percent(v)}`, soin: v => `Soins ${percent(v)}`,
   // What a whole set changes: src/sets.mjs.
-  spark: () => 'Votre étincelle ne coûte plus de braise', gourd: v => `${v} fiole de plus par combat`, sweep: v => `Vos coups d'arme touchent aussi les voisins, à ${Math.round(v * 100)} %`,
+  spark: () => 'Votre étincelle ne coûte plus d\'aura', gourd: v => `${v} fiole de plus par combat`, sweep: v => `Vos coups d'arme touchent aussi les voisins, à ${Math.round(v * 100)} %`,
+  den: v => `Tous les ${v === 5 ? 'cinq' : v} tours, vous êtes bien caché : aucun coup ne vous atteint`,
+  varied: v => `Un autre genre de geste qu'au tour d'avant (coup simple, technique, pause) : coups ${percent(v)}`,
+  mint: v => `Tant qu'aucun coup ne vous a touché, vos coups ${percent(v)}`,
+  retake: v => `En garde, vous reprenez ${Math.round(v * 100)} % de ce que le tour d'avant vous a pris`,
+  hush: v => `Après un tour sans technique, les coups reçus ${percent(-v)} : personne ne vous a entendu`,
+  late: v => `${Math.round(v * 100)} % de chaque coup reçu arrivent un tour plus tard, et une garde, ce tour-là, les renvoie d'où ils viennent`,
   mist: () => 'Au premier tour, aucun coup ne vous atteint', ripple: v => `Vos coups simples reviennent au tour suivant, à ${Math.round(v * 100)} %`,
-  frozen: v => `Les ${v} premiers tours, aucun coup lourd ne peut partir`, kennel: v => `Votre compagnon revient ${v} tours plus tôt`, bond: v => `Coups de votre compagnon ${percent(v)}`,
+  frozen: v => `${v > 1 ? `Les ${v} premiers tours` : 'Le premier tour'}, aucun coup lourd ne peut partir`, kennel: v => `Votre compagnon revient ${v} tours plus tôt`, bond: v => `Coups de votre compagnon ${percent(v)}`,
   crowd: v => `Coups ${percent(v)} par adversaire debout au-delà du premier`, gift: () => 'La première technique de chaque combat est gratuite et revient aussitôt',
   bulwark: v => `Chaque combat commence à l'abri : ${Math.round(v * 100)} % de votre vie sont encaissés`, flow: () => 'Ce qu\'un coup mortel a de trop passe à l\'adversaire suivant',
   topple: v => `Un élan se brise avec ${Math.round(v * 100)} % de dégâts en moins`, spread: () => 'Les brûlures, plaies et spores que vous donnez gagnent tout le groupe',
   fifth: v => `Tous les cinq tours, vos coups ${percent(v)}`, far: v => `Vos coups de groupe frappent les voisins ${Math.round(v * 100)} % plus fort`,
   wind: v => `Garder fait avancer vos techniques de ${v} tour`, hem: v => `Un soin de trop devient un abri, jusqu'à ${Math.round(v * 100)} % de votre vie`,
-  slip: () => 'Aucun garde du corps ne vous arrête', relish: v => `Chaque adversaire abattu vous rend ${Math.round(v * 100)} % de vie et de braise`,
+  slip: () => 'Aucun garde du corps ne vous arrête', relish: v => `Chaque adversaire abattu vous rend ${Math.round(v * 100)} % de vie et d'aura`,
   respite: v => `Garder rend aussi ${Math.round(v * 100)} % de la vie`, reap: v => `Un adversaire que vos coups laissent sous ${Math.round(v * 100)} % de sa vie tombe`,
   ramp: v => `Vos coups ${percent(v)} à chaque tour qui passe, jusqu'à ${percent(v * 5)}`, spite: v => `Plus il vous manque de vie, plus vos coups sont forts, jusqu'à ${percent(v)}`,
   brew: () => 'Boire une fiole ne prend plus de tour',
+  wish: v => `Tous les quatre tours, une étoile tombe en face (${Math.round(v * 100)} % d'un coup simple)`,
+  luck: v => `Coups critiques : ${percent(v)} de chances`,
+  refrain: v => `Un coup simple, juste après une technique, en reprend ${Math.round(v * 100)} %`,
   gold: v => `${percent(v)} d'or au combat`, gather: v => `+${v} matériau par adversaire qui en laisse`,
 };
 export const traitLines = trait => Object.entries(trait || {}).map(([key, value]) => TRAITS[key](value));

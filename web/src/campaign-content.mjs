@@ -31,9 +31,12 @@ export const EPILOGUE_REGIONS = [
 ];
 
 // Beyond Ventepierre: each of these lives whole in its own file.
-export const FAR_REGIONS = FAR_FILES.map(region => region.story);
+export const FAR_REGIONS = FAR_FILES.filter(region => region.land !== 'third').map(region => region.story);
+// Beyond the first beach, on the land without a name: neither the road, nor the count, nor
+// the ending of the Confins wait for them.
+export const THIRD_REGIONS = FAR_FILES.filter(region => region.land === 'third').map(region => region.story);
 
-export const ALL_REGIONS = [...REGIONS, ...EPILOGUE_REGIONS, ...FAR_REGIONS];
+export const ALL_REGIONS = [...REGIONS, ...EPILOGUE_REGIONS, ...FAR_REGIONS, ...THIRD_REGIONS];
 export const REGION_BY_ID = Object.fromEntries(ALL_REGIONS.map(r => [r.id, r]));
 
 // Hand-authored colored prototypes for the later regions. Generated art keeps
@@ -134,7 +137,11 @@ export function buildCampaignContent(api, baseItems) {
     entity(town, r.id + '.market', 49, 11, 'market', 'L', 'Marché ' + de(r.town), { region: r.id });
     entity(town, r.id + '.camp', 31, 19, 'camp', '*', 'Le feu ' + de(r.town), { region: r.id });
     entity(town, r.id + '.rift', 31, 5, 'rift', '&', 'Entrée des profondeurs', { region: r.id });
-    portal(town, r.id + '.home', 1, 14, file ? 'outlands' : 'crossroads', 31, 22, file ? 'Relais des Confins' : 'Carrefour des Veilleurs');
+    // On the land without a name each region is reached from the one before.
+    const before = FAR_FILES.find(region => region.zone.onward?.to === r.id);
+    if (before) portal(town, r.id + '.home', 1, 14, before.story.id + '.wild', ...before.zone.onward.land, before.story.name);
+    else if (file?.land === 'third') portal(town, r.id + '.home', 1, 14, 'large.greve', 30, 9, 'La Première plage');
+    else portal(town, r.id + '.home', 1, 14, file ? 'outlands' : 'crossroads', 31, 22, file ? 'Relais des Confins' : 'Carrefour des Veilleurs');
     portal(town, r.id + '.out', 63, 14, r.id + '.wild', 2, 14, r.places[0]);
     areas.push(town);
     // Never had the four screens of the older regions: world.mjs adds the zone.

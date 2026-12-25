@@ -9,6 +9,7 @@ const chose = (game, region) => game.campaign.choices[region];
 const questDone = (game, id) => game.townQuests?.completed.includes(id);
 
 import { FAR_REGIONS } from './regions/index.mjs';
+import { TALE_PIECES } from './tales/index.mjs';
 
 export const RUMORS = {
   village: [
@@ -52,6 +53,8 @@ export const RUMORS = {
       text: 'La cloche sonne seule au-dessus des terrasses. Doran jure qu\'il ne l\'a pas touchée.' },
     { label: 'Braise', when: game => game.flags.ending,
       text: 'Un feu venu de Clairval a chauffé les enclumes. Le cuivre se travaille mieux, maintenant.' },
+    { label: 'Treizième lampe', when: game => questDone(game, 'peaks.tale5'),
+      text: 'Il y a une petite cloche neuve, là-haut. Elle sonne la dernière, et tout le monde attend qu\'elle ait fini.' },
     { label: 'Cloche', when: game => mainDone(game, 'peaks'),
       text: 'La cloche fendue chante de nouveau. Les mineurs entendent leurs voix et non plus des appels derrière les murs.' },
     { label: 'Cloche gardée', when: game => chose(game, 'peaks') === 0,
@@ -76,6 +79,8 @@ export const RUMORS = {
       text: 'Chaque soir, on lit les noms des disparus au phare. Personne ne trouve cela triste.' },
     { label: 'Coquillages', when: game => chose(game, 'coast') === 1,
       text: 'La marée rapporte des coquillages à la place des voix. Les enfants les ramassent en riant.' },
+    { label: 'Soupe', when: game => questDone(game, 'coast.tale5'),
+      text: 'Chez Nolwenn Morvan, on met toujours un bol de plus. On ne demande jamais pour qui, et il est toujours vide.' },
     { label: 'Veillée', when: game => questDone(game, 'coast.vigil'),
       text: 'Une lanterne de plus brille sur le quai. Sila la laisse allumée le jour.' },
     { label: 'Feux', when: game => fires(game) >= 4,
@@ -94,6 +99,8 @@ export const RUMORS = {
       text: 'Des guides nomades protègent l\'oasis et accueillent les voyageurs perdus.' },
     { label: 'Halte commune', when: game => chose(game, 'dunes') === 1,
       text: 'Une halte commune distribue l\'eau, surveillée par les caravanes elles-mêmes.' },
+    { label: 'Ombre', when: game => questDone(game, 'dunes.tale5'),
+      text: 'On raconte qu\'une ombre a gagné son procès. Depuis, chacun salue la sienne avant de partir, par prudence.' },
     { label: 'Carte', when: game => questDone(game, 'dunes.well'),
       text: 'Tarek a ajouté une marque à sa carte. Le trait part vers l\'est, droit comme un mur.' },
     { label: 'Feux', when: game => fires(game) >= 4,
@@ -108,6 +115,8 @@ export const RUMORS = {
       text: 'Une braise de Clairval tient dans un pot de terre. Les anciens viennent la regarder en silence.' },
     { label: 'Printemps', when: game => mainDone(game, 'frost'),
       text: 'La Reine immobile dort sous le jardin. Les graines d\'Edda ont levé, et personne ne les a volées.' },
+    { label: 'Cabane', when: game => questDone(game, 'frost.tale5'),
+      text: 'Sur la rive blanche, il y a une cabane qui penche, et deux voix dedans. On dit bonjour en criant, maintenant, à Aubegivre.' },
     { label: 'Jardin commun', when: game => chose(game, 'frost') === 0,
       text: 'Un jardin commun grandit sous les premières aurores. Les enfants y ont chacun une plante.' },
     { label: 'Graine gardée', when: game => chose(game, 'frost') === 1,
@@ -130,6 +139,8 @@ export const RUMORS = {
       text: 'Un nouvel arbre porte un nom que les enfants ont inventé. Il pousse plus vite que les autres.' },
     { label: 'Nom chanté', when: game => chose(game, 'wild') === 1,
       text: 'La clairière chante ensemble le nom de son arbre protecteur, chaque matin, sans chef.' },
+    { label: 'Partie', when: game => questDone(game, 'wild.tale5'),
+      text: 'Le soir, on appelle quatre noms pour la soupe. Le quatrième répond toujours : "Encore cinq minutes !"' },
     { label: 'Ambre', when: game => questDone(game, 'wild.name'),
       text: 'Éli range l\'ambre dans sa poche et sourit sans rien dire.' },
     { label: 'Feux', when: game => fires(game) >= 4,
@@ -194,7 +205,7 @@ export const RUMORS = {
 };
 
 for (const { story: { id }, town: { rumors }, errands, hamlet } of FAR_REGIONS) {
-  const errand = errands.find(quest => quest.town === id + '.town' && !quest.chapter);
+  const errand = errands.find(quest => quest.town === id + '.town' && !quest.chapter && !quest.tale);
   if (hamlet) RUMORS[id + '.hamlet'] = [
     { label: 'Feu', when: game => mainDone(game, id), text: hamlet.rumors.done },
     { label: 'Donjon', when: game => game.defeated.includes(id + '.lair2.boss'), text: hamlet.rumors.lair },
@@ -209,6 +220,8 @@ for (const { story: { id }, town: { rumors }, errands, hamlet } of FAR_REGIONS) 
     { label: 'Défaut', when: () => true, text: rumors.usual },
   ];
 }
+
+for (const { page: { region } = {}, rumor, errand = region + '.tale5', town = region + '.town' } of TALE_PIECES) RUMORS[town].splice(-2, 0, { label: rumor.label, when: game => questDone(game, errand), text: rumor.text });
 
 export function rumorFor(game, townId) {
   return RUMORS[townId]?.find(rumor => rumor.when(game))?.text || null;
