@@ -1,5 +1,5 @@
-// Render-only Lumière + layer for the thirteen Terre sans nom towns (zones 19..31).
-// Deliberately runs after horizonScene so existing wild-only invariants (town === blank) stay intact.
+// Render-only Lumière + layer for the thirteen Terre sans nom towns and hamlets (zones 19..31).
+// Deliberately runs after horizonScene so existing wild-only invariants (town/hamlet === blank) stay intact.
 import { dreamTownScene } from './dream-realms.mjs';
 import { whisperTownScene } from './whisper-realms.mjs';
 import { reverseTownScene } from './reverse-realms.mjs';
@@ -11,37 +11,27 @@ import { unbrokenTownScene } from './unbroken-realms.mjs';
 import { thresholdTownScene } from './threshold-realms.mjs';
 import { chalkTownScene } from './chalk-realms.mjs';
 
+const PASSES = [
+  dreamTownScene,
+  whisperTownScene,
+  reverseTownScene,
+  keepsakeTownScene,
+  scholarTownScene,
+  championTownScene,
+  assentTownScene,
+  unbrokenTownScene,
+  thresholdTownScene,
+  chalkTownScene,
+];
+
 export function namelessTownScene(base, area, ground, lib, entities = []) {
-  if (!base || base.horizon || !area?.id?.endsWith('.town') || !area.blocked?.[0]) return base;
-  // Town maps omit area.width (only .wild sets it); shallow-supply blocked[0].length
-  // so occupied-tile keys never collapse to NaN while preserving area.flora references.
-  const sized = area.width ? area : { ...area, width: area.blocked[0].length };
-  return chalkTownScene(
-    thresholdTownScene(
-      unbrokenTownScene(
-        assentTownScene(
-          championTownScene(
-            scholarTownScene(
-              keepsakeTownScene(
-                reverseTownScene(
-                  whisperTownScene(
-                    dreamTownScene(base, sized, ground, lib, entities),
-                    sized, ground, lib, entities,
-                  ),
-                  sized, ground, lib, entities,
-                ),
-                sized, ground, lib, entities,
-              ),
-              sized, ground, lib, entities,
-            ),
-            sized, ground, lib, entities,
-          ),
-          sized, ground, lib, entities,
-        ),
-        sized, ground, lib, entities,
-      ),
-      sized, ground, lib, entities,
-    ),
-    sized, ground, lib, entities,
-  );
+  if (!base || base.horizon || !/\.(town|hamlet)$/.test(area?.id || '') || !area.blocked?.[0]) return base;
+  // Town maps omit area.width (only .wild/.hamlet set it); shallow-supply blocked[0].length
+  // and map .hamlet -> .town for the module guards without mutating area or area.flora refs.
+  const sized = {
+    ...area,
+    id: area.id.replace(/\.hamlet$/, '.town'),
+    width: area.width || area.blocked[0].length,
+  };
+  return PASSES.reduce((scene, pass) => pass(scene, sized, ground, lib, entities), base);
 }

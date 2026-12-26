@@ -394,6 +394,7 @@ function buildDream(base,area,ground,lib,entities,index,town=false) {
       case 'keytree': glow(0,2.8,.45,3.4,[1,.82,.42],1.15);break;
       case 'bufferstop': glow(-.08,1.34,.25,2.8,[1,.35,.22],1.45);break;
       case 'awning': glow(-.85,1.22,.65,3.9,warm,1.55);break;
+      case 'compartment': glow(0,2.35,.15,3.6,warm,1.45);break;
     }
   }
   const retain=o=>!removed.has(o.propOrigin);

@@ -617,7 +617,8 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
 
   // A large zone lists its trees and boulders one by one, where they block.
   const traceProps = /^(mimic|lune|cache|quai|murmure|rebours|housse|savoir|bravo|accord|coque|seuil|craie)\.wild$/.test(area.id)
-    || /^(mimic|lune|cache|quai|murmure|rebours|housse|savoir|bravo|accord|coque|seuil|craie)\.town$/.test(area.id);
+    || /^(mimic|lune|cache|quai|murmure|rebours|housse|savoir|bravo|accord|coque|seuil|craie)\.town$/.test(area.id)
+    || /^(mimic|lune|cache|quai|murmure|rebours|housse|savoir|bravo|accord|coque|seuil|craie)\.hamlet$/.test(area.id);
   for (const plant of area.flora || []) {
     if (plant.model === 'lairdoor') {
       // Two posts, a lintel and a black mouth, under a heap of boulders.

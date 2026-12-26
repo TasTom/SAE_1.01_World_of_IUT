@@ -464,11 +464,40 @@ function luggage(g) {
   ball(g, -0.18, 2.02, 0.02, 0.12, 0.08, 0.12, red, B, 3, 6);
 }
 
+// A pair of velvet railway seats under a brass luggage rack, curtains, window and dome lamp.
+function compartment(g) {
+  const w = 3.2, h = 2.68;
+  // Wood panelled compartment bulkhead & ceiling overhang.
+  g.box(0, h * 0.5, -0.34, w, h, 0.2, oak, W);
+  g.box(0, h + 0.08, -0.1, w * 1.06, 0.18, 0.68, shade(oak, 1.15), W);
+  // Central sky-blue window flanked by crimson curtains and brass sill.
+  g.box(0, h * 0.58, -0.22, w * 0.36, h * 0.44, 0.08, glass, A);
+  g.box(0, h * 0.58, -0.18, w * 0.36, 0.07, 0.05, leaf, B);
+  for (const s of [-1, 1]) {
+    g.box(s * w * 0.21, h * 0.58, -0.17, 0.24, h * 0.48, 0.1, red, B);
+    // Plush wine bench seat, backrest, cream headrest and brass legs.
+    g.box(s * w * 0.36, h * 0.22, 0.08, w * 0.26, h * 0.18, 0.66, wine, B);
+    g.box(s * w * 0.36, h * 0.44, -0.19, w * 0.26, h * 0.32, 0.18, shade(wine, 1.15), B);
+    g.box(s * w * 0.36, h * 0.54, -0.09, w * 0.2, h * 0.09, 0.09, ivory, N);
+    for (const dx of [-0.1, 0.1]) {
+      post(g, s * w * 0.36 + dx * w, 0.28, 0, h * 0.14, 0.05, 0.05, brass, M, 7);
+    }
+    // Brass luggage rack & strapped leather suitcase perched above.
+    g.box(s * w * 0.35, h * 0.78, 0, w * 0.27, 0.06, 0.48, brass, M);
+    suitcase(g, s * w * 0.35, h * 0.81, 0, w * 0.2, h * 0.16, 0.38, leathers[s < 0 ? 0 : 3], s < 0);
+  }
+  g.box(0, h * 0.36, -0.15, w * 0.42, 0.09, 0.18, brass, M);
+  // Folded travelling coat left on the right bench seat.
+  g.box(w * 0.35, h * 0.35, 0.12, w * 0.17, 0.14, 0.38, sky, B);
+  // Warm ceiling dome lamp.
+  ball(g, 0, h * 0.92, 0.02, 0.16, 0.14, 0.16, lamp, E, 3, 8);
+}
+
 export const DREAM_PROPS = {
   nostairs, wrongmoon,
   skyladder, starnet, skyslab, dancelamp,
   cartons, sheetline, searchlamp, keytree, giftpile,
-  bufferstop, awning, watertower, hankyline, luggage,
+  bufferstop, awning, watertower, hankyline, luggage, compartment,
 };
 
 export const DREAM_PROP_SCALES = {
@@ -488,4 +517,5 @@ export const DREAM_PROP_SCALES = {
   watertower: ({ tall }) => Math.min(1.55, tall / 4.85),
   hankyline: ({ wide }) => wide / 3.65,
   luggage: ({ wide }) => wide / 2.35,
+  compartment: ({ wide }) => wide / 3.4,
 };
