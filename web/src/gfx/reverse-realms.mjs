@@ -458,10 +458,11 @@ const meshes = {
 };
 // Warm sunlit dawn-bakery mist: soft cream-apricot hovering gently above the meadows.
 const bank = [0.89, 0.81, 0.7, 0.15];
+const townBank = [0.89, 0.81, 0.7, 0.08];
 const hearth = [1.0, 0.62, 0.28], spray = [0.58, 0.84, 1.0];
 
-export function reverseScene(base, area, ground, lib, entities = []) {
-  if (area?.id !== 'rebours.wild' || !base || base.horizon || !lib?.models || !area.blocked) return base;
+function buildReverse(base, area, ground, lib, entities, town = false) {
+  if (!base || base.horizon || !lib?.models || !area.blocked) return base;
   const removed = new Set(), statics = [], lights = [];
   const occupied = new Set([...area.entities, ...entities, ...(area.doors || [])].map(e => e.y * area.width + e.x));
   for (const f of area.flora || []) {
@@ -518,6 +519,12 @@ export function reverseScene(base, area, ground, lib, entities = []) {
     ...base,
     statics: base.statics.filter(retain).concat(statics),
     lights: (base.lights || []).filter(retain).concat(lights),
-    horizon: { zone: 24, bank },
+    horizon: { zone: 24, bank: town ? townBank : bank },
   };
+}
+export function reverseScene(base, area, ground, lib, entities = []) {
+  return area?.id === 'rebours.wild' ? buildReverse(base, area, ground, lib, entities, false) : base;
+}
+export function reverseTownScene(base, area, ground, lib, entities = []) {
+  return area?.id === 'rebours.town' ? buildReverse(base, area, ground, lib, entities, true) : base;
 }

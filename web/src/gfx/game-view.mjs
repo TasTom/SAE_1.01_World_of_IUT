@@ -10,6 +10,7 @@ import { regionalAir } from './regional-air.mjs';
 import { wildlife, wildFrame } from './wildlife.mjs';
 import { eastScene } from './landmarks-east.mjs';
 import { horizonScene } from './horizons.mjs';
+import { namelessTownScene } from './nameless-towns.mjs';
 import { floraMeshes, plantScene, footprints, fallingLeaves, brushedLeaves } from './vegetation.mjs';
 import { environment } from './biomes.mjs';
 import { entityLook, foeLook, partLook, heroLook, lookedAt, strayLook } from './actors.mjs';
@@ -393,6 +394,7 @@ export class GameView {
         : plantScene(scene,this.plantArea,this.plantEntities,this.library)) || false;
       this.grove=scene.grove=eastScene(this.grove,this.plantArea,scene.ground,this.library,this.plantEntities);
       this.grove=scene.grove=horizonScene(this.grove,this.plantArea,scene.ground,this.library,this.plantEntities);
+      this.grove=scene.grove=namelessTownScene(this.grove,this.plantArea,scene.ground,this.library,this.plantEntities);
     }
     const grove = enhanced && this.grove;
     const actors = [], lights = [...(grove?.lights ?? scene.lights)];

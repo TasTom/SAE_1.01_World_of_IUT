@@ -340,10 +340,11 @@ const meshes={petalmill,petals,upturned,straydoor,lampflower,crescent,
   fallenstar:g=>star(g,0,1.63,0,1.97),telescope,orrery,orbits,wardrobe,blanketfort,
   bigbed,carriage,tender,shunter,stationclock,semaphore,...DREAM_PROPS};
 const maps=['mimic.wild','lune.wild','cache.wild','quai.wild'];
+const townMaps=['mimic.town','lune.town','cache.town','quai.town'];
 const banks=[[.65,.81,.66,.13],[.39,.49,.98,.26],[.53,.65,.79,.16],[.77,.84,.93,.21]];
+const townBanks=banks.map(([r,g,b,a])=>[r,g,b,+(a*.5).toFixed(3)]);
 const warm=[1,.52,.15],cold=[.37,.72,1];
-export function dreamScene(base,area,ground,lib,entities=[]) {
-  const index=maps.indexOf(area?.id);
+function buildDream(base,area,ground,lib,entities,index,town=false) {
   if(index<0 || !base || base.horizon || !lib?.models || !area.blocked)return base;
   const removed=new Set(),statics=[],lights=[];
   const occupied=new Set([...area.entities,...entities,...(area.doors||[])].map(e=>e.y*area.width+e.x));
@@ -397,5 +398,11 @@ export function dreamScene(base,area,ground,lib,entities=[]) {
   }
   const retain=o=>!removed.has(o.propOrigin);
   return {...base,statics:base.statics.filter(retain).concat(statics),
-    lights:(base.lights||[]).filter(retain).concat(lights),horizon:{zone:19+index,bank:banks[index]}};
+    lights:(base.lights||[]).filter(retain).concat(lights),horizon:{zone:19+index,bank:(town?townBanks:banks)[index]}};
+}
+export function dreamScene(base,area,ground,lib,entities=[]) {
+  return buildDream(base,area,ground,lib,entities,maps.indexOf(area?.id),false);
+}
+export function dreamTownScene(base,area,ground,lib,entities=[]) {
+  return buildDream(base,area,ground,lib,entities,townMaps.indexOf(area?.id),true);
 }

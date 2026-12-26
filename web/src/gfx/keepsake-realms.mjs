@@ -338,10 +338,11 @@ const meshes = {
 };
 // Warm sunlit afternoon attic/linen mist: crisp cream-gold keeping the meadow airy.
 const bank = [0.93, 0.87, 0.76, 0.14];
+const townBank = [0.93, 0.87, 0.76, 0.07];
 const gold = [1.0, 0.84, 0.46], sheen = [0.84, 0.92, 1.0];
 
-export function keepsakeScene(base, area, ground, lib, entities = []) {
-  if (area?.id !== 'housse.wild' || !base || base.horizon || !lib?.models || !area.blocked) return base;
+function buildKeepsake(base, area, ground, lib, entities, town = false) {
+  if (!base || base.horizon || !lib?.models || !area.blocked) return base;
   const removed = new Set(), statics = [], lights = [];
   const occupied = new Set([...area.entities, ...entities, ...(area.doors || [])].map(e => e.y * area.width + e.x));
   for (const f of area.flora || []) {
@@ -396,6 +397,12 @@ export function keepsakeScene(base, area, ground, lib, entities = []) {
     ...base,
     statics: base.statics.filter(retain).concat(statics),
     lights: (base.lights || []).filter(retain).concat(lights),
-    horizon: { zone: 25, bank },
+    horizon: { zone: 25, bank: town ? townBank : bank },
   };
+}
+export function keepsakeScene(base, area, ground, lib, entities = []) {
+  return area?.id === 'housse.wild' ? buildKeepsake(base, area, ground, lib, entities, false) : base;
+}
+export function keepsakeTownScene(base, area, ground, lib, entities = []) {
+  return area?.id === 'housse.town' ? buildKeepsake(base, area, ground, lib, entities, true) : base;
 }

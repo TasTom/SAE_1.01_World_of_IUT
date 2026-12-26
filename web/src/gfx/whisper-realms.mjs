@@ -442,10 +442,11 @@ const meshes = {
   cradle, softscreen, nightlamp, sockbell, pillowpile, yarnballs,
 };
 const bank = [0.77, 0.74, 0.89, 0.19];
+const townBank = [0.77, 0.74, 0.89, 0.1];
 const warm = [1.0, 0.74, 0.36], softMoon = [0.72, 0.82, 1.0];
 
-export function whisperScene(base, area, ground, lib, entities = []) {
-  if (area?.id !== 'murmure.wild' || !base || base.horizon || !lib?.models || !area.blocked) return base;
+function buildWhisper(base, area, ground, lib, entities, town = false) {
+  if (!base || base.horizon || !lib?.models || !area.blocked) return base;
   const removed = new Set(), statics = [], lights = [];
   const occupied = new Set([...area.entities, ...entities, ...(area.doors || [])].map(e => e.y * area.width + e.x));
   for (const f of area.flora || []) {
@@ -502,6 +503,12 @@ export function whisperScene(base, area, ground, lib, entities = []) {
     ...base,
     statics: base.statics.filter(retain).concat(statics),
     lights: (base.lights || []).filter(retain).concat(lights),
-    horizon: { zone: 23, bank },
+    horizon: { zone: 23, bank: town ? townBank : bank },
   };
+}
+export function whisperScene(base, area, ground, lib, entities = []) {
+  return area?.id === 'murmure.wild' ? buildWhisper(base, area, ground, lib, entities, false) : base;
+}
+export function whisperTownScene(base, area, ground, lib, entities = []) {
+  return area?.id === 'murmure.town' ? buildWhisper(base, area, ground, lib, entities, true) : base;
 }

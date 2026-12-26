@@ -200,10 +200,11 @@ const meshes = {
 };
 // Warm golden fairground afternoon haze.
 const bank = [0.95, 0.85, 0.62, 0.1];
+const townBank = [0.95, 0.85, 0.62, 0.05];
 const trophy = [1.0, 0.82, 0.38];
 
-export function championScene(base, area, ground, lib, entities = []) {
-  if (area?.id !== 'bravo.wild' || !base || base.horizon || !lib?.models || !area.blocked) return base;
+function buildChampion(base, area, ground, lib, entities, town = false) {
+  if (!base || base.horizon || !lib?.models || !area.blocked) return base;
   const removed = new Set(), statics = [], lights = [];
   const occupied = new Set([...area.entities, ...entities, ...(area.doors || [])].map(e => e.y * area.width + e.x));
   for (const f of area.flora || []) {
@@ -251,6 +252,12 @@ export function championScene(base, area, ground, lib, entities = []) {
     ...base,
     statics: base.statics.filter(retain).concat(statics),
     lights: (base.lights || []).filter(retain).concat(lights),
-    horizon: { zone: 27, bank },
+    horizon: { zone: 27, bank: town ? townBank : bank },
   };
+}
+export function championScene(base, area, ground, lib, entities = []) {
+  return area?.id === 'bravo.wild' ? buildChampion(base, area, ground, lib, entities, false) : base;
+}
+export function championTownScene(base, area, ground, lib, entities = []) {
+  return area?.id === 'bravo.town' ? buildChampion(base, area, ground, lib, entities, true) : base;
 }

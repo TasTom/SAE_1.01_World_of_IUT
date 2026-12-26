@@ -251,10 +251,11 @@ const meshes = {
 };
 // Crisp warm library parchment-and-chalk daylight haze.
 const bank = [0.91, 0.86, 0.74, 0.12];
+const townBank = [0.91, 0.86, 0.74, 0.06];
 const warm = [1.0, 0.86, 0.5], star = [0.68, 0.88, 1.0];
 
-export function scholarScene(base, area, ground, lib, entities = []) {
-  if (area?.id !== 'savoir.wild' || !base || base.horizon || !lib?.models || !area.blocked) return base;
+function buildScholar(base, area, ground, lib, entities, town = false) {
+  if (!base || base.horizon || !lib?.models || !area.blocked) return base;
   const removed = new Set(), statics = [], lights = [];
   const occupied = new Set([...area.entities, ...entities, ...(area.doors || [])].map(e => e.y * area.width + e.x));
   for (const f of area.flora || []) {
@@ -305,6 +306,12 @@ export function scholarScene(base, area, ground, lib, entities = []) {
     ...base,
     statics: base.statics.filter(retain).concat(statics),
     lights: (base.lights || []).filter(retain).concat(lights),
-    horizon: { zone: 26, bank },
+    horizon: { zone: 26, bank: town ? townBank : bank },
   };
+}
+export function scholarScene(base, area, ground, lib, entities = []) {
+  return area?.id === 'savoir.wild' ? buildScholar(base, area, ground, lib, entities, false) : base;
+}
+export function scholarTownScene(base, area, ground, lib, entities = []) {
+  return area?.id === 'savoir.town' ? buildScholar(base, area, ground, lib, entities, true) : base;
 }
