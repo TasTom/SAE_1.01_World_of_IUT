@@ -407,6 +407,32 @@ export function airMotes(air,time,camera,halfX,halfZ,put) {
       if(glow>.1) put(x,y,z,hue,CLS.SNOW,glow);
     }
   }
+  if(air.upper===32) {
+    // Crisp sunlit mirror glints around cheval mirrors and sparse clear air specks.
+    for(const s of air.sites) {
+      if(Math.abs(s.r-4.1)<.01) {
+        for(let i=0;i<14;i++) {
+          const k=i*2.17+s.x*.41+s.z*.33,age=frac(k*.39+time*.11);
+          const a=k*2.6+time*.22,rad=.42+.96*frac(i*.58);
+          const x=s.x+Math.cos(a)*rad,z=s.z+Math.sin(a)*rad;
+          if(Math.hypot(x-camera.x,z-camera.z)<1.45) continue;
+          const y=.65+age*2.3+.14*Math.sin(time*1.2+k);
+          const pulse=s.power*Math.sin(Math.PI*age)*(.58+.4*Math.sin(time*1.9+k*2));
+          if(pulse>.08) put(x,y,z,[.88,.96,1.18],CLS.CRYSTAL,pulse);
+        }
+      }
+    }
+    for(let j=0;j<32;j++) {
+      const k=j*14.07,a=k+time*.42;
+      const x=wrap(k*3.3+time*.22+.24*Math.sin(a),camera.x,span);
+      const z=wrap(k*4.77+.2*Math.cos(a),camera.z,depth);
+      if(Math.hypot(x-camera.x,z-camera.z)<1.55) continue;
+      const y=.34+3.6*frac(k-time*.032);
+      const hue=j%3===0?[.98,.99,1]:j%3===1?[.86,.94,1]:[1,.93,.72];
+      const glow=(.28+.24*Math.sin(a*1.4))*air.density;
+      if(glow>.1) put(x,y,z,hue,CLS.SNOW,glow);
+    }
+  }
   if(air.upper===14) for(const s of air.sites) {
     // The rain stopped in midair. Fixed glints belong to the lamp, not
     // the camera or the simulation clock. Leave a gap around the traveller.
