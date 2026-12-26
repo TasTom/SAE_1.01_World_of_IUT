@@ -20,12 +20,13 @@ const TOWNS = [
   ['accord', 28, 'assent:', ['assent:vanecock', 'assent:ballotslip']],
   ['coque', 29, 'unbroken:', []],
   ['seuil', 30, 'threshold:', ['threshold:washcloth', 'threshold:curtainwind', 'threshold:floatinglids']],
+  ['craie', 31, 'chalk:', ['chalk:stainedcloth']],
 ];
 
 const blank = { statics: [], lights: [] };
 const flat = { heightAt: () => 0 };
 
-test('horizonScene keeps town === blank for all 12 Terre sans nom towns', () => {
+test('horizonScene keeps town === blank for all 13 Terre sans nom towns', () => {
   for (const [id] of TOWNS) {
     const lib = new ModelLibrary();
     assert.equal(horizonScene(blank, WORLD[id + '.town'], flat, lib), blank, id + '.town');
@@ -40,7 +41,7 @@ test('namelessTownScene ignores non-nameless towns, wilds and lairs', () => {
   }
 });
 
-test('namelessTownScene replaces all monuments across the 12 towns without mutating base or keeping benches', () => {
+test('namelessTownScene replaces all monuments across the 13 towns without mutating base or keeping benches', () => {
   for (const [id, zone, prefix, children] of TOWNS) {
     const area = WORLD[id + '.town'];
     const wildArea = WORLD[id + '.wild'];
