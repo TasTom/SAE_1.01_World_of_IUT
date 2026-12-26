@@ -536,6 +536,7 @@ export class GameView {
     for (const { entity } of this.figures.values()) {
       if (entity.type === 'gate' && !(away(entity) >= away(bars.get(entity.group) || { x: Infinity, y: 0 }))) bars.set(entity.group, entity);
     }
+    const items = [];
     for (const figure of this.figures.values()) {
       const { entity, look } = figure;
       if (entity.type === 'gate' && bars.get(entity.group) !== entity) continue;
@@ -547,6 +548,19 @@ export class GameView {
       const anchor = figure.at || entity;
       const [px, py] = this.renderer.project(anchor.x + 0.5 + (figure.offset || 0), look.tall * (look.rim ? UPRIGHT : 1) * scale + 0.15, anchor.y + 0.5).map(v => v / this.ratio);
       if (px < -40 || px > width + 40 || py < -20 || py > height + 20) continue;
+      items.push({ entity, look, anchor, adjacent, named, px, py });
+    }
+    // Order labels by proximity and depth so foreground/adjacent entities win z-order and space.
+    items.sort((a, b) => (b.adjacent - a.adjacent) || (b.anchor.y - a.anchor.y));
+    const placed = [];
+    for (const { entity, look, anchor, adjacent, named, px, py } of items) {
+      let y = py;
+      if (named) {
+        for (let step = 0; step < 2 && placed.some(([ox, oy]) => Math.abs(px - ox) < 130 && Math.abs(y - oy) < 20); step++) {
+          y -= 20;
+        }
+        placed.push([px, y]);
+      }
       seen.add(entity.id);
       let tag = this.tags.get(entity.id);
       if (!tag) {
@@ -562,7 +576,8 @@ export class GameView {
       if (tag.firstChild.textContent !== mark) tag.firstChild.textContent = mark;
       const name = named ? entity.name + (look.company ? ` ×${look.company.length + 1}` : '') : '';
       if (tag.lastChild.textContent !== name) tag.lastChild.textContent = name;
-      tag.style.transform = `translate(${Math.round(px)}px, ${Math.round(py)}px) translate(-50%, -100%)`;
+      tag.style.zIndex = String(1 + (adjacent ? 100 : 0) + Math.max(0, Math.round(anchor.y)));
+      tag.style.transform = `translate(${Math.round(px)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
     }
     for (const [id, tag] of this.tags) if (!seen.has(id)) { tag.remove(); this.tags.delete(id); }
   }
