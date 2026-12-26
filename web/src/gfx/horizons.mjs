@@ -16,6 +16,7 @@ import { unbrokenScene } from './unbroken-realms.mjs';
 import { thresholdScene } from './threshold-realms.mjs';
 import { chalkScene } from './chalk-realms.mjs';
 import { candourScene } from './candour-realms.mjs';
+import { unnamedScene } from './unnamed-realms.mjs';
 import { CLS } from './materials.mjs';
 const {sin,cos,PI}=Math, tau=2*PI;
 const S=CLS.STONE,W=CLS.WOOD,M=CLS.METAL,E=CLS.EMISSIVE,C=CLS.CRYSTAL,N=CLS.SNOW;
@@ -191,7 +192,7 @@ export function horizonScene(base,area,ground,lib,entities=[]) {
   if(!zone) {
     const upper=upperScene(base,area,ground,lib,entities);
     const atlas=atlasScene(fieldScene(upper,area,ground,lib,entities),area,ground,lib,entities);
-    return candourScene(chalkScene(thresholdScene(unbrokenScene(assentScene(championScene(scholarScene(keepsakeScene(reverseScene(whisperScene(dreamScene(crossingScene(atlas,area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities);
+    return unnamedScene(candourScene(chalkScene(thresholdScene(unbrokenScene(assentScene(championScene(scholarScene(keepsakeScene(reverseScene(whisperScene(dreamScene(crossingScene(atlas,area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities);
   }
   if(!base || base.horizon || !lib?.models || !area.colors || !area.blocked) return base;
   const additions=[],lights=[...(base.lights||[])],emitters=[...(base.emitters||[])];

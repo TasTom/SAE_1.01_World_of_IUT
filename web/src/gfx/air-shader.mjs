@@ -390,6 +390,16 @@ void regionalLight(Cell hit, vec2 anchor, inout vec3 ink, inout vec3 paper) {
       light+=vec3(.78,.9,1.)*glint*(.55+.3*(1.-uNight))*safe;
     }
   }
+  if(uHorizon==33 && hit.object==0) {
+    // Faint unlabelled stationery lines on soil and hushed lilac-gold ripples on water.
+    if(hit.kind==16) {
+      float ruled=smoothstep(.92,.98,sin(p.z*5.8+.12*noise(p.xz*1.1)));
+      light+=vec3(.078,.072,.09)*ruled*(1.-.36*uNight)*safe;
+    } else if(hit.kind==3) {
+      float hush=pow(max(0.,sin(p.x*4.6-t*.55)*cos(p.z*4.8+t*.5)),9.);
+      light+=vec3(.74,.7,.94)*hush*(.48+.28*(1.-uNight))*safe;
+    }
+  }
   // Site positions are in the level, not pixels. Near a coloured source a
   // little of the receiving material survives even at maximum intensity.
   for(int i=0;i<uSiteCount;i++) {
@@ -536,6 +546,14 @@ void regionalLight(Cell hit, vec2 anchor, inout vec3 ink, inout vec3 paper) {
         if(hit.object==0 && (abs(s.w-4.1)<.01 || abs(s.w-3.8)<.01)) {
           float poolF=exp(-dot(delta,delta)*(abs(s.w-4.1)<.01?.2:.24));
           light+=hue*poolF*crisp*safe*ground*(.26+.3*(1.-uNight));
+        }
+      }
+      if(uHorizon==33) {
+        float hush=.92+.08*sin(t*1.05+s.x*.37+s.z*.29);
+        scatter*=hush;
+        if(hit.object==0 && (abs(s.w-4.1)<.01 || abs(s.w-3.9)<.01)) {
+          float poolU=exp(-dot(delta,delta)*(abs(s.w-4.1)<.01?.19:.22));
+          light+=hue*poolU*hush*safe*ground*(.25+.3*(1.-uNight));
         }
       }
       if(uHorizon==13) scatter*=.68+.27*sin(t*1.33+s.x);

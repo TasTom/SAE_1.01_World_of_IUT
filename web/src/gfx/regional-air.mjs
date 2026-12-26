@@ -433,6 +433,34 @@ export function airMotes(air,time,camera,halfX,halfZ,put) {
       if(glow>.1) put(x,y,z,hue,CLS.SNOW,glow);
     }
   }
+  if(air.upper===33) {
+    // Lost syllables rising softly around unchristened bells and open registry books.
+    for(const s of air.sites) {
+      if(Math.abs(s.r-4.1)<.01 || Math.abs(s.r-3.9)<.01) {
+        const bell=Math.abs(s.r-4.1)<.01;
+        for(let i=0;i<14;i++) {
+          const k=i*2.21+s.x*.39+s.z*.31,age=frac(k*.37+time*.09);
+          const a=k*2.5+time*.2,rad=.46+1.02*frac(i*.57);
+          const x=s.x+Math.cos(a)*rad,z=s.z+Math.sin(a)*rad;
+          if(Math.hypot(x-camera.x,z-camera.z)<1.45) continue;
+          const y=.65+age*2.6+.14*Math.sin(time*.9+k);
+          const hue=bell?[.88,.8,1.15]:[1.14,.98,.72];
+          const pulse=s.power*Math.sin(Math.PI*age)*(.54+.42*Math.sin(time*1.3+k*2));
+          if(pulse>.08) put(x,y,z,hue,CLS.EMISSIVE,pulse);
+        }
+      }
+    }
+    for(let j=0;j<38;j++) {
+      const k=j*13.61,a=k+time*.36;
+      const x=wrap(k*3.2+time*.18+.28*Math.sin(a),camera.x,span);
+      const z=wrap(k*4.81+.24*Math.cos(a),camera.z,depth);
+      if(Math.hypot(x-camera.x,z-camera.z)<1.55) continue;
+      const y=.32+3.7*frac(k-time*.03);
+      const hue=j%3===0?[.95,.92,1]:j%3===1?[.98,.94,.82]:[.86,.8,1];
+      const glow=(.3+.25*Math.sin(a*1.3))*air.density;
+      if(glow>.1) put(x,y,z,hue,CLS.SNOW,glow);
+    }
+  }
   if(air.upper===14) for(const s of air.sites) {
     // The rain stopped in midair. Fixed glints belong to the lamp, not
     // the camera or the simulation clock. Leave a gap around the traveller.

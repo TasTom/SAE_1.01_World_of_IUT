@@ -1,4 +1,4 @@
-// Render-only Lumière + layer for the fourteen Terre sans nom towns and hamlets (zones 19..32).
+// Render-only Lumière + layer for the fifteen Terre sans nom towns and hamlets (zones 19..33).
 // Deliberately runs after horizonScene so existing wild-only invariants (town/hamlet === blank) stay intact.
 import { dreamTownScene } from './dream-realms.mjs';
 import { whisperTownScene } from './whisper-realms.mjs';
@@ -11,6 +11,7 @@ import { unbrokenTownScene } from './unbroken-realms.mjs';
 import { thresholdTownScene } from './threshold-realms.mjs';
 import { chalkTownScene } from './chalk-realms.mjs';
 import { candourTownScene } from './candour-realms.mjs';
+import { unnamedTownScene } from './unnamed-realms.mjs';
 
 const PASSES = [
   dreamTownScene,
@@ -24,6 +25,7 @@ const PASSES = [
   thresholdTownScene,
   chalkTownScene,
   candourTownScene,
+  unnamedTownScene,
 ];
 
 export function namelessTownScene(base, area, ground, lib, entities = []) {
