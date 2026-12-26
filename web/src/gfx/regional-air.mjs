@@ -121,6 +121,8 @@ export function regionalAir(scene,area,statics,camera,time,night,sky,climate) {
   if(scene.grove?.horizon?.bank) bank=scene.grove.horizon.bank;
   const crossing=scene.cave?null:approach(area,camera);
   if(area.id==='feast.wild'||area.id==='feast.town')bank=[.92,.68,.39,area.id==='feast.wild'?.135:.001];
+  const dawn=area.id==='prelude';
+  if(dawn) bank=[.98,.88,.64,.08];
   if(!bank) return null;
   // Fade between local climates across the continuous Valombre map.
   const east=area.id==='forest',ash=east?smooth(camera.x,147,157):0;
@@ -140,7 +142,7 @@ export function regionalAir(scene,area,statics,camera,time,night,sky,climate) {
   const edge=nearby[maxSites]?.d??23;
   const sites=nearby.slice(0,maxSites).map(({site,d})=>({...site,power:smooth(edge-d,0,2.2)}));
   const flies=scene.grove?.horizon?.zone===17 ? .69 : mire;
-  return {bank,sites,aurora,sand,biome,ash,crossing,upper:scene.grove?.horizon?.zone||0,flies:flies*night*(1-sky.rain),daylight:scene.cave||scene.sunless?0:(1-night)*(1-sky.cloud),
+  return {bank,sites,aurora,sand,biome,ash,crossing,dawn,upper:scene.grove?.horizon?.zone||0,flies:flies*night*(1-sky.rain),daylight:scene.cave||scene.sunless?0:(1-night)*(1-sky.cloud),
     magic:['crystal','fungal','ink'].includes(biome),density:(1-.62*sky.rain)*(scene.cave ? .72 : 1)};
 }
 
@@ -151,6 +153,19 @@ export function airMotes(air,time,camera,halfX,halfZ,put) {
   const wrap=(p,c,r)=>c+(frac((p-c)/r+.5)-.5)*r;
   const n=air.magic?78:air.aurora>0?42:air.sand>0?134:0;
   const sand=air.sand, span=halfX*2+6, depth=halfZ*2+8;
+  if(air.dawn) {
+    // Soft golden dawn pollen drifting gently across Le Sentier de l'Aube.
+    for(let j=0;j<36;j++) {
+      const k=j*12.91,a=k+time*.4;
+      const x=wrap(k*3.2+time*.24+.3*Math.sin(a),camera.x,span);
+      const z=wrap(k*4.77+.2*Math.cos(a),camera.z,depth);
+      if(Math.hypot(x-camera.x,z-camera.z)<1.55) continue;
+      const y=.28+3.6*frac(k-time*.035);
+      const hue=j%3===0?[1,.92,.58]:j%3===1?[.98,.96,.82]:[1,.84,.46];
+      const glow=(.32+.28*Math.sin(a*1.4))*air.density;
+      if(glow>.1) put(x,y,z,hue,CLS.EMISSIVE,glow);
+    }
+  }
   if(air.upper===23) {
     // Slow lullaby dust around nightlamps, cradle and crib mobiles, plus lazy floating down.
     for(const s of air.sites) {

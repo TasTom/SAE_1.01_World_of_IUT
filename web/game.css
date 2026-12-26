@@ -78,8 +78,8 @@ kbd {
 .danger.safe { color: var(--green); }
 .danger.wild { color: var(--red); }
 
-.hud-menu { top: 14px; right: 14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: calc(100vw - 400px); }
-.hud-menu button { min-height: 30px; padding: 3px 9px 3px 6px; font-size: 12px; }
+.hud-menu { top: 14px; right: 14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: calc(100vw - 380px); }
+.hud-menu button { min-height: 30px; padding: 3px 7px 3px 5px; font-size: 11.5px; }
 
 .hud-status { left: 14px; bottom: 14px; width: 250px; padding: 12px; }
 .status-head { display: flex; justify-content: space-between; margin-bottom: 6px; }
@@ -462,9 +462,12 @@ dialog .intent .aimed { color: var(--ink); }
 .control-list dd { margin: 0; }
 
 /* Small screens and touch ---------------------------------------------------- */
-@media (max-width: 1240px) {
-  .hud-menu { gap: 4px; }
-  .hud-menu button { padding: 3px 6px 3px 4px; font-size: 11px; }
+@media (max-width: 1440px) and (min-width: 761px) {
+  .hud-menu { gap: 3px; max-width: calc(100vw - 340px); }
+  .hud-menu button { padding: 3px 5px 3px 4px; font-size: 11px; }
+}
+@media (max-width: 1240px) and (min-width: 761px) {
+  .hud-quest { top: 96px; }
 }
 @media (max-width: 1100px) {
   .hud-quest { top: auto; bottom: 56px; width: 230px; }
@@ -476,10 +479,10 @@ dialog .intent .aimed { color: var(--ink); }
   .hud-place { top: 8px; left: 8px; max-width: 62vw; padding: 7px 10px; }
   .hud-place h1 { font-size: 17px; }
   .hud-place .where, .hud-place .eyebrow { display: none; }
-  .hud-menu { top: auto; bottom: 8px; left: 8px; right: 8px; max-width: none; justify-content: center; flex-wrap: nowrap; overflow-x: auto; justify-content: safe center; }
+  .hud-menu { top: auto; bottom: 8px; left: 4px; right: 4px; max-width: none; gap: 3px; flex-wrap: nowrap; overflow-x: auto; justify-content: safe flex-start; padding: 0 12px 0 4px; scrollbar-width: none; scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), transparent 100%); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), transparent 100%); }
+  .hud-menu::-webkit-scrollbar { display: none; }
   .hud-menu kbd, .hud-tools kbd { display: none; }
-  .hud-menu { gap: 2px; left: 4px; right: 4px; }
-  .hud-menu button { padding: 3px 3px; font-size: 10px; letter-spacing: -0.2px; gap: 0; }
+  .hud-menu button { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start; padding: 4px 6px; font-size: 10.5px; letter-spacing: 0; gap: 0; }
   .hud-status { left: auto; right: 8px; top: 8px; bottom: auto; width: 142px; padding: 7px 9px; }
   .hud-status .gear, .hud-status .status-head, .hud-status .gauge.xp { display: none; }
   .hud-status button { display: none; }
@@ -579,7 +582,7 @@ dialog .deed p { margin: 3px 0; font-size: 12px; }
 @keyframes tale { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 /* Advice, once ---------------------------------------------------------------- */
-.hud-hint { left: 50%; bottom: 66px; transform: translateX(-50%); width: max-content; max-width: min(430px, calc(100vw - 560px)); pointer-events: none; }
+.hud-hint { left: 50%; bottom: 152px; transform: translateX(-50%); width: max-content; max-width: min(430px, calc(100vw - 560px)); pointer-events: none; }
 .hud-hint:empty { display: none; }
 .hint { margin: 0; color: var(--blue); font-size: 13px; line-height: 1.5; }
 .hud-hint .hint { padding: 8px 13px; background: var(--glass); border: 1px solid var(--edge); border-left: 3px solid var(--blue); border-radius: 3px; }
@@ -607,7 +610,7 @@ dialog .deed p { margin: 3px 0; font-size: 12px; }
 @media (max-width: 1100px) and (min-width: 761px) { .hud-hint { bottom: 112px; } }
 @media (max-width: 760px) { .hud-hint { bottom: 256px; max-width: 92vw; } }
 /* It stays as long as the search does: above the news, and above what is within reach. */
-.hud-hint:has(.heat) { bottom: 146px; }
+.hud-hint:has(.heat) { bottom: 152px; }
 @media (max-width: 760px) { .hud-hint:has(.heat) { bottom: 340px; } .heat strong { min-width: 0; } }
 @media (prefers-reduced-motion: reduce) { .tale-page > p { animation: none; } }
 @media (min-width: 761px) { .battle-actions.with-beast button span { font-size: 12.5px; } }

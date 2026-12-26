@@ -1,6 +1,7 @@
 // The live 3D view of the current place: follows the engine state, animates the
 // figures between tiles and never owns any rule.
 import { AsciiRenderer, supportsAscii3d, cellSize, surfaceProfile } from './renderer.mjs';
+import { CLS } from './materials.mjs';
 import { alive, turnedBy } from './beasts.mjs';
 import { sharedLibrary } from './models.mjs';
 import { buildScene } from './world-scene.mjs';
@@ -455,6 +456,16 @@ export class GameView {
         mark(x+figure.offset,z,(look.tall || 2.3)*size*.31,hover);
       figure.effectScale = look.hostile || entity.stray || entity.beast || look.body ? size : 1;
       const pace = near && moving && look.hostile && look.body ? .18 * Math.max(0, Math.sin(this.time * 1.24 + figure.phase)) ** 4 : 0;
+      if (enhanced && entity.type === 'door') {
+        if (!near) continue;
+        // In Lumière +, replace the glaring flat yellow doormat disc with a low
+        // weathered stone doorstep and muted warm woven mat (Lumière C stays untouched).
+        actors.push(
+          { model: 'block', id: figure.id, x, y: 0, z: z + 0.06, yaw: 0, scale: [0.98, 0.09, 0.56], tint: [0.46, 0.41, 0.36, 1], cls: CLS.STONE, clip: 'idle', clipTime: 0 },
+          { model: 'block', id: figure.id, x, y: 0, z: z + 0.1, yaw: 0, scale: [0.64, 0.115, 0.3], tint: [0.76, 0.56, 0.28, 1], cls: CLS.CLOTH, clip: 'idle', clipTime: 0 },
+        );
+        continue;
+      }
       for (const part of near ? alive(look, { t: moving ? this.time + figure.phase : 0, walk: pace }) : []) {
         // A creature built of pieces turns as a whole.
         const [dx, dz] = look.built ? turnedBy(part, figure.yaw) : [part.dx || 0, part.dz || 0];
