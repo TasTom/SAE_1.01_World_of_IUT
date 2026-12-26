@@ -5,11 +5,11 @@ que Dofus, voire plus, avec une histoire au moins aussi étoffée. **Ce document
 
 ## Où l'on en est
 
-246 lieux, 347 quêtes, 27 régions, 456 créatures, 329 objets, environ 224 000 mots (26 décembre 2026).
+270 lieux, 383 quêtes, 30 régions, 501 créatures, 365 objets, environ 242 000 mots (26 décembre 2026).
 Les quatorze régions « légères » ont leur grand récit, avec chacune une épreuve nouvelle. Les Marches
 noyées, le Pays Cousu, le Delta d'Encre et la Table des Géants gardent leur histoire d'origine.
-La Terre sans nom a neuf régions : les À-Peu-Près (niveaux 79 à 87), Le Ciel par terre (87 à 95),
-Le Grand Cache-cache (95 à 103), Le Long Au revoir (103 à 111), Le Pays à voix basse (111 à 119), Le Pays à reculons (119 à 127), Le Pays pour plus tard (127 à 135), Le Pays qui sait tout (135 à 143) et Le Pays où tout le monde gagne (143 à 151).
+La Terre sans nom a douze régions : les À-Peu-Près (niveaux 79 à 87), Le Ciel par terre (87 à 95),
+Le Grand Cache-cache (95 à 103), Le Long Au revoir (103 à 111), Le Pays à voix basse (111 à 119), Le Pays à reculons (119 à 127), Le Pays pour plus tard (127 à 135), Le Pays qui sait tout (135 à 143), Le Pays où tout le monde gagne (143 à 151), Le Pays où tout le monde est d'accord (151 à 159), Le Pays où rien ne casse (159 à 167) et Le Pays grand ouvert (167 à 175).
 
 ## Le grand fil : le Registre
 
@@ -35,7 +35,7 @@ Aujourd'hui, chaque récit se suffit. Il manque une raison de les lire ensemble.
    sans nom (`web/src/large.mjs`). Trente-deux étapes, trois épreuves, neuf fins.
 4. **De nouvelles terres** entre les régions : zones, villages, donjons, à chaque tranche jusqu'au niveau 200.
    Commencé : « Les À-Peu-Près » (`web/src/regions/mimic.mjs`), derrière la première plage, puis « Le Ciel
-   par terre » (`web/src/regions/lune.mjs`), à l'est, « Le Grand Cache-cache » (`web/src/regions/cache.mjs`), « Le Long Au revoir » (`web/src/regions/quai.mjs`), « Le Pays à voix basse » (`web/src/regions/murmure.mjs`), « Le Pays à reculons » (`web/src/regions/rebours.mjs`), « Le Pays pour plus tard » (`web/src/regions/housse.mjs`), « Le Pays qui sait tout » (`web/src/regions/savoir.mjs`) et « Le Pays où tout le monde gagne » (`web/src/regions/bravo.mjs`),
+   par terre » (`web/src/regions/lune.mjs`), à l'est, « Le Grand Cache-cache » (`web/src/regions/cache.mjs`), « Le Long Au revoir » (`web/src/regions/quai.mjs`), « Le Pays à voix basse » (`web/src/regions/murmure.mjs`), « Le Pays à reculons » (`web/src/regions/rebours.mjs`), « Le Pays pour plus tard » (`web/src/regions/housse.mjs`), « Le Pays qui sait tout » (`web/src/regions/savoir.mjs`), « Le Pays où tout le monde gagne » (`web/src/regions/bravo.mjs`), « Le Pays où tout le monde est d'accord » (`web/src/regions/accord.mjs`), « Le Pays où rien ne casse » (`web/src/regions/coque.mjs`) et « Le Pays grand ouvert » (`web/src/regions/seuil.mjs`),
    plus loin encore. Il reste sur la Terre sans nom de quoi en poser d'autres.
 5. **L'acte du Registre**, la suite de l'histoire. Fait : « La première ligne », six étapes, une épreuve à deux rives, un duel et trois fins (`web/src/act.mjs`).
 

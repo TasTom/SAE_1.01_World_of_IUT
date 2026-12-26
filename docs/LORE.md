@@ -113,6 +113,26 @@ ce document en donne le fil, donc **il raconte la fin**.
   tout le monde gagne : les courses ont douze premiers, tous les billets de loterie sont bons. Fanny a treize ans et
   n'ouvre plus la boîte. Le premier soir, c'est lui qui avait lancé ses dés pour elle. La marge de sa règle du jeu de
   l'oie dit, à la case cinquante-huit : « Lui apprendre que recommencer n'est pas grave. Avant l'hiver. »
+- **Le Pays où tout le monde est d'accord** (Terre sans nom, niveaux 151 à 159, `web/src/regions/accord.mjs`).
+  Alphonsine et Justin se sont disputés quarante et un ans : les volets avant ou après la soupe, le sel, et s'ils se
+  sont rencontrés en juin au lavoir ou en mai à la foire. Un soir, fatiguée, elle a demandé qu'il soit d'accord avec
+  elle. Quelqu'un a ôté son chapeau : une fois, ou toujours ? Elle a répondu « toujours », pour avoir le dernier mot.
+  Depuis huit ans Justin est d'accord, et comme elle parle haut, tout le pays avec lui : personne ne passe au
+  carrefour. La cave garde l'étiquette de son dernier non : à propos du cerisier, pas pour gagner, pour la voir
+  s'énerver.
+- **Le Pays où rien ne casse** (Terre sans nom, niveaux 159 à 167, `web/src/regions/coque.mjs`).
+  Basile n'a qu'un fils, Lucien, et qu'un arbre, un noyer. À neuf ans, Lucien est tombé de l'un et s'est cassé le
+  bras. La nuit même, Basile a demandé que plus rien ne casse chez lui, faute d'oser demander d'être là à temps à
+  chaque fois. Depuis huit ans les assiettes rebondissent, les œufs ne s'ouvrent pas, les bourgeons non plus, et
+  Lucien, dix-sept ans, porte toujours son plâtre et sa voix d'enfant. La citerne garde le sanglot que son père a
+  retenu parce que le petit venait de s'endormir. À la fin, Basile se tient sous le noyer, les bras ouverts.
+- **Le Pays grand ouvert** (Terre sans nom, niveaux 167 à 175, `web/src/regions/seuil.mjs`).
+  Romane n'a qu'une fille, Flore, et qu'une porte d'entrée, peinte en bleu. Flore était prise à l'école des
+  cartographes, à dix jours de marche ; Romane a dit « Pas cette année », Flore a dit le reste et claqué la porte.
+  La nuit même, Romane a demandé qu'aucune porte ne reste fermée. Depuis cinq ans les serrures tournent dans le
+  vide, les couvercles sautent, les lettres se décachettent. Le billet qui disait oui n'est jamais parti. La porte
+  bleue est grande ouverte et personne n'y a frappé : on ne frappe pas à une porte ouverte. À la fin elle ferme,
+  Romane s'assoit derrière, et un soir on y frappe trois coups.
 
 ## Règles d'écriture
 

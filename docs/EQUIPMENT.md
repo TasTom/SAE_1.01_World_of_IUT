@@ -14,6 +14,9 @@ Cinq places : arme, armure, deux anneaux, un talisman. Aucune n'est réservée �
 - Effet `mint` : tant qu'aucun coup n'a touché le porteur dans le combat, ses coups sont plus forts. C'est la panoplie du Pays pour plus tard.
 - Effet `varied` : quand le geste du tour n'est pas du même genre que le précédent, les coups sont plus forts. C'est la panoplie du Pays qui sait tout.
 - Effet `lead` : tant que le porteur a une plus grande part de sa vie que l'adversaire de la sienne, ses coups sont plus forts. C'est la panoplie du Pays où tout le monde gagne.
+- Effet `insist` : quand le porteur refait le même genre de geste qu'au tour d'avant (coup simple, technique, pause), ses coups sont plus forts. C'est la panoplie du Pays où tout le monde est d'accord.
+- Effet `crack` : chaque coup qui porte retire en plus une petite part de ce qu'il reste à chaque adversaire touché, sans jamais l'achever. C'est la panoplie du Pays où rien ne casse.
+- Effet `brim` : tant que l'aura est au moins aux trois quarts pleine, les coups portent plus fort. C'est la panoplie du Pays grand ouvert.
 
 ## Où on les trouve
 

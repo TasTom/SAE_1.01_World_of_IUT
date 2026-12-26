@@ -119,7 +119,7 @@ Un test vérifie que l'histoire vaut exactement les huit niveaux.
 
 1. Écrire `web/src/regions/<id>.mjs` et le vérifier avec l'outil.
 2. L'ajouter à `web/src/regions/index.mjs`.
-3. Prendre le rang suivant (28 = après le niveau 151) et `since` = 10.
+3. Prendre le rang suivant (31 = après le niveau 175) et `since` = 10.
 4. Lui donner sa place sur la carte du monde : voir [WORLD_MAP.md](WORLD_MAP.md).
 5. Lancer `node --test tests/*.test.mjs` ; adapter les nombres de lieux fixes.
 
@@ -148,7 +148,7 @@ corps dans `gfx/oddities.mjs`.
 sémaphores et bagages sont dans `gfx/railway.mjs`.
 
 Les souvenirs de la Terre sans nom ont leurs propres étagères dans la petite maison (`THIRD_ROW` puis `FOURTH_ROW`,
-dans `home.mjs`), huit places chacune : sept sont libres sur la seconde.
+dans `home.mjs`), huit places chacune : quatre sont libres sur la seconde.
 
 Le mobilier de chambre du Pays à voix basse (lit géant, mobile, veilleuses, tas d'oreillers, moulin emmitouflé) est
 dans `gfx/bedroom.mjs`. Les sols très pâles deviennent gris sous l'éclairage du jeu : préférer des teintes franches
@@ -172,6 +172,23 @@ ne frappe pas, il vous laisse gagner. Au tour suivant les coups portent une fois
 ce qu'il a perdu (jamais plus de 30 % de la vie du héros, moitié moins en garde). Barrière et passe en `ribbon` (un
 ruban d'arrivée). Les peintures de sol de la carte (`GROUND`, `world-map.mjs`) reçoivent la position dans le
 continent : pour dessiner autour du pays, partir de `LANDS.<id>.at`.
+
+Le Pays où tout le monde est d'accord (`accord.mjs`, mobilier dans `gfx/assent.mjs`) ajoute l'habitude `agree` :
+l'ennemi fait comme vous au lieu de frapper. Si vous frappez, il rend 30 % du coup (au plus 20 % de la vie du héros) ;
+si vous vous gardez, il se garde aussi et le tour suivant les coups ne portent qu'à moitié ; si vous faites autre
+chose, il se soigne d'un dixième. Aucun dégât n'est annoncé pour ce tour (`foeBlow`, `foesOf`). Barrière en `shutter`
+(deux volets), passe en `crossing` (un pont).
+
+Le Pays où rien ne casse (`coque.mjs`, mobilier dans `gfx/unbroken.mjs`) ajoute l'habitude `harden` : l'ennemi ne
+frappe pas et durcit. Un coup simple ne passe qu'au quart et revient dans le bras (au plus 12 % de la vie du héros),
+sauf si vous vous gardez ; une technique passe entière. Aucun dégât n'est annoncé pour ce tour. Barrière en `fluff`
+(des matelas), passe en `crossing`. Les donjons ajoutent les mécanismes dessinés `nest` (un nid et sa poule) et
+`egg` (un œuf sur son coussin).
+
+Le Pays grand ouvert (`seuil.mjs`, mobilier dans `gfx/thresholds.mjs`) ajoute l'habitude `ajar` : l'ennemi ne
+frappe pas et ouvre une porte derrière lui (`doorLook`, dans `gfx/actors.mjs`). Tant qu'elle bat, il reprend 4 % de
+sa vie à chaque tour ; en garde, vous la lui claquez au nez (8 % de sa vie, sans l'achever). Les donjons ajoutent les
+mécanismes dessinés `window`, `linen` et `latchdoor`.
 
 ## Limites actuelles
 

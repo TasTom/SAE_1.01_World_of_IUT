@@ -71,6 +71,9 @@ Chaque région a son maître, le plus souvent l'artisan de l'atelier.
 | `drape` (Housse) | ne frappe pas ; se glisse sous un drap, et le coup suivant ne fait que le tirer (les plaies et brûlures passent dessous) | prendre un petit coup pour tirer le drap |
 | `guess` (Devinette) | ne frappe pas ; devine le genre de votre prochain geste d'après celui de ce tour : le même ne porte qu'à moitié | faire autre chose : le coup porte alors une fois et demie |
 | `concede` (Bon perdant) | ne frappe pas et vous laisse gagner : au tour suivant vos coups portent une fois et demie, puis il reprend un tiers de ce qu'il a perdu | frapper fort et se mettre en garde au bon moment : la garde réduit de moitié ce qu'il reprend |
+| `agree` (D'accord) | ne frappe pas et fait comme vous : rend une part de vos coups, se garde si vous vous gardez, se soigne sinon | frapper peu (garde, soin ou petit coup) ou préparer un coup à deux tours |
+| `harden` (Il durcit) | ne frappe pas et durcit : un coup simple ne passe qu'au quart et revient dans le bras, une technique passe entière | frapper avec une technique, se garder ou se soigner |
+| `ajar` (Il ouvre une porte) | ne frappe pas : la porte battante lui rend 4 % de sa vie à chaque tour | se garder, pour la lui claquer au nez |
 | `gather` puis `crush` (Élan, Écrasement) | un tour sans frapper, puis le triple | garder, ou infliger les dégâts annoncés |
 
 L'intention affichée dit toujours ce qui vient. `loose`, `dry` et `brace` en protègent
@@ -97,3 +100,9 @@ Avec des techniques bien jouées, un gardien tombe en 6 tours environ contre 9 s
 « La devinette » (Hyacinthe, faiseuse de devinettes, à Va-Savoir) porte deux fois la première fois qu'on la pose dans un combat.
 
 « La revanche » (Lisette, maîtresse de jeux, au Logis d'Ex-Aequo) ajoute à un coup ce que le tour d'avant vous a coûté, une fois et demie.
+
+« Objection ! » (Maître Venance, avocat, au Logis de Va-Pour) est un coup de lame qui porte bien plus fort quand l'adversaire ne prépare pas une attaque simple.
+
+« Trouver la veine » (Maître Gaspard, tailleur de pierre, à Rien-de-Grave) est un coup de lame qui porte 70 % plus fort tant que l'adversaire a plus de 80 % de sa vie.
+
+« Claquer la porte » (Maître Roch, portier, à Courant-d'Air) est un coup de lame qui porte 80 % plus fort si vous étiez en garde au tour d'avant.
