@@ -86,3 +86,42 @@ test('namelessTownScene replaces all monuments across the 13 towns without mutat
     }
   }
 });
+
+test('horizonScene keeps hamlet === blank and namelessTownScene replaces all monuments across the 13 hamlets', () => {
+  let replacedTotal = 0;
+  for (const [id, zone, prefix] of TOWNS) {
+    const area = WORLD[id + '.hamlet'];
+    const wildArea = WORLD[id + '.wild'];
+    const hLib = new ModelLibrary();
+    const hBefore = hLib.models.size;
+    assert.equal(horizonScene(blank, area, flat, hLib), blank, id + '.hamlet horizonScene');
+    assert.equal(hLib.models.size, hBefore, id + '.hamlet loaded models in horizonScene');
+
+    const lib = new ModelLibrary();
+    const orig = buildScene(area, lib, { regionTheme: id, entities: area.entities });
+    const base = plantScene(orig, area, area.entities, lib) || orig;
+    const beforeCount = base.statics.length;
+    const wildLib = new ModelLibrary();
+    const wildScene = horizonScene(blank, wildArea, flat, wildLib);
+    const next = namelessTownScene(base, area, orig.ground, lib, area.entities);
+
+    assert.equal(next.horizon.zone, zone, id + '.hamlet zone');
+    assert.ok(next.horizon.bank[3] > 0 && next.horizon.bank[3] < wildScene.horizon.bank[3], id + '.hamlet softer mist');
+    assert.equal(base.statics.length, beforeCount, id + '.hamlet base len');
+
+    const monuments = (area.flora || []).filter(f => f.model && f.model !== 'bench');
+    assert.ok(monuments.length >= 8, id + '.hamlet monument count');
+    for (const prop of monuments) {
+      assert.equal(next.statics.some(o => o.propOrigin === prop), false, `${id}.hamlet leftover ${prop.model}`);
+      assert.equal((next.lights || []).some(l => l.propOrigin === prop), false, `${id}.hamlet leftover light ${prop.model}`);
+      assert.ok(next.statics.some(o => o.model === prefix + prop.model), `${id}.hamlet missing ${prefix + prop.model}`);
+      replacedTotal++;
+    }
+    for (const s of next.statics) {
+      if (!s.model.startsWith(prefix)) continue;
+      assert.ok(lib.models.has(s.model), `${id}.hamlet unregistered ${s.model}`);
+      assert.ok(Number.isFinite(s.x) && Number.isFinite(s.y) && Number.isFinite(s.z) && Number.isFinite(s.scale), `${id}.hamlet non-finite ${s.model}`);
+    }
+  }
+  assert.equal(replacedTotal, 182);
+});
