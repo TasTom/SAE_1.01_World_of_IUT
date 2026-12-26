@@ -10,8 +10,8 @@ import { knowledge } from '../src/atlas.mjs';
 import { ZONE_REGIONS } from '../src/regions/index.mjs';
 import { encode, decode } from '../src/save.mjs';
 
-const GREAT = ['quilt', 'ink', 'feast', 'mimic', 'lune', 'cache', 'quai', 'murmure', 'rebours', 'housse', 'savoir', 'bravo'];
-const OWN = ['bind', 'erase', 'gather', 'copy', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess', 'concede'];
+const GREAT = ['quilt', 'ink', 'feast', 'mimic', 'lune', 'cache', 'quai', 'murmure', 'rebours', 'housse', 'savoir', 'bravo', 'accord', 'coque', 'seuil', 'craie'];
+const OWN = ['bind', 'erase', 'gather', 'copy', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess', 'concede', 'agree', 'harden', 'ajar', 'brood'];
 // Before the keeper of a region, at the very turn when it does `plan`.
 function facing(region, plan, change = () => {}, expected = plan) {
   const enemyId = region + '.boss', foe = ENEMIES[enemyId], game = createGame(); closeDialog(game);
@@ -407,4 +407,97 @@ test('the return match gives back what the last turn took', () => {
   const dealt = taken => { const game = facing('bravo', 'attack', g => { g.techniques.bought.push('revanche'); g.techniques.ready = ['revanche']; g.ui.undo = taken ? { turn: g.ui.turn - 1, foes: [0], you: taken } : null; }), hp = game.ui.hp;
     assert.ok(combatAction(game, 'tech:revanche', { roll: 1 }) !== false); return hp - game.ui.hp; };
   assert.equal(dealt(200) - dealt(0), 300);
+});
+
+test('somebody who agrees does whatever you have just done', () => {
+  const struck = facing('accord', 'agree'), life = struck.player.hp; combatAction(struck, 'attack', { roll: 1 });
+  assert.ok(struck.player.hp < life, 'Struck, it strikes back'); assert.match(struck.ui.text.join(' '), /il en fait autant/);
+  const guarded = facing('accord', 'agree'), kept = guarded.player.hp; combatAction(guarded, 'guard', { roll: 1 });
+  assert.equal(guarded.player.hp, kept); assert.equal(guarded.ui.matched, guarded.ui.turn); assert.match(intent(guarded), /IL SE GARDE/);
+  const hit = matched => { const game = facing('accord', 'attack', g => { g.ui.touched = true; if (matched) g.ui.matched = g.ui.turn; }), hp = game.ui.hp; combatAction(game, 'attack', { roll: 1 }); return hp - game.ui.hp; };
+  assert.ok(hit(true) < hit(false) * 0.6, [hit(true), hit(false)].join());
+});
+
+test('the evening table rewards doing again what one has just done', () => {
+  const dress = game => { for (const id of ['accord.lair.prize', 'accord.lair2.prize', 'entetement', 'petitnon']) game.bag[id] = 1;
+    Object.assign(game.player, { weapon: 'accord.lair.prize', armor: 'accord.lair2.prize' }); game.worn.rings = ['entetement']; game.worn.charm = 'petitnon'; };
+  const dealt = mine => { const game = facing('accord', 'attack', g => { dress(g); g.ui.mine = mine; g.ui.touched = true; }), hp = game.ui.hp; combatAction(game, 'attack', { roll: 1 }); return hp - game.ui.hp; };
+  assert.ok(dealt('plain') > dealt('art') * 1.1, [dealt('plain'), dealt('art')].join());
+});
+
+test('an objection is worth more against somebody who had something else in mind', () => {
+  const dealt = plan => { const game = facing('accord', plan, g => { g.techniques.bought.push('objection'); g.techniques.ready = ['objection']; g.ui.touched = true; }), hp = game.ui.hp;
+    assert.ok(combatAction(game, 'tech:objection', { roll: 1 }) !== false); return hp - game.ui.hp; };
+  assert.ok(dealt('agree') > dealt('attack') * 1.4, [dealt('agree'), dealt('attack')].join());
+});
+
+test('something that hardens turns a plain blow aside, and lets a technique through', () => {
+  const dealt = (plan, action) => { const game = facing('coque', plan, g => { g.ui.touched = true; }), hp = game.ui.hp, life = game.player.hp; combatAction(game, action, { roll: 1 });
+    return { blow: hp - game.ui.hp, took: life - game.player.hp, text: game.ui.text.join(' ') }; };
+  const soft = dealt('attack', 'attack'), shell = dealt('harden', 'attack'), art = dealt('harden', 'tech:entaille');
+  assert.ok(shell.blow < soft.blow * 0.4, [shell.blow, soft.blow].join()); assert.ok(shell.took > 0); assert.match(shell.text, /a durci/);
+  assert.equal(art.took, 0); assert.ok(art.blow > shell.blow, [art.blow, shell.blow].join());
+  const guarded = facing('coque', 'harden'), kept = guarded.player.hp; combatAction(guarded, 'guard', { roll: 1 }); assert.equal(guarded.player.hp, kept);
+  assert.match(intent(facing('coque', 'harden')), /IL DURCIT/);
+});
+
+test('the first crack runs: the whole set takes a little more with every blow that lands', () => {
+  const told = whole => { const game = facing('coque', 'attack', g => { for (const id of ['coque.lair.prize', 'coque.lair2.prize', 'felure', 'dentdelait']) g.bag[id] = 1;
+    Object.assign(g.player, { weapon: 'coque.lair.prize', armor: 'coque.lair2.prize' }); g.worn.rings = ['felure']; if (whole) g.worn.charm = 'dentdelait'; });
+    combatAction(game, 'attack', { roll: 1 }); return game.ui.text.join(' '); };
+  assert.match(told(true), /La fêlure court/); assert.doesNotMatch(told(false), /La fêlure court/);
+});
+
+test('the vein is found in a stone nobody has struck yet', () => {
+  const dealt = share => { const game = facing('coque', 'attack', g => { g.techniques.bought.push('veine'); g.techniques.ready = ['veine']; g.ui.touched = true; g.ui.hp = Math.round(g.ui.hp * share); }), hp = game.ui.hp;
+    assert.ok(combatAction(game, 'tech:veine', { roll: 1 }) !== false); return hp - game.ui.hp; };
+  assert.ok(dealt(1) > dealt(0.7) * 1.5, [dealt(1), dealt(0.7)].join());
+});
+
+test('a door left open feeds whoever stands before it, until a guard slams it', () => {
+  const game = facing('seuil', 'ajar', g => { g.ui.touched = true; });
+  combatAction(game, 'attack', { roll: 1 }); assert.equal(game.ui.ajar, true); assert.match(game.ui.text.join(' '), /ouvre une porte/);
+  assert.match(intent(game), /UNE PORTE BAT/);
+  combatAction(game, 'attack', { roll: 1 }); assert.match(game.ui.text.join(' '), /porte ouverte lui fait du bien/);
+  const before = game.ui.hp; combatAction(game, 'guard', { roll: 1 }); assert.equal(game.ui.ajar, false); assert.ok(game.ui.hp < before, [game.ui.hp, before].join());
+  assert.match(game.ui.text.join(' '), /claquez la porte/);
+  const shut = facing('seuil', 'ajar'), life = shut.player.hp; combatAction(shut, 'guard', { roll: 1 }); assert.ok(!shut.ui.ajar); assert.equal(shut.player.hp, life);
+  assert.match(intent(facing('seuil', 'ajar')), /IL OUVRE UNE PORTE/);
+});
+
+test('the door that shuts: the whole set hits harder while the aura is brimming', () => {
+  const dealt = share => { const game = facing('seuil', 'attack', g => { for (const id of ['seuil.lair.prize', 'seuil.lair2.prize', 'trousseau', 'heurtoir']) g.bag[id] = 1;
+    Object.assign(g.player, { weapon: 'seuil.lair.prize', armor: 'seuil.lair2.prize' }); g.worn.rings = ['trousseau']; g.worn.charm = 'heurtoir'; g.ui.touched = true; g.ui.struck = true; }), hp = game.ui.hp;
+    game.player.mana = Math.round(stats(game).maxMana * share); combatAction(game, 'attack', { roll: 1 }); return hp - game.ui.hp; };
+  assert.ok(dealt(1) > dealt(0.2) * 1.1, [dealt(1), dealt(0.2)].join());
+});
+
+test('a door slams hardest right after a guard', () => {
+  const dealt = poised => { const game = facing('seuil', 'attack', g => { g.techniques.bought.push('claquer'); g.techniques.ready = ['claquer']; g.ui.touched = true; g.ui.poised = poised; }), hp = game.ui.hp;
+    assert.ok(combatAction(game, 'tech:claquer', { roll: 1 }) !== false); return hp - game.ui.hp; };
+  assert.ok(dealt(true) > dealt(false) * 1.5, [dealt(true), dealt(false)].join());
+});
+
+test('a foe that broods keeps part of your blow for its own, unless you say sorry', () => {
+  const game = facing('craie', 'brood', g => { g.ui.touched = true; }), life = game.player.hp;
+  assert.match(intent(game), /IL RESSASSE/);
+  combatAction(game, 'attack', { roll: 1 }); assert.ok(game.ui.grudge > 0); assert.equal(game.player.hp, life, 'it does not strike');
+  assert.match(game.ui.text.join(' '), /ressasse votre coup/); assert.match(intent(game), /IL N'A PAS OUBLIÉ/);
+  const owed = game.ui.grudge; combatAction(game, 'attack', { roll: 1 }); assert.equal(game.ui.grudge, 0); assert.match(game.ui.text.join(' '), new RegExp(String(owed)));
+  const sorry = facing('craie', 'brood', g => { g.ui.touched = true; }); combatAction(sorry, 'guard', { roll: 1 });
+  assert.ok(!sorry.ui.grudge); assert.match(sorry.ui.text.join(' '), /Vous vous excusez/);
+});
+
+test('the page that turns: each guard is a lesson that stays, four at most', () => {
+  const game = facing('craie', 'attack', g => { for (const id of ['craie.lair.prize', 'craie.lair2.prize', 'trombone', 'savonnette']) g.bag[id] = 1;
+    Object.assign(g.player, { weapon: 'craie.lair.prize', armor: 'craie.lair2.prize' }); g.worn.rings = ['trombone']; g.worn.charm = 'savonnette'; g.ui.touched = true; });
+  for (let i = 0; i < 6; i++) { game.player.hp = stats(game).maxHp; game.ui.hp = 1e6; combatAction(game, 'guard', { roll: 1 }); }
+  assert.equal(game.ui.learnt, 4);
+});
+
+test('gone over in chalk: the same technique presses harder each time, twice at most', () => {
+  const dealt = times => { const game = facing('craie', 'attack', g => { g.techniques.bought.push('repasser'); g.techniques.ready = ['repasser']; g.ui.touched = true; if (times) g.ui.played = { repasser: times }; }), hp = game.ui.hp;
+    assert.ok(combatAction(game, 'tech:repasser', { roll: 1 }) !== false); return hp - game.ui.hp; };
+  assert.ok(dealt(1) > dealt(0) * 1.2 && dealt(2) > dealt(1) * 1.1, [dealt(0), dealt(1), dealt(2)].join());
+  assert.equal(dealt(5), dealt(2));
 });

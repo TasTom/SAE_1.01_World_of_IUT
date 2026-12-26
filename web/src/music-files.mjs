@@ -189,6 +189,26 @@ export const PIECES = {
   "from": 4.2857143,
   "to": 141.4285488
  },
+ "contrary": {
+  "file": "contrary.mp3",
+  "from": 4.6153741,
+  "to": 152.3076871
+ },
+ "unbroken": {
+  "file": "unbroken.mp3",
+  "from": 4.2857143,
+  "to": 111.4285714
+ },
+ "threshold": {
+  "file": "threshold.mp3",
+  "from": 5.2173696,
+  "to": 135.6521542
+ },
+ "chalk": {
+  "file": "chalk.mp3",
+  "from": 5.7142857,
+  "to": 142.8571429
+ },
  "fight-marsh": {
   "file": "fight-marsh.mp3",
   "from": 2.0930159,
@@ -313,6 +333,26 @@ export const PIECES = {
   "file": "fight-rematch.mp3",
   "from": 3.0769161,
   "to": 101.538458
+ },
+ "fight-contrary": {
+  "file": "fight-contrary.mp3",
+  "from": 3.2432426,
+  "to": 107.0270068
+ },
+ "fight-unbroken": {
+  "file": "fight-unbroken.mp3",
+  "from": 3.1578912,
+  "to": 104.2105215
+ },
+ "fight-threshold": {
+  "file": "fight-threshold.mp3",
+  "from": 3.2,
+  "to": 105.6
+ },
+ "fight-chalk": {
+  "file": "fight-chalk.mp3",
+  "from": 3.3333333,
+  "to": 110.0
  },
  "fight-summits": {
   "file": "fight-summits.mp3",

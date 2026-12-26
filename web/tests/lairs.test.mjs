@@ -97,6 +97,14 @@ const SOLUTIONS = {
   savoir2: ['casserole', 'chaussette', 'chat', 'lentilleoiseaux', 'lentillemargot', 'warden', ['porte-devinette', 2], 'couvercle', 'boss'],
   bravo: ['tableaub', 'tableaue', 'dossardtrois', 'dossarddeux', 'dossardun', 'coupetrois', 'coffre-clef', 'porte-bureau', 'warden', 'chrono', 'boss'],
   bravo2: ['dessixtrois', 'casevingtsix', 'descinqquatre', 'casecinqtrois', 'oieneuf', 'oiedixhuit', 'oievingtsept', 'oietrentesix', ['puits', 1], 'coffre-clef', 'warden', 'porte-nid', 'grain', 'boss'],
+  accord: ['bancun', 'banctrois', 'banccinq', 'contre', 'hesite', 'pour', 'objun', 'objdeux', 'objtrois', 'coffre-clef', 'porte-bureau', 'warden', 'boss'],
+  accord2: [['etiquetteun', 0], ['etiquettedeux', 2], 'bocaltrois', 'echo', 'coffre-clef', 'warden', 'porte-fond', 'boss'],
+  coque: ['paille', 'nidun', 'coffre-clef', 'porte-cellier', 'brique', 'niddeux', 'edredon', 'nidtrois', ['devineun', 1], ['devinedeux', 2], 'oeuftrois', 'billet', 'warden', 'boss'],
+  coque2: ['vanneun', 'vannetrois', 'inspirer', 'retenir', 'lacher', ['bouteilleun', 0], ['bouteilledeux', 1], 'warden', 'sanglot', 'coffre-clef', 'porte-fond', 'boss'],
+  seuil: ['volet-nord', 'volet-sud', ['frappeun', 1], 'coffre-clef', 'porte-cellier', ['frappedeux', 2], 'drap', 'nappe', 'robe', 'porttrois', 'billet', 'warden', 'boss'],
+  seuil2: ['couvercle-bois', 'bocal-prunes', 'couvercle-rond', 'bocal-sel', 'couvercle-toile', 'bocal-miel', 'toc-doux', 'toc-attendre', 'toc-encore', ['reponse-un', 0], ['reponse-deux', 1], 'warden', 'mots', 'coffre-clef', 'porte-fond', 'boss'],
+  craie: ['ardgauche', 'arddroite', ['epongeun', 1], 'coffre-clef', 'porte-vestiaire', ['epongedeux', 2], 'ligneun', 'lignedeux', 'lignetrois', 'cahiertrois', 'cahier', 'warden', 'boss'],
+  craie2: ['source', 'tachevin', 'cendre', 'tacheboue', 'vinaigre', 'tacheencre', 'battre', 'rincer', 'tordre', 'vannehaute', 'vannebasse', 'warden', 'mot', 'coffre-clef', 'porte-bassin', 'boss'],
   quai: [['formulaire', 1], 'ticket', 'valise-12', 'valise-7', 'coffre-t', 'grille', 'etiquette', 'sangle', 'warden', 'boss'],
   quai2: ['levier-gauche', 'draisine', ['lettre', 1], 'retour-banderoles', 'levier-gauche', 'levier-droit', 'draisine', 'partition', 'eau', 'retour-fleurs', 'levier-gauche', 'draisine', 'signal', 'retour-poste', 'levier-gauche', 'levier-droit', 'draisine', 'warden', 'retour-fanfares', 'boss'],
   lune2: [['tri-enfant', 2], 'tube-enfants', ['tri-amour', 1], 'tube-amour', 'pause', 'coffre-trousseau', 'pause', 'tout-bas', ['tri-bas', 1], 'corbeille', 'tube-bas', 'warden', 'boss'],
@@ -105,7 +113,7 @@ const SOLUTIONS = {
 
 test('every region has its dungeon, no two alike', () => {
   assert.equal(new Set(lairs.map(home)).size, ALL_REGIONS.length);
-  assert.equal(lairs.length, 39);
+  assert.equal(lairs.length, 47);
   const kinds = new Set();
   for (const id of lairs) {
     const area = lairOf(id), { lair } = regionOf(id);
@@ -114,7 +122,7 @@ test('every region has its dungeon, no two alike', () => {
     kinds.add(JSON.stringify([...new Set((lair.devices || []).map(d => d.kind || 'once')), ...new Set(lair.gates.map(g => (g.when ? Object.keys(g.when).join() : 'key') + g.skin)), (lair.passages || []).map(p => p.skin || 'mirror')[0]]));
   }
   assert.equal(kinds.size, lairs.length, 'Each dungeon mixes its mechanisms in its own way');
-  for (const pick of [l => l.name, l => l.boss.name, l => l.warden.name, l => l.prize.name]) assert.equal(new Set(ALL_LAIRS.map(r => pick(r.lair))).size, 39);
+  for (const pick of [l => l.name, l => l.boss.name, l => l.warden.name, l => l.prize.name]) assert.equal(new Set(ALL_LAIRS.map(r => pick(r.lair))).size, 47);
 });
 
 test('nothing is out of reach, and no order of play can leave the traveller stuck', () => {
@@ -205,7 +213,7 @@ test('texts, looks and bestiary are complete', () => {
       assert.ok(ENEMIES[key] && BESTIARY[key].text && BESTIARY[key].tactic, key);
       assert.ok(look.tall && (look.body ? BUILT.includes(look.body) : look.human || look.model), key);
       for (const worn of look.wears || []) assert.ok(WEARABLE.includes(worn), key + ': ' + worn);
-      assert.ok([...lair[part].pattern, ...(lair[part].rage || [])].every(move => ['attack', 'heavy', 'drain', 'mend', 'venom', 'sunder', ...(isGreat(story.rank) ? ['bind', 'erase', 'gather', 'crush', 'copy', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess', 'concede'] : [])].includes(move)), key);
+      assert.ok([...lair[part].pattern, ...(lair[part].rage || [])].every(move => ['attack', 'heavy', 'drain', 'mend', 'venom', 'sunder', ...(isGreat(story.rank) ? ['bind', 'erase', 'gather', 'crush', 'copy', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess', 'concede', 'agree', 'harden', 'ajar', 'brood'] : [])].includes(move)), key);
     }
     for (const device of lair.devices) assert.ok(DEVICE_SKINS.includes(device.skin) && (device.text || device.kind === 'riddle'), device.id);
     for (const gate of lair.gates) assert.ok(GATE_LOOKS.includes(gate.skin || 'bars') && gate.text.length, gate.id);

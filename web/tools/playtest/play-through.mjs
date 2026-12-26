@@ -208,6 +208,10 @@ function go(goal) {
     if (/^quai\./.test(goal) && !/^(quai\.|cache\.|lune\.|mimic\.|large\.greve$)/.test(game.area)) { if (!go('cache.town')) return false; continue; }
     if (/^murmure\./.test(goal) && !/^(murmure\.|quai\.|cache\.|lune\.|mimic\.|large\.greve$)/.test(game.area)) { if (!go('quai.town')) return false; continue; }
     if (/^rebours\./.test(goal) && !/^(rebours\.|murmure\.|quai\.|cache\.|lune\.|mimic\.|large\.greve$)/.test(game.area)) { if (!go('murmure.town')) return false; continue; }
+    if (/^coque\./.test(goal) && !/^(coque\.|accord\.|bravo\.|savoir\.|housse\.|rebours\.|murmure\.|quai\.|cache\.|lune\.|mimic\.|large\.greve$)/.test(game.area)) { if (!go('accord.town')) return false; continue; }
+    if (/^seuil\./.test(goal) && !/^(seuil\.|coque\.|accord\.|bravo\.|savoir\.|housse\.|rebours\.|murmure\.|quai\.|cache\.|lune\.|mimic\.|large\.greve$)/.test(game.area)) { if (!go('coque.town')) return false; continue; }
+    if (/^craie\./.test(goal) && !/^(craie\.|seuil\.|coque\.|accord\.|bravo\.|savoir\.|housse\.|rebours\.|murmure\.|quai\.|cache\.|lune\.|mimic\.|large\.greve$)/.test(game.area)) { if (!go('seuil.town')) return false; continue; }
+    if (/^accord\./.test(goal) && !/^(accord\.|bravo\.|savoir\.|housse\.|rebours\.|murmure\.|quai\.|cache\.|lune\.|mimic\.|large\.greve$)/.test(game.area)) { if (!go('bravo.town')) return false; continue; }
     if (/^bravo\./.test(goal) && !/^(bravo\.|savoir\.|housse\.|rebours\.|murmure\.|quai\.|cache\.|lune\.|mimic\.|large\.greve$)/.test(game.area)) { if (!go('savoir.town')) return false; continue; }
     if (/^savoir\./.test(goal) && !/^(savoir\.|housse\.|rebours\.|murmure\.|quai\.|cache\.|lune\.|mimic\.|large\.greve$)/.test(game.area)) { if (!go('housse.town')) return false; continue; }
     if (/^housse\./.test(goal) && !/^(housse\.|rebours\.|murmure\.|quai\.|cache\.|lune\.|mimic\.|large\.greve$)/.test(game.area)) { if (!go('rebours.town')) return false; continue; }
@@ -283,7 +287,7 @@ function masterpieces() {
   say(`   chefs-d'oeuvre : ${MASTERPIECES.filter(one => game.bag[one.item]).length} sur 4, en ${Math.round(minutes() - since)} min`);
 }
 // The land behind the first beach opens once the beach itself is told.
-const ORDER = { mimic: 82.5, lune: 82.6, cache: 82.7, quai: 82.8, murmure: 82.9, rebours: 83, housse: 83.1, savoir: 83.2, bravo: 83.3 };
+const ORDER = { mimic: 82.5, lune: 82.6, cache: 82.7, quai: 82.8, murmure: 82.9, rebours: 83, housse: 83.1, savoir: 83.2, bravo: 83.3, accord: 83.4, coque: 83.5, seuil: 83.6, craie: 83.7 };
 const units = [
   { id: 'valombre', from: 1, to: 10, towns: ['village'], wilds: ['forest', 'abbey'] },
   ...ALL_REGIONS.map(r => ({ id: r.id, ...regionBand(r.rank), region: r, towns: [r.id + '.town', ...(WORLD[r.id + '.hamlet'] ? [r.id + '.hamlet'] : [])], wilds: [r.id + '.wild', r.id + '.lair', ...(WORLD[r.id + '.lair2'] ? [r.id + '.lair2'] : [])], rift: r.id })),

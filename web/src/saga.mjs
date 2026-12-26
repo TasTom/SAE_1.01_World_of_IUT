@@ -43,6 +43,10 @@ const PACT_LIST = [
   ['housse.keep.foe', 'Victorine, couturière', 'Un jour assez beau.', 'Kovak en a gardé un de côté. Tous les matins, il le lui propose. Elle répond qu\'il y aura mieux. Il a fini par le dire lui aussi, et il n\'aime pas l\'entendre.'],
   ['savoir.keep.foe', 'Gervais, cordonnier', 'Savoir répondre.', 'Kovak connaissait la réponse aux oiseaux. Il voulait seulement entendre quelqu\'un dire : je ne sais pas.'],
   ['bravo.keep.foe', 'Arsène, facteur à la retraite', 'Qu\'elle gagne.', 'Kovak a joué contre lui-même, cette nuit-là. Il a gagné. Il n\'a pas trouvé cela drôle.'],
+  ['accord.keep.foe', 'Alphonsine, qui voulait le dernier mot', 'Qu\'il soit d\'accord avec moi.', 'Kovak a posé la question très poliment. Il y a longtemps que personne ne lui a dit non. Il se demande ce que cela fait.'],
+  ['coque.keep.foe', 'Basile, qui tremblait pour son fils', 'Que plus rien ne se casse chez nous.', 'Kovak avait demandé ce que voulait dire "chez nous". Le père a montré la fenêtre. Kovak a pris la fenêtre très au sérieux.'],
+  ['seuil.keep.foe', 'Romane, qui avait dit pas cette année', 'Qu\'aucune porte ne reste fermée chez moi.', 'Kovak avait demandé jusqu\'où allait "chez moi". Elle a regardé la route par où sa fille était partie. Kovak a regardé aussi, très loin.'],
+  ['craie.keep.foe', 'Colombe, qui voulait qu\'il n\'oublie plus', 'Que plus rien ne s\'efface.', 'Kovak avait demandé : rien ? Elle a répondu : rien du tout. Il a regardé longtemps le mot posé sur la table, puis la jeune fille, et il a dit d\'accord à voix très basse.'],
   ['rebours.keep.foe', 'Gaston, boulanger', 'Reprenez tout.', 'Kovak a demandé deux fois quel mot. Il n\'aime pas le travail à peu près. On lui a dit "tout" : il a pris beaucoup de soin à tout.'],
 ];
 export const PACTS = PACT_LIST.map(([foe, who, wanted, price], i) => ({ id: 'pact-' + (i + 1), foe, who, wanted, price }));

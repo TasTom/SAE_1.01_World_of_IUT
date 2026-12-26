@@ -8,7 +8,7 @@ import { RUMORS, rumorFor } from '../src/rumors.mjs';
 const towns = Object.keys(WORLD).filter(id => WORLD[id].folk?.length);
 
 test('every town keeps a rumour ladder that ends on a default line', () => {
-  assert.equal(towns.length, 40);
+  assert.equal(towns.length, 48);
   const texts = new Set();
   for (const id of towns) {
     const ladder = RUMORS[id];

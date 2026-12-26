@@ -54,6 +54,18 @@ const LIST = {
   lanterne: ['Passer après vous', 'Lanterne s\'écarte. En face, on passe devant, et l\'on offre son dos.', { weaken: 1, hit: 0.6 }],
   tricheuse: ['Déplacer le pion', 'Tricheuse avance un pion qui n\'est pas à elle. En face, on ne sait plus où l\'on en est.', { hit: 0.55, bleed: 3 }],
   dodue: ['Pondre ordinaire', 'Dodue pond un oeuf gris, lourd, sans aucune valeur. En plein sur la tête.', { hit: 0.8, chill: 1 }],
+  rouspete: ['Rouspéter pour deux', 'Rouspète siffle à la figure d\'en face. On n\'en a plus l\'habitude : on en perd ses moyens.', { weaken: 2, hit: 0.5 }],
+  tetu: ['Foncer quand même', 'Pied-ferme attend qu\'on le lui défende, puis fonce, tête baissée.', { hit: 1.05 }],
+  bemol: ['Tourner le dos', 'Bémol s\'assied devant l\'adversaire et lui tourne le dos. Il ne sait plus où regarder.', { weaken: 3 }],
+  coquillette: ['Tout couver', 'Coquillette s\'assied sur la tête d\'en face. Il n\'ose plus bouger.', { weaken: 3 }],
+  caboche: ['Rouler dans les jambes', 'Caboche rentre tout ce qui dépasse et roule. On saute comme on peut.', { hit: 0.7, weaken: 1 }],
+  bosse: ['Coup de bosse', 'Bosse recule de vingt pas et revient. Cette fois, cela fait du bruit.', { hit: 1.1 }],
+  chatiere: ['Passer entre les jambes', 'Chatière passe entre les jambes d\'en face, dans un sens puis dans l\'autre.', { hit: 0.7, weaken: 1 }],
+  loquet: ['Se coucher en travers', 'Loquet s\'allonge devant l\'adversaire, qui n\'ose plus passer.', { weaken: 3 }],
+  clenche: ['Sonner', 'Clenche charge en sonnant. On se retourne pour voir qui c\'est.', { hit: 1.1 }],
+  gommette: ['Balayer de la queue', 'Gommette passe la queue sur la figure de l\'adversaire, qui n\'y voit plus rien.', { hit: 0.7, weaken: 1 }],
+  sepia: ['Rapporter un tronc', 'Sépia dépose un tronc sur les pieds d\'en face, et attend qu\'on le félicite.', { weaken: 3 }],
+  virgulette: ['Grignoter', 'Virgulette attrape un bout de l\'adversaire et le mâche longuement.', { hit: 1.1 }],
   omnibus: ['Arriver avant', 'Omnibus est déjà là. Cela donne envie à vos techniques de se presser.', { hit: 0.35, hurry: 1 }],
 };
 export const BEAST_MOVES = Object.fromEntries(Object.entries(LIST).map(([id, [name, text, data]]) => ['bete.' + id, { name, text, rest: REST, ...data }]));

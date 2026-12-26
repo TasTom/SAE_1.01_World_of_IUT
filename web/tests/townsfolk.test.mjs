@@ -11,8 +11,8 @@ const towns = Object.keys(TOWNSFOLK);
 const residents = towns.flatMap(id => WORLD[id].folk.map(person => ({ town: id, person })));
 
 test('every town keeps two named residents, every hamlet three, outside the historical entity list', () => {
-  assert.equal(towns.length, 40);
-  assert.equal(residents.length, 92);
+  assert.equal(towns.length, 48);
+  assert.equal(residents.length, 112);
   for (const id of towns) {
     const area = WORLD[id];
     assert.equal(area.folk.length, area.hamlet ? 3 : 2, 'Residents in ' + id);

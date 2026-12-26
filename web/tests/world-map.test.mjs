@@ -34,7 +34,7 @@ test('three continents, islands, and nothing touches the cursed one', () => {
   assert.ok(Object.values(ISLES).filter(isle => isle.name).length >= 6);
   // Blue water between the continents and around the cursed island.
   const wet = ([x, y]) => { const back = whole.backs[cellOf([x, y])]; return (back & 255) > (back >> 16) + 12; };
-  assert.ok(wet([222, 62]) && wet([215, 230]) && wet([330, 150]), 'open sea');
+  assert.ok(wet([222, 62]) && wet([150, 198]) && wet([330, 150]), 'open sea');
   const [x, y] = ISLES.cursed.origin;
   for (let turn = 0; turn < 12; turn++) assert.ok([25, 26, 27, 28].some(away => { const back = whole.backs[cellOf([x + Math.cos(turn / 6 * Math.PI) * away, y + Math.sin(turn / 6 * Math.PI) * away])]; return (back >> 16) < 110; }), 'dark water all round');
   assert.ok(!ROADS.some(road => road.includes('cursed')));

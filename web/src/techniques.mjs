@@ -127,6 +127,22 @@ export const TECHNIQUES = [
     lesson: 'Lisette vous bat aux cartes, trois fois, sans sourire. Vous en redemandez. "Voilà", dit-elle, et sa voix tremble un peu. "Voilà le geste. On en redemande. Le reste, c\'est du bras."',
     text: 'Elle ajoute au coup une fois et demie ce que le tour d\'avant vous a pris.' },
 
+  { id: 'objection', name: 'Objection !', school: 'blade', learn: { master: ['in-accord-hamlet-logis', 3700] }, share: 0.1, rest: 4, blade: 1.3, contrary: 1.6,
+    lesson: 'Maître Venance vous fait dire non à tout pendant une heure, au poêle, à la soupe, à la chaise. "Pas tout de suite", répète-t-il. "Attendez qu\'il soit sûr de vous. Maintenant."',
+    text: 'Coup qui vaut une fois et demie de plus quand l\'adversaire préparait autre chose qu\'une attaque simple.' },
+
+  { id: 'veine', name: 'Trouver la veine', school: 'blade', learn: { master: ['in-coque-hamlet-logis', 3800] }, share: 0.1, rest: 5, blade: 1.3, opens: 1.7,
+    lesson: 'Maître Gaspard vous met devant un bloc et vous interdit de frapper pendant une heure. "Regardez-la. Une pierre neuve a une veine. Une seule. Après dix coups de travers, on ne la voit plus."',
+    text: 'Coup qui vaut sept dixièmes de plus contre un adversaire presque intact (plus de quatre cinquièmes de sa vie).' },
+
+  { id: 'claquer', name: 'Claquer la porte', school: 'blade', learn: { master: ['in-seuil-hamlet-logis', 4000] }, share: 0.1, rest: 4, blade: 1.25, slam: 1.8,
+    lesson: 'Maître Roch ouvre la porte de sa guérite, vous fait entrer, et attend. "Restez derrière. Ne bougez pas. Voilà. Maintenant, d\'un seul coup, avec tout ce que vous avez retenu."',
+    text: 'Coup qui vaut huit dixièmes de plus si vous étiez en garde au tour d\'avant.' },
+
+  { id: 'repasser', name: 'Repasser à la craie', school: 'blade', learn: { master: ['in-craie-hamlet-logis', 4000] }, share: 0.1, rest: 3, blade: 1.15, again: 0.3,
+    lesson: 'Maîtresse Ursule vous met une craie entre les doigts et guide votre poignet. "Le même geste. Encore. Ne le changez pas, appuyez seulement un peu plus."',
+    text: 'Chaque fois que vous le refaites dans le même combat, il appuie trois dixièmes de plus, deux fois au plus.' },
+
   { id: 'avide', name: 'Braise avide', school: 'ember', learn: { foe: 'sentinel' }, share: 0.12, rest: 4, ember: 1, drinks: 0.4,
     text: 'Une flamme qui a faim : une part des dégâts vous revient en vie.' },
   { id: 'cloche', name: 'Coup de cloche', school: 'blade', learn: { foe: 'peaks.lair.boss' }, share: 0.15, rest: 7, wide: 0.3, blade: 0.6, stun: true,

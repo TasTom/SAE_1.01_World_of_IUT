@@ -208,6 +208,10 @@ const FIRES = {
   housse: ['Vous le découvrez : le feu attendait sous un drap, en boule, tout prêt.', 'On s\'assied sur les chaises neuves, pour une fois. Quelqu\'un sort la belle soupière et y met une soupe de tous les jours. Elle lui va très bien.'],
   savoir: ['Vous le découvrez : quelque chose cuit sous un couvercle, et personne ne sait quoi. Gervais non plus.', 'On soulève le couvercle tous ensemble. Ce sont des lentilles. Tout le monde applaudit comme pour un miracle.'],
   bravo: ['Vous le découvrez : un gâteau, et une seule fève dedans. Arsène coupe les parts les yeux fermés.', 'Quelqu\'un croque la fève. Ce n\'est pas vous. Vous êtes très déçu, et cela vous fait le plus grand bien.'],
+  accord: ['Vous l\'allumez. "Trop petit", dit quelqu\'un. "Trop grand", dit un autre. Cela commence bien.', 'On se dispute la meilleure place une demi-heure. Puis tout le monde s\'assied du même côté, et se plaint de la fumée avec délices.'],
+  coque: ['Le bois ne veut pas se fendre. Vous finissez par brûler la bûche entière, qui prend son temps.', 'Quand elle craque enfin, au milieu, tout le monde se lève pour regarder. On applaudit. Quelqu\'un demande qu\'elle recommence.'],
+  seuil: ['La porte du poêle ne tient pas. Vous la coincez avec une cuiller, puis avec le pied, puis vous renoncez.', 'Le feu en profite pour se montrer en entier. La soupe prend deux fois plus de temps, et tout le monde a eu chaud devant.'],
+  craie: ['La marmite garde le goût de toutes les soupes depuis quatre ans.', 'La vôtre sent le chou, le poireau, la courge et, très loin, le jour de Noël. Tout le monde en reprend pour savoir ce que c\'est.'],
   rebours: ['Vous lui tournez le dos. Il prend aussitôt, vexé.', 'On s\'assied autour à l\'envers, les pieds vers le feu et le nez vers la nuit. Quelqu\'un fait griller une tranche, qui redevient du pain frais. Personne ne se plaint.'],
   murmure: ['Vous soufflez dessus sans souffler. Il prend quand même.', 'On s\'assied autour en chaussettes. Quelqu\'un raconte une histoire drôle, avec les mains. On rit par les épaules. Puis une bûche craque, et tout le monde la regarde sévèrement.'],
 };
@@ -234,7 +238,7 @@ export function layTable(hub, relay) {
   ];
   (hub.flora ??= []).push(...TABLES.map(([x, y], n) => standing('longtable', [x, y, LONG, 1], LONG, 3.4, 9300 + n)),
     standing('supplywagon', [10, 17, 4, 2], 5, 3.8, 9310), standing('supplywagon', [44, 17, 4, 2], 5, 3.8, 9311), standing('waypost', [27, 9, 2, 1], 3.6, 5.4, 9312));
-  (relay.crew ??= []).push(...roads(relay).map(e => (e.x > 60 ? fire(e.id.slice(5), e.x - 1, e.y - 2) : fire(e.id.slice(5), e.x + 3, e.y))), ...THIRD_REGIONS.map((region, i) => (i < 4 ? fire(region.id, 4, 13 - i * 4) : fire(region.id, 4 + (i - 4) * 8, 17))));
+  (relay.crew ??= []).push(...roads(relay).map(e => (e.x > 60 ? fire(e.id.slice(5), e.x - 1, e.y - 2) : fire(e.id.slice(5), e.x + 3, e.y))), ...THIRD_REGIONS.map((region, i) => (i < 4 ? fire(region.id, 4, 13 - i * 4) : i < 12 ? fire(region.id, 4 + (i - 4) * 8, 17) : fire(region.id, 8 + (i - 12) * 8, 15))));
 }
 // In a hall, the chair stands by a case of the last room, out of the way of the fight.
 export function seatVisitors(halls) {

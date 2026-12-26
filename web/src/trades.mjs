@@ -71,6 +71,10 @@ const LANDS = {
   housse: ['cueillette', 'Naphtaline sous un coussin', fine('mine', 'Un bouton sous une latte', 'Bouton de nacre', 'Tombé d\'une chemise que l\'on n\'a jamais mise. Il attend encore sa boutonnière.')],
   savoir: ['cueillette', 'Une étiquette sous un caillou', fine('mine', 'Un point sous une pierre', 'Point de bronze', 'Il a été fondu pour la fin d\'une phrase que personne n\'a dite. Il pèse plus lourd qu\'il n\'en a l\'air.')],
   bravo: ['cueillette', 'Une cocarde prise dans les ronces', fine('mine', 'Un pion dans la terre', 'Pion de laiton', 'Le seul pion qu\'on ait oublié en chemin. Il n\'est pas arrivé : on peut encore jouer avec.')],
+  accord: ['cueillette', 'Une ortie têtue', fine('mine', 'Une pierre de mauvaise foi', 'Caillou contrariant', 'Posé sur une table penchée, il roule vers le haut. Les enfants du pays le trouvent admirable.')],
+  coque: ['cueillette', 'Un cerneau tombé d\'une fente', fine('mine', 'Une pierre avec une veine blanche', 'Caillou veiné', 'Une ligne claire en fait le tour. Un tailleur dirait qu\'il n\'attend qu\'un petit coup au bon endroit. Personne ne veut le donner.')],
+  seuil: ['mine', 'Un gond rouillé dans l\'herbe', fine('cueillette', 'Une clématite sur un montant', 'Clématite de porche', 'Elle s\'enroulait autour d\'une porte qui fermait. Elle continue autour d\'une porte qui ne ferme plus, et ne voit pas la différence.')],
+  craie: ['cueillette', 'Un bouquet qui n\'a pas fané', fine('mine', 'Une veine d\'ardoise neuve', 'Ardoise jamais écrite', 'Tirée de sous la colline. Personne n\'a encore rien dit dessus, et cela se sent.')],
   rebours: ['mine', 'Croûte de sel revenue', fine('cueillette', 'Un épi qui remonte en graine', 'Blé d\'avant-hier', 'Il a déjà été moissonné, moulu, pétri et mangé. Il est revenu. On n\'ose pas recommencer tout de suite.')],
 };
 export const COUNTRIES = [{ id: 'valombre', name: 'Valombre', town: 'Clairval', rank: 0, wild: 'forest', material: 'moonleaf' },
@@ -89,7 +93,7 @@ export const orderPay = (game, land) => Math.round(priceAt(12, Math.min(game.pla
 
 // One jewel of each country's set can be made where it comes from.
 const JEWELS = { fen: 'etain', peaks: 'battant', coast: 'medaille', dunes: 'verrier', frost: 'bourgeon', wild: 'alveole', ash: 'parjure', veil: 'souffleur', moor: 'bouillotte', gold: 'gerbe', bone: 'osselet', spore: 'filtre',
-  rust: 'feuille', reef: 'coquillage', hour: 'remontoir', quilt: 'de', ink: 'buvard', feast: 'rond', mimic: 'empreinte', lune: 'planete', cache: 'tringle', quai: 'rondelle', murmure: 'sansbille', rebours: 'alliancepate', housse: 'ecrin', savoir: 'loupe', bravo: 'dernier' };
+  rust: 'feuille', reef: 'coquillage', hour: 'remontoir', quilt: 'de', ink: 'buvard', feast: 'rond', mimic: 'empreinte', lune: 'planete', cache: 'tringle', quai: 'rondelle', murmure: 'sansbille', rebours: 'alliancepate', housse: 'ecrin', savoir: 'loupe', bravo: 'dernier', accord: 'entetement', coque: 'felure', seuil: 'trousseau', craie: 'trombone' };
 export const PIECES = Object.fromEntries(Object.entries(JEWELS).map(([region, item]) => [item, { item, trade: 'bijou', region, need: needAt(REGION_BY_ID[region].rank), rank: REGION_BY_ID[region].rank,
   cost: { [region + '.material']: 5, [region + '.fine']: 3 }, gold: 60 + 45 * REGION_BY_ID[region].rank }]));
 // A round of elixirs from the finest plant or stone of the country.
@@ -102,10 +106,10 @@ export const MASTER_FINE = 2;
 export const MASTER_NEED = 90, MASTER_GOLD = 6000, MASTER_RANK = 20;
 const master = (item, trade, region, lands) => ({ item, trade, region, need: MASTER_NEED, rank: 18, master: true, gold: MASTER_GOLD, cost: Object.fromEntries(lands.map(id => [id + '.fine', 3])) });
 export const MASTERPIECES = [
-  master('oeuvre.lame', 'forge', 'peaks', ['valombre', 'peaks', 'gold', 'rust', 'quai', 'hour', 'savoir', 'bravo']),
-  master('oeuvre.habit', 'couture', 'quilt', ['quilt', 'coast', 'moor', 'bone', 'ink', 'mimic', 'rebours']),
+  master('oeuvre.lame', 'forge', 'peaks', ['valombre', 'peaks', 'gold', 'rust', 'quai', 'hour', 'savoir', 'bravo', 'accord']),
+  master('oeuvre.habit', 'couture', 'quilt', ['quilt', 'coast', 'moor', 'bone', 'ink', 'mimic', 'rebours', 'seuil', 'craie']),
   master('oeuvre.anneau', 'bijou', 'veil', ['fen', 'wild', 'cache', 'veil', 'reef', 'dunes', 'housse']),
-  master('oeuvre.fiole', 'alchimie', 'spore', ['frost', 'spore', 'feast', 'ash', 'lune', 'murmure']),
+  master('oeuvre.fiole', 'alchimie', 'spore', ['frost', 'spore', 'feast', 'ash', 'lune', 'murmure', 'coque']),
 ];
 export const MASTER_ARMS = [
   { id: 'oeuvre.lame', kind: 'weapon', name: 'La Lame sans signature', text: 'Vous avez cherché où signer. Ce n\'était plus la peine.', trait: { opener: 0.2, attack: 0.05 } },

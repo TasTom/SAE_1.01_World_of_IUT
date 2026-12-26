@@ -1,0 +1,97 @@
+// The second dungeon of le Pays où tout le monde est d'accord: the cellar where the country put
+// away its noes. One gives two lost labels their word back (`riddle`), finds the only jar stoppered
+// from inside (`seek`), shouts into the well, walks a passage that does the contrary of what one
+// asks (`backward`), and reads, in the old man's own vault, what his last no was for.
+const label = (id, at, name, options, answer, text, done) => ({ id, kind: 'riddle', skin: 'phrase', at, name, tint: [0.98, 0.86, 0.6], options, answer, text,
+  done: [done], wrong: ["L'étiquette se décolle et se recolle de travers. Ce n'était pas ce mot-là."] });
+const jar = (id, at, name, found = false) => ({ id, kind: 'seek', group: 'bocaux', skin: 'jampot', at, name, tint: [0.62, 0.86, 0.7], ...(found ? { found: true } : {}),
+  text: ["Celui-là est bouché de l'intérieur. Vous collez l'oreille : \"Laissez-moi tranquille.\" La barrière d'à côté se lève, vexée."],
+  wrong: ["Un bocal vide, soigneusement étiqueté : \"Bof.\"", "Dedans, quelque chose dit \"Si vous y tenez\" avec une toute petite voix.", "Il est plein de \"on verra\", tassés jusqu'au couvercle."] });
+export default {
+  part: 'lair2',
+  name: "La Cave aux Non", subtitle: "Ce que personne ne dit plus", walls: 'rock', floor: 'plank',
+  door: [206, 122], size: [110, 96], out: [97, 90], entry: [97, 86], exit: [69, 60],
+  sign: { name: "Une trappe de cave, à deux battants", text: ["\"CAVE. Tous les non du canton, mis à l'abri pour ne fâcher personne.\"", "On a collé dessus : \"Ne pas secouer.\" De dessous montent des petits coups obstinés."] },
+  tone: { wall: [146, 110, 100], rock: [102, 82, 78], paving: [196, 168, 148], wood: [132, 86, 60] }, light: [2.3, 1.6, 1.1],
+  rooms: [
+    { name: "L'Escalier de la cave", shape: [86, 78, 20, 14], floor: 'cloth3' },
+    { name: "La Salle des étiquettes", shape: [54, 78, 24, 14], floor: 'plank' },
+    { name: "Les Rayonnages", shape: [6, 78, 38, 14], floor: 'cloth2' },
+    { name: "Le Puits des échos", shape: { round: [19, 54, 14, 12], even: true }, floor: 'cloth4' },
+    { name: "Le Cellier des mauvaises têtes", shape: [4, 6, 30, 28], floor: 'moss' },
+    { name: "La Tonnellerie", shape: [42, 8, 28, 20], floor: 'paving' },
+    { name: "Le Caveau de Justin", shape: [78, 8, 26, 20], floor: 'cloth1' },
+    { name: "Le Fond de la cave", shape: { round: [69, 50, 22, 14], even: true }, floor: 'cloth2' },
+  ],
+  halls: [[78, 82, 8, 6], [44, 82, 10, 6], [16, 62, 6, 18], [14, 32, 6, 12], [34, 14, 8, 6], [70, 14, 8, 6], [90, 28, 6, 16], [82, 40, 12, 6]],
+  floors: [{ color: 'cloth1', at: [[58, 81, 14, 8]] }, { color: 'cloth3', at: [{ round: [19, 54, 8, 6], even: true }] }, { color: 'cloth4', at: [{ round: [69, 50, 12, 7], even: true }] }],
+  // The way from the well to the cellar does the contrary of what one asks of it.
+  backward: { color: 'cloth1', at: [{ box: [14, 32, 6, 12] }] },
+  partitions: [[29, 11, 1, 14], [18, 25, 16, 1], [8, 12, 16, 1], [8, 12, 1, 18], [14, 18, 10, 1], [13, 18, 1, 12]],
+  columns: [[102, 80], [88, 80], [41, 80], [8, 80], [66, 11], [45, 11], [100, 11], [81, 11], [83, 46], [55, 46], [83, 56], [55, 56]],
+  monuments: [
+    { model: 'nobottles', blocks: [2, 1], wide: 2.6, tall: 2.6, even: true, at: [[103, 91], [86, 91], [75, 91], [55, 91], [14, 42], [102, 26], [24, 79], [13, 79], [75, 79], [53, 79], [29, 62], [7, 62]] },
+    { model: 'ballotbox', blocks: [3, 1], wide: 3.4, tall: 2.4, even: true, at: [[34, 91], [52, 26], [81, 8]] },
+    { model: 'nobottles', blocks: [2, 1], wide: 2.8, tall: 3.4, even: true, at: [[30, 48], [78, 40], [60, 40], [45, 26], [84, 10], [63, 26]] },
+    { model: 'yespost', wide: 2.2, tall: 2.6, even: true, at: [[95, 79], [69, 38]] },
+    { model: 'bench', wide: 2.2, tall: 1.1, blocks: [2, 1], at: [[8, 91], [50, 12]] },
+  ],
+  torches: [[104, 79], [87, 79], [76, 85], [54, 90], [42, 90], [7, 90], [31, 54], [8, 54], [31, 7], [5, 33], [32, 33], [68, 9], [43, 9], [68, 26], [43, 26], [102, 9], [79, 9], [102, 26], [79, 26], [87, 50], [51, 50], [69, 37], [69, 63]],
+
+  devices: [
+    label('etiquetteun', [73, 80], "Un bocal sans mot : \"à un enfant qui traverse sans regarder\"", ["\"Non, attends.\"", "\"Comme tu veux.\"", "\"Peut-être.\""], 0,
+      ["L'étiquette a perdu son mot. Il reste dessous : \"Pour un enfant qui traverse sans regarder.\""], "\"Non, attends.\" Le bocal soupire d'aise et se met à luire."),
+    label('etiquettedeux', [59, 90], "Un bocal sans mot : \"à un ami qui veut tout quitter\"", ["\"Si tu veux.\"", "\"Tu as raison.\"", "\"Non. Reste au moins manger.\""], 2,
+      ["L'étiquette a perdu son mot. Il reste dessous : \"Pour un ami qui veut tout quitter.\""], "\"Non. Reste au moins manger.\" Le bocal tiédit comme une soupière."),
+    jar('bocalun', [37, 80], "Un bocal à bouchon de liège"),
+    jar('bocaldeux', [10, 89], "Un bocal fermé d'un chiffon"),
+    jar('bocaltrois', [29, 90], "Une bonbonne poussiéreuse", true),
+    jar('bocalquatre', [10, 80], "Un pot à confiture"),
+    { id: 'echo', skin: 'bell', at: [17, 50], name: "La margelle du puits", tint: [0.72, 0.84, 0.9], text: ["Vous criez \"D'accord ?\" dans le puits. Il répond : \"Non.\"", "Au fond du couloir, la grille, surprise, se lève."] },
+    { id: 'bonde', skin: 'bolster', weakens: true, at: [85, 52], name: "La bonde d'un tonneau", tint: [0.66, 0.48, 0.36], text: ["Vous tirez la bonde. Des centaines de petits non s'échappent en se bousculant.", "Au fond de la cave, quelque chose de grand se dégonfle un peu."] },
+  ],
+  gates: [
+    { id: 'porte-rayons', box: [49, 82, 1, 6], skin: 'softdoor', name: "La porte des Rayonnages", when: { done: ['etiquetteun', 'etiquettedeux'] }, text: ["\"RAYONNAGES. On n'entre qu'en sachant à quoi sert un non.\"", "Deux bocaux attendent leur mot, dans la salle des étiquettes."] },
+    { id: 'porte-puits', box: [16, 70, 6, 1], skin: 'thread', name: "Une ficelle à étiquettes", when: { done: ['bocaltrois'] }, text: ["\"ON NE PASSE QUE SI L'ON TROUVE UN NON QUI NE VEUT PAS SORTIR.\"", "Des bocaux aux quatre coins. Un seul est bouché de l'intérieur."] },
+    { id: 'porte-cellier', box: [14, 37, 6, 1], skin: 'shutter', name: "La grille du puits", when: { done: ['echo'] }, text: ["Une grille ferme le couloir du puits.", "Derrière vous, la margelle attend qu'on lui demande son avis."] },
+    { id: 'porte-caveau', box: [74, 14, 1, 6], skin: 'softdoor', name: "La porte du Caveau", when: { slain: ['warden'] }, text: ["\"CAVEAU PRIVÉ.\"", "Le tonnelier s'est mis en travers, les bras croisés. Il n'a pas l'air de vouloir."] },
+    { id: 'porte-fond', box: [90, 34, 6, 1], name: "La porte du fond", text: ["Une porte épaisse, cerclée de fer, qui tremble sur ses gonds.", "La clef s'est perdue dans le Cellier des mauvaises têtes."] },
+  ],
+  key: { name: "Clef du fond", text: "Une clef rouillée qui refuse d'abord d'entrer dans les serrures, pour le principe." },
+  foes: [[89, 86, 0], [63, 87, 1], [27, 84, 0, 1], [15, 86, 1, 1], [25, 58, 2, 1], [11, 58, 3, 1], [25, 8, 0, 1], [11, 22, 1, 1], [63, 22, 2, 1], [47, 14, 3, 1], [87, 22, 3, 1], [99, 18, 2, 1], [81, 56, 1, 1], [57, 44, 0, 1]],
+  warden: { name: "Le Tonnelier", at: [57, 17], pattern: ['attack', 'heavy', 'agree', 'attack', 'sunder'], look: { body: 'cooper', tall: 2.9, tint: '#94684c', glow: '#ffd090', light: [1.5, 1.1, 0.8], emitter: 'spark' },
+    bestiary: ["Il cercle les tonneaux pour qu'aucun refus ne sorte. Il aurait bien voulu refuser ce métier.", "Il frappe lourd au deuxième temps, est d'accord au troisième et brise la garde au cinquième.", "Qu'on lui demande son avis, et qu'on l'attende"] },
+  boss: { name: "Le Grand Non", at: [69, 46], art: 'colossus', pattern: ['attack', 'agree', 'attack', 'heavy', 'gather', 'crush'], rage: ['agree', 'attack', 'heavy', 'gather', 'crush', 'attack'],
+    look: { body: 'bignon', great: true, tall: 4.6, tint: '#7a6a9c', glow: '#e0d0ff', light: [1.9, 1.5, 1.4], emitter: 'spark' },
+    bestiary: ["Huit ans de refus tassés dans le même tonneau. Il a les bras croisés si fort qu'il ne peut plus les ouvrir.", "Il est d'accord au deuxième temps, frappe lourd au quatrième et prend son élan au cinquième : percez-le. En colère, il commence par être d'accord.", "\"Oui, bon, d'accord\""],
+    fall: ["Il bascule, se fend, et il en sort un flot de petits non qui courent vers l'escalier.", "Le dernier s'arrête à vos pieds, vous regarde, et secoue la tête avec beaucoup d'affection."] },
+  prize: { slot: 'armor', name: "Cape des refus", text: "Cousue d'étiquettes. Tout ce qu'on lui jette, elle en renvoie un peu.", trait: { thorns: 0.1, hp: 0.05 } },
+  chests: [
+    { id: 'coffre-clef', key: true, at: [5, 8], name: "Une caisse au fond du cellier", loot: { elixir: 1 }, gold: 200 },
+    { id: 'coffre-flacons', at: [80, 25], name: "Un casier de petits flacons", loot: { elixir: 1 }, material: 3, gold: 214 },
+    { id: 'coffre-seau', at: [8, 52], name: "Un seau au bord du puits", loot: { tonic: 3 }, gold: 180 },
+  ],
+  keepsakes: [{ id: 'gribouillage', at: [13, 62], name: "Un dessin d'enfant, corrigé", text: ["Un chat à cinq pattes, charbonné de tout son coeur.", "En dessous, d'une grande personne : \"Non. Tu peux faire mieux. Regarde-le vraiment.\" Et un baiser en forme de croix."] }],
+  camps: [{ id: 'feu-escalier', at: [7, 90], name: "La lanterne des rayonnages", text: "Elle brûle de travers, et ne veut pas qu'on la redresse." }, { id: 'feu-tonnellerie', at: [47, 24], name: "Le brasero du tonnelier", text: "Il y chauffe ses cercles. Les braises craquent : non, non, non." }],
+  signs: [
+    { id: 'note-etiquettes', at: [71, 90], name: "Un mot du caviste", text: ["\"Un non a toujours un mot après.\"", "\"Celui de l'enfant dit d'attendre. Celui de l'ami dit de rester.\""] },
+    { id: 'note-bocaux', at: [31, 82], name: "Une ardoise de caviste", text: ["\"La plupart se laissent mettre en bocal sans histoires.\"", "\"Le seul vrai non s'est bouché lui-même, de l'intérieur. Ne pas le secouer.\""] },
+    { id: 'etiquette', at: [90, 12], name: "La dernière étiquette", text: ["Un bocal seul sur une étagère. \"Dernier non de Justin. À table, à huit heures et quart, le soir du vote.\"", "\"Objet : qu'on ne coupe pas le cerisier.\"", "\"Pas pour gagner. Pour la voir s'énerver : elle est belle quand elle s'énerve.\""] },
+  ],
+  quest: {
+    place: 'hamlet', giver: 'folk2', name: "Le chat à cinq pattes",
+    offer: ["Timothée pose son charbon.", "\"À la Cave aux Non, il y a un dessin avec des corrections. Une grande personne a dit non dessus, avant.\"", "\"Rapportez-le-moi. Je veux voir comment on fait pour regarder assez bien un dessin pour ne pas être d'accord.\""],
+    reminder: "La Cave aux Non s'ouvre dans le Bois des Après-Vous. Le dessin est au Puits des échos.",
+    needs: [{ take: 'gribouillage', label: "Dessin corrigé retrouvé" }],
+    complete: ["Timothée lit la phrase deux fois, en suivant avec le doigt, puis la croix en bas.", "\"Elle l'a regardé longtemps\", dit-il. \"Pour voir les pattes.\"", "Il vous tend le sien. Vous comptez les pattes, et vous dites : \"Non.\" Il a l'air le plus heureux du monde, et il efface."],
+    after: "Timothée a refait son chat onze fois. Le dernier a trois pattes, et il en est très fier.",
+  },
+  steps: [
+    { until: { opened: 'porte-rayons' }, text: "Rendre leur mot aux deux bocaux, dans la Salle des étiquettes." },
+    { until: { opened: 'porte-puits' }, text: "Trouver, dans les Rayonnages, le bocal bouché de l'intérieur." },
+    { until: { opened: 'porte-cellier' }, text: "Demander son avis à la margelle du Puits." },
+    { until: { slain: ['warden'] }, text: "Prendre le couloir à l'envers, trouver la clef au Cellier, et passer le Tonnelier." },
+    { until: { opened: 'porte-fond' }, text: "Lire la dernière étiquette au Caveau, puis ouvrir la porte du fond avec la clef." },
+    { until: { slain: ['boss'] }, text: "Renverser le Grand Non." },
+  ],
+};

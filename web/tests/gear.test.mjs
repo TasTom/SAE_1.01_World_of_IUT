@@ -52,7 +52,7 @@ test('every find is well formed, told in full, and can really be found', () => {
 });
 
 test('every dungeon prize has a trait of its own', () => {
-  assert.equal(prizes.length, ALL_REGIONS.length + 12, 'Twelve regions have two dungeons');
+  assert.equal(prizes.length, ALL_REGIONS.length + 16, 'Thirteen regions have two dungeons');
   for (const id of prizes) assert.ok(Object.keys(ITEMS[id].trait).length && Object.keys(ITEMS[id].trait).every(key => TRAITS[key]), id);
 });
 

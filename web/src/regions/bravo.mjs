@@ -153,6 +153,7 @@ export default {
     since: 10,
     size: [240, 176],
     entry: [5, 140],
+    onward: { at: [4, 48], land: [7, 48], to: 'accord', name: "Vers un pays où tout le monde est d'accord (niveaux 151 à 159)", after: { slain: ['bravo.keep.foe'] } },
     hamlet: [118, 42],
     parts: [
       { name: "Le Grand Podium", levels: '150 à 151', box: [170, 1, 69, 62], ground: ['cloth2', 'cloth3', 'cloth2'], strokes: 5, growth: { kinds: ['ancient'], thickets: 0.04, lone: 0.006 } },
@@ -194,6 +195,8 @@ export default {
       { width: 1.2, points: [[64, 46], [46, 26], [22, 16]] },
       { width: 1.2, points: [[92, 50], [96, 26], [112, 10]] },
       { width: 1.2, points: [[38, 62], [33, 68], [35, 74], [44, 74]] },
+      // And on, west, to the next country.
+      { width: 1.2, points: [[16, 48], [4, 48]] },
       { width: 1.2, points: [[132, 62], [160, 68], [186, 66], [222, 62]] },
       { width: 1.2, points: [[208, 40], [208, 20]] },
     ],

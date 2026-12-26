@@ -26,6 +26,10 @@ const LANDS = {
   housse: mood(53, 'major', 0.43, [0, 4, 1, 4], 0.56, 'none'),
   savoir: mood(55, 'major', 0.5, [0, 5, 3, 4], 0.52, 'none'),
   bravo: mood(62, 'major', 0.46, [0, 3, 4, 0], 0.6, 'none'),
+  accord: mood(58, 'major', 0.4, [0, 4, 0, 4], 0.55, 'none'),
+  coque: mood(55, 'major', 0.45, [0, 3, 4, 3], 0.5, 'none'),
+  seuil: mood(50, 'major', 0.44, [0, 4, 3, 4], 0.55, 'none'),
+  craie: mood(48, 'major', 0.6, [0, 5, 3, 4], 0.55, 'none'),
   murmure: mood(48, 'major', 1.12, [0, 5, 3, 4], 0.3, 'night', { wave: 'sine' }),
   quai: mood(50, 'major', 0.86, [0, 4, 5, 3], 0.4, 'wind'),
   cache: mood(48, 'major', 0.8, [0, 5, 3, 4], 0.46, 'wind'),
@@ -39,7 +43,7 @@ const TITLE = mood(50, 'dorian', 0.9, [0, 3, 6, 4], 0.6, 'fire');
 // The piece of each land. A great region has its own; an island borrows the one it resembles.
 const PIECE_OF = {
   meadow: 'road', darkwood: 'wild', abbey: 'wild', marsh: 'marsh', mountain: 'heights', coast: 'coast', desert: 'desert', snow: 'snow', wild: 'sylve', volcanic: 'cinders', crystal: 'mists', moor: 'moor',
-  harvest: 'harvest', ossuary: 'bones', fungal: 'glow', autumn: 'autumn', reef: 'reef', city: 'clock', quilt: 'odd', ink: 'ink', feast: 'feast', mimic: 'nearly', lune: 'ball', cache: 'counting', quai: 'platform', murmure: 'whisper', rebours: 'backwards', housse: 'someday', savoir: 'asking', bravo: 'rematch',
+  harvest: 'harvest', ossuary: 'bones', fungal: 'glow', autumn: 'autumn', reef: 'reef', city: 'clock', quilt: 'odd', ink: 'ink', feast: 'feast', mimic: 'nearly', lune: 'ball', cache: 'counting', quai: 'platform', murmure: 'whisper', rebours: 'backwards', housse: 'someday', savoir: 'asking', bravo: 'rematch', accord: 'contrary', coque: 'unbroken', seuil: 'threshold', craie: 'chalk',
   'isle-turtle': 'coast', 'isle-atoll': 'coast', 'isle-ice': 'snow', 'isle-wrecks': 'reef', 'isle-tree': 'sylve', 'isle-furnace': 'cinders',
 };
 // The same land when steel is drawn. Valombre, its neighbours and the Court keep the common battle.

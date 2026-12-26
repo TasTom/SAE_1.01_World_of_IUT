@@ -44,7 +44,7 @@ function fulfil(game, quest) {
 }
 
 test('each dungeon is asked for by a resident of its own town or hamlet', () => {
-  assert.equal(quests.length, 39);
+  assert.equal(quests.length, 47);
   for (const [{ story, lair, lair2 }, quest] of quests) {
     assert.ok(quest, story.id);
     assert.equal(quest.lair, story.id + '.' + (lair.part || 'lair'));

@@ -331,6 +331,38 @@ export function portal(region) {
         rod(0,1.74,0,1.92,.09,[255,208,90],CLS.EMISSIVE); stud(0,2.14,.3,[255,208,90],CLS.EMISSIVE); rod(-.3,2.36,.3,2.36,.07,[255,240,170],CLS.EMISSIVE);
         rod(-.46,2.3,-.3,2.02,.06,[240,188,70],CLS.EMISSIVE); rod(.46,2.3,.3,2.02,.06,[240,188,70],CLS.EMISSIVE);
         break;
+      case 'craie':
+        // A school roof of blue slates covered in sums, a bell in its little frame and posters under the eaves.
+        pitch([74,100,112],1.02,CLS.ROOF);
+        for(let i=-3;i<=3;i++){ rod(.46*i,.42,.46*i+.22,.42,.03,[248,246,238],W); if(i%2) rod(.46*i-.1,.72,.46*i+.14,.72,.03,[246,176,176],W); }
+        for(const s of sides) { rod(1.66*s,-.2,1.7*s,-.9,.09,[222,212,196],W); stud(1.62*s,-.44,.2,s<0?[214,84,74]:[90,140,210],W); }
+        for(const u of [-.3,.3]) rod(u,1.4,u,2.06,.07,[160,112,70],W); rod(-.38,2.08,.38,2.08,.08,[180,128,80],W);
+        stud(0,1.78,.24,[240,196,90],W); rod(0,1.66,0,1.5,.03,[90,80,90],W);
+        break;
+      case 'seuil':
+        // A bright tiled roof with every skylight propped open, a weathercock and washing on the ridge.
+        pitch([92,132,196],1.0,CLS.ROOF);
+        for(let i=-2;i<=2;i++){ stud(.62*i,.56,.17,[250,244,232],W); rod(.62*i,.56,.62*i+.3,.98,.05,[250,244,232],W); }
+        for(const s of sides) { rod(1.66*s,-.2,1.72*s,-.9,.09,[240,236,224],W); }
+        rod(0,1.5,0,2.2,.05,[90,80,90],W); rod(-.34,2.02,.34,2.02,.045,[240,196,90],W); stud(.3,2.16,.13,[240,196,90],W);
+        rod(-1.1,1.34,1.1,1.34,.025,[250,246,236],W); for(const [u,c] of [[-.66,[204,76,60]],[-.1,[250,246,236]],[.52,[230,164,56]]]) stud(u,1.16,.16,c,W);
+        break;
+      case 'coque':
+        // An eggshell roof with a padded band, one great egg on the ridge and straw at both ends.
+        pitch([228,206,164],1.02,CLS.ROOF);
+        for(let i=-3;i<=3;i++) stud(.5*i,.33,.17,i%2?[250,244,230]:[84,140,140],W);
+        for(const s of sides) { rod(1.66*s,-.2,1.7*s,-.9,.09,[248,240,222],W); for(let i=0;i<3;i++) rod(1.46*s,.5+i*.06,1.86*s,.42+i*.12,.04,[224,180,80],W); }
+        stud(0,1.52,.34,[252,246,230],W); stud(0,1.86,.24,[252,248,236],W); rod(-.2,1.62,0,1.74,.05,[120,84,56],W); rod(0,1.74,.18,1.6,.05,[120,84,56],W);
+        stud(0,2.16,.09,[255,208,90],CLS.EMISSIVE);
+        break;
+      case 'accord':
+        // A terracotta roof with two weathercocks that look the same way, and green shutters.
+        pitch([196,98,76],1.04,CLS.ROOF);
+        for(let i=-3;i<=3;i++) stud(.5*i,.33,.16,i%2?[255,236,206]:[120,160,104],W);
+        for(const s of sides) { rod(1.66*s,-.2,1.7*s,-.9,.06,[110,148,96],W); rod(.7*s,.95,.7*s,1.5,.06,[96,74,70],W); stud(.7*s,1.6,.16,[214,150,90],W); stud(.7*s+.18,1.74,.11,[214,150,90],W); rod(.7*s-.26,1.62,.7*s-.08,1.84,.07,[196,98,76],W); }
+        rod(0,1.2,0,1.66,.07,[150,100,66],W); stud(0,1.72,.13,[255,205,96],CLS.EMISSIVE);
+        rod(-.34,2.1,.34,2.1,.08,[255,214,120],CLS.EMISSIVE); rod(-.34,2.36,.34,2.36,.08,[255,214,120],CLS.EMISSIVE);
+        break;
       case 'housse':
         // A roof under its sheet, tied down at the four corners; a paper lantern at each end, unlit no more.
         pitch([206,100,130],1.04,CLS.ROOF);

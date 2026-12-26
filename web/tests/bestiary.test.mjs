@@ -37,7 +37,7 @@ test('fixed kills and current delve guards unlock their own bestiary entries', (
 test('bestiary groups keep Valombre before the eight ranked regions, the epilogue and the far lands', () => {
   const groups = [...bestiaryGroups(createGame()).keys()];
   assert.equal(groups[0], 'Valombre');
-  assert.equal(groups.length, 37); assert.equal(groups.at(-1), 'Un peu partout');
+  assert.equal(groups.length, 41); assert.equal(groups.at(-1), 'Un peu partout');
   assert.deepEqual(groups.slice(1, 20), [
     'Les Marches noyées', 'Les Monts de Fer', 'La Côte des lanternes', 'Les Sables de verre',
     'La Couronne de givre', 'La Sylve des géants', 'Les Terres de scories', 'Les Hautes brumes',

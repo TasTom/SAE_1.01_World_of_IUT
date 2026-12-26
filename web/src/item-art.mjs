@@ -2223,6 +2223,338 @@ draw('bravo.fine', 'wood', { '.': 'bone' }, r`
       |
       |
 `);
+// The country where everyone agrees: a neck spring, the salt cellar, a washing beetle.
+draw('accord.material', 'steel', { o: 'amber' }, r`
+     (oo)
+     <__
+     __>
+    <__
+     __>
+`);
+draw('accord.relic', 'wood', { ':': 'white', o: 'gold' }, r`
+     _o_
+    (:::)
+     ) (
+    /   \
+    \___/
+`);
+draw('accord.weapon', 'wood', { '~': 'blue' }, r`
+     ___
+    |===|
+    |===|~
+    |___|~ ~
+     | |
+     |_|
+`);
+draw('accord.armor', 'red', { '#': 'green', o: 'gold' }, r`
+    __  __
+   /##\/  \
+   |##|o  |
+   |##|o  |
+   |##|___|
+`);
+draw('accord.lair.prize', 'wood', { '=': 'gold' }, r`
+    _____
+   [=___=]
+   [_____]
+      ||
+      ||
+`);
+draw('accord.lair.key', 'grey', { o: 'bone' }, r`
+     ___
+    (o o)
+     \_/
+      |=
+      |==
+`);
+draw('accord.lair2.key', 'copper', { '~': 'bone' }, r`
+     __
+    (  )
+     ||~
+    =||
+     |=
+`);
+draw('accord.lair2.prize', 'violet', { '#': 'white', o: 'gold' }, r`
+     _o_
+    /# #\
+   /| # |\
+    |# #|
+    ^^^^^
+`);
+draw('entetement', 'copper', { '*': 'red' }, r`
+     _*_
+   .'   '.
+   |     |
+    '._.'
+`);
+draw('petitnon', 'ice', { '#': 'white', o: 'wood' }, r`
+     _o_
+    (___)
+    |###|
+    |   |
+    '---'
+`);
+draw('grossel', 'white', { '~': 'wood' }, r`
+      ~
+      ~
+     /\
+    /  \
+    \__/
+`);
+draw('accord.fine', 'grey', { '*': 'white' }, r`
+      __
+    _/ *\_
+   /      \
+   \______/
+`);
+// The country where nothing breaks: a tuft of stuffing, a signed cast, a glazier's diamond.
+draw('coque.material', 'white', { '~': 'amber' }, r`
+     ~ ~
+    (~(~)
+   (~~(~~)
+    (~~~)
+     ~ ~
+`);
+draw('coque.relic', 'white', { '*': 'red', o: 'blue' }, r`
+     ___
+    |o *|
+    | * |
+    |o o|
+    (___)
+`);
+draw('coque.weapon', 'wood', { '=': 'grey' }, r`
+    =___=
+    =___=
+      |
+      |
+      |
+`);
+draw('coque.armor', 'amber', { o: 'gold', '=': 'blue' }, r`
+    __  __
+   /++\/++\
+   |==o===|
+   |++|+++|
+   |==o===|
+`);
+draw('coque.lair.prize', 'blue', { '#': 'white', o: 'gold' }, r`
+     <#>
+      o
+      |
+      |
+      o
+`);
+draw('coque.lair.key', 'copper', { '=': 'red' }, r`
+     ___
+    (===)
+     |=|
+      |=
+      |==
+`);
+draw('coque.lair2.key', 'grey', { '~': 'blue' }, r`
+     _~_
+    (___)
+      ||
+      ||=
+      ||
+`);
+draw('coque.lair2.prize', 'blue', { '~': 'white' }, r`
+    \   /
+     \ /
+    /_V_\
+    ~~~~~
+    ' ' '
+`);
+draw('felure', 'white', { '/': 'grey', o: 'gold' }, r`
+     ooo
+   o/   o
+   o     o
+    ooooo
+`);
+draw('dentdelait', 'white', { o: 'gold' }, r`
+      o
+     _|_
+    (   )
+     \/\/
+`);
+draw('boutonnoix', 'wood', { o: 'grey' }, r`
+     ___
+   .' | '.
+   | o| o|
+    '.|.'
+`);
+draw('coque.fine', 'grey', { '/': 'white' }, r`
+     ____
+   _/   /\
+  /    /  )
+  \___/__/
+`);
+// The country wide open: a bent hinge, a knocker, a doorman's sabre, a coat buttoned to the chin.
+draw('seuil.material', 'grey', { o: 'gold' }, r`
+    __   __
+   |o |_| o|
+   |  (_)  |
+   |o | |  |
+      |_|
+`);
+draw('seuil.relic', 'gold', { '#': 'blue' }, r`
+      ___
+     (###)
+    |  V  |
+    |     |
+    '-===-'
+`);
+draw('seuil.weapon', 'white', { '=': 'gold', '#': 'wood' }, r`
+        /
+       //
+      //
+    ==/=
+     #
+`);
+draw('seuil.armor', 'blue', { o: 'gold', '=': 'white' }, r`
+    __==__
+   /  o   \
+   |  o   |
+   | |o | |
+   |_|o_|_|
+`);
+draw('seuil.lair.prize', 'gold', { '#': 'blue' }, r`
+      (#)
+       |
+       |_
+       |_
+       |
+`);
+draw('seuil.lair.key', 'copper', { '=': 'white' }, r`
+     ___
+    (   )
+     |=|
+      |
+      |=
+`);
+draw('seuil.lair2.key', 'gold', { '~': 'red' }, r`
+      o
+     ~|
+      |
+      |=
+      |==
+`);
+draw('seuil.lair2.prize', 'blue', { '#': 'white', o: 'gold' }, r`
+     _##_
+    /####\
+   /  oo  \
+   |  ||  |
+   '~~''~~'
+`);
+draw('trousseau', 'gold', { '=': 'grey' }, r`
+     ooo
+    o   o
+     ooo
+    = | =
+    =   =
+`);
+draw('heurtoir', 'gold', { '#': 'wood' }, r`
+     (#)
+    /   \
+   |     |
+    \_o_/
+`);
+draw('caleporte', 'wood', { o: 'red' }, r`
+         _
+      __/o|
+    _/  o |
+   /______|
+`);
+draw('seuil.fine', 'white', { '/': 'blue' }, r`
+      __
+    _/  \_
+   / /  / \
+   \_/__/_/
+`);
+// The country where nothing comes off: a gum worn to a stump, a folded note, a chalk holder.
+draw('craie.material', 'white', { '#': 'red' }, r`
+      ____
+     /###/|
+    /___/ |
+    |   | /
+    |___|/
+`);
+draw('craie.relic', 'white', { '~': 'blue' }, r`
+     ______
+    |~~~~ /|
+    |~~~ / |
+    |~~ L  |
+    |______|
+`);
+draw('craie.weapon', 'gold', { '#': 'white' }, r`
+        ##
+       ##
+      //
+     //
+    o/
+`);
+draw('craie.armor', 'grey', { '=': 'white', o: 'red' }, r`
+     _====_
+    /  oo  \
+    |_|  |_|
+      |  |
+     /____\
+`);
+draw('craie.lair.prize', 'grey', { '|': 'white' }, r`
+      []
+      ||-
+      ||
+      ||-
+      ||
+`);
+draw('craie.lair.key', 'copper', { '=': 'white' }, r`
+     (o)
+      |
+     ==|
+      |
+      |=
+`);
+draw('craie.lair2.key', 'gold', { '~': 'blue' }, r`
+     {_}
+      |~
+      |
+     =|
+     =|
+`);
+draw('craie.lair2.prize', 'white', { '#': 'blue', o: 'red' }, r`
+     _  _
+    | \/ |
+   _| oo |_
+  |########|
+   \______/
+`);
+draw('trombone', 'grey', { o: 'white' }, r`
+      ___
+     / _ \
+    | | | |
+    | |o| |
+     \___/
+`);
+draw('savonnette', 'white', { '.': 'blue' }, r`
+     . o .
+    ______
+   /      \
+  |  ~~~   |
+   \______/
+`);
+draw('craiebleue', 'blue', { '#': 'white' }, r`
+        __
+       / /
+      / /
+     /#/
+     \/
+`);
+draw('craie.fine', 'grey', { '/': 'white' }, r`
+     ______
+    /     /|
+   / // / /
+  /_____/ /
+  |_____|/
+`);
 // --- Le Ciel par terre
 draw('lune.material', 'gold', { '.': 'amber', '*': 'white' }, r`
      /\

@@ -79,6 +79,10 @@ const KEEPSAKES = {
   housse: ['La pince à linge d\'Aimée', 'Elle vous l\'a donnée. Elle tenait un drap, depuis le jour de sa naissance. Il n\'y a plus de drap. Il lui faut un nouveau métier.', 'peg', 'wood'],
   savoir: ['L\'étiquette blanche', 'Gervais vous l\'a donnée. Il a cherché longtemps quoi écrire dessus. Il a fini par dire qu\'il ne savait pas. Il avait l\'air très content.', 'tag', 'linen'],
   bravo: ['Le cheval rouge', 'Arsène vous le prête, "jusqu\'à la revanche". La peinture est partie sur le nez, là où un pouce l\'a tenu six mille soirs. Posé sur l\'étagère, il a l\'air d\'attendre qu\'on fasse un six.', 'horse', 'cloth1'],
+  accord: ['La salière à deux trous', 'Alphonsine vous l\'a donnée : elle en a une autre. Un trou dit "pas assez", l\'autre "trop". Il en sort exactement la même chose, et cela fait toute une conversation.', 'saltshaker', 'wood'],
+  coque: ['La moitié du plâtre', 'Lucien vous en a laissé une moitié, avec les prénoms de sa classe. Il les a connus petits. La moitié des écritures sont devenues belles entre-temps.', 'plastercast', 'wood'],
+  seuil: ['Le heurtoir de Flore', 'Elle l\'a cherché en vain, une nuit de décembre, sur une porte grande ouverte. Posé chez vous, il sert : on frappe, et quelqu\'un répond.', 'knocker', 'brass'],
+  craie: ['L\'ardoise de Colombe', 'On y lit un prénom, écrit ce matin. Chez vous, il suffit d\'un coup de manche : elle redevient toute noire, et elle a l\'air contente.', 'smallslate', 'cloth3'],
   rebours: ['La boîte à miettes de Louis', 'Neuf ans de brioche, miette après miette, dans une boîte de fer. Il vous la donne : il n\'en a plus besoin, il la mange chaude, le dimanche, à côté de son frère.', 'box', 'gold'],
 };
 const ISLE_KEEPSAKES = {

@@ -1236,7 +1236,7 @@ export function combatEnemy(game) {
 // --- Several at once ---------------------------------------------------------------
 // The one being aimed at lives in the fight itself, exactly as when it is alone; the
 // others wait in `foes`. Looking at another one is swapping the two.
-const EACH = ['enemyId', 'scale', 'affix', 'level', 'weak', 'debt', 'minor', 'part', 'role', 'soft', 'beat', 'called', 'hp', 'enraged', 'burn', 'bleed', 'spores', 'weaken', 'chill', 'due', 'taunt', 'cracks', 'stars', 'leap', 'draped', 'guess', 'fold'];
+const EACH = ['enemyId', 'scale', 'affix', 'level', 'weak', 'debt', 'minor', 'part', 'role', 'soft', 'beat', 'called', 'hp', 'enraged', 'burn', 'bleed', 'spores', 'weaken', 'chill', 'due', 'taunt', 'cracks', 'stars', 'leap', 'draped', 'guess', 'fold', 'matched', 'ajar', 'grudge'];
 function focus(battle, index) {
   if (!battle.foes || index === battle.target) return;
   const from = battle.foes[battle.target], to = battle.foes[index];
@@ -1277,9 +1277,9 @@ export const wideOf = (game, t) => Math.min(1, t.wide * (1 + (perks(game).far ||
 export function foesOf(game) {
   const battle = game.ui; if (battle?.kind !== 'combat') return [];
   return seats(battle).map(index => facing(game, index, () => {
-    const plan = foePlan(game), falls = battle.hp > 0 ? starsOf(game) : 0, hit = QUIET.includes(plan) ? 0 : blowTaken(game, plan).damage, blow = QUIET.includes(plan) && !falls || battle.hp <= 0 ? null : { bare: hit - putOff(game, hit) + falls };
+    const plan = foePlan(game), falls = battle.hp > 0 ? starsOf(game) : 0, still = QUIET.includes(plan) || plan === 'agree', hit = still ? 0 : blowTaken(game, plan).damage, blow = still && !falls || battle.hp <= 0 ? null : { bare: hit - putOff(game, hit) + falls };
     return { index, enemy: combatEnemy(game), enemyId: battle.enemyId, hp: Math.max(0, battle.hp), role: battle.role || null, affix: battle.affix || null, plan, blow, element: elementOfFoe(game), strike: foeStrike(game),
-      burn: battle.burn, bleed: battle.bleed, spores: battle.spores, weaken: battle.weaken, chill: battle.chill, due: battle.due || [], stars: battle.stars || [], enraged: battle.enraged, draped: !!battle.draped, glass: battle.hp > 0 ? glassOf(game) : null };
+      burn: battle.burn, bleed: battle.bleed, spores: battle.spores, weaken: battle.weaken, chill: battle.chill, due: battle.due || [], stars: battle.stars || [], enraged: battle.enraged, draped: !!battle.draped, ajar: !!battle.ajar, grudge: battle.grudge || 0, glass: battle.hp > 0 ? glassOf(game) : null };
   })).map(foe => ({ ...foe, target: foe.index === (battle.target || 0), covered: !!battle.foes && foe.role !== 'guard' && standing(battle).some(i => i !== foe.index && (i === battle.target ? battle.role : battle.foes[i].role) === 'guard') }));
 }
 // Newcomers take their place beside the others.
@@ -1441,6 +1441,9 @@ export function intent(game) {
   const awaited = game.ui.guess?.turn === game.ui.turn ? game.ui.guess.move : null;
   const guessed = !awaited ? '' : awaited === 'calm' ? ' IL ATTEND que vous souffliez : n\'importe quel coup le surprendra, une fois et demie.' : ` IL ATTEND ${MOVES[awaited]} : la lui servir ne fera que moitié mal. Surprenez-le : une fois et demie.`;
   const yielding = game.ui.fold?.turn === game.ui.turn ? ` IL BAISSE LA GARDE : vos coups portent une fois et demie, puis il vous en rendra le tiers, ${Math.round(stats(game).maxHp * REPAID)} PV au plus. En garde, la moitié.` : '';
+  const open = game.ui.ajar ? ' UNE PORTE BAT derrière lui : il reprend des forces chaque tour. En garde, vous la claquez.' : '';
+  const brooding = game.ui.grudge ? ` IL N'A PAS OUBLIÉ : son prochain coup porte ${game.ui.grudge} dégâts de plus, la moitié en garde.` : '';
+  const matched = game.ui.matched === game.ui.turn ? ' IL SE GARDE, comme vous : vos coups ne portent qu\'à moitié.' : '';
   const drowsy = game.ui.sleep ? ` Vous avez sommeil : les coups reçus font ${Math.round(game.ui.sleep * NOD * 100)} % de plus. Une technique vous réveille.` : '';
   return copied + sprung + ({ heavy: 'COUP LOURD : sa prochaine attaque inflige le double.', attack: 'ATTAQUE : votre adversaire prépare un coup direct.',
     drain: 'DRAIN : une attaque qui absorbe aussi un peu d\'aura.', mend: 'RÉGÉNÉRATION : l\'adversaire va se soigner au lieu d\'attaquer.', tend: 'SOIN : il ne frappe pas, il soigne le plus blessé des siens.',
@@ -1453,10 +1456,14 @@ export function intent(game) {
     rewind: taken && (taken.foe || taken.you) ? `REBOURS : il ne frappe pas, il reprend le tour d'avant. Il retrouvera ${taken.foe} PV${taken.you ? `, vous ${taken.you}` : ''}. En garde, rien n'est repris.` : 'REBOURS : il ne frappe pas, il reprend le tour d\'avant. Il ne s\'y est rien passé qui vaille.',
     lull: 'BERCEUSE : il ne frappe pas, il chante. Jouez une technique, assez bruyante pour vous garder éveillé ; sinon, le sommeil vous gagne.',
     concede: 'BON PERDANT : il ne frappe pas, il vous laisse gagner. Au tour suivant, vos coups portent une fois et demie, puis il vous en rend le tiers.',
+    harden: 'IL DURCIT : un coup simple rebondit (un quart passe, il vous en revient un peu). Une technique passe entière.',
+    ajar: 'IL OUVRE UNE PORTE : il ne frappe pas. Tant qu\'elle bat derrière lui, il reprend des forces à chaque tour. En garde, vous la lui claquez au nez.',
+    brood: 'IL RESSASSE : il ne frappe pas. Il n\'a rien oublié de votre coup : son prochain en rendra une partie. En garde, vous vous excusez, et il ne sait plus quoi dire.',
+    agree: 'D\'ACCORD : il fera comme vous. Frappez, il en rend une part ; gardez, il se garde ; soufflez, il souffle et se soigne.',
     drape: 'HOUSSE : il ne frappe pas, il se glisse sous un drap. Votre prochain coup ne fera que le tirer : prenez un petit coup.',
     guess: 'DEVINETTE : il ne frappe pas, il devine. Au tour suivant, il attendra le même genre de geste que celui que vous faites maintenant : moitié mal si vous le refaites, une fois et demie si vous le surprenez.',
     gather: 'ÉLAN : il ne frappe pas, il se ramasse. Le coup suivant sera terrible.',
-    crush: `ÉCRASEMENT : le triple, en un seul coup. Infligez ${crushLimit(game)} dégâts ce tour-ci pour le briser.` }[next] || 'ATTAQUE : votre adversaire prépare un coup direct.') + sheeted + guessed + yielding + carried + drowsy + falling + watching + flying;
+    crush: `ÉCRASEMENT : le triple, en un seul coup. Infligez ${crushLimit(game)} dégâts ce tour-ci pour le briser.` }[next] || 'ATTAQUE : votre adversaire prépare un coup direct.') + sheeted + open + brooding + guessed + yielding + matched + carried + drowsy + falling + watching + flying;
 }
 
 // Each suitcase handed over weighs on every blow, three at most; a guard gives them all back,
@@ -1480,6 +1487,18 @@ const lateNow = game => (game.ui.late || []).filter(one => one.turn === game.ui.
 const LEAP = 1.5, FOUND = 0.5;
 // After you: what a good loser lets through, what it takes back of it, and the most it can take.
 const GIFT = 1.5, BACK = 1 / 3, REPAID = 0.3;
+// The country that agrees: how much of a blow it gives back, the most it can take, and what a blow is
+// worth against somebody who is doing exactly the same as you.
+const ECHO = 0.3, ECHOED = 0.2, MATCHED = 0.5;
+// The country where nothing breaks: what gets through a hardened shell, how much of the rest comes
+// back into the arm, and the most it can cost.
+const THROUGH = 0.25, JAR = 1, JARRED = 0.12;
+// The country wide open: what a foe takes back each turn its door stands open, and what the door costs
+// it when a guard slams it.
+const DRAUGHT = 0.04, SLAMMED = 0.08;
+// The country where nothing is rubbed out: the share of your blow a foe keeps on its mind, and the
+// most it can hold, as a share of your life. And the times a guard can be learnt.
+const GRUDGE = 0.3, SORE = 0.18, LESSONS = 4;
 const leapOf = battle => (battle.leap?.turn === battle.turn ? battle.leap.force : 1);
 // The first turn, or every fifth one: nobody knows where the traveller is.
 const unseen = (battle, worn) => !!(worn.mist && battle.turn <= worn.mist || worn.den && battle.turn % worn.den === 0);
@@ -1491,7 +1510,7 @@ function blowTaken(game, action, guarding = 0) {
   const raw = battle.weaken > 0 ? force * 0.67 : force;
   // A plain guard softens with practice; a technique says its own measure.
   const practised = 0.3 - Math.min(0.15, Math.floor(game.player.skills.guard / 4) * 0.03);
-  const softened = (guarding === 1 ? practised : guarding || 1) * (battle.wall > 0 ? 0.5 : 1) * (1 + NOD * (battle.sleep || 0)) * (worn.hush && quiet(battle) > 0 ? 1 - worn.hush : 1);
+  const softened = (guarding === 1 ? practised : guarding || 1) * (battle.wall > 0 ? 0.5 : 1) * (1 + NOD * (battle.sleep || 0)) * (worn.hush && quiet(battle) > 0 ? 1 - worn.hush : 1) * (worn.learnt ? 1 - worn.learnt * (battle.learnt || 0) : 1);
   const armor = battle.sunder > 0 || (action === 'sunder' && !worn.firm) ? Math.floor(s.armor * .5) : s.armor;
   return { mighty, raw, damage: unseen(battle, worn) ? 0 : Math.max(1, Math.floor((raw - armor) * softened * (1 - heldOf(game)) * (enemy.force || 1))) };
 }
@@ -1503,7 +1522,7 @@ const starsOf = game => (game.ui.stars || []).filter(turn => turn === game.ui.tu
 export function foeBlow(game) {
   if (game.ui?.kind !== 'combat') return null;
   const held = game.ui.shield || 0;
-  const all = standing(game.ui), plans = all.map(index => [index, facing(game, index, () => foePlan(game))]).filter(([, plan]) => !QUIET.includes(plan)), falls = all.reduce((n, index) => n + facing(game, index, () => starsOf(game)), 0);
+  const all = standing(game.ui), plans = all.map(index => [index, facing(game, index, () => foePlan(game))]).filter(([, plan]) => !QUIET.includes(plan) && plan !== 'agree'), falls = all.reduce((n, index) => n + facing(game, index, () => starsOf(game)), 0);
   if (!plans.length && !falls && !lateNow(game)) return null;
   const sum = guarding => plans.reduce((all, [index, plan]) => all + facing(game, index, () => { const { damage } = blowTaken(game, plan, guarding); return guarding ? damage : damage - putOff(game, damage); }), 0);
   // A guard practised by one more use, as it will be when it is raised.
@@ -1662,11 +1681,11 @@ function blowOf(game, enemy, kind, strength = 1, choice = null) {
   const battle = game.ui, s = stats(game), worn = perks(game), made = moveOf(choice);
   // A foe that guessed: half for what it was waiting for, half as much again for anything else.
   const surprise = made && battle.guess?.turn === battle.turn ? (made === battle.guess.move ? KNOWN : CAUGHT) : 1;
-  const helped = 1 + (battle.struck ? 0 : worn.opener || 0) + (battle.hp < enemy.hp * 0.3 ? worn.finish || 0 : 0) + (battle.poised ? worn.patience || 0 : 0) + (worn.woe ? worn.woe * woes(battle) : 0) + (worn.lead && game.player.hp / s.maxHp > battle.hp / enemy.hp ? worn.lead : 0) + (battle.touched ? 0 : worn.mint || 0) + (worn.varied && made && battle.mine && battle.mine !== made ? worn.varied : 0)
+  const helped = 1 + (battle.struck ? 0 : worn.opener || 0) + (battle.hp < enemy.hp * 0.3 ? worn.finish || 0 : 0) + (battle.poised ? worn.patience || 0 : 0) + (worn.brim && game.player.mana >= stats(game).maxMana * 0.75 ? worn.brim : 0) + (worn.woe ? worn.woe * woes(battle) : 0) + (worn.lead && game.player.hp / s.maxHp > battle.hp / enemy.hp ? worn.lead : 0) + (battle.touched ? 0 : worn.mint || 0) + (worn.varied && made && battle.mine && battle.mine !== made ? worn.varied : 0) + (worn.insist && made && battle.mine === made ? worn.insist : 0)
     // A crowd, the fifth turn, the turns gone by, the life gone by.
     + (worn.crowd && battle.foes ? worn.crowd * (standing(battle).length - 1) : 0) + (battle.turn % 5 ? 0 : worn.fifth || 0) + (worn.ramp || 0) * Math.min(5, battle.turn - 1) + (worn.spite || 0) * Math.max(0, 1 - game.player.hp / s.maxHp);
   const base = Math.max(1, kind === 'blade' ? s.attack - (enemy.armor || 0) : s.magic - (enemy.ward || 0));
-  return Math.max(1, Math.round(base * strength * (battle.might > 0 ? 1.5 : 1) * (battle.aim || 1) * helped * (1 - WEIGHT * (battle.cases || 0)) * wayPower(game, choice) * (battle.hand || 1) * surprise * (battle.fold?.turn === battle.turn ? GIFT : 1)));
+  return Math.max(1, Math.round(base * strength * (battle.might > 0 ? 1.5 : 1) * (battle.aim || 1) * helped * (1 - WEIGHT * (battle.cases || 0)) * wayPower(game, choice) * (battle.hand || 1) * surprise * (battle.fold?.turn === battle.turn ? GIFT : 1) * (battle.matched === battle.turn ? MATCHED : 1) * (made === 'plain' && foePlan(game) === 'harden' ? THROUGH : 1)));
 }
 // How many of the other techniques are resting, sitting on their suitcase.
 const waiting = (game, t) => game.techniques.ready.filter(id => id !== t.id && game.ui.rest?.[id] > 0).length;
@@ -1681,11 +1700,11 @@ function strengthOf(game, t) {
     * (t.counts ? t.counts[stepOf(battle, t)] : 1)
     * (t.aboard ? 1 + t.aboard * waiting(game, t) : 1)
     * (t.kept ? 1 + t.kept * Math.max(0, flasksAllowed(game) - (battle.drunk || 0)) : 1)
-    * (t.fresh && !battle.played?.[t.id] ? 1 + t.fresh : 1)
+    * (t.fresh && !battle.played?.[t.id] ? 1 + t.fresh : 1) * (t.again ? 1 + t.again * Math.min(2, Number(battle.played?.[t.id]) || 0) : 1)
     * (t.pent ? 1 + t.pent * Math.min(HELD_BREATH, quiet(battle)) : 1)
     * (t.season ? t.season[(battle.turn - 1) % t.season.length] : 1)
     * (t.closes && battle.hp < combatEnemy(game).hp * 0.3 ? t.closes : 1)
-    * (t.ifBurn && battle.burn > 0 ? t.ifBurn : 1) * (t.breaks && ['mend', 'tend'].includes(foePlan(game)) ? t.breaks : 1);
+    * (t.ifBurn && battle.burn > 0 ? t.ifBurn : 1) * (t.opens && battle.hp > combatEnemy(game).hp * 0.8 ? t.opens : 1) * (t.slam && battle.poised ? t.slam : 1) * (t.contrary && foePlan(game) !== 'attack' ? t.contrary : 1) * (t.breaks && ['mend', 'tend'].includes(foePlan(game)) ? t.breaks : 1);
 }
 const kindOf = t => (t.blade ? 'blade' : t.ember ? 'ember' : null);
 const damageOf = (game, t) => blowOf(game, combatEnemy(game), kindOf(t), strengthOf(game, t), 'tech:' + (t.told?.id || t.id)) + Math.round(((game.ui.owed || 0) * (t.bill || 0) + game.ui.hp * (t.bite || 0) + (game.ui.given || 0) * (t.again || 0) + (game.ui.undo?.turn === game.ui.turn - 1 ? game.ui.undo.you : 0) * (t.revenge || 0)) * (game.ui.hand || 1));
@@ -1903,7 +1922,7 @@ function sendBeast(game) {
 }
 
 const savourOf = (game, element) => (game.path && element ? ' ' + ELEMENTS[element].of : '');
-const QUIET = ['mend', 'gather', 'tend', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess', 'concede'];
+const QUIET = ['mend', 'gather', 'tend', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess', 'concede', 'harden', 'ajar', 'brood'];
 // What each of them had announced, read before the traveller moves.
 function announced(game) {
   const battle = game.ui, plan = foePlan(game), strike = foeStrike(game);
@@ -1920,6 +1939,12 @@ function foeAct(game, { plan, sewing, limit, life, strike, tasted }, technique, 
   let damage = 0, hit = false, returned = 0;
   // Counted before it moves: what you took from it while it was letting you.
   const politeness = battle.fold?.turn === battle.turn && !lost && enemyAction !== 'lost' ? Math.min(Math.round(Math.max(0, battle.fold.hp - battle.hp) * BACK), Math.round(stats(game).maxHp * REPAID)) : 0;
+  // A door left open feeds whoever stands in front of it, until a guard slams it.
+  const slam = () => { const hurt = Math.max(0, Math.min(battle.hp - 1, Math.round(enemy.hp * SLAMMED))); battle.ajar = false; battle.hp -= hurt; return hurt; };
+  if (battle.ajar && battle.hp > 0) {
+    if (guarding) text += ` Vous claquez la porte derrière ${who} : ${slam()} dégâts.`;
+    else { const back = Math.min(enemy.hp - battle.hp, Math.round(enemy.hp * DRAUGHT)); if (back > 0) { battle.hp += back; text += ` L'air de la porte ouverte lui fait du bien : +${back} PV.`; } }
+  }
   if (enemyAction === 'lost') text += ` ${who} perd son tour.`;
   else if (enemyAction === 'broken') text += ` ${who} ne peut pas ${plan === 'tend' ? 'soigner' : 'se soigner'}.`;
   else if (enemyAction === 'missed') text += battle.foes ? ` ${who} frappe à côté.` : ` Le coup de ${enemy.name} passe à côté.`;
@@ -1927,6 +1952,37 @@ function foeAct(game, { plan, sewing, limit, life, strike, tasted }, technique, 
   else if (enemyAction === 'hang') { battle.stars = [...(battle.stars || []), battle.turn + 2]; text += ` ${who} accroche une étoile au-dessus de vous.`; }
   else if (enemyAction === 'hide') { battle.leap = { turn: battle.turn + 1, force: guarding ? FOUND : LEAP }; text += guarding ? ` ${who} se cache. Vous n'avez pas bougé, vous regardez l'endroit exact : trouvé.` : ` ${who} se cache. De son point de vue, c'est très réussi.`; }
   else if (enemyAction === 'concede') { battle.fold = { turn: battle.turn + 1, hp: battle.hp }; text += ` ${who} s'écarte : "Après vous. Si, si, gagnez."`; }
+  else if (enemyAction === 'harden') {
+    // The shell holds: what was struck by hand comes back up the arm.
+    const dealt = Math.max(0, life - battle.hp);
+    if (!guarding && battle.mine === 'plain' && dealt > 0) {
+      const jar = Math.max(1, Math.min(Math.round(dealt * JAR), Math.round(stats(game).maxHp * JARRED)));
+      p.hp -= jar; battle.owed = (battle.owed || 0) + jar; damage += jar; hit = true; text += ` ${who} a durci : le coup vous revient dans le bras, ${jar} dégâts.`;
+    } else text += battle.mine === 'art' ? ` ${who} a durci, mais une technique sait où passer.` : ` ${who} durcit, et attend.`;
+  }
+  else if (enemyAction === 'ajar') {
+    if (guarding) text += ` ${who} ouvre une porte : votre garde la referme avant qu'elle batte.`;
+    else { battle.ajar = true; text += ` ${who} ouvre une porte derrière lui, et respire.`; }
+  }
+  else if (enemyAction === 'brood') {
+    // It goes over what was just done to it, unless somebody says sorry first.
+    const dealt = Math.max(0, life - battle.hp), most = Math.round(stats(game).maxHp * SORE), due = Math.min(Math.round(dealt * GRUDGE), most);
+    if (guarding) text += ` Vous vous excusez. ${who} en reste tout bête.`;
+    else if (due > 0) { battle.grudge = Math.min(most, (battle.grudge || 0) + due); text += ` ${who} ressasse votre coup. Son prochain vous en rendra ${battle.grudge}.`; }
+    else text += ` ${who} cherche ce que vous lui avez fait, ne trouve rien, et boude.`;
+  }
+  else if (enemyAction === 'agree') {
+    // It does whatever the traveller has just done.
+    const dealt = Math.max(0, life - battle.hp);
+    if (guarding) { battle.matched = battle.turn + 1; text += ` ${who} est d'accord : il se garde, comme vous.`; }
+    else if (dealt > 0) {
+      const echo = Math.min(Math.round(dealt * ECHO), Math.round(stats(game).maxHp * ECHOED));
+      p.hp -= echo; battle.owed = (battle.owed || 0) + echo; damage += echo; hit = true; text += ` ${who} est d'accord : il en fait autant, ${echo} dégâts.`;
+    } else {
+      const healing = Math.min(Math.ceil(enemy.hp * .1), enemy.hp - battle.hp);
+      battle.hp += healing; text += healing > 0 ? ` ${who} est d'accord : il souffle, comme vous, et récupère ${healing} PV.` : ` ${who} est d'accord. Sur quoi, on ne sait pas.`;
+    }
+  }
   else if (enemyAction === 'drape') { battle.draped = true; text += ` ${who} se glisse sous une housse. On ne voit plus qu'un drap bien tiré.`; }
   else if (enemyAction === 'guess') { battle.guess = { turn: battle.turn + 1, move: battle.mine }; text += ` ${who} plisse les yeux : "Je sais. Vous allez refaire ${MOVES[battle.mine]}."`; }
   else if (enemyAction === 'load') {
@@ -1967,7 +2023,10 @@ function foeAct(game, { plan, sewing, limit, life, strike, tasted }, technique, 
       if (wiped.length) text += ` D'un trait, il efface ${wiped.map(([, label]) => label).join(', ')}.`;
     }
     const { mighty, raw: full, damage: blow } = blowTaken(game, enemyAction, guarding), raw = full * (enemy.force || 1);
-    damage = blow; hit = true;
+    // What it had on its mind comes with the blow, half of it behind a guard.
+    const sore = battle.grudge ? Math.max(1, Math.round(battle.grudge * (guarding ? 0.5 : 1))) : 0;
+    if (sore) battle.grudge = 0;
+    damage = blow + sore; hit = true;
     if (worn.late && !guarding) { const later = putOff(game, damage); if (later) { damage -= later; battle.late = [...(battle.late || []), { turn: battle.turn + 1, damage: later }]; } }
     if (battle.shield > 0) {
       const held = Math.min(battle.shield, damage);
@@ -1977,6 +2036,7 @@ function foeAct(game, { plan, sewing, limit, life, strike, tasted }, technique, 
     // Alone, its blow is told in full; several are summed up in one line.
     if (!battle.foes) text += ` ${enemyAction === plan ? strike.name + ' ! ' : ''}${who} vous inflige ${damage} dégâts${tasted}${guarding ? ' (garde)' : ''}${enemyAction === 'venom' && !worn.pure ? ' et vous empoisonne' : ''}.`;
     else if (enemyAction === 'venom' && !worn.pure) text += ` ${who} vous empoisonne.`;
+    if (sore) text += battle.foes ? ` ${who} n'avait rien oublié : ${sore} de plus.` : ` Dont ${sore} gardés sur le cœur.`;
     const back = technique?.riposte ? Math.max(1, Math.round(blowOf(game, enemy, 'blade', (mighty ? technique.riposte : 0.4) * growthOf(game, technique), action) * (enemy.force || 1))) : technique?.mirror ? Math.round(raw * technique.mirror) : 0;
     if (worn.thorns) { const pricks = Math.max(1, Math.round(raw * worn.thorns)); battle.hp -= pricks; if (battle.foes) returned += pricks; else text += ` ${pricks} dégâts lui reviennent.`; }
     if (back) { battle.hp -= back; if (technique.riposte) battle.spent = true; if (battle.foes) returned += back; else text += ` Vous lui rendez ${back} dégâts.`; }
@@ -2003,6 +2063,7 @@ function foeAct(game, { plan, sewing, limit, life, strike, tasted }, technique, 
     p.hp -= due; battle.owed = (battle.owed || 0) + due; damage += due; hit = true; text += ` ${who} vous rend la politesse : ${due} dégâts${guarding ? ' (garde)' : ''}.`;
   }
   if (battle.fold?.turn <= battle.turn) battle.fold = null;
+  if (battle.matched <= battle.turn) battle.matched = null;
   return { text, damage, hit, returned, who, act: enemyAction };
 }
 
@@ -2052,7 +2113,8 @@ function playTurn(game, action, grade, roll) {
     text = `${pathOf(game)?.spark.text || 'Votre étincelle part'} : ${told}${battle.burn ? ', et la cible brûle' : ''}.`;
   } else if (action === 'guard') {
     const gain = guardGain(game);
-    guarding = 1; p.skills.guard = Math.min(1000000, p.skills.guard + 1); p.mana = Math.min(stats(game).maxMana, p.mana + gain);
+    guarding = 1; p.skills.guard = Math.min(1000000, p.skills.guard + 1);
+    if (worn.learnt) battle.learnt = Math.min(LESSONS, (battle.learnt || 0) + 1); p.mana = Math.min(stats(game).maxMana, p.mana + gain);
     const reflected = p.skills.guard >= 16 ? 4 : p.skills.guard >= 8 ? 2 : 0;
     if (reflected) battle.hp -= reflected;
     text = `Vous levez votre garde et retrouvez ${gain} points d'aura${reflected ? ` ; votre garde renvoie ${reflected} dégâts` : ''}.`;
@@ -2092,8 +2154,13 @@ function playTurn(game, action, grade, roll) {
   text += afterMove(game, lives, had);
   // What was just done, for whoever copies it; what it was worth, for whoever does it again.
   battle.mine = technique ? 'art' : strikes ? 'plain' : 'calm';
-  if (technique) battle.played = { ...battle.played, [technique.id]: true };
+  if (technique) battle.played = { ...battle.played, [technique.id]: (Number(battle.played?.[technique.id]) || 0) + 1 };
   const given = lives[aimed] - livesOf(battle)[aimed]; if (given > 0 && battle.mine !== 'calm') battle.given = given;
+  // A crack that runs: a blow that lands costs the foe a part of what it has left.
+  if (worn.crack && strikes) for (const index of reached) {
+    const lost = lives[index] - livesOf(battle)[index]; if (lost <= 0 || hpAt(battle, index) <= 0) continue;
+    facing(game, index, () => { const more = Math.min(hpAt(battle, index) - 1, Math.round(battle.hp * worn.crack)); if (more > 0) { battle.hp -= more; text += ` La fêlure court : ${more} de plus.`; } });
+  }
   const film = battle.film = { aimed, main: livesOf(battle).map((hp, index) => lives[index] - hp), acts: [], cracked, critical };
 
   if (over(battle)) return win(game);

@@ -28,7 +28,7 @@ import { knowledge, whereabouts, refugesOf, shoreName, thirdOpen, thirdKnown, ep
 import { CRAFT_NOISE, stepOf, turnNoises, voiceOf, wearNoise } from './noises.mjs';
 import { GameView, regionThemeOf } from './gfx/game-view.mjs';
 import { StageView } from './gfx/stage-view.mjs';
-import { entityLook, heroLook, foeLook, sheetLook, glassLook, partLook, eliteLook, strayLook, shadowLook } from './gfx/actors.mjs';
+import { entityLook, heroLook, foeLook, sheetLook, tallyLook, doorLook, glassLook, partLook, eliteLook, strayLook, shadowLook } from './gfx/actors.mjs';
 import { Plates } from './gfx/plates.mjs';
 import { outfitOf } from './gfx/outfits.mjs';
 import { fieldKinds } from './gfx/field-motion.mjs';
@@ -466,13 +466,15 @@ function foeCard(one) {
       signs.map(([kind, n]) => h('span', { class: 'effect effect-' + kind }, ` ${effectStyleFor(kind)?.glyph || '*'}${n}`))));
 }
 const cased = (library, look, glass, key) => (glass ? glassLook(library, look, glass, key) : look);
+// What stands around a foe: the sheet it hides under, or the door it has left open behind it.
+const veiled = (library, look, foe) => (foe.draped ? sheetLook(library, look) : foe.ajar ? doorLook(library, look) : foe.grudge ? tallyLook(library, look) : look);
 function combatDialog() {
   const ui = game.ui, enemy = combatEnemy(game), p = game.player, s = stats(game), potion = potionInfo(game), foes = foesOf(game), many = foes.length > 1, beast = beastState(game);
   const set3d = ensureStage();
   if (set3d.supported) {
     set3d.show({
       key: castKey(ui.entityId), enraged: ui.enraged, mode: 'duel', ...sceneFor(areaFor(game)),
-      hero: library => heroLook(library, game.appearance, outfitOf(game), style), ...(many ? { foes: foes.map(one => ({ look: library => { const seen = cased(library, partLook(library, eliteLook(foeLook(library, one.enemy, one.enemyId), one.affix), one.role), one.glass, one.enemyId); return one.draped ? sheetLook(library, seen) : seen; }, down: one.hp <= 0, enraged: one.enraged, target: one.target })) } : { foe: library => { const seen = cased(library, eliteLook(foeLook(library, enemy, ui.enemyId), ui.affix), foes[0].glass, ui.enemyId); return foes[0].draped ? sheetLook(library, seen) : seen; } }),
+      hero: library => heroLook(library, game.appearance, outfitOf(game), style), ...(many ? { foes: foes.map(one => ({ look: library => { const seen = cased(library, partLook(library, eliteLook(foeLook(library, one.enemy, one.enemyId), one.affix), one.role), one.glass, one.enemyId); return veiled(library, seen, one); }, down: one.hp <= 0, enraged: one.enraged, target: one.target })) } : { foe: library => { const seen = cased(library, eliteLook(foeLook(library, enemy, ui.enemyId), ui.affix), foes[0].glass, ui.enemyId); return veiled(library, seen, foes[0]); } }),
       friend: friendOf(game) && (library => strayLook(library, game.strays.friend, true)),
     });
     set3d.pause(false);
@@ -692,7 +694,7 @@ function rhythm(path) {
   return h('p', { class: 'rhythm', style: `--way:${path.tint}`, title: path.gauge.text }, h('strong', {}, name + ' '), h('span', { class: 'pips' }, '●'.repeat(lit) + '○'.repeat(of - lit)), h('span', { class: 'muted' }, ' ' + word));
 }
 const SCHOOLS = { blade: 'Lame', ember: 'Braise', guard: 'Garde' };
-const PLAN_NAMES = { attack: 'attaque', heavy: 'coup lourd', drain: 'drain', mend: 'régénération', tend: 'soin', venom: 'venin', sunder: 'brise-garde', drape: 'sous housse', guess: 'devinette', concede: 'bon perdant', bind: 'couture', erase: 'rature', gather: 'élan', crush: 'écrasement', copy: 'copie de votre coup', hang: 'étoile accrochée', hide: 'cachette', load: 'bagage', lull: 'berceuse', rewind: 'rebours' };
+const PLAN_NAMES = { attack: 'attaque', heavy: 'coup lourd', drain: 'drain', mend: 'régénération', tend: 'soin', venom: 'venin', sunder: 'brise-garde', drape: 'sous housse', guess: 'devinette', concede: 'bon perdant', agree: 'd\'accord', harden: 'durcit', ajar: 'ouvre une porte', brood: 'ressasse', bind: 'couture', erase: 'rature', gather: 'élan', crush: 'écrasement', copy: 'copie de votre coup', hang: 'étoile accrochée', hide: 'cachette', load: 'bagage', lull: 'berceuse', rewind: 'rebours' };
 const roman = rank => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][rank - 1];
 // How to learn what is not known yet, without spoiling who guards it.
 function lessonHint(t) {
@@ -1195,7 +1197,7 @@ function restore(result) {
 }
 
 const foeGesture = one => ({ index: one.index, clip: 'strike', element: one.element, fx: ['lost', 'reel', 'broken'].includes(one.act) ? 'smoke' : FOE_FX[one.plan] || 'slash', hits: 1, dealt: one.damage });
-const FOE_FX = { mend: 'heal', tend: 'heal', gather: 'aura', hang: 'aura', drape: 'smoke', guess: 'aura', concede: 'aura', hide: 'smoke', load: 'smoke', lull: 'smoke', rewind: 'heal', drain: 'drain', crush: 'burst', venom: 'mud', heavy: 'spikes' };
+const FOE_FX = { mend: 'heal', tend: 'heal', gather: 'aura', hang: 'aura', drape: 'smoke', guess: 'aura', concede: 'aura', agree: 'aura', harden: 'aura', ajar: 'smoke', brood: 'aura', hide: 'smoke', load: 'smoke', lull: 'smoke', rewind: 'heal', drain: 'drain', crush: 'burst', venom: 'mud', heavy: 'spikes' };
 // A hard spell waits for the hand; the turn is only played once the gesture is done.
 function tryGesture(choice, trial) {
   const { t } = techniqueState(game, choice.slice(5)), first = !trialsSeen.includes(trial.form), battle = game.ui;
@@ -1240,7 +1242,7 @@ function fight(choice, grade) {
   }
   changed();
 }
-const QUIET_PLANS = ['mend', 'gather', 'tend', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess', 'concede'];
+const QUIET_PLANS = ['mend', 'gather', 'tend', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess', 'concede', 'agree', 'harden', 'ajar', 'brood'];
 
 function walk(direction, distance) {
   if (!DIRECTION_VECTORS[direction]) return;

@@ -463,4 +463,131 @@ def rematch(looped):
     return looped(s, harp=0.1)
 
 
-REGIONS = dict(marsh=marsh, coast=coast, desert=desert, snow=snow, sylve=sylve, cinders=cinders, mists=mists, moor=moor, harvest=harvest, bones=bones, glow=glow, autumn=autumn, reef=reef, clock=clock, ink=ink, feast=feast, nearly=nearly, ball=ball, counting=counting, platform=platform, whisper=whisper, backwards=backwards, someday=someday, asking=asking, rematch=rematch)
+def contrary(looped):
+    """An old quarrel in contrary motion: when the oboe goes up, the cello goes down, and both are perfectly happy. Then somebody asks for agreement, and every instrument says the same thing, on the same note, for a long while. A violin asks a question; the cello gives it back exactly, without meaning it. At the end they part again, one up and one down, and the last word is not agreed upon."""
+    s = Score('Le Pays ou tout le monde est d accord', 104, 4, -1)
+    A, B = 'F C Dm Bb F Gm C F', 'Dm Am Bb F Gm Dm C C'
+    up = 'F4:1 G4:1 A4:1 Bb4:1 | C5:2 G4:2 | A4:1 Bb4:1 C5:1 D5:1 | D5:2 Bb4:2 | C5:1 D5:1 E5:1 F5:1 | G5:1.5 F5:.5 D5:2 | E5:1 D5:1 C5:1 Bb4:1 | A4:3 r:1'
+    down = 'F3:1 E3:1 D3:1 C3:1 | C3:2 E3:2 | F3:1 E3:1 D3:1 C3:1 | Bb2:2 D3:2 | A3:1 G3:1 F3:1 D3:1 | Bb2:2 G3:2 | C3:1 D3:1 E3:1 G3:1 | F3:3 r:1'
+    ask = 'A4:1.5 C5:.5 F5:2 | E5:1.5 D5:.5 C5:2 | D5:1 E5:1 F5:1 A5:1 | G5:3 r:1'
+    def light(bar, chords): s.bass(bar, chords, ('cb',), [0, 2], 40); s.run(bar, chords, 'va', ['_', 2, '_', 3], step=1, low=55, art='.')
+    # The soup is served: a spoon on the table, and two who have not started yet.
+    s.say('hp', 0, 'p'); s.run(0, 'F C F C', 'hp', WAVE, low=45); s.say('cl', 0, 'mp'); s.line('cl', 0, 'r:2 F4:1 A4:1 | G4:3 r:1 | r:2 A4:1 C5:1 | Bb4:3 r:1')
+    # The quarrel. One goes up, the other goes down, and it is the best hour of the day.
+    s.say('cb va', 4, 'pizz.'); s.say('cb va', 4, 'mp'); light(4, A); s.say('ob vc', 4, 'mf'); s.line('ob', 4, up); s.line('vc', 4, down)
+    # Louder, with the whole table: flute and violins up, bassoon and cellos down.
+    s.say('va cb', 12, 'arco'); s.say(STRINGS + ' fl ob bn hn', 12, 'f'); s.line('v1', 12, up, 12); s.line('fl', 12, up, 12); s.line('vc', 12, down); s.line('bn', 12, down); light(12, A); s.pad(12, A, ('v2',), (65,)); s.pad(12, A, ('hn',), (55,))
+    # Toujours. From here everybody agrees, on the same note.
+    nod = 'C5:1 C5:1 C5:2 | C5:1 C5:1 C5:2 | C5:1 C5:1 C5:1 C5:1 | C5:3 r:1 | C5:1 C5:1 C5:2 | C5:1 C5:1 C5:2 | C5:1 C5:1 C5:1 C5:1 | C5:4'
+    s.say(STRINGS + ' cl hn gl', 20, 'mf'); s.line('v1', 20, nod); s.line('v2', 20, nod); s.line('va', 20, nod); s.line('cl', 20, nod); s.line('vc', 20, nod, -24); s.line('cb', 20, nod, -36)
+    s.line('gl', 20, 'C6:1 r:3 | r:4 | r:4 | C6:1 r:3 | C6:1 r:3 | r:4 | r:4 | C6:4')
+    # Each in turn says what the one before said, a bar late.
+    s.say('vc cb va', 28, 'pizz.'); s.say('vc cb va', 28, 'p'); s.bass(28, 'F C F C F C F C', ('cb',), [0], 40); s.run(28, 'F C F C F C F C', 'va', ['_', 1, '_', 2], step=1, low=55, art='.')
+    bit = 'A4:.5 A4:.5 C5:1 A4:2'
+    for k, (who, shift) in enumerate((('ob', 0), ('fl', 0), ('cl', 0), ('bn', -24), ('ob', 0), ('fl', 0), ('cl', 0), ('bn', -24))): s.say(who, 28 + k, 'mp'); s.line(who, 28 + k, bit, shift)
+    # "Do you still love me?" A violin alone. The cello gives it back, note for note.
+    s.say('v1 v2 va cb', 36, 'arco'); s.say('v2 va cb', 36, 'pp'); s.pad(36, 'F C Dm C', ('v2', 'va'), (65, 57)); s.bass(36, 'F C Dm C', ('cb',)); s.say('vs', 36, 'mp'); s.line('vs', 36, ask)
+    s.say('cs', 40, 'pp'); s.line('cs', 40, ask, -24); s.pad(40, 'F C Dm C', ('v2', 'va'), (65, 57)); s.bass(40, 'F C Dm C', ('cb',))
+    # Somebody puts a spoon down.
+    s.say(STRINGS + ' ti', 44, 'p'); s.say(STRINGS + ' ti', 45, 'cresc'); s.say(STRINGS + ' ti', 47, 'f'); s.pad(44, 'Gm Gm C7 C7', ('v2', 'va', 'vc'), (65, 57, 50), 't'); s.bass(44, 'Gm Gm C7 C7', ('cb',)); s.drum(44, 4, 'x.x.x.x.', 'C3')
+    # "No." They part again, and the whole orchestra takes sides.
+    s.say(STRINGS + ' fl ob tp hn bn tb ti', 48, 'f'); s.line('v1', 48, up, 12); s.line('fl', 48, up, 12); s.line('tp', 48, up); s.line('vc', 48, down); s.line('bn', 48, down); s.line('tb', 48, down); light(48, A); s.pad(48, A, ('v2',), (69,)); s.pad(48, A, ('hn',), (55,)); s.drum(48, 7, 'X...x...', 'F2')
+    # The other eight bars of the quarrel, about cherries this time.
+    s.say('ob vc', 56, 'mf'); s.say('vc cb va', 56, 'pizz.'); s.say('cb va', 56, 'mf'); s.bass(56, B, ('cb',), [0, 2], 40); s.run(56, B, 'va', ['_', 2, '_', 3], step=1, low=53, art='.')
+    s.line('ob', 56, 'D5:1 E5:1 F5:2 | E5:1 C5:1 A4:2 | Bb4:1 C5:1 D5:1 F5:1 | A5:2 F5:2 | G5:1 F5:1 D5:1 Bb4:1 | A4:2 D5:2 | E5:1.5 D5:.5 C5:1 E5:1 | G5:3 r:1')
+    s.line('vc', 56, 'D3:1 C3:1 Bb2:2 | C3:1 E3:1 A3:2 | D3:1 C3:1 Bb2:1 A2:1 | F2:2 A2:2 | Bb2:1 C3:1 D3:1 G3:1 | F3:2 D3:2 | C3:1.5 D3:.5 E3:1 C3:1 | C3:3 r:1')
+    s.say('hp', 62, 'p'); s.run(62, 'C C', 'hp', WAVE, low=43)
+    return looped(s, harp=0.1)
+
+
+def unbroken(looped):
+    """A father's lullaby played on tiptoe. Every phrase stops one note short of home, so that nothing is finished and nothing breaks. The orchestra pushes harder and harder at it. Then everything holds its breath, one small bell cracks, and for the only time the tune comes home."""
+    s = Score('Le Pays ou rien ne casse', 84, 3, 1)
+    A, B = 'G Em C D G Bm C D', 'Em C G D Em C Am D'
+    tune = 'B4:2 D5:1 | E5:2 B4:1 | C5:1 E5:1 G5:1 | F#5:2 r:1 | B4:1 D5:1 G5:1 | F#5:1.5 E5:.5 D5:1 | E5:1 D5:1 C5:1 | D5:2 r:1'
+    song = 'G5:1.5 F#5:.5 E5:1 | C5:2 E5:1 | D5:1 G5:1 B5:1 | A5:3 | G5:1 F#5:1 E5:1 | G5:2 C5:1 | E5:1 C5:1 A4:1 | F#5:2 r:1'
+    def tiptoe(bar, chords): s.bass(bar, chords, ('cb',), [0], 40); s.run(bar, chords, 'vc', [0, '_', '_'], step=1, low=43); s.run(bar, chords, 'va', ['_', 2, 2], step=1, low=52, art='.')
+    # The house, very early. Do not wake anyone, do not knock anything over.
+    s.say('vc cb va', 0, 'pizz.'); s.say('vc cb va gl hp', 0, 'pp'); tiptoe(0, 'G Em C D'); s.run(0, 'G Em C D', 'hp', FLOW[:6], low=43); s.line('gl', 0, 'r:3 | r:1 D6:1 r:1 | r:3 | r:1 A5:1 r:1')
+    # The clarinet sings it, and stops before the end.
+    s.say('cl', 4, 'mp'); s.line('cl', 4, tune); tiptoe(4, A); s.say('hp', 4, 'p'); s.run(4, A, 'hp', FLOW[:6], low=43)
+    # A violin, then. It wants to know what it is like outside.
+    s.say('vs', 12, 'mf'); s.line('vs', 12, song); tiptoe(12, B); s.run(12, B, 'hp', WAVE[:6], low=43)
+    # It pushes. Nothing gives. A small bell, and nothing gives.
+    s.say('v1 v2 va vc cb hn', 20, 'arco'); s.say('v1 v2 va vc cb hn', 20, 'mp'); s.say('v1 v2 va vc cb hn', 20, 'cresc'); s.pad(20, 'C D C', ('v1', 'v2', 'va', 'hn'), (77, 70, 62, 57)); s.bass(20, 'C D C'); s.say('ti', 22, 'p'); s.say('ti', 22, 'cresc'); s.drum(22, 1, 'xxxxxx', 'D3')
+    s.say('gl', 23, 'p'); s.line('gl', 23, 'r:1 D7:1 r:1')
+    # Harder, everybody.
+    s.say('v1 v2 va vc cb fl vc hn hp ti', 24, 'f'); s.line('v1', 24, tune, 12); s.line('fl', 24, tune, 12); s.line('hn', 24, tune, -12); s.pad(24, A, ('v2', 'va'), (69, 62)); s.pad(24, A, ('vc',), (52,)); s.bass(24, A); s.run(24, A, 'hp', WAVE[:6], low=43); s.drum(24, 8, 'X..', 'G2')
+    s.say('ob tp', 32, 'f'); s.line('v1', 32, song, 12); s.line('ob', 32, song); s.line('tp', 32, song); s.line('hn', 32, song, -12); s.pad(32, B, ('v2', 'va'), (69, 62)); s.pad(32, B, ('vc',), (52,)); s.bass(32, B); s.run(32, B, 'hp', WAVE[:6], low=43); s.drum(32, 7, 'X.x', 'D3'); s.say('v1 v2 va vc cb hn ob tp ti', 38, 'dim')
+    # Silence. One crack.
+    s.say('gl', 40, 'mf'); s.line('gl', 40, 'r:2 E7:.5 B6:.5')
+    s.say('cs', 40, 'pp'); s.line('cs', 41, 'r:2 B2:1')
+    # And now it comes home.
+    s.say('cl vs', 42, 'mp'); s.line('cl', 42, 'B4:2 D5:1 | E5:2 B4:1 | C5:1 E5:1 A4:1 | G4:3'); s.line('vs', 42, 'r:3 | r:3 | E5:1 C5:1 F#5:1 | G5:3')
+    s.say('v1 v2 va vc cb', 42, 'arco'); s.say('v1 v2 va vc cb hp', 42, 'pp'); s.pad(42, 'G Em Am,D G', ('v1', 'v2', 'va'), (71, 64, 57)); s.bass(42, 'G Em Am,D G', ('cb', 'vc'), None, 43); s.run(42, 'G Em Am,D G', 'hp', FLOW[:6], low=43)
+    # The bits are picked up and kept.
+    s.pad(46, 'C G C G', ('v1', 'v2', 'va'), (72, 64, 57)); s.bass(46, 'C G C G', ('cb', 'vc'), None, 43); s.run(46, 'C G C G', 'hp', FLOW[:6], low=43)
+    s.say('gl', 46, 'p'); s.line('gl', 46, 'r:1 G6:1 E6:1 | r:1 D6:1 B5:1 | r:1 E6:1 C6:1 | G6:3')
+    return looped(s, harp=0.08)
+
+
+def threshold(looped):
+    """A house with every window open. The tune is all daylight and never comes to rest: each phrase stops on the threshold. Then three knocks, and the only door that matters shuts, gently, behind somebody who has come in."""
+    s = Score('Le Pays grand ouvert', 92, 4, 2)
+    A, B = 'D Bm G A D F#m G A', 'Bm G D A Bm G Em A'
+    tune = 'F#5:1.5 E5:.5 D5:1 A4:1 | B4:2 D5:1 F#5:1 | G5:1.5 F#5:.5 E5:1 D5:1 | E5:3 r:1 | F#5:1.5 E5:.5 D5:1 F#5:1 | A5:2 F#5:1 C#5:1 | D5:1 E5:1 G5:1 B5:1 | A5:3 r:1'
+    song = 'B5:2 F#5:2 | G5:1 A5:1 B5:2 | A5:2 F#5:1 D5:1 | E5:4 | D5:1 F#5:1 B5:2 | D6:1.5 B5:.5 G5:2 | E5:1 G5:1 B5:1 G5:1 | A5:3 r:1'
+    def air(bar, chords): s.bass(bar, chords, ('cb',), [0, 2], 40); s.run(bar, chords, 'vc', [0, '_', 2, '_'], step=1, low=43); s.run(bar, chords, 'va', ['_', 2, '_', 3], step=1, low=52, art='.')
+    # Morning, everything ajar. Curtains.
+    s.say('vc cb va', 0, 'pizz.'); s.say('vc cb va gl hp', 0, 'p'); air(0, 'D G D A'); s.run(0, 'D G D A', 'hp', FLOW, low=43); s.line('gl', 0, 'r:4 | r:2 D6:1 r:1 | r:4 | r:2 A5:1 r:1')
+    # The flute takes it out of doors.
+    s.say('fl', 4, 'mp'); s.line('fl', 4, tune); air(4, A); s.say('hp', 4, 'p'); s.run(4, A, 'hp', FLOW, low=43)
+    # A violin, further off, calling from the road.
+    s.say('vs', 12, 'mf'); s.line('vs', 12, song); air(12, B); s.say('hn', 12, 'pp'); s.pad(12, B, ('hn',), (59,)); s.run(12, B, 'hp', WAVE, low=43)
+    # The wind gets up.
+    s.say('v1 v2 va vc cb hn', 20, 'arco'); s.say('v1 v2 va vc cb hn ti', 20, 'p'); s.say('v1 v2 va vc cb hn ti', 20, 'cresc'); s.pad(20, 'G Em C A', ('v2', 'va', 'hn'), (67, 60, 55)); s.bass(20, 'G Em C A', ('cb', 'vc'), None, 43); s.run(20, 'G Em C A', 'v1', [0, 1, 2, 3, 4, 3, 2, 1], low=64); s.drum(23, 1, 'xxxxxxxx', 'A2')
+    # Every window at once.
+    s.say('v1 v2 va vc cb fl vc hn hp ti', 24, 'f'); s.line('v1', 24, tune, 12); s.line('fl', 24, tune, 12); s.line('hn', 24, tune, -12); s.pad(24, A, ('v2', 'va'), (69, 62)); s.pad(24, A, ('vc',), (52,)); s.bass(24, A); s.run(24, A, 'hp', WAVE, low=43); s.drum(24, 8, 'X...x...', 'D3')
+    s.say('ob tp', 32, 'f'); s.line('v1', 32, song); s.line('ob', 32, song); s.line('tp', 32, song, -12); s.line('hn', 32, song, -24); s.pad(32, B, ('v2', 'va'), (67, 62)); s.pad(32, B, ('vc',), (52,)); s.bass(32, B); s.run(32, B, 'hp', WAVE, low=43); s.drum(32, 7, 'X...x.x.', 'B2'); s.say('v1 v2 va vc cb hn ob tp ti', 38, 'dim')
+    # Silence. Somebody knocks, three times.
+    s.say('ti', 40, 'mp'); s.line('ti', 40, 'D3:.5 r:.5 D3:.5 r:.5 D3:.5 r:1.5')
+    s.say('cs', 41, 'pp'); s.line('cs', 41, 'r:2 D3:2')
+    # And is let in.
+    s.say('cl vs', 42, 'mp'); s.line('cl', 42, 'F#5:1.5 E5:.5 D5:1 A4:1 | B4:2 D5:1 F#5:1'); s.line('vs', 42, 'r:4 | r:4 | G5:2 C#5:2 | D5:4')
+    s.say('v1 v2 va vc cb', 42, 'arco'); s.say('v1 v2 va vc cb hp', 42, 'pp'); s.pad(42, 'D Bm G,A D', ('v1', 'v2', 'va'), (69, 62, 57)); s.bass(42, 'D Bm G,A D', ('cb', 'vc'), None, 43); s.run(42, 'D Bm G,A D', 'hp', FLOW, low=43)
+    # The door stays shut, this once, and nobody minds.
+    s.pad(46, 'G D G D', ('v1', 'v2', 'va'), (71, 66, 57)); s.bass(46, 'G D G D', ('cb', 'vc'), None, 43); s.run(46, 'G D G D', 'hp', FLOW, low=43)
+    s.say('gl', 46, 'p'); s.line('gl', 46, 'r:2 B5:1 D6:1 | r:2 A5:1 F#5:1 | r:2 B5:1 G6:1 | D6:4')
+    return looped(s, harp=0.08)
+
+
+def chalk(looped):
+    """A counting rhyme to which one instrument after another is added, and not one ever leaves: the orchestra cannot forget a part. Chalk taps all the way through. At the end it rains, they stop one by one, and the taps, for the first time, stop too."""
+    s = Score('Le Pays ou rien ne s efface', 84, 4, 0)
+    A, B = 'C Am F G C Am Dm G', 'Am Em F C Dm Am F G'
+    tune = 'E5:1 G5:1 E5:1 C5:1 | E5:1.5 D5:.5 C5:2 | F5:1 A5:1 F5:1 C5:1 | D5:3 r:1 | E5:1 G5:1 E5:1 C5:1 | C6:1.5 B5:.5 A5:2 | F5:1 E5:1 D5:1 F5:1 | D5:3 r:1'
+    song = 'A5:2 C6:1 B5:1 | G5:2 E5:2 | F5:1 G5:1 A5:2 | G5:3 r:1 | F5:2 A5:1 D6:1 | C6:2 E5:2 | F5:1 A5:1 C6:1 A5:1 | B5:3 r:1'
+    def taps(bar, bars): s.line('gl', bar, ' | '.join(['E6:.5 r:1.5 G6:.5 r:1.5'] * bars))
+    def floor(bar, chords): s.bass(bar, chords, ('cb',), [0, 2], 40); s.run(bar, chords, 'va', ['_', 2, '_', 3], step=1, low=52, art='.')
+    # The chalk, alone.
+    s.say('gl', 0, 'p'); taps(0, 40)
+    # A clarinet with the rhyme.
+    s.say('vc cb va', 4, 'pizz.'); s.say('vc cb va cl hp', 4, 'mp'); s.line('cl', 4, tune); floor(4, A); s.run(4, A, 'vc', [0, '_', 2, '_'], step=1, low=43)
+    # A cello under it. The clarinet does not stop.
+    s.say('cs', 12, 'mf'); s.line('cs', 12, tune, -24); s.line('cl', 12, tune, -12); floor(12, A); s.run(12, A, 'hp', FLOW, low=43)
+    # Violins with a second air, over the first, which goes on.
+    s.say('v1 v2 va vc cb', 20, 'arco'); s.say('v1 v2 va vc cb', 20, 'mp'); s.line('v1', 20, song); s.line('cl', 20, song, -12); s.line('cs', 20, song, -24); s.pad(20, B, ('v2', 'va'), (67, 60)); s.bass(20, B, ('cb', 'vc'), None, 43); s.run(20, B, 'hp', WAVE, low=43)
+    # Flute and horn: everything at once, written over everything.
+    s.say('v1 v2 va vc cb fl hn cl cs hp ti', 28, 'f'); s.line('v1', 28, tune); s.line('fl', 28, tune, 12); s.line('hn', 28, tune, -12); s.line('cl', 28, song, -12); s.line('cs', 28, song, -24); s.pad(28, A, ('v2', 'va'), (69, 62)); s.pad(28, A, ('vc',), (52,)); s.bass(28, A); s.run(28, A, 'hp', WAVE, low=43); s.drum(28, 8, 'X...x...', 'C3')
+    s.say('ob tp', 36, 'f'); s.line('ob', 36, 'A5:2 C6:1 B5:1 | G5:2 E5:2 | F5:2 A5:2 | B5:3 r:1'); s.line('tp', 36, 'E5:4 | E5:4 | C5:4 | D5:3 r:1'); s.line('v1', 36, 'A5:2 C6:1 B5:1 | G5:2 E5:2 | F5:2 A5:2 | B5:3 r:1')
+    s.pad(36, 'Am Em F G', ('v2', 'va', 'hn'), (67, 62, 55)); s.bass(36, 'Am Em F G', ('cb', 'vc'), None, 43); s.run(36, 'Am Em F G', 'hp', WAVE, low=43); s.drum(39, 1, 'xxxxxxxx', 'G2'); s.say('v1 v2 va vc cb hn ob tp ti', 38, 'dim')
+    # Rain. One after another they are allowed to stop.
+    s.say('hp v1 v2 va vc cb', 40, 'pp'); s.run(40, 'C F C F Am F G C', 'hp', FLOW, low=43)
+    s.pad(40, 'C F', ('v1', 'v2', 'va'), (72, 67, 60)); s.pad(42, 'C F', ('v2', 'va'), (67, 60)); s.pad(44, 'Am F', ('va',), (60,)); s.bass(40, 'C F C F', ('cb', 'vc'), None, 43)
+    s.say('gl', 40, 'pp'); taps(40, 4)
+    # And somebody says a name, in three notes, and says it again.
+    s.say('fl', 42, 'p'); s.line('fl', 42, 'r:4 | r:4 | G5:1.5 E5:.5 C5:2 | r:4 | G5:1.5 E5:.5 C5:2 | C5:4')
+    return looped(s, harp=0.08)
+
+
+REGIONS = dict(marsh=marsh, coast=coast, desert=desert, snow=snow, sylve=sylve, cinders=cinders, mists=mists, moor=moor, harvest=harvest, bones=bones, glow=glow, autumn=autumn, reef=reef, clock=clock, ink=ink, feast=feast, nearly=nearly, ball=ball, counting=counting, platform=platform, whisper=whisper, backwards=backwards, someday=someday, asking=asking, rematch=rematch, contrary=contrary, unbroken=unbroken, threshold=threshold, chalk=chalk)

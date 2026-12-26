@@ -376,4 +376,72 @@ def rematch(looped):
         lead=[('ob', -12), ('cl', -12)], tutti=[('v1', 0), ('tp', -12), ('hn', -24)], sing=[('v1', 0), ('fl', 0)], form='iAABcABAB')
 
 
-BATTLES = {f'fight-{make.__name__}': make for make in (marsh, coast, desert, snow, sylve, cinders, mists, moor, harvest, bones, glow, autumn, reef, clock, ink, feast, nearly, ball, counting, platform, whisper, backwards, someday, asking, rematch, summits, scissors)}
+def contrary(looped):
+    def engine(s, bar, chords, full):
+        # Two who walk in opposite directions at the same pace.
+        gallop(s, bar, chords, 41, (0, 1, 2, 1, 0, 1, 2, 3), (0, 2)); s.run(bar, chords, 'va', [3, '_', 2, '_', 1, '_', 0, '_'], low=55, art='.'); timpani(s, bar, chords, 'X..xX.x.' if full else 'X...x...', 'F2')
+        if full: s.run(bar, chords, 'v2', [0, 1, 2, 3, 4, 3, 2, 1], low=57, art='.'); s.say('bn', bar, 'f'); s.run(bar, chords, 'bn', [3, '_', 0, '_'], step=1, low=45, art='.')
+    def calm(s, bar):
+        # Everybody agrees for four bars, and it is very uncomfortable.
+        same = 'C5:1 C5:1 C5:2 | C5:1 C5:1 C5:2 | C5:1 C5:1 C5:1 C5:1 | C5:3 r:1'
+        s.say('v1 v2 va cl vc', bar, 'p'); s.line('v1', bar, same); s.line('v2', bar, same); s.line('va', bar, same); s.line('cl', bar, same); s.line('vc', bar, same, -24)
+    return fight(looped, 'Pays ou tout le monde est d accord, combat', 148, 4, -1, A='F C Dm Bb F Gm C F', B='Dm A Bb F Gm Dm Bb C7', engine=engine, calm=calm,
+        tune='F5:1! G5:1. A5:1. Bb5:1. | C6:2! G5:2 | A5:.5. A5:.5. Bb5:1. C6:1. D6:1! | D6:2 Bb5:2 | C6:1! D6:1. E6:1. F6:1! | F6:1.5 E6:.5 D6:2 | E6:.5. E6:.5. D6:1. C6:1. Bb5:1. | A5:3! r:1',
+        wide='D6:2~ F6:2 | E6:3 r:1 | D6:2~ Bb5:2 | C6:3 r:1 | Bb5:2~ G5:2 | A5:2~ D6:2 | F6:2~ E6:2 | E6:4',
+        lead=[('ob', 0), ('cl', -12)], tutti=[('v1', 0), ('tp', -12), ('hn', -24)], sing=[('v1', 0), ('fl', 0)], form='iAABcABAB')
+
+
+def unbroken(looped):
+    def engine(s, bar, chords, full):
+        # Something that bounces and will not be put down.
+        gallop(s, bar, chords, 40, (0, 2, 0, 3, 0, 2, 0, 4), (0, 2)); s.run(bar, chords, 'va', [2, '_', 3, '_', 2, '_', 1, '_'], low=55, art='.'); timpani(s, bar, chords, 'X.x.X.xx' if full else 'X...x...', 'E2')
+        if full: s.run(bar, chords, 'v2', [0, 3, 1, 4, 2, 5, 3, 1], low=55, art='.'); s.say('bn', bar, 'f'); s.run(bar, chords, 'bn', [0, '_', 2, '_'], step=1, low=40, art='.')
+    def calm(s, bar):
+        # Walking on eggs for four bars.
+        s.say('v1 v2 va vc', bar, 'pizz.'); s.say('v1 v2 va vc gl', bar, 'p')
+        s.line('v1', bar, 'B4:1. r:1 E5:1. r:1 | r:1 G5:1. r:1 E5:1. | A4:1. r:1 C5:1. r:1 | r:1 B4:1. D#5:1. F#5:1.')
+        s.line('v2', bar, 'r:1 G4:1. r:1 B4:1. | E4:1. r:1 G4:1. r:1 | r:1 E4:1. r:1 A4:1. | F#4:1. r:3'); s.line('va', bar, 'E4:1. r:3 | r:4 | C4:1. r:3 | r:4'); s.line('vc', bar, 'E3:1. r:3 | r:4 | A2:1. r:3 | B2:1. r:3')
+        s.line('gl', bar, 'r:4 | r:3 E6:1. | r:4 | r:3 B6:1.'); s.say('v1 v2 va vc', bar + 4, 'arco')
+    return fight(looped, 'Pays ou rien ne casse, combat', 152, 4, 1, A='Em C D Em Em C D B7', B='C D Em Em C D B7 B7', engine=engine, calm=calm,
+        tune='E5:.5. E5:.5. G5:1. B5:2! | C6:1. B5:1. G5:2 | A5:.5. A5:.5. D6:1. C6:1. A5:1. | B5:3! r:1 | E5:.5. E5:.5. G5:1. B5:2! | C6:1. D6:1. E6:2! | D6:1. C6:1. A5:1. F#5:1. | B5:3! r:1',
+        wide='E5:2~ G5:2 | F#5:3 r:1 | G5:2~ B5:2 | E5:3 r:1 | E5:2~ G5:2 | A5:2~ D6:2 | D#6:2~ B5:2 | B5:4',
+        lead=[('ob', 0), ('cl', -12)], tutti=[('v1', 0), ('tp', -12), ('hn', -24)], sing=[('v1', 0), ('fl', 0)], form='iAABcABAB')
+
+
+def threshold(looped):
+    def engine(s, bar, chords, full):
+        # A wind with nothing to stop it, and a door that bangs on the first beat.
+        gallop(s, bar, chords, 40, (0, 2, 1, 3, 2, 4, 1, 3), (0, 2.5)); s.run(bar, chords, 'va', [0, 1, 2, 3, 4, 3, 2, 1], low=55, art='.'); timpani(s, bar, chords, 'X..x..X.' if full else 'X.......', 'B2')
+        if full: s.run(bar, chords, 'v2', ['_', 3, '_', 4, '_', 5, '_', 4], low=55, art='.'); s.say('bn', bar, 'f'); s.run(bar, chords, 'bn', [0, '_', 2, '_'], step=1, low=40, art='.')
+    def calm(s, bar):
+        # Knocking, very politely, in the middle of all that.
+        s.say('v1 v2 va vc', bar, 'pizz.'); s.say('v1 v2 va vc ti gl', bar, 'p')
+        s.line('ti', bar, 'B2:.5 r:.5 B2:.5 r:2.5 | r:4 | F#3:.5 r:.5 F#3:.5 r:2.5 | r:4')
+        s.line('v1', bar, 'r:2 F#5:1. D5:1. | B4:1. D5:1. F#5:1. r:1 | r:2 E5:1. C#5:1. | A#4:1. C#5:1. F#5:1. r:1')
+        s.line('va', bar, 'r:4 | D4:1. r:3 | r:4 | C#4:1. r:3'); s.line('vc', bar, 'r:4 | B2:1. r:3 | r:4 | F#2:1. r:3')
+        s.line('gl', bar, 'r:4 | r:3 B5:1. | r:4 | r:3 F#6:1.'); s.say('v1 v2 va vc', bar + 4, 'arco')
+    return fight(looped, 'Pays grand ouvert, combat', 150, 4, 2, A='Bm G A Bm Bm G A F#7', B='G A Bm Bm G A F#7 F#7', engine=engine, calm=calm,
+        tune='B4:.5. B4:.5. D5:1. F#5:2! | G5:1. F#5:1. D5:2 | E5:.5. E5:.5. A5:1. G5:1. E5:1. | F#5:3! r:1 | B4:.5. B4:.5. D5:1. F#5:2! | G5:1. A5:1. B5:2! | A5:1. G5:1. E5:1. C#5:1. | F#5:3! r:1',
+        wide='B4:2~ D5:2 | C#5:3 r:1 | D5:2~ F#5:2 | B4:3 r:1 | B4:2~ D5:2 | E5:2~ A5:2 | A#5:2~ F#5:2 | F#5:4',
+        lead=[('ob', 0), ('cl', -12)], tutti=[('v1', 0), ('tp', -12), ('hn', -24)], sing=[('v1', 0), ('fl', 0)], form='iAABcABAB')
+
+
+def chalk(looped):
+    def engine(s, bar, chords, full):
+        # The same figure, again and again, and more of them saying it each time round.
+        gallop(s, bar, chords, 40, (0, 0, 2, 0, 1, 0, 2, 0), (0, 2)); s.run(bar, chords, 'va', [0, 2, 1, 2, 0, 2, 1, 2], low=55, art='.'); timpani(s, bar, chords, 'X...x.x.' if full else 'X...x...', 'A2')
+        if full: s.run(bar, chords, 'v2', [3, 2, 3, 4, 3, 2, 3, 4], low=55, art='.'); s.say('bn gl', bar, 'f'); s.run(bar, chords, 'bn', [0, '_', 0, '_'], step=1, low=40, art='.'); s.line('gl', bar, ' | '.join(['E6:.5 r:1.5 A6:.5 r:1.5'] * 8))
+    def calm(s, bar):
+        # Somebody says sorry, twice, very small.
+        s.say('v1 v2 va vc', bar, 'pizz.'); s.say('v1 v2 va vc cl gl', bar, 'p')
+        s.line('cl', bar, 'E5:2 C5:2 | r:4 | E5:2 C5:2 | r:4')
+        s.line('v1', bar, 'r:2 A5:1. E5:1. | A4:1. C5:1. E5:1. r:1 | r:2 G5:1. E5:1. | B4:1. E5:1. G#5:1. r:1')
+        s.line('va', bar, 'r:4 | C4:1. r:3 | r:4 | B3:1. r:3'); s.line('vc', bar, 'r:4 | A2:1. r:3 | r:4 | E2:1. r:3')
+        s.line('gl', bar, 'r:4 | r:3 A6:1. | r:4 | r:3 E6:1.'); s.say('v1 v2 va vc', bar + 4, 'arco')
+    return fight(looped, 'Pays ou rien ne s efface, combat', 144, 4, 0, A='Am Am F E Am Am Dm E', B='F G Am Am F G E E', engine=engine, calm=calm,
+        tune='A4:.5. C5:.5. E5:1. D5:1! C5:1. | A4:.5. C5:.5. E5:1. D5:1! C5:1. | A4:.5. C5:.5. F5:1. E5:1! C5:1. | B4:3! r:1 | A4:.5. C5:.5. E5:1. D5:1! C5:1. | A4:.5. C5:.5. E5:1. A5:2! | G5:1. F5:1. E5:1. D5:1. | E5:3! r:1',
+        wide='A4:2~ C5:2 | D5:3 r:1 | E5:2~ A5:2 | E5:3 r:1 | F5:2~ C5:2 | D5:2~ G5:2 | G#5:2~ E5:2 | E5:4',
+        lead=[('cl', 0), ('bn', -24)], tutti=[('v1', 0), ('tp', -12), ('hn', -24)], sing=[('v1', 0), ('ob', 0)], form='iAABcABAB')
+
+
+BATTLES = {f'fight-{make.__name__}': make for make in (marsh, coast, desert, snow, sylve, cinders, mists, moor, harvest, bones, glow, autumn, reef, clock, ink, feast, nearly, ball, counting, platform, whisper, backwards, someday, asking, rematch, contrary, unbroken, threshold, chalk, summits, scissors)}

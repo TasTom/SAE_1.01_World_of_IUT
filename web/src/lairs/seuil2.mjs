@@ -1,0 +1,106 @@
+// The second dungeon of le Pays grand ouvert: the cellar where the slam of that evening is still
+// going round, for want of a door that stays shut. One gives each jar its lid (`fill` and `pour`),
+// crosses boards that bang underfoot (`creaks`, doormats rest them), knocks three times in order
+// (`order`), and answers for what is said behind a door before reading the girl's last words.
+const lid = (id, at, name, holds, tint, text) => ({ id, kind: 'fill', group: 'couvercles', skin: 'wheel', at, name, holds, tint, text: [text],
+  already: [`Vous tenez déjà ${holds}. Un couvercle à la fois, sinon ils s'en vont.`] });
+const jar = (id, wants, at, name, tint, text, wrong) => ({ id, kind: 'pour', wants, skin: 'jampot', at, name, tint, text: [text], wrong: [wrong],
+  empty: ["Le bocal bâille. Vous n'avez rien à lui mettre dessus."], already: ["Ce bocal est coiffé. Il se tient tranquille."] });
+const toc = (id, step, at, name, tint, text) => ({ id, kind: 'order', step, group: 'coups', skin: 'softbell', at, name, tint, text: [text],
+  wrong: ["Le bruit revient de tous les côtés à la fois. Ce n'est pas ainsi qu'on frappe chez des gens."] });
+const reply = (id, at, name, options, answer, text, done) => ({ id, kind: 'riddle', skin: 'phrase', at, name, tint: [0.98, 0.88, 0.62], options, answer, text,
+  done: [done], wrong: ["La voix se tait, puis recommence. Ce n'était pas cela."] });
+
+export default {
+  part: 'lair2',
+  name: "La Cave aux claquements", subtitle: "Le bruit qui n'a pas fini", walls: 'rock', floor: 'plank',
+  door: [206, 121], size: [110, 96], out: [12, 90], entry: [12, 86], exit: [40, 60],
+  sign: { name: "Une trappe qui bat", text: ["\"CAVE. Refermer derrière soi.\"", "La dernière ligne est barrée. La trappe bat : un coup, un silence, un coup."] },
+  tone: { wall: [150, 104, 84], rock: [112, 84, 76], paving: [206, 188, 168], wood: [128, 90, 64] }, light: [2.4, 1.6, 1.1],
+  rooms: [
+    { name: "La Descente", shape: [4, 78, 18, 14], floor: 'cloth3' },
+    { name: "La Réserve aux bocaux", shape: [28, 74, 26, 18], floor: 'paving' },
+    { name: "La Galerie des planches", shape: [62, 74, 28, 18], floor: 'plank' },
+    { name: "La Cour des trois coups", shape: { round: [87, 50, 16, 12], even: true }, floor: 'cloth4' },
+    { name: "La Salle des réponses", shape: [76, 10, 30, 26], floor: 'moss' },
+    { name: "Le Palier du guet", shape: [38, 10, 30, 18], floor: 'paving' },
+    { name: "Le Recoin des derniers mots", shape: [6, 8, 26, 20], floor: 'cloth1' },
+    { name: "Le Fond qui résonne", shape: { round: [39, 50, 22, 14], even: true }, floor: 'cloth2' },
+  ],
+  halls: [[20, 80, 10, 6], [52, 80, 12, 6], [84, 60, 6, 16], [90, 34, 6, 14], [66, 16, 12, 6], [30, 14, 10, 6], [16, 26, 6, 18], [16, 40, 10, 6]],
+  floors: [{ color: 'cloth3', at: [[32, 78, 18, 10]] }, { color: 'cloth2', at: [{ round: [87, 50, 9, 6], even: true }] }, { color: 'cloth4', at: [{ round: [39, 50, 12, 7], even: true }] }],
+  columns: [[5, 80], [19, 80], [29, 76], [51, 76], [63, 76], [87, 76], [39, 12], [65, 12], [8, 11], [28, 11], [25, 46], [53, 46], [25, 56], [53, 56]],
+  creaks: {
+    limit: 9, says: ["La planche claque sous votre pied comme une porte, de plus en plus fort, et vous renvoie au dernier paillasson."],
+    at: [{ box: [62, 74, 28, 18] }],
+    rugs: [{ color: 'cloth1', at: [[62, 80, 8, 6], [73, 84, 5, 4], [79, 76, 5, 4], [85, 82, 5, 5], [82, 74, 8, 3]] }],
+  },
+  monuments: [
+    { model: 'lidstall', blocks: [2, 1], wide: 2.6, tall: 2, even: true, at: [[6, 91], [19, 91], [50, 90], [65, 90], [79, 10], [9, 26]] },
+    { model: 'doorpile', blocks: [3, 1], wide: 3.4, tall: 2.4, even: true, at: [[33, 90], [85, 90], [57, 26], [25, 8]] },
+    { model: 'shutterframe', blocks: [2, 1], wide: 2.8, tall: 3.4, even: true, at: [[37, 74], [101, 34], [59, 10], [45, 26], [19, 8], [27, 58]] },
+    { model: 'bench', wide: 2.2, tall: 1.1, blocks: [2, 1], at: [[101, 12], [51, 12]] },
+  ],
+  torches: [[4, 79], [20, 79], [29, 75], [52, 75], [63, 75], [88, 75], [77, 52], [97, 50], [77, 11], [104, 34], [76, 34], [39, 11], [66, 11], [39, 26], [66, 26], [7, 9], [30, 9], [7, 26], [30, 26], [21, 50], [57, 50], [39, 37], [39, 63]],
+
+  devices: [
+    lid('couvercle-rond', [47, 76], "Un couvercle de fer-blanc", "un couvercle de fer-blanc", [0.82, 0.84, 0.88], "Vous le prenez. Il frétille un peu, puis se résigne."),
+    lid('couvercle-bois', [40, 76], "Un rond de bois", "un rond de bois", [0.84, 0.62, 0.36], "Vous le prenez. Il porte une marque au couteau : PRUNES."),
+    lid('couvercle-toile', [33, 76], "Une toile cirée et sa ficelle", "une toile cirée", [0.9, 0.42, 0.36], "Vous pliez la toile. La ficelle essaie de s'en aller toute seule."),
+    jar('bocal-prunes', 'couvercle-bois', [50, 86], "Le bocal de prunes", [0.62, 0.34, 0.6], "Le rond de bois tombe juste. Cela sent l'été.", "Il n'en veut pas. Il a déjà eu du bois, dans le temps : il sait lequel."),
+    jar('bocal-sel', 'couvercle-rond', [42, 86], "Le bocal de sel", [0.9, 0.92, 0.96], "Le fer-blanc se visse avec un petit cri content.", "Le sel s'envole par le bord. Ce n'est pas le bon."),
+    jar('bocal-miel', 'couvercle-toile', [34, 86], "Le pot de miel", [0.96, 0.72, 0.24], "La toile et la ficelle tiennent. Les mouches repartent, déçues.", "Le miel repousse la chose, poisseux et vexé."),
+    toc('toc-doux', 0, [99, 50], "La pierre du premier coup, tout doux", [0.96, 0.86, 0.66], "Un coup léger. Quelque part, quelqu'un lève la tête."),
+    toc('toc-attendre', 1, [87, 42], "La pierre du silence", [0.8, 0.82, 0.94], "Rien. On attend. C'est long, et c'est fait pour."),
+    toc('toc-encore', 2, [75, 50], "La pierre du second coup", [0.98, 0.7, 0.5], "Un coup un peu plus fort. Une chaise racle, au loin : on vient."),
+    reply('reponse-un', [99, 18], "Une voix derrière une porte : \"Qui est là ?\"", ["C'est moi", "Personne", "Cela ne vous regarde pas"], 0,
+      ["Une voix, de l'autre côté d'une porte posée contre le mur : \"Qui est là ?\""], "\"C'est moi.\" La voix respire, soulagée."),
+    reply('reponse-deux', [83, 30], "Une voix derrière une porte : \"Tu m'en veux encore ?\"", ["Oui, beaucoup", "Un peu, et je suis là quand même", "De quoi ?"], 1,
+      ["La même voix, plus basse : \"Tu m'en veux encore ?\""], "\"Un peu, et je suis là quand même.\" La porte s'appuie doucement contre le mur."),
+    { id: 'rideau', skin: 'shopbell', weakens: true, at: [23, 52], name: "Le rideau qui bat", tint: [0.96, 0.8, 0.6], text: ["Vous nouez le rideau à son embrasse. Il cesse de gifler le mur.", "Au fond, le bruit se répète un peu moins fort."] },
+  ],
+  gates: [
+    { id: 'porte-planches', box: [59, 80, 1, 6], skin: 'softdoor', name: "La porte de la Galerie", when: { done: ['bocal-prunes', 'bocal-sel', 'bocal-miel'] }, text: ["\"GALERIE. Coiffer les trois bocaux avant de faire du bruit.\"", "Trois bocaux bâillent, dans la Réserve."] },
+    { id: 'porte-reponses', box: [90, 38, 6, 1], skin: 'thread', name: "Un rideau de perles qui claque", when: { done: ['toc-doux', 'toc-attendre', 'toc-encore'] }, text: ["Un rideau de perles fouette le couloir.", "Il se calmera quand on aura frappé comme il faut, dans la Cour."] },
+    { id: 'porte-guet', box: [73, 16, 1, 6], skin: 'softdoor', name: "La porte du Palier", when: { done: ['reponse-un', 'reponse-deux'] }, text: ["\"ON NE MONTE QU'EN SACHANT RÉPONDRE.\"", "Deux voix attendent, dans la Salle des réponses."] },
+    { id: 'porte-recoin', box: [35, 14, 1, 6], skin: 'softdoor', name: "La porte du Recoin", when: { slain: ['warden'] }, text: ["\"PRIVÉ.\"", "Le guetteur s'est mis devant, l'oreille au bois."] },
+    { id: 'porte-fond', box: [16, 34, 6, 1], skin: 'softdoor', name: "La porte du fond", text: ["Une porte basse qui claque toute seule, et qu'on ne peut retenir qu'avec sa clef.", "La clef est tombée quelque part dans la Galerie des planches."] },
+  ],
+  key: { name: "Clef du fond", text: "Une clef tordue d'avoir été tournée trop fort, une seule fois." },
+  foes: [[15, 82, 0], [43, 86, 1], [77, 86, 0, 1], [67, 78, 1, 1], [81, 54, 2, 1], [93, 54, 3, 1], [83, 14, 0, 1], [97, 26, 1, 1], [47, 22, 2, 1], [59, 16, 3, 1], [21, 22, 3, 1], [11, 16, 2, 1], [27, 54, 1, 1], [51, 44, 0, 1]],
+  warden: { name: "Le Guetteur du seuil", at: [51, 18], pattern: ['attack', 'heavy', 'ajar', 'attack', 'sunder'], look: { body: 'lookout', tall: 2.9, tint: '#8a5c48', glow: '#ffd8b0', light: [1.7, 1.2, 0.9], emitter: 'spark' },
+    bestiary: ["Il guette les pas sur la route depuis cinq ans, l'oreille collée à une porte ouverte. Il a entendu passer un canton entier.", "Il frappe lourd au deuxième temps, ouvre derrière lui au troisième et brise la garde au cinquième.", "Qu'on lui dise que ce n'est plus la peine"] },
+  boss: { name: "Le Claquement", at: [39, 46], art: 'colossus', pattern: ['attack', 'ajar', 'attack', 'heavy', 'gather', 'crush'], rage: ['ajar', 'attack', 'heavy', 'gather', 'crush', 'attack'],
+    look: { body: 'bang', great: true, tall: 4.6, tint: '#c8603c', glow: '#ffe0b8', light: [2.2, 1.4, 1], emitter: 'spark' },
+    bestiary: ["Un seul bruit de porte, gros comme une grange, qui n'a pas eu le droit de finir. Il recommence, et recommence.", "Il ouvre au deuxième temps : gardez et claquez. Il frappe lourd au quatrième et prend son élan au cinquième : percez-le.", "\"Laisse-moi finir\""],
+    fall: ["Il donne un dernier coup, énorme, et s'arrête au milieu de lui-même.", "Puis il vient ce qui suit toujours un claquement, et qu'on n'avait pas eu depuis cinq ans : le silence."] },
+  prize: { slot: 'armor', name: "Houppelande du guet", text: "Elle a passé cinq ans sur les épaules de quelqu'un qui attendait. Elle sait tenir chaud sans bouger.", trait: { regen: 0.02, hp: 0.07 } },
+  chests: [
+    { id: 'coffre-clef', key: true, at: [85, 78], name: "Un panier de paillassons roulés", loot: { elixir: 1 }, gold: 218 },
+    { id: 'coffre-fioles', at: [9, 24], name: "Un coffret de fioles sans bouchon", loot: { elixir: 1 }, material: 3, gold: 232 },
+    { id: 'coffre-bocaux', at: [103, 34], name: "Une malle de conserves", loot: { tonic: 3 }, gold: 196 },
+  ],
+  keepsakes: [{ id: 'petitecle', at: [79, 12], name: "Une clé grande comme un ongle", text: ["La clé d'un journal d'enfant, pendue à un clou, avec une étiquette : NE PAS PERDRE.", "Quelqu'un l'a bien gardée, depuis qu'elle ne sert à rien."] }],
+  camps: [{ id: 'feu-descente', at: [7, 82], name: "Un brasero sous l'escalier", text: "La flamme penche d'un côté, puis de l'autre, au rythme des coups." }, { id: 'feu-guet', at: [63, 24], name: "La veilleuse du guetteur", text: "Une chandelle abritée dans une main de fer-blanc. Elle ne s'est pas éteinte une fois." }],
+  signs: [
+    { id: 'note-bocaux', at: [30, 90], name: "Une étiquette sur l'étagère", text: ["\"Les PRUNES sous du bois. Le SEL sous du fer.\"", "\"Le MIEL sous sa toile, ficelle serrée.\""] },
+    { id: 'note-coups', at: [101, 48], name: "Une inscription dans la cour", text: ["\"On frappe doucement. On attend.\"", "\"On frappe encore une fois, et pas davantage.\""] },
+    { id: 'mots', at: [17, 12], name: "Des mots gravés dans le bois", text: ["Le bruit les a gravés tout seul, à force de les répéter.", "\"Tu n'as qu'à la fermer, ta porte.\"", "Et dessous, beaucoup plus petit, d'une autre main : \"Je n'ai rien répondu.\""] },
+  ],
+  quest: {
+    place: 'hamlet', giver: 'folk2', name: "La clé du journal",
+    offer: ["Mariette vérifie que personne ne regarde. Tout le monde regarde : il n'y a plus de portes.", "\"La clé de mon journal, on l'a descendue à la Cave avec les choses qui ne servent plus.\"", "\"Rapportez-la-moi. Des fois que ça referme un jour.\""],
+    reminder: "La Cave aux claquements s'ouvre au Bois aux volets. La petite clé est dans la Salle des réponses.",
+    needs: [{ take: 'petitecle', label: "Petite clé retrouvée" }],
+    complete: ["Mariette tourne la clé dans le cadenas ouvert. Elle tourne très bien.", "Elle la pend à son cou avec une ficelle, sous sa chemise.", "\"Comme ça, elle sera prête\", dit-elle. \"Et moi, en attendant, j'écris tout petit.\""],
+    after: "Mariette écrit en tout petit, la clé au cou.",
+  },
+  steps: [
+    { until: { opened: 'porte-planches' }, text: "Rendre son couvercle à chacun des trois bocaux, dans la Réserve." },
+    { until: { opened: 'porte-reponses' }, text: "Traverser la Galerie de paillasson en paillasson, puis frapper dans l'ordre, dans la Cour." },
+    { until: { opened: 'porte-guet' }, text: "Répondre aux deux voix, dans la Salle des réponses." },
+    { until: { slain: ['warden'] }, text: "Passer le Guetteur du seuil, sur le Palier." },
+    { until: { opened: 'porte-fond' }, text: "Lire les mots au Recoin, puis ouvrir la porte du fond avec sa clef." },
+    { until: { slain: ['boss'] }, text: "Arrêter le Claquement." },
+  ],
+};

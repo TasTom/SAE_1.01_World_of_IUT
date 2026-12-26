@@ -1,0 +1,96 @@
+// The first dungeon of le Pays où tout le monde est d'accord: a chamber where every motion passes.
+// One sets the benches against one another until no two neighbours agree (`flip`), gives the floor
+// in the order of a real debate (`order`), then holds three objections at once before they wear
+// off (`fades`). The envelope of the first evening is kept in the clerk's office.
+const bench = (id, flips, at, name) => ({ id, kind: 'flip', flips, skin: 'dinnerchair', at, name, tint: [0.96, 0.72, 0.46],
+  text: ["Le banc se lève et dit : \"Non.\" Ses voisins se retournent, et changent d'avis."],
+  off: ["Le banc se rassied : \"Tout à fait.\" Ses voisins changent d'avis avec lui."] });
+const turn = (id, step, at, name, tint, text) => ({ id, kind: 'order', step, group: 'parole', skin: 'wheel', at, name, tint, text: [text],
+  wrong: ["\"Tout à fait d'accord\", crie toute la salle, et le débat recommence du début."] });
+const objection = (id, at, name, text) => ({ id, fades: 70, brief: name, skin: 'bell', at, name, tint: [0.9, 0.5, 0.42], text: [text] });
+export default {
+  name: "La Chambre des Unanimes", subtitle: "Toute motion est adoptée", walls: 'block', floor: 'plank',
+  door: [84, 22], size: [104, 92], out: [50, 87], entry: [50, 84], exit: [57, 12],
+  sign: { name: "Un porche à colonnes, avec une grande porte ouverte", text: ["\"CHAMBRE DES UNANIMES. Entrez. Nous sommes tous d'avis que vous entriez.\"", "Sur le seuil, un tapis usé d'un seul côté : on entre, on approuve, on ressort."] },
+  tone: { wall: [186, 126, 96], rock: [132, 92, 76], paving: [222, 190, 160], wood: [140, 90, 62] }, light: [2.5, 1.8, 1.2],
+  rooms: [
+    { name: "Le Vestiaire des avis", shape: [39, 76, 24, 13], floor: 'cloth3' },
+    { name: "La Salle des bancs", shape: [26, 52, 50, 18], floor: 'plank' },
+    { name: "La Tribune", shape: [4, 40, 18, 34], floor: 'cloth2' },
+    { name: "La Salle des urnes", shape: [82, 50, 18, 24], floor: 'cloth1' },
+    { name: "Les Archives", shape: [80, 24, 20, 20], floor: 'cloth4' },
+    { name: "Le Bureau du greffier", shape: [29, 28, 44, 17], floor: 'cloth3' },
+    { name: "Le Fauteuil du Président", shape: { round: [50, 12, 20, 10], even: true }, floor: 'cloth2' },
+  ],
+  halls: [[48, 68, 6, 10], [74, 58, 10, 6], [20, 56, 8, 6], [48, 43, 6, 11], [88, 42, 6, 10], [48, 20, 6, 10]],
+  floors: [{ color: 'cloth2', at: [[32, 56, 38, 10]] }, { color: 'cloth4', at: [{ round: [50, 12, 10, 5], even: true }] }, { color: 'plank', at: [[34, 32, 34, 9]] }],
+  columns: [[59, 79], [41, 79], [72, 55], [29, 55], [72, 66], [29, 66], [68, 31], [33, 31], [64, 10], [36, 10]],
+  monuments: [
+    { model: 'souptable', blocks: [4, 2], wide: 5, tall: 2.4, even: true, at: [[73, 40], [37, 40], [18, 66], [95, 32], [85, 32]] },
+    { model: 'ballotbox', blocks: [2, 1], wide: 3, tall: 3.2, even: true, at: [[73, 68], [29, 53], [12, 40], [18, 40], [97, 50], [83, 50], [66, 6], [35, 6]] },
+    { model: 'windvane', wide: 1.8, tall: 3.6, even: true, at: [[61, 88], [40, 88], [4, 55], [4, 70], [81, 24], [99, 42], [70, 14], [30, 14]] },
+    { model: 'yespost', wide: 2.2, tall: 2.8, even: true, at: [[26, 68], [68, 51], [35, 28], [50, 28], [50, 53], [12, 52]] },
+    { model: 'shutters', blocks: [3, 1], wide: 3.4, tall: 2.6, even: true, at: [[41, 68], [62, 68], [90, 24]] },
+  ],
+  torches: [[40, 77], [60, 77], [74, 53], [28, 53], [74, 68], [28, 68], [20, 41], [5, 41], [20, 72], [5, 72], [98, 51], [83, 51], [98, 72], [83, 72], [98, 25], [81, 25], [71, 29], [30, 29], [71, 43], [30, 43], [64, 6], [36, 6], [64, 18], [36, 18]],
+
+  devices: [
+    bench('bancun', ['bancdeux'], [38, 60], "Le banc des bouchers"),
+    bench('bancdeux', ['bancun', 'banctrois'], [46, 60], "Le banc des boulangers"),
+    bench('banctrois', ['bancdeux', 'bancquatre'], [54, 60], "Le banc des lavandières"),
+    bench('bancquatre', ['banctrois', 'banccinq'], [61, 60], "Le banc des sonneurs"),
+    bench('banccinq', ['bancquatre'], [68, 60], "Le banc des maraîchers"),
+    turn('contre', 0, [16, 70], "Le pupitre de celui qui est contre", [0.9, 0.46, 0.4], "La lampe rouge s'allume. Une voix tousse, et dit, pour la première fois depuis huit ans : \"Moi, je ne suis pas d'accord.\""),
+    turn('hesite', 1, [7, 58], "Le pupitre de celui qui hésite", [0.94, 0.82, 0.46], "La lampe jaune s'allume. \"Il y a du pour\", dit la voix, \"et il y a du contre.\""),
+    turn('pour', 2, [16, 46], "Le pupitre de celui qui est d'accord", [0.6, 0.82, 0.54], "La lampe verte s'allume en dernier. \"Après avoir entendu les autres, je suis pour.\" La salle n'en revient pas."),
+    objection('objun', [95, 70], "La première objection", "Vous sonnez. \"Objection !\" crie la clochette, et la salle se fige. Cela ne durera pas."),
+    objection('objdeux', [85, 62], "La deuxième objection", "Vous sonnez. \"Ce n'est pas si simple !\" crie la clochette. Elle en tremble."),
+    objection('objtrois', [95, 54], "La troisième objection", "Vous sonnez. \"Et pourquoi donc ?\" crie la clochette, très contente d'elle."),
+    { id: 'sonnette', skin: 'shopbell', weakens: true, at: [62, 12], name: "La sonnette du Président", tint: [0.96, 0.86, 0.56], text: ["Vous retirez le battant. La sonnette ne sonne plus.", "Au fauteuil, quelqu'un de grand cherche à lever la séance et n'y arrive pas."] },
+  ],
+  gates: [
+    { id: 'porte-debat', box: [23, 56, 1, 6], skin: 'softdoor', name: "La porte de la Tribune", when: { set: { bancun: true, bancdeux: false, banctrois: true, bancquatre: false, banccinq: true } }, text: ["\"LA TRIBUNE NE S'OUVRE QU'AU DÉBAT.\"", "Cinq bancs dans la salle. Il n'y a débat que si aucun ne pense comme son voisin."] },
+    { id: 'porte-urnes', box: [79, 58, 1, 6], skin: 'thread', name: "Un cordon de velours", when: { done: ['contre', 'hesite', 'pour'] }, text: ["Un cordon rouge ferme la salle des urnes.", "Un carton : \"On vote après le débat. Le débat est à la Tribune, à l'ouest.\""] },
+    { id: 'porte-reserve', box: [88, 46, 6, 1], skin: 'softdoor', name: "La porte des Archives", when: { done: ['objun', 'objdeux', 'objtrois'] }, text: ["\"ARCHIVES. Ouvertes seulement en cas de désaccord.\"", "Trois clochettes dans la salle des urnes. Il faudrait les entendre toutes les trois à la fois."] },
+    { id: 'porte-bureau', box: [48, 48, 6, 1], name: "La porte du greffier", text: ["Une porte vernie, à serrure de cuivre.", "La clef des séances doit dormir aux Archives."] },
+    { id: 'porte-grande', box: [48, 24, 6, 1], skin: 'softdoor', name: "La porte du Fauteuil", when: { slain: ['warden'] }, text: ["\"SÉANCE EN COURS DEPUIS HUIT ANS. Ne pas déranger.\"", "Le greffier est là, à côté, qui note que vous voulez entrer."] },
+  ],
+  key: { name: "Clef des séances", text: "Une grosse clef noire avec une étiquette : adoptée." },
+  foes: [[56, 80, 0], [41, 82, 1], [70, 66, 0], [33, 66, 1, 1], [13, 66, 1, 1], [12, 51, 0, 1], [90, 62, 3, 1], [90, 70, 2], [94, 38, 2, 1], [85, 30, 3, 1], [63, 40, 2, 1], [37, 40, 1, 1], [57, 15, 3, 1], [41, 16, 2, 1]],
+  warden: { name: "Le Greffier", at: [63, 33], pattern: ['attack', 'agree', 'attack', 'heavy', 'sunder'], look: { body: 'clerk', tall: 2.9, tint: '#9a7462', glow: '#ffe0b0', light: [1.5, 1.2, 0.9], emitter: 'spark' },
+    bestiary: ["Il écrit \"adopté\" depuis huit ans. Il a usé quatre cents plumes et un fauteuil. Il n'a plus relu une ligne.", "Il est d'accord au deuxième temps, frappe lourd au quatrième et brise la garde au cinquième.", "Une page blanche, qu'il ne sait pas approuver"] },
+  boss: { name: "Le Président à vie", at: [50, 8], art: 'colossus', pattern: ['attack', 'agree', 'attack', 'heavy', 'mend', 'sunder'], rage: ['heavy', 'agree', 'attack', 'gather', 'crush', 'attack'],
+    look: { body: 'chairman', great: true, tall: 4.4, tint: '#a85c60', glow: '#ffd8a8', light: [2.1, 1.5, 1], emitter: 'spark' },
+    bestiary: ["Élu à l'unanimité il y a huit ans, il n'a jamais pu démissionner : tout le monde est d'accord pour qu'il reste.", "Il est d'accord au deuxième temps, frappe lourd au quatrième et se repose au cinquième. En colère, son élan part au quatrième.", "\"La séance est levée\""],
+    fall: ["Il penche, il glisse, et le fauteuil le laisse tomber.", "Par terre, il respire un grand coup. \"Enfin quelqu'un qui n'est pas de mon avis\", dit-il, et il s'endort sur le tapis."] },
+  prize: { slot: 'weapon', name: "Marteau de séance", text: "Il a adopté onze mille motions. Il frappe une fois, très sec, et personne ne finit sa phrase.", trait: { opener: 0.2, attack: 0.05 } },
+  chests: [
+    { id: 'coffre-clef', key: true, at: [95, 28], name: "Un carton de motions adoptées", loot: { elixir: 1 }, gold: 196 },
+    { id: 'coffre-pieces', at: [83, 40], name: "Une caisse de pièces à conviction", loot: { elixir: 1 }, material: 3, gold: 210 },
+    { id: 'coffre-vestiaire', at: [42, 86], name: "La poche d'un manteau oublié", loot: { tonic: 3 }, gold: 176 },
+  ],
+  keepsakes: [{ id: 'etiquette', at: [89, 28], name: "Une étiquette de prix", text: ["Un carton taché de jus de poire, d'une écriture ronde : \"PAS À MOINS DE TROIS SOUS.\"", "Trois est souligné deux fois. Au dos, quelqu'un a essayé d'écrire deux, et a rayé."] }],
+  camps: [{ id: 'feu-vestiaire', at: [58, 86], name: "Un poêle au vestiaire", text: "Des chapeaux sèchent dessus. Tous ont été ôtés pour dire oui." }, { id: 'feu-bureau', at: [46, 32], name: "La chandelle du greffier", text: "Elle penche du même côté que tout le reste." }],
+  signs: [
+    { id: 'reglement', at: [43, 80], name: "Le règlement, sous verre", text: ["\"ARTICLE 1 : TOUTE MOTION EST ADOPTÉE.\"", "\"ARTICLE 2 : LES ABSENTS SONT D'ACCORD. ARTICLE 3 : les opposants aussi.\""] },
+    { id: 'note-bancs', at: [52, 66], name: "Une consigne de l'ancien temps", text: ["\"Il n'y a débat que lorsqu'aucun banc ne pense comme son voisin.\"", "\"Celui du bout commence par dire non. Le suivant, oui. Et ainsi de suite.\""] },
+    { id: 'note-parole', at: [6, 72], name: "Le tour de parole, affiché", text: ["\"On donne d'abord la parole à qui est contre.\"", "\"Puis à qui hésite. Celui qui est d'accord parle en dernier : il a le temps.\""] },
+    { id: 'enveloppe', at: [37, 33], name: "Une enveloppe, classée sous verre", text: ["\"Pièce numéro un. Trouvée à table, le soir du vote.\"", "Au dos d'une facture de sel, une écriture d'homme : \"Elle a raison pour les volets.\"", "Dessous : \"Je le lui dirai demain, au petit déjeuner. Elle sera contente. Je ferai semblant que ça me coûte.\""] },
+  ],
+  quest: {
+    giver: 'folk1', name: "Le premier prix refusé",
+    offer: ["Clémentine baisse la voix, comme si le prix risquait de l'entendre.", "\"La première fois que j'ai tenu tête à un client, j'ai gardé l'étiquette. On me l'a prise pour la Chambre, comme pièce à conviction.\"", "\"Si elle y est encore, rapportez-la. Je veux me rappeler comment ça s'écrit, un prix auquel on tient.\""],
+    reminder: "L'étiquette de Clémentine est à la Chambre des Unanimes, au nord du Carrefour sans premier, dans les Archives.",
+    needs: [{ take: 'etiquette', label: "Étiquette retrouvée" }],
+    complete: ["Clémentine prend le carton entre deux doigts collants et lit à voix haute : \"Pas à moins de trois sous.\"", "Elle le relit. Elle pique la carte dans son plus beau tas de poires.", "Un client arrive. \"Deux sous ?\" demande-t-il, par jeu. Elle devient toute rouge. \"Certainement pas.\""],
+    after: "L'étiquette est plantée dans les poires. Clémentine ne vend rien, et elle chante.",
+  },
+  steps: [
+    { until: { opened: 'porte-debat' }, text: "Faire qu'aucun banc ne pense comme son voisin, dans la Salle des bancs." },
+    { until: { opened: 'porte-urnes' }, text: "Donner la parole dans l'ordre, à la Tribune." },
+    { until: { opened: 'porte-reserve' }, text: "Faire sonner les trois objections à la fois, dans la Salle des urnes." },
+    { until: { opened: 'porte-bureau' }, text: "Prendre la clef aux Archives, puis ouvrir le bureau, au nord de la Salle des bancs." },
+    { until: { slain: ['warden'] }, text: "Passer le Greffier, et lire l'enveloppe." },
+    { until: { slain: ['boss'] }, text: "Renverser le Président, au nord du bureau." },
+  ],
+};

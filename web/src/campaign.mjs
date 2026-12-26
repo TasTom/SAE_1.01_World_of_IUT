@@ -35,6 +35,10 @@ const AFTER = {
   housse: { title: 'Ce soir', text: 'Plus loin, la brume tient encore le reste du pays. {town} garde des quêtes et des profondeurs.' },
   savoir: { title: 'Je ne sais pas', text: 'Plus loin, la brume tient encore le reste du pays. {town} garde des quêtes et des profondeurs.' },
   bravo: { title: 'Perdu !', text: 'Plus loin, la brume tient encore le reste du pays. {town} garde des quêtes et des profondeurs.' },
+  accord: { title: 'Pas d\'accord !', text: 'Plus loin, la brume tient encore le reste du pays. {town} garde des quêtes et des profondeurs.' },
+  coque: { title: 'Crac', text: 'Plus loin, la brume tient encore le reste du pays. {town} garde des quêtes et des profondeurs.' },
+  seuil: { title: 'On frappe', text: 'Plus loin, la brume tient encore le reste du pays. {town} garde des quêtes et des profondeurs.' },
+  craie: { title: 'Une page propre', text: 'Plus loin, la brume tient encore le reste du pays. {town} garde des quêtes et des profondeurs.' },
   murmure: { title: 'Il fait jour', text: 'À l\'est de la Chambre, un chemin repart. Il a l\'air de rentrer chez lui. {town} garde des quêtes et des profondeurs.' },
 };
 // What the story of a region asks next, told to a traveller who stands in it.

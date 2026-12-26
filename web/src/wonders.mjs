@@ -158,6 +158,10 @@ const LIST = [
   ['halfhop', 'bravo.wild', 'La marelle inachevée', { by: 'bigdie', near: [96, 160] }, 'Au sud du pays, près d\'un grand dé.', [
     'Une marelle à la craie, dans la terre battue. Elle s\'arrête à la case cinq. Le ciel n\'a jamais été tracé.',
     'Un caillou est resté sur la trois. Quelqu\'un comptait revenir, ou avait le droit de rater.']],
+  ['twochairs', 'accord.wild', 'Les deux chaises', { by: 'souptable', near: [66, 130] }, 'Au sud du pays, près d\'une table mise.', ['Deux chaises de paille, face à face, au milieu d\'un pré. Les pieds ont creusé la terre à la même place pendant des années.', 'Entre elles, l\'herbe est plus haute. Personne ne s\'y assied depuis longtemps, et personne n\'a osé les rapprocher.']],
+  ['firsttree', 'coque.wild', 'Le noyer emmailloté', { by: 'paddedtree', near: [31, 79] }, 'Dans les vergers, sous un arbre bandé comme un malade.', ['Un matelas ficelé autour du tronc, à hauteur d\'enfant qui tombe. Des bottes de paille au pied, renouvelées tous les automnes.', 'Tout en haut, une branche porte encore la trace de deux petites mains, et la mousse a poussé autour sans la recouvrir.']],
+  ['alonedoor', 'seuil.wild', 'La porte au milieu du pré', { by: 'lonedoor', near: [72, 95] }, 'Dans les prés, seule dans son cadre, sans un mur à dix lieues.', ['Elle est peinte en bleu, et repeinte de frais. Le paillasson est usé d\'un seul côté.', 'Sur le montant, des traits au couteau avec des dates : une petite fille mesurée chaque année, jusqu\'à la hauteur d\'une femme.']],
+  ['fourwinters', 'craie.wild', 'Le bonhomme de quatre hivers', { by: 'oldsnowman', near: [66, 148] }, 'Aux Champs de neige ancienne, gris d\'un côté, et toujours debout.', ['Ses lunettes sont propres. Quelqu\'un les essuie, et la buée de ce matin-là reste dans un coin.', 'Dans la neige de son ventre, au doigt, des lettres d\'enfant : PAPA. Elles datent d\'un hiver où il savait qui les avait écrites.']],
   // --- The isles
   ['turtleeye', 'isle.turtle', 'L\'œil de l\'île', { by: 'eye', near: [98, 38] }, 'Tout au bout, du côté de la tête.', [
     'Il s\'ouvre une fois par génération, regarde qui est là, et se rendort.',

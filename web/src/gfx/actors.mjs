@@ -273,6 +273,27 @@ export function sheetLook(library, look) {
   return { ...look, live: undefined, hover: 0, parts: [solid('rockC', 0, tall * 0.62, 0, [w * 1.1, tall * 0.4, w * 0.8], cloth, CLS.SOIL), solid('rockC', 0, tall * 0.22, 0, [w * 1.7, tall * 0.56, w * 1.2], cloth, CLS.SOIL), ...[-1, 1].map(k => solid('rockC', k * w * 0.7, tall * 0.2, 0, [w * 0.6, tall * 0.36, w * 0.6], cloth.map(v => v * 0.86), CLS.SOIL)), ...folds] };
 }
 
+// An open door standing behind a foe: two posts, the lintel, the light, and the leaf swung back.
+export function doorLook(library, look) {
+  const tall = Math.min(look.tall, 4.4), w = Math.max(0.85, tall * 0.62), h = Math.max(1.6, tall * 1.3), back = -w * 0.7;
+  const post = [0.97, 0.95, 0.88], paint = [0.3, 0.5, 0.82];
+  const frame = [...[-1, 1].map(s => solid('block', s * w * 0.62, 0, back, [w * 0.16, h, w * 0.2], post, CLS.WOOD)), solid('block', 0, h, back, [w * 1.46, h * 0.09, w * 0.24], post, CLS.WOOD),
+    solid('block', 0, 0, back - w * 0.1, [w * 1.08, h, 0.05], [1, 0.9, 0.62], CLS.EMISSIVE), solid('block', w * 1.02, 0, back + w * 0.24, [w * 0.6, h * 0.95, w * 0.12], paint, CLS.WOOD), solid('ball', w * 0.82, h * 0.46, back + w * 0.34, [w * 0.14, w * 0.14, w * 0.1], [1, 0.8, 0.34], CLS.METAL)];
+  return remade(look, parts => [...parts, ...frame]);
+}
+
+// A chalk board standing behind a foe that has not forgotten: the strokes counted in fours, barred in
+// red, with two posts down to the floor. It is taller than the foe, so it shows.
+export function tallyLook(library, look) {
+  const tall = Math.min(look.tall, 4.4), w = Math.max(1.5, tall * 0.92), h = Math.max(0.8, tall * 0.5), back = -Math.max(0.6, tall * 0.34), y = Math.max(0.9, tall * 0.78);
+  const wood = [0.72, 0.5, 0.3], chalk = [0.98, 0.98, 0.94], red = [0.96, 0.34, 0.28];
+  const strokes = [-1, 1].flatMap(side => [...Array.from({ length: 4 }, (_, i) => solid('block', side * w * 0.24 + (i - 1.5) * w * 0.085, y + h * 0.22, back + 0.09, [w * 0.03, h * 0.56, 0.03], chalk, CLS.EMISSIVE)),
+    ...Array.from({ length: 7 }, (_, i) => solid('block', side * w * 0.24 + (i - 3) * w * 0.06, y + h * (0.28 + i * 0.066), back + 0.11, [w * 0.07, h * 0.08, 0.03], red, CLS.EMISSIVE))]);
+  const frame = [...[-1, 1].map(s => solid('block', s * w * 0.52, 0, back, [w * 0.07, y + h, w * 0.07], wood, CLS.WOOD)), solid('block', 0, y - h * 0.06, back, [w * 1.1, h * 0.09, w * 0.1], wood, CLS.WOOD),
+    solid('block', 0, y + h, back, [w * 1.14, h * 0.1, w * 0.1], wood, CLS.WOOD), solid('block', 0, y, back, [w, h, 0.07], [0.16, 0.26, 0.28], CLS.STONE)];
+  return remade(look, parts => [...parts, ...frame, ...strokes]);
+}
+
 export function foeLook(library, enemy, key = '') {
   const look = assembleFoe(library, enemy, key);
   // Keep the identity of the original even when the Court reflects a boss.
@@ -356,6 +377,10 @@ const GATE_SKINS = {
   // A flock of dust sheep, lying down, all facing the same way.
   fluff: (library, e) => ({ parts: [...[[-0.22, 0, 0.1, 0.74], [0.26, 0, -0.14, 0.7], [0.02, 0.4, 0, 0.62]].map(([dx, y, dz, w], i) => ({ ...solid('rockB', dx, y, dz, [w, w * 0.82, w], [0.66, 0.64, 0.74].map(v => v * (0.8 + jag(e, i) * 0.34)), CLS.SNOW), yaw: jag(e, i) * 6 })), solid('rockC', -0.3, 0.3, 0.46, [0.26, 0.24, 0.22], [0.42, 0.4, 0.5], CLS.SNOW), ...[-1, 1].map(s => shining('rockC', -0.3 + s * 0.07, 0.42, 0.57, [0.06, 0.06, 0.04], [1, 0.92, 0.66]))], tall: 1.3 }),
   // The boom of a level crossing, one cell of it: red, white, and in no hurry.
+  posters: (library, e) => { const [w, d] = e.across ? [1.04, 0.42] : [0.42, 1.04], paper = [[0.96, 0.92, 0.8], [0.84, 0.34, 0.3], [0.36, 0.56, 0.84], [0.94, 0.72, 0.28], [0.56, 0.72, 0.5], [0.98, 0.97, 0.94]], n = e.x * 3 + e.y;
+    const sheets = Array.from({ length: 10 }, (_, i) => { const o = ((i * 37 + n * 11) % 9) / 9 - 0.5, y = 0.05 + (i % 5) * 0.34 + jag(e, i) * 0.12, side = i % 2 ? 1 : -1, size = 0.36 + jag(e, i + 4) * 0.22;
+      return solid('block', e.across ? o * 0.7 : side * (w / 2 + 0.02 + i * 0.004), y, e.across ? side * (d / 2 + 0.02 + i * 0.004) : o * 0.7, e.across ? [size, 0.34, 0.03] : [0.03, 0.34, size], paper[(i + n) % 6], CLS.SNOW); });
+    return { parts: [solid('block', 0, 0, 0, [w, 1.9, d], [0.62, 0.55, 0.46], CLS.SOIL), solid('rockC', 0, 1.76, 0, [w, 0.38, d * 1.1], paper[(n + 2) % 6].map(v => v * 0.9), CLS.SOIL), ...sheets], tall: 2.1 }; },
   crossing: (library, e) => ({ parts: [...[0, 1].map(i => solid('block', 0, 0.98, i * 0.52 - 0.25 + (e.across ? 0 : 0), e.across ? [0.52, 0.2, 0.16] : [0.18, 0.2, 0.52], (e.x + e.y + i) % 2 ? [0.94, 0.26, 0.22] : [0.98, 0.95, 0.9], CLS.WOOD)), ...[0, 1, 2].map(i => solid('block', 0, 0.3, i * 0.34 - 0.34, [0.05, 0.7, 0.05], [0.86, 0.84, 0.82], CLS.METAL)), solid('block', 0, 0.28, 0, [0.07, 0.07, 1.02], [0.9, 0.3, 0.26], CLS.WOOD),
     ...((e.x + e.y) % 4 ? [] : [shining('rockC', 0.02, 1.14, 0, [0.28, 0.28, 0.28], [1, 0.4, 0.3])]), ...((e.x + e.y) % 7 ? [] : [solid('pillar', 0.1, 0, 0, [0.24, 1.7, 0.24], [0.9, 0.88, 0.84], CLS.METAL), solid('cap', 0.1, 1.66, 0, [0.44, 0.34, 0.44], [0.94, 0.74, 0.38], CLS.METAL)])], tall: 1.4 }),
   // Breath held for twenty-six years, coming out by the door and going back in.
@@ -512,6 +537,27 @@ const DEVICES = {
     solid('pillar', 0, 1.56, 0.02, [0.1, 0.24, 0.1], [0.34, 0.26, 0.24], CLS.METAL), { ...solid('cap', on ? 0.16 : 0, 1.14, 0.02, [0.62, 0.52, 0.62], tint, CLS.METAL) }, solid('rockC', on ? 0.16 : 0, 1.0, 0.02, [0.16, 0.18, 0.16], [0.5, 0.34, 0.2], CLS.METAL), ...(on ? [-1, 1].map(s => shining('block', s * 0.52 + 0.1, 1.4, 0.06, [0.07, 0.26, 0.05], [1, 0.9, 0.5])) : [])] }),
   crank: (on, tint) => ({ tall: 1.6, parts: [solid('block', 0, 0, 0, [0.7, 0.9, 0.5], [0.66, 0.46, 0.3], CLS.WOOD), solid('pillar', 0, 0.86, 0, [0.56, 0.18, 0.5], [0.46, 0.44, 0.5], CLS.METAL), ...[0, 1, 2, 3, 4, 5].map(i => { const a = i / 6 * Math.PI * 2 + (on ? 0.5 : 0); return solid('rockC', Math.cos(a) * 0.3, 1.12 + Math.sin(a) * 0.3, 0.3, [0.14, 0.14, 0.12], tint, CLS.METAL); }),
     solid('block', on ? 0.34 : 0, on ? 1.12 : 1.4, 0.36, on ? [0.5, 0.09, 0.09] : [0.09, 0.5, 0.09], tint.map(v => v * 0.8), CLS.METAL), shining('rockC', on ? 0.6 : 0, on ? 1.12 : 1.66, 0.38, [0.18, 0.18, 0.14], on ? [0.5, 1, 0.66] : [1, 0.66, 0.3])] }),
+  // A nest in the straw with a hen on it: she fidgets while it is cold, and settles once it has what it asked for.
+  nest: (on, tint) => ({ tall: 1.5, parts: [...[[-0.42, 0], [0.42, 0], [-0.24, 0.3], [0.24, 0.3], [-0.24, -0.3], [0.24, -0.3], [0, 0.38], [0, -0.38]].map(([x, z], i) => solid('rockC', x, 0, z, [0.42, 0.24 + (i % 3) * 0.05, 0.36], [0.96 - (i % 2) * 0.14, 0.78 - (i % 2) * 0.14, 0.34], CLS.SOIL)),
+    solid('ball', 0, on ? 0.16 : 0.32, -0.04, [0.66, 0.52, 0.6], on ? [0.94, 0.66, 0.36] : [0.82, 0.46, 0.28], CLS.SOIL), solid('ball', 0.06, on ? 0.56 : 0.76, 0.16, [0.32, 0.32, 0.3], [0.96, 0.74, 0.46], CLS.SOIL), solid('block', 0.08, on ? 0.66 : 0.86, 0.34, [0.08, 0.08, 0.16], [1, 0.8, 0.22], CLS.METAL),
+    solid('ball', 0.06, on ? 0.84 : 1.04, 0.14, [0.1, 0.16, 0.18], [0.92, 0.24, 0.2], CLS.SOIL), solid('ball', -0.02, on ? 0.42 : 0.58, -0.36, [0.26, 0.4, 0.22], [0.6, 0.28, 0.18], CLS.SOIL),
+    ...(on ? [shining('ball', -0.3, 0.2, 0.3, [0.2, 0.22, 0.2], tint)] : [solid('ball', -0.34, 0.2, 0.34, [0.18, 0.24, 0.18], [0.96, 0.94, 0.88], CLS.SNOW)])] }),
+  // An egg on its cushion, striped; the right one is found by its warmth, and lets the light through.
+  egg: (on, tint) => ({ tall: 1.5, parts: [solid('pillar', 0, 0, 0, [0.62, 0.16, 0.56], [0.55, 0.36, 0.2], CLS.WOOD), solid('ball', 0, 0.14, 0, [0.66, 0.24, 0.6], [0.3, 0.56, 0.58], CLS.SOIL),
+    solid('ball', 0, 0.3, 0, [0.52, 0.56, 0.5], tint, CLS.SNOW), solid('ball', 0, 0.52, 0, [0.42, 0.56, 0.4], tint, CLS.SNOW), solid('block', 0, 0.52, 0.22, [0.44, 0.07, 0.03], [0.86, 0.42, 0.36], CLS.SOIL),
+    ...(on ? [shining('block', -0.06, 0.74, 0.21, [0.05, 0.2, 0.03], [1, 0.82, 0.3]), shining('block', 0.02, 0.66, 0.23, [0.05, 0.16, 0.03], [1, 0.82, 0.3]), shining('block', 0.09, 0.78, 0.2, [0.05, 0.14, 0.03], [1, 0.82, 0.3])] : [solid('ball', -0.1, 0.86, 0.14, [0.09, 0.13, 0.07], [1, 1, 1], CLS.SNOW)])] }),
+  // A window with its shutters: flapping open while untouched, drawn to once set.
+  window: (on, tint) => ({ tall: 2.1, parts: [solid('block', 0, 0.3, -0.1, [0.82, 1.3, 0.16], [0.95, 0.9, 0.8], CLS.WOOD), shining('block', 0, 0.44, 0, [0.6, 1.02, 0.04], on ? [0.3, 0.34, 0.5] : [0.62, 0.84, 1]), solid('block', 0, 0.44, 0.04, [0.06, 1.02, 0.04], [0.95, 0.9, 0.8], CLS.WOOD),
+    solid('block', 0, 0.92, 0.04, [0.6, 0.06, 0.04], [0.95, 0.9, 0.8], CLS.WOOD), ...[-1, 1].flatMap(side => on ? [solid('block', side * 0.17, 0.44, 0.1, [0.32, 1.02, 0.07], tint, CLS.WOOD), ...[0.62, 0.9, 1.18].map(y => solid('block', side * 0.17, y, 0.15, [0.24, 0.06, 0.03], tint.map(v => v * 0.68), CLS.WOOD))]
+      : [solid('block', side * 0.55, 0.4, 0.16, [0.22, 1.08, 0.3], tint, CLS.WOOD), ...[0.6, 0.9, 1.2].map(y => solid('block', side * 0.55, y, 0.33, [0.16, 0.06, 0.03], tint.map(v => v * 0.68), CLS.WOOD))])] }),
+  // Washing: heaped on the ground, or pegged up on its line.
+  linen: (on, tint) => ({ tall: 2.1, parts: [...[-0.55, 0.55].map(x => solid('block', x, 0, -0.05, [0.1, 1.75, 0.1], [0.6, 0.42, 0.28], CLS.WOOD)), solid('block', 0, 1.66, -0.05, [1.18, 0.05, 0.05], [0.95, 0.92, 0.82], CLS.SOIL),
+    ...(on ? [solid('block', 0, 0.62, 0, [0.82, 1.02, 0.07], tint, CLS.SNOW), solid('block', 0, 0.62, 0.05, [0.82, 0.1, 0.03], tint.map(v => v * 0.74), CLS.SOIL), ...[-0.32, 0.32].map(x => solid('block', x, 1.6, 0.04, [0.08, 0.18, 0.08], [0.82, 0.6, 0.34], CLS.WOOD))]
+      : [solid('rockC', 0, 0, 0.14, [0.84, 0.28, 0.6], tint, CLS.SNOW), solid('rockC', 0.2, 0.18, 0.18, [0.46, 0.2, 0.38], tint.map(v => v * 0.88), CLS.SNOW)])] }),
+  // A small door in its own frame: swinging, or latched shut with light round the latch.
+  latchdoor: (on, tint) => ({ tall: 1.7, parts: [solid('block', 0, 0, -0.14, [0.9, 1.46, 0.16], [0.94, 0.88, 0.76], CLS.WOOD), solid('block', 0, 0.04, -0.06, [0.66, 1.26, 0.04], [0.16, 0.13, 0.12], CLS.WOOD),
+    ...(on ? [solid('block', 0, 0.04, 0, [0.66, 1.26, 0.09], tint, CLS.WOOD), solid('block', 0.2, 0.66, 0.07, [0.24, 0.09, 0.05], [1, 0.82, 0.36], CLS.METAL), shining('rockC', 0.2, 0.8, 0.08, [0.14, 0.14, 0.1], [1, 0.9, 0.5])]
+      : [solid('block', -0.34, 0.04, 0.18, [0.16, 1.26, 0.5], tint.map(v => v * 0.9), CLS.WOOD), solid('rockC', -0.27, 0.62, 0.45, [0.1, 0.1, 0.1], [1, 0.82, 0.36], CLS.METAL)])] }),
   floursack: (on, tint) => ({ tall: 1.5, parts: [solid('stoneA', -0.26, 0, 0.1, [0.76, 0.3, 0.64], [0.66, 0.58, 0.54], CLS.STONE), solid('pillar', -0.26, 0.26, 0.1, [0.6, 0.2, 0.52], [0.78, 0.7, 0.64], CLS.STONE), solid('block', -0.14, 0.44, 0.16, [0.08, 0.34, 0.08], [0.66, 0.44, 0.28], CLS.WOOD),
     solid('rockC', 0.36, 0, -0.12, [0.66, on ? 0.5 : 0.9, 0.56], [0.9, 0.76, 0.52], CLS.SOIL), solid('pillar', 0.36, on ? 0.46 : 0.84, -0.12, [0.2, 0.14, 0.2], [0.86, 0.36, 0.4], CLS.SOIL), ...(on ? [shining('rockC', -0.26, 0.5, 0.14, [0.34, 0.14, 0.3], [1, 0.96, 0.84])] : [solid('crystal', 0.36, 0.96, -0.12, [0.14, 0.34, 0.12], tint.map(v => v * 0.8), CLS.SOIL)])] }),
   pail: (on, tint) => ({ tall: 1.6, parts: [...[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i / 8 * Math.PI * 2; return solid('stoneA', Math.cos(a) * 0.52, 0, Math.sin(a) * 0.44, [0.34, 0.5, 0.3], [0.64, 0.58, 0.54], CLS.STONE); }), solid('disc', 0, 0.3, 0, [0.9, 1, 0.76], tint.map(v => v * 0.6), CLS.CRYSTAL), ...[-0.5, 0.5].map(x => solid('block', x, 0.4, 0, [0.11, 1.1, 0.11], [0.62, 0.42, 0.26], CLS.WOOD)), solid('block', 0, 1.46, 0, [1.16, 0.12, 0.16], [0.72, 0.5, 0.32], CLS.WOOD),
@@ -570,6 +616,31 @@ const DEVICES = {
   // A bell-pull of velvet. It has never rung; it has always been very soft.
   softbell: (on, tint) => ({ tall: 2.1, parts: [solid('block', 0, 0, -0.1, [0.7, 0.14, 0.5], [0.66, 0.48, 0.42], CLS.WOOD), solid('block', 0, 0, -0.2, [0.16, 2, 0.16], [0.72, 0.54, 0.46], CLS.WOOD), solid('block', 0.24, 1.88, -0.06, [0.7, 0.14, 0.14], [0.72, 0.54, 0.46], CLS.WOOD), ...[0, 1, 2, 3, 4].map(i => solid('pillar', 0.42, 1.62 - i * (on ? 0.27 : 0.2), 0, [0.16, 0.26, 0.16], tint.map(v => v * (0.88 + (i % 2) * 0.2)), CLS.SOIL)), solid('rockC', 0.42, on ? 0.28 : 0.54, 0, [0.3, 0.38, 0.3], [0.96, 0.8, 0.48], CLS.SOIL),
     solid('cap', -0.02, 1.7, 0.02, [0.5, 0.44, 0.5], [0.96, 0.78, 0.42], CLS.METAL), solid('rockC', -0.02, 1.62, 0.02, [0.16, 0.18, 0.16], on ? [1, 0.9, 0.6] : [0.6, 0.4, 0.44], CLS.METAL), ...(on ? [-1, 1].map(s => shining('block', -0.02 + s * 0.42, 1.8, 0.02, [0.06, 0.26, 0.04], [1, 0.88, 0.5])) : [])] }),
+  // The school and the wash house where nothing comes off: a desk with its slate, a line on a board,
+  // a copybook on a stand, a stain on a stretched cloth, a washing stone and a sluice.
+  deskslate: (on, tint) => ({ tall: 1.6, parts: [...[-0.42, 0.42].map(x => solid('block', x, 0, 0, [0.1, 0.62, 0.5], [0.56, 0.38, 0.24], CLS.WOOD)), solid('block', 0, 0.6, 0, [1.12, 0.1, 0.72], [0.82, 0.58, 0.36], CLS.WOOD),
+    solid('block', 0, 0.72, -0.08, [0.96, 0.78, 0.08], [0.78, 0.54, 0.32], CLS.WOOD),
+    ...(on ? [solid('block', 0, 0.78, -0.02, [0.82, 0.64, 0.03], [0.18, 0.3, 0.32], CLS.STONE), ...[1.28, 1.12, 0.96].map((y, i) => shining('block', -0.04 * i, y, 0.01, [0.58 - i * 0.1, 0.05, 0.02], tint)), solid('rockC', 0.34, 0.72, 0.2, [0.22, 0.07, 0.09], [0.98, 0.98, 0.94], CLS.SNOW)]
+      : [...[0.86, 1.06, 1.26].map(y => solid('block', 0, y, -0.02, [0.84, 0.05, 0.02], [0.52, 0.34, 0.2], CLS.WOOD)), { ...solid('block', 0, 0.78, -0.01, [0.07, 0.66, 0.02], [0.52, 0.34, 0.2], CLS.WOOD), yaw: 0 }, solid('rockC', -0.3, 0.72, 0.2, [0.26, 0.14, 0.2], [0.9, 0.76, 0.34], CLS.SOIL)])] }),
+  chalkline: (on, tint) => ({ tall: 1.9, parts: [...[-0.52, 0.52].map(x => solid('block', x, 0, -0.1, [0.11, 1.74, 0.11], [0.66, 0.46, 0.28], CLS.WOOD)), solid('block', 0, 0.62, -0.1, [1.1, 1.08, 0.09], [0.78, 0.55, 0.32], CLS.WOOD), solid('block', 0, 0.7, -0.04, [0.94, 0.92, 0.03], [0.16, 0.28, 0.3], CLS.STONE),
+    solid('block', 0, 0.58, 0.04, [1.06, 0.07, 0.18], [0.82, 0.6, 0.36], CLS.WOOD), ...[-0.52, 0.52].map(x => shining('rockC', x, 1.72, -0.1, [0.18, 0.16, 0.16], tint)),
+    ...(on ? [0, 1, 2, 3, 4, 5].map(i => shining('block', -0.34 + i * 0.136, 1.1 + (i % 3) * 0.035, -0.01, [0.1, 0.17 - (i % 2) * 0.05, 0.02], tint)).concat([shining('block', 0, 0.98, -0.01, [0.78, 0.035, 0.02], tint)])
+      : [solid('block', -0.2, 0.65, 0.08, [0.3, 0.07, 0.07], [0.98, 0.98, 0.94], CLS.SNOW)])] }),
+  copybook: (on, tint) => ({ tall: 1.5, parts: [solid('block', 0, 0, 0, [0.5, 0.12, 0.44], [0.54, 0.36, 0.24], CLS.WOOD), solid('pillar', 0, 0.1, 0, [0.18, 0.74, 0.18], [0.66, 0.46, 0.3], CLS.WOOD), solid('block', 0, 0.82, 0, [1.0, 0.09, 0.66], [0.8, 0.58, 0.36], CLS.WOOD),
+    ...(on ? [...[-1, 1].map(s => shining('block', s * 0.24, 0.93, 0.02, [0.44, 0.05, 0.54], [1, 0.98, 0.9])), solid('block', 0, 0.93, 0.02, [0.04, 0.09, 0.56], tint.map(v => v * 0.7), CLS.SOIL), shining('rockC', 0.3, 1.2, 0, [0.12, 0.12, 0.1], [1, 0.9, 0.5])]
+      : [solid('block', 0, 0.91, 0.02, [0.66, 0.17, 0.52], tint, CLS.SOIL), solid('block', 0, 0.94, 0.02, [0.62, 0.11, 0.55], [0.98, 0.96, 0.9], CLS.SNOW), solid('block', 0, 1.08, 0.02, [0.68, 0.03, 0.54], tint, CLS.SOIL), solid('block', 0.06, 1.11, 0.06, [0.34, 0.02, 0.18], [0.98, 0.95, 0.86], CLS.SNOW)])] }),
+  stainpatch: (on, tint) => ({ tall: 1.9, parts: [...[-0.62, 0.62].map(x => solid('block', x, 0, -0.05, [0.11, 1.7, 0.11], [0.6, 0.42, 0.28], CLS.WOOD)), solid('block', 0, 1.62, -0.05, [1.34, 0.07, 0.07], [0.72, 0.52, 0.32], CLS.WOOD),
+    solid('block', 0, 0.36, -0.03, [1.08, 1.26, 0.05], [0.98, 0.98, 0.95], CLS.SNOW), ...[-0.4, 0, 0.4].map(x => solid('block', x, 1.58, 0.03, [0.08, 0.16, 0.08], [0.86, 0.64, 0.36], CLS.WOOD)),
+    ...(on ? [[-0.3, 1.34, 0.14], [0.34, 1.02, 0.1], [-0.08, 0.62, 0.12]].map(([x, y, w]) => shining('rockC', x, y, 0.05, [w, w, 0.03], [0.8, 0.94, 1]))
+      : [[0, 0.82, 0.62, 0.52], [-0.24, 1.12, 0.3, 0.26], [0.3, 0.72, 0.24, 0.24], [0.26, 1.24, 0.16, 0.14], [-0.3, 0.6, 0.14, 0.12]].map(([x, y, w, h]) => solid('rockC', x, y, 0.02, [w, h, 0.05], tint, CLS.SOIL)).concat([0, 1].map(i => solid('block', -0.1 + i * 0.26, 0.44 + i * 0.12, 0.03, [0.06, 0.42 - i * 0.12, 0.03], tint.map(v => v * 0.85), CLS.SOIL))))] }),
+  washboard: (on, tint) => ({ tall: 1.4, parts: [solid('block', 0, 0, 0, [1.2, 0.36, 0.86], [0.66, 0.66, 0.68], CLS.STONE), solid('block', 0, 0.34, -0.1, [0.86, 0.8, 0.12], [0.84, 0.62, 0.38], CLS.WOOD), ...[0, 1, 2, 3, 4].map(i => solid('block', 0, 0.46 + i * 0.12, -0.02, [0.72, 0.05, 0.05], [0.8, 0.82, 0.9], CLS.METAL)),
+    solid('block', 0, 1.14, -0.1, [0.5, 0.16, 0.12], tint, CLS.WOOD), solid('disc', 0.38, 0.37, 0.24, [0.36, 1, 0.32], tint, CLS.CRYSTAL),
+    ...(on ? [[-0.34, 0.42, 0.34], [-0.1, 0.4, 0.4], [-0.44, 0.62, 0.18], [0.12, 0.44, 0.34], [-0.26, 0.58, 0.14]].map(([x, y, z], i) => shining('rockC', x, y, z - 0.14, [0.26 - (i % 3) * 0.05, 0.2, 0.2], i % 2 ? [1, 1, 1] : [0.8, 0.94, 1])) : [solid('rockC', -0.24, 0.38, 0.18, [0.62, 0.22, 0.42], [0.62, 0.6, 0.62], CLS.SOIL), solid('block', 0.14, 0.4, 0.34, [0.56, 0.11, 0.13], [0.74, 0.5, 0.3], CLS.WOOD)])] }),
+  sluice: (on, tint) => ({ tall: 2, parts: [...[-0.56, 0.56].map(x => solid('block', x, 0, 0, [0.18, 1.66, 0.28], [0.62, 0.6, 0.58], CLS.STONE)), solid('block', 0, 1.62, 0, [1.34, 0.16, 0.3], [0.7, 0.68, 0.64], CLS.STONE),
+    solid('block', 0, on ? 0.82 : 0.05, 0, [0.92, 0.78, 0.12], [0.66, 0.46, 0.28], CLS.WOOD), ...[0.2, 0.55].map(v => solid('block', 0, (on ? 0.82 : 0.05) + v, 0.07, [0.94, 0.08, 0.04], [0.42, 0.42, 0.48], CLS.METAL)),
+    ...[0, 1, 2, 3, 4, 5].map(i => { const a = i / 6 * Math.PI * 2 + (on ? 0.5 : 0); return solid('rockC', Math.cos(a) * 0.24, 1.86 + Math.sin(a) * 0.24, 0.1, [0.13, 0.13, 0.1], tint, CLS.METAL); }), solid('rockC', 0, 1.86, 0.12, [0.16, 0.16, 0.12], [0.96, 0.8, 0.36], CLS.METAL),
+    solid('disc', 0, 0.02, 0.5, [1.0, 1, on ? 0.9 : 0.4], tint.map(v => v * 0.8), CLS.WATER),
+    ...(on ? [solid('block', 0, 0.03, 0.14, [0.84, 0.74, 0.05], tint, CLS.WATER), ...[-0.26, 0.04, 0.3].map((x, i) => shining('block', x, 0.1 + i * 0.14, 0.18, [0.05, 0.3, 0.02], [0.86, 0.96, 1]))] : [])] }),
   // A suitcase that goes on the scales when told to, and a switch lever with its counterweight.
   suitcase: (on, tint) => ({ tall: 1.3, parts: [solid('block', 0, 0, 0, [1.3, 0.12, 0.9], [0.42, 0.46, 0.54], CLS.METAL), ...(on ? [shining('block', 0, 0.12, 0, [1.06, 0.04, 0.66], [1, 0.86, 0.5]), ...[-0.3, 0, 0.3].map(x => solid('crystal', x, 0.16, 0, [0.2, 0.3, 0.16], [0.98, 0.94, 0.82], CLS.SNOW))]
     : [solid('block', 0, 0.12, 0, [1.14, 0.8, 0.52], tint, CLS.WOOD), solid('block', 0, 0.48, 0, [1.16, 0.07, 0.54], tint.map(v => v * 0.6), CLS.WOOD), ...[-1, 1].flatMap(s => [solid('block', s * 0.34, 0.12, 0.27, [0.11, 0.8, 0.04], tint.map(v => Math.min(1, v * 1.4)), CLS.SOIL), solid('block', s * 0.34, 0.46, 0.3, [0.14, 0.14, 0.05], [0.94, 0.74, 0.38], CLS.METAL), solid('pillar', s * 0.14, 0.9, 0, [0.08, 0.16, 0.08], [0.94, 0.74, 0.38], CLS.METAL)]), solid('block', 0, 1.03, 0, [0.36, 0.1, 0.12], tint.map(v => v * 0.5), CLS.SOIL), solid('block', 0.06, 0.22, 0.28, [0.26, 0.2, 0.03], [0.98, 0.94, 0.82], CLS.SNOW)])] }),
