@@ -324,6 +324,36 @@ void regionalLight(Cell hit, vec2 anchor, inout vec3 ink, inout vec3 paper) {
       light+=vec3(.92,.72,.32)*glint*(.4+.3*(1.-uNight))*safe;
     }
   }
+  if(uHorizon==28 && hit.object==0) {
+    // Gentle east-leaning breeze combs across consensus meadows and calm pond ripples.
+    if(hit.kind==16) {
+      float comb=smoothstep(.76,.96,sin(p.z*6.5+.35*noise(p.xz*1.4)-t*.38));
+      float soft=.97+.04*noise(p.xz*1.5);
+      ink*=soft;
+      paper*=soft;
+      light+=vec3(.078,.082,.048)*comb*(1.-.45*uNight)*safe;
+    } else if(hit.kind==3) {
+      vec2 r=fract(p.xz*.3)-.5;
+      float ring=sin(length(r)*20.-t*.95+noise(floor(p.xz*.3))*6.28);
+      float soft=smoothstep(.72,.98,ring)*(1.-smoothstep(.12,.45,length(r)));
+      light+=vec3(.48,.66,.58)*soft*(.35+.3*(1.-uNight))*safe;
+    }
+  }
+  if(uHorizon==29 && hit.object==0) {
+    // Soft quilted straw grain across meadows and delicate glassy glints on ponds.
+    if(hit.kind==16) {
+      vec2 q=p.xz*vec2(8.,8.);
+      float quilt=.5+.5*cos(q.x)*cos(q.y);
+      float straw=noise(p.xz*1.3);
+      float tint=.96+.05*quilt+.035*straw;
+      ink*=tint;
+      paper*=tint;
+      light+=vec3(.082,.068,.034)*quilt*(1.-.45*uNight)*safe;
+    } else if(hit.kind==3) {
+      float glint=pow(max(0.,sin(p.x*5.4-t*.7)*cos(p.z*4.8+t*.65)),9.);
+      light+=vec3(.58,.78,.92)*glint*(.45+.3*(1.-uNight))*safe;
+    }
+  }
   // Site positions are in the level, not pixels. Near a coloured source a
   // little of the receiving material survives even at maximum intensity.
   for(int i=0;i<uSiteCount;i++) {
@@ -430,6 +460,22 @@ void regionalLight(Cell hit, vec2 anchor, inout vec3 ink, inout vec3 paper) {
         if(hit.object==0 && (abs(s.w-4.65)<.01 || abs(s.w-3.9)<.01)) {
           float poolB=exp(-dot(delta,delta)*(abs(s.w-4.65)<.01?.17:.25));
           light+=hue*poolB*fest*safe*ground*(.24+.28*(1.-uNight));
+        }
+      }
+      if(uHorizon==28) {
+        float hush=.92+.08*sin(t*1.15+s.x*.4+s.z*.31);
+        scatter*=hush;
+        if(hit.object==0 && (abs(s.w-4.45)<.01 || abs(s.w-3.65)<.01)) {
+          float poolA=exp(-dot(delta,delta)*(abs(s.w-4.45)<.01?.18:.28));
+          light+=hue*poolA*hush*safe*ground*(.22+.32*uNight);
+        }
+      }
+      if(uHorizon==29) {
+        float steady=.94+.06*sin(t*1.6+s.x*.35+s.z*.29);
+        scatter*=steady;
+        if(hit.object==0 && (abs(s.w-4.75)<.01 || abs(s.w-3.65)<.01)) {
+          float poolC=exp(-dot(delta,delta)*(abs(s.w-4.75)<.01?.16:.26));
+          light+=hue*poolC*steady*safe*ground*(.24+.28*(1.-uNight));
         }
       }
       if(uHorizon==13) scatter*=.68+.27*sin(t*1.33+s.x);

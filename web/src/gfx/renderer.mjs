@@ -718,6 +718,11 @@ export class AsciiRenderer {
         statics[i]={...o,turn:[c,s,0,-s,c,0,0,0,1]};
       } else if(o.swayYaw) statics[i]={...o,yaw:o.yaw+Math.sin(time*1.05+o.phase)*.065};
     }
+    if(horizon?.zone===28 && frame.wind) for(let i=0;i<statics.length;i++) {
+      const o=statics[i];
+      if(o.swayYaw) statics[i]={...o,yaw:o.yaw+Math.sin(time*.85+o.phase)*.055};
+      else if(o.bob) statics[i]={...o,y:o.y+Math.sin(time*1.35+o.phase)*o.bobAmp};
+    }
     if(horizon?.zone===2 && frame.wind) for(let i=0;i<statics.length;i++) {
       const o=statics[i];
       if(o.model==='vista:cutter') statics[i]={...o,y:o.y+.078*Math.sin(time*2.33+o.x),yaw:o.yaw+.044*Math.sin(time*1.38+o.z)};

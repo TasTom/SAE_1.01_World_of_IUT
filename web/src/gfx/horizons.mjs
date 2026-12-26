@@ -11,6 +11,8 @@ import { reverseScene } from './reverse-realms.mjs';
 import { keepsakeScene } from './keepsake-realms.mjs';
 import { scholarScene } from './scholar-realms.mjs';
 import { championScene } from './champion-realms.mjs';
+import { assentScene } from './assent-realms.mjs';
+import { unbrokenScene } from './unbroken-realms.mjs';
 import { CLS } from './materials.mjs';
 const {sin,cos,PI}=Math, tau=2*PI;
 const S=CLS.STONE,W=CLS.WOOD,M=CLS.METAL,E=CLS.EMISSIVE,C=CLS.CRYSTAL,N=CLS.SNOW;
@@ -186,7 +188,7 @@ export function horizonScene(base,area,ground,lib,entities=[]) {
   if(!zone) {
     const upper=upperScene(base,area,ground,lib,entities);
     const atlas=atlasScene(fieldScene(upper,area,ground,lib,entities),area,ground,lib,entities);
-    return championScene(scholarScene(keepsakeScene(reverseScene(whisperScene(dreamScene(crossingScene(atlas,area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities);
+    return unbrokenScene(assentScene(championScene(scholarScene(keepsakeScene(reverseScene(whisperScene(dreamScene(crossingScene(atlas,area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities),area,ground,lib,entities);
   }
   if(!base || base.horizon || !lib?.models || !area.colors || !area.blocked) return base;
   const additions=[],lights=[...(base.lights||[])],emitters=[...(base.emitters||[])];
