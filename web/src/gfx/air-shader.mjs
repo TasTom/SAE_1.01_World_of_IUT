@@ -354,6 +354,19 @@ void regionalLight(Cell hit, vec2 anchor, inout vec3 ink, inout vec3 paper) {
       light+=vec3(.58,.78,.92)*glint*(.45+.3*(1.-uNight))*safe;
     }
   }
+  if(uHorizon==30 && hit.object==0) {
+    // Crisp open-air draft streaks sweeping east and sparkling wind-ruffled water.
+    if(hit.kind==16) {
+      float gust=smoothstep(.7,.96,sin(p.z*5.2+.4*noise(p.xz*1.1)-t*.85));
+      float tint=.98+.04*noise(p.xz*1.3);
+      ink*=tint;
+      paper*=tint;
+      light+=vec3(.092,.1,.108)*gust*(1.-.4*uNight)*safe;
+    } else if(hit.kind==3) {
+      float glint=pow(max(0.,sin(p.x*6.4-t*1.6)*cos(p.z*5.2+t*1.1)),6.);
+      light+=vec3(.7,.86,.98)*glint*(.5+.3*(1.-uNight))*safe;
+    }
+  }
   // Site positions are in the level, not pixels. Near a coloured source a
   // little of the receiving material survives even at maximum intensity.
   for(int i=0;i<uSiteCount;i++) {
@@ -476,6 +489,14 @@ void regionalLight(Cell hit, vec2 anchor, inout vec3 ink, inout vec3 paper) {
         if(hit.object==0 && (abs(s.w-4.75)<.01 || abs(s.w-3.65)<.01)) {
           float poolC=exp(-dot(delta,delta)*(abs(s.w-4.75)<.01?.16:.26));
           light+=hue*poolC*steady*safe*ground*(.24+.28*(1.-uNight));
+        }
+      }
+      if(uHorizon==30) {
+        float draft=.9+.1*sin(t*2.1+s.x*.42+s.z*.31);
+        scatter*=draft;
+        if(hit.object==0 && (abs(s.w-4.55)<.01 || abs(s.w-4.15)<.01)) {
+          float poolT=exp(-dot(delta,delta)*(abs(s.w-4.55)<.01?.17:.2));
+          light+=hue*poolT*draft*safe*ground*(.28+.32*(1.-uNight));
         }
       }
       if(uHorizon==13) scatter*=.68+.27*sin(t*1.33+s.x);
