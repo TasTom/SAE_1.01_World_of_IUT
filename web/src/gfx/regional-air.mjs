@@ -380,6 +380,33 @@ export function airMotes(air,time,camera,halfX,halfZ,put) {
       if(glow>.1) put(x,y,z,hue,CLS.SNOW,glow);
     }
   }
+  if(air.upper===31) {
+    // Lingering chalk dust (white, rose, sky) clinging lazily around slates and drifting slowly.
+    for(const s of air.sites) {
+      if(Math.abs(s.r-4.35)<.01) {
+        for(let i=0;i<14;i++) {
+          const k=i*2.23+s.x*.37+s.z*.29,age=frac(k*.41+time*.07);
+          const a=k*2.4+time*.18,rad=.48+1.02*frac(i*.56);
+          const x=s.x+Math.cos(a)*rad,z=s.z+Math.sin(a)*rad;
+          if(Math.hypot(x-camera.x,z-camera.z)<1.45) continue;
+          const y=.65+age*2.4+.12*Math.sin(time*.8+k);
+          const hue=i%4===0?[.98,.78,.82]:i%4===1?[.78,.9,1]:[1,.99,.94];
+          const pulse=s.power*Math.sin(Math.PI*age)*(.52+.42*Math.sin(time*1.2+k*2));
+          if(pulse>.08) put(x,y,z,hue,CLS.SNOW,pulse);
+        }
+      }
+    }
+    for(let j=0;j<40;j++) {
+      const k=j*13.87,a=k+time*.35;
+      const x=wrap(k*3.2+time*.18+.28*Math.sin(a),camera.x,span);
+      const z=wrap(k*4.83+.22*Math.cos(a),camera.z,depth);
+      if(Math.hypot(x-camera.x,z-camera.z)<1.55) continue;
+      const y=.32+3.7*frac(k-time*.028);
+      const hue=j%3===0?[.98,.98,.94]:j%3===1?[.96,.8,.82]:[.78,.88,.98];
+      const glow=(.3+.26*Math.sin(a*1.3))*air.density;
+      if(glow>.1) put(x,y,z,hue,CLS.SNOW,glow);
+    }
+  }
   if(air.upper===14) for(const s of air.sites) {
     // The rain stopped in midair. Fixed glints belong to the lamp, not
     // the camera or the simulation clock. Leave a gap around the traveller.

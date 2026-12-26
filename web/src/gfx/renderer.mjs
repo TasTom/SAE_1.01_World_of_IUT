@@ -728,6 +728,10 @@ export class AsciiRenderer {
       if(o.swayYaw) statics[i]={...o,yaw:o.yaw+Math.sin(time*1.5+o.phase)*.09};
       else if(o.bob) statics[i]={...o,y:o.y+Math.sin(time*1.65+o.phase)*o.bobAmp};
     }
+    if(horizon?.zone===31 && frame.wind) for(let i=0;i<statics.length;i++) {
+      const o=statics[i];
+      if(o.swayYaw) statics[i]={...o,yaw:o.yaw+Math.sin(time*1.1+o.phase)*.06};
+    }
     if(horizon?.zone===2 && frame.wind) for(let i=0;i<statics.length;i++) {
       const o=statics[i];
       if(o.model==='vista:cutter') statics[i]={...o,y:o.y+.078*Math.sin(time*2.33+o.x),yaw:o.yaw+.044*Math.sin(time*1.38+o.z)};

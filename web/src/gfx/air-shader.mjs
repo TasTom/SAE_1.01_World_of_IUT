@@ -367,6 +367,19 @@ void regionalLight(Cell hit, vec2 anchor, inout vec3 ink, inout vec3 paper) {
       light+=vec3(.7,.86,.98)*glint*(.5+.3*(1.-uNight))*safe;
     }
   }
+  if(uHorizon==31 && hit.object==0) {
+    // Faint unerasable schoolbook lines and chalk dust across soil; lingering rings on water.
+    if(hit.kind==16) {
+      float rule=smoothstep(.92,.98,sin(p.z*6.8+.15*noise(p.xz*1.4)));
+      float speck=.98+.035*noise(p.xz*2.1);
+      ink*=speck;
+      paper*=speck;
+      light+=vec3(.08,.082,.088)*rule*(1.-.38*uNight)*safe;
+    } else if(hit.kind==3) {
+      float ring=pow(max(0.,cos(length(p.xz-floor(p.xz*0.33+.5)/0.33)*7.5-t*.35)),8.);
+      light+=vec3(.68,.76,.88)*ring*(.4+.25*(1.-uNight))*safe;
+    }
+  }
   // Site positions are in the level, not pixels. Near a coloured source a
   // little of the receiving material survives even at maximum intensity.
   for(int i=0;i<uSiteCount;i++) {
@@ -497,6 +510,14 @@ void regionalLight(Cell hit, vec2 anchor, inout vec3 ink, inout vec3 paper) {
         if(hit.object==0 && (abs(s.w-4.55)<.01 || abs(s.w-4.15)<.01)) {
           float poolT=exp(-dot(delta,delta)*(abs(s.w-4.55)<.01?.17:.2));
           light+=hue*poolT*draft*safe*ground*(.28+.32*(1.-uNight));
+        }
+      }
+      if(uHorizon==31) {
+        float still=.94+.06*sin(t*.9+s.x*.35+s.z*.27);
+        scatter*=still;
+        if(hit.object==0 && (abs(s.w-4.35)<.01 || abs(s.w-3.6)<.01)) {
+          float poolK=exp(-dot(delta,delta)*(abs(s.w-4.35)<.01?.18:.24));
+          light+=hue*poolK*still*safe*ground*(.24+.28*(1.-uNight));
         }
       }
       if(uHorizon==13) scatter*=.68+.27*sin(t*1.33+s.x);
