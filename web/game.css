@@ -110,8 +110,8 @@ kbd {
 .hud-log p:nth-last-child(2) { opacity: 0.9; }
 .hud-log p:last-child { opacity: 1; }
 
-.hud-prompt { left: 50%; bottom: 16px; transform: translateX(-50%); white-space: nowrap; }
-.hud-prompt .prompt { background: var(--glass); border-color: var(--edge-strong); color: var(--gold); min-height: 38px; box-shadow: 0 0 22px rgba(242, 196, 109, 0.18); }
+.hud-prompt { left: 50%; bottom: 16px; transform: translateX(-50%); max-width: min(560px, calc(100vw - 560px)); white-space: nowrap; }
+.hud-prompt .prompt { background: var(--glass); border-color: var(--edge-strong); color: var(--gold); min-height: 38px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 0 22px rgba(242, 196, 109, 0.18); }
 
 .hud-tools { right: 14px; bottom: 14px; display: flex; gap: 5px; }
 .hud-tools button { min-height: 30px; min-width: 30px; justify-content: center; padding: 3px 9px; font-size: 12px; background: var(--glass); }
@@ -462,6 +462,9 @@ dialog .intent .aimed { color: var(--ink); }
 .control-list dd { margin: 0; }
 
 /* Small screens and touch ---------------------------------------------------- */
+@media (min-width: 1101px) and (max-width: 1560px) {
+  .hud-prompt { left: 276px; right: 486px; width: fit-content; max-width: calc(100vw - 762px); margin: 0 auto; transform: none; }
+}
 @media (max-width: 1440px) and (min-width: 761px) {
   .hud-menu { gap: 3px; max-width: calc(100vw - 340px); }
   .hud-menu button { padding: 3px 5px 3px 4px; font-size: 11px; }
@@ -527,7 +530,9 @@ dialog .intent .aimed { color: var(--ink); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gauge-fill { transition: none; }
+  .gauge-fill, .foe-life i { transition: none; }
+  .map-you, .blow-number { animation: none; }
+  .passage canvas, .passage-veil, .passage-title { animation: none; opacity: 0; }
 }
 
 /* Passage from one place to another: the old view darkens, then the new one opens. */
