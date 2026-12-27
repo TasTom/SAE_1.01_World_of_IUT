@@ -213,6 +213,12 @@ function buildUnnamed(base, area, ground, lib, entities, town = false) {
       case 'bigbook':
         glowAt(0, 1.45, 0.18, 3.9, bookGlow, 0.58);
         break;
+      case 'criersdrum':
+        if (town) glowAt(0, 1.4, 0.3, 3.4, bookGlow, 0.48);
+        break;
+      case 'blankpost':
+        if (town) glowAt(0, 2.1, 0.25, 3.4, bookGlow, 0.44);
+        break;
     }
   }
   const retain = o => !removed.has(o.propOrigin);

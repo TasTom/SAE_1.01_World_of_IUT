@@ -275,6 +275,12 @@ function buildAssent(base, area, ground, lib, entities, town = false) {
       case 'souptable':
         glowAt(0, 1.38, 0.02, 3.65, hearth, 0.45);
         break;
+      case 'windvane':
+        if (town) glowAt(0, 2.8, 0.25, 3.6, hearth, 0.52);
+        break;
+      case 'yespost':
+        if (town) glowAt(0, 2.3, 0.25, 3.4, hearth, 0.48);
+        break;
     }
   }
   const retain = o => !removed.has(o.propOrigin);

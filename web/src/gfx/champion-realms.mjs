@@ -244,6 +244,13 @@ function buildChampion(base, area, ground, lib, entities, town = false) {
         break;
       case 'bunting':
         put('buntingflags', 2.64, 0, { swayYaw: true, phase: x * 0.29 + z * 0.17 });
+        if (town) glowAt(0, 2.55, 0.25, 4.2, trophy, 0.48);
+        break;
+      case 'podium':
+        if (town) glowAt(0, 1.9, 0.55, 4.4, trophy, 0.58);
+        break;
+      case 'rosettepost':
+        if (town) glowAt(0, 2.8, 0.25, 3.4, trophy, 0.48);
         break;
     }
   }

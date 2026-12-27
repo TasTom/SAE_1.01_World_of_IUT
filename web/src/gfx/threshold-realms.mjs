@@ -244,6 +244,10 @@ function buildThreshold(base, area, ground, lib, entities, town = false) {
         break;
       case 'lidstall':
         put('floatinglids', 2.02, 0, { bob: true, bobAmp: 0.13 * scale, phase: x * 0.37 + z * 0.29 });
+        if (town) glowAt(0, 1.9, 0.3, 3.8, sunbeam, 0.5);
+        break;
+      case 'opentrunk':
+        if (town) glowAt(0, 1.1, 0.3, 3.3, sunbeam, 0.46);
         break;
     }
   }

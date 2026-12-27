@@ -110,10 +110,21 @@ function bandstand(g) {
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
     post(g, sx * w * 0.44, sz * d * 0.42, deck + 0.1, 2.08, 0.11, 0.1, china, W, 8);
   }
-  // Striped scalloped pavilion roof rising to a brass spire finial.
-  for (let i = 0; i < 4; i++) {
-    const s = 1.12 - i * 0.25;
-    g.box(0, deck + 2.26 + i * 0.26, 0, w * s, 0.28, d * s * 1.04, i % 2 ? china : rose, B);
+  // Sloped curved striped pavilion canopy rising to a brass spire finial.
+  const hw = w * 0.56, hd = d * 0.58, eave = deck + 2.14, midY = deck + 2.74, apex = deck + 3.3;
+  const ring = (s, y) => [[-hw * s, y, hd * s], [hw * s, y, hd * s], [hw * s, y, -hd * s], [-hw * s, y, -hd * s]];
+  const low = ring(1, eave), mid = ring(0.56, midY), top = [0, apex, 0];
+  for (let side = 0; side < 4; side++) {
+    const nxt = (side + 1) % 4, n = side % 2 ? 4 : 6;
+    for (let i = 0; i < n; i++) {
+      const t0 = i / n, t1 = (i + 1) / n;
+      const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+      const p0 = lerp(low[side], low[nxt], t0), p1 = lerp(low[side], low[nxt], t1);
+      const q0 = lerp(mid[side], mid[nxt], t0), q1 = lerp(mid[side], mid[nxt], t1);
+      const col = shade(i % 2 ? china : rose, side === 2 ? 0.82 : side === 0 ? 1 : 0.9);
+      g.quad(p0, p1, q1, q0, col, B);
+      g.tri(q0, q1, top, shade(col, 1.06), B);
+    }
   }
   post(g, 0, 0, deck + 3.24, 0.48, 0.14, 0.03, brass, M, 8);
   sphere(g, 0, deck + 3.28, 0, 0.16, 0.16, 0.16, brass, M, 3, 7);
@@ -389,6 +400,12 @@ function buildKeepsake(base, area, ground, lib, entities, town = false) {
       case 'longtable':
         put('balllanterns', 0, 0, { swayYaw: true, phase: x * 0.31 + z * 0.19 });
         glowAt(0, 1.75, 0.1, 4.55, gold, 0.72);
+        break;
+      case 'bandstand':
+        if (town) glowAt(0, 2.05, 0.55, 5.2, gold, 0.65);
+        break;
+      case 'jarwall':
+        if (town) glowAt(0, 1.65, 0.35, 3.6, gold, 0.44);
         break;
     }
   }

@@ -225,6 +225,12 @@ function buildUnbroken(base, area, ground, lib, entities, town = false) {
       case 'panerack':
         glowAt(0, 1.66, 0.22, 3.65, sheen, 0.62);
         break;
+      case 'eggstall':
+        if (town) glowAt(0, 1.9, 0.35, 4.0, warm, 0.58);
+        break;
+      case 'paddedtree':
+        if (town) glowAt(0, 2.0, 0.45, 3.6, warm, 0.42);
+        break;
     }
   }
   const retain = o => !removed.has(o.propOrigin);

@@ -299,6 +299,12 @@ function buildScholar(base, area, ground, lib, entities, town = false) {
       case 'telescope':
         glowAt(0.88, 2.89, -0.36, 3.6, star, 0.72);
         break;
+      case 'bigtag':
+        if (town) glowAt(0, 2.1, 0.35, 3.6, warm, 0.52);
+        break;
+      case 'manyarrows':
+        if (town) glowAt(0, 2.4, 0.3, 3.5, warm, 0.48);
+        break;
     }
   }
   const retain = o => !removed.has(o.propOrigin);

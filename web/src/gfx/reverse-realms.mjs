@@ -511,6 +511,10 @@ function buildReverse(base, area, ground, lib, entities, town = false) {
         break;
       case 'mailreturn':
         put('mailletters', 2.48, 0.04, { bob: true, bobAmp: 0.11 * scale, phase: x * 0.61 + z * 0.37 });
+        if (town) glowAt(0, 1.55, 0.35, 3.5, hearth, 0.5);
+        break;
+      case 'turnsign':
+        if (town) glowAt(0, 2.2, 0.25, 3.6, hearth, 0.54);
         break;
     }
   }

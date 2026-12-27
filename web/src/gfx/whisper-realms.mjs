@@ -496,6 +496,12 @@ function buildWhisper(base, area, ground, lib, entities, town = false) {
       case 'nightlamp':
         glow(0, 1.56, 0.2, 3.85, warm, 1.92);
         break;
+      case 'sockbell':
+        if (town) glow(0, 1.65, 0.35, 3.8, warm, 0.62);
+        break;
+      case 'softscreen':
+        if (town) glow(0, 1.35, 0.35, 3.4, warm, 0.48);
+        break;
     }
   }
   const retain = o => !removed.has(o.propOrigin);

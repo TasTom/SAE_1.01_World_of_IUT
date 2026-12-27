@@ -274,6 +274,12 @@ function buildChalk(base, area, ground, lib, entities, town = false) {
       case 'stainedtable':
         glowAt(-0.24, 1.25, -0.22, 3.6, wineGlow, 0.45);
         break;
+      case 'posterwall':
+        if (town) glowAt(0, 1.6, 0.35, 3.5, chalkGlow, 0.42);
+        break;
+      case 'footstone':
+        if (town) glowAt(0, 0.9, 0.25, 3.0, chalkGlow, 0.36);
+        break;
     }
   }
   const retain = o => !removed.has(o.propOrigin);

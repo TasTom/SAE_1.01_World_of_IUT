@@ -85,11 +85,13 @@ function noticeboard(g) {
     g.box(s * w * 0.48, 0.08, 0, 0.28, 0.16, 0.64, stone, S);
   }
   g.box(0, y + h * 0.5, 0, w * 0.92, h, 0.14, shade(pale, 0.82), W);
-  // Pitched red-tile cap roof.
-  for (const s of [-1, 1]) {
-    g.box(s * 0.62, y + h + 0.16, 0, 1.34, 0.14, 0.54, shade(red, s < 0 ? 0.88 : 1), S);
-  }
-  g.box(0, y + h + 0.28, 0, 0.9, 0.12, 0.44, shade(red, 1.06), S);
+  // Sloped red-tile gable roof cap over the noticeboard.
+  const ry = y + h + 0.04, peak = y + h + 0.46, rw = w * 0.62, rd = 0.38;
+  g.quad([-rw, ry, rd], [rw, ry, rd], [rw, peak, 0], [-rw, peak, 0], red, CLS.ROOF);
+  g.quad([rw, ry, -rd], [-rw, ry, -rd], [-rw, peak, 0], [rw, peak, 0], shade(red, 0.84), CLS.ROOF);
+  g.tri([-rw, ry, -rd], [-rw, ry, rd], [-rw, peak, 0], walnut, W);
+  g.tri([rw, ry, rd], [rw, ry, -rd], [rw, peak, 0], walnut, W);
+  g.limb([-rw - 0.04, peak, 0], [rw + 0.04, peak, 0], 0.065, 0.065, shade(red, 1.12), CLS.ROOF, 6);
   // Nine neatly pinned notes with ink bars and red/gold tacks.
   for (let i = 0; i < 9; i++) {
     const col = i % 3, row = Math.floor(i / 3);
@@ -230,6 +232,7 @@ function buildCandour(base, area, ground, lib, entities, town = false) {
         break;
       case 'noticeboard':
         put('noteflutter', 1.48, 0.14, { swayYaw: true, phase: x * 0.29 + z * 0.21 }, -0.62);
+        if (town) glowAt(0, 1.75, 0.45, 3.6, orchardGlow, 0.46);
         break;
       case 'mirrorstand':
         glowAt(0, 1.55, 0.3, 4.1, mirrorGlow, 0.62);
