@@ -124,12 +124,19 @@ export function weaponFx(act, t, from, to) {
     }
     if (age < 0) continue;
     const k = age / life, heavy = clip === 'smash';
-    intensity = Math.max(intensity, (heavy ? 1 : .73) * (1 - k) ** 2);
-    const count = heavy ? 9 : 6;
+    intensity = Math.max(intensity, (heavy ? 1.12 : .82) * (1 - k) ** 2);
+    const count = heavy ? 11 : 7;
     for (let i = 0; i < count; i++) {
-      const a = i * 2 * Math.PI / count + .36, r = .05 + (1 - (1 - k) ** 2) * (.44 + i % 3 * .14);
+      const a = i * 2 * Math.PI / count + .36, r = .06 + (1 - (1 - k) ** 2) * (.48 + i % 3 * .15);
       mark(x + r * Math.cos(a), y + r * Math.sin(a) - (heavy ? .34 : .17) * k * k,
-        (heavy ? .29 : .21) * (1 - k), .074 * (1 - k), a, i % 2 ? hot : gold);
+        (heavy ? .34 : .24) * (1 - k), (heavy ? .092 : .078) * (1 - k), a, i % 2 ? hot : gold);
+    }
+    if (k < .45) mark(x, y, .38 * (1 - k / .45), .38 * (1 - k / .45), 0, hot, .85);
+    if (heavy) {
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4 + k * .4, r = .24 + (1 - (1 - k) ** 2) * 1.05;
+        mark(to.x + r * Math.cos(a), .06 + Math.abs(Math.sin(a)) * .08, .28 * (1 - k), .08 * (1 - k), a, i % 2 ? gold : hot, to.z + .3);
+      }
     }
   }
   return { parts, light: intensity ? { x, y, z: to.z + 1, color: tone.map(v => v * intensity), radius: 4 } : null };
