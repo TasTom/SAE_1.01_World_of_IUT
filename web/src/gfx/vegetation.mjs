@@ -29,9 +29,9 @@ function mesh(build) {
 // A bent ribbon with a broader shoulder and a narrow light-catching tip.
 function blade(tri,x,z,a,h,reach,w,color) {
   const p = (f,y,side) => radial(x+reach*f*Math.cos(a),y*h,z+reach*f*Math.sin(a),side*w,a+1.57);
-  const l=p(0,0,-.55), r=p(0,0,.55), m=p(.34,.63,-1), n=p(.34,.63,1);
-  tri(l,r,m,shade(color,.52),CLS.GRASS);
-  tri(m,r,n,shade(color,.78),CLS.GRASS);
+  const l=p(0,0,-.58), r=p(0,0,.58), m=p(.34,.63,-1), n=p(.34,.63,1);
+  tri(l,r,m,shade(color,.58),CLS.GRASS);
+  tri(m,r,n,shade(color,.82),CLS.GRASS);
   tri(m,n,p(1,1,0),color,CLS.GRASS);
 }
 
@@ -44,9 +44,9 @@ function stalk(tri,x,z,h,w,color) {
 }
 
 function clump(tri,color,broad,reed) {
-  for (let i=0; i<23; i++) {
-    const a=i*2.4, r=.32*Math.sqrt(i/23), [x,,z]=radial(0,0,0,r,a);
-    blade(tri,x,z,a+.6,(1-r*1.6)*(.66+.39*hash(i,1)),broad ? .34 : .18,broad ? .084 : .045,shade(color,.66+.55*hash(i,3)));
+  for (let i=0; i<19; i++) {
+    const a=i*2.4, r=.32*Math.sqrt(i/19), [x,,z]=radial(0,0,0,r,a);
+    blade(tri,x,z,a+.6,(1-r*1.5)*(.68+.36*hash(i,1)),broad ? .36 : .20,broad ? .094 : .054,shade(color,.70+.48*hash(i,3)));
   }
   if (reed) for (let i=0; i<3; i++) {
     const x=(i-1)*.19, z=i===1?-.12:.09, h=[.89,1.22,1.04][i];
@@ -60,7 +60,7 @@ function clump(tri,color,broad,reed) {
 }
 
 function flowers(tri,petal,heart) {
-  for (const [x,z,h,r] of [[-.24,.08,.51,.16],[.04,-.16,.79,.2],[.27,.13,.59,.14]]) {
+  for (const [x,z,h,r] of [[-.24,.08,.52,.20],[.04,-.16,.80,.24],[.27,.13,.60,.18]]) {
     stalk(tri,x,z,h,.024,[117,163,62]);
     for (let k=0; k<4; k++) blade(tri,x,z,k*1.57+h,h*.64,.22,.07,[121,184,72]);
     for (let i=0; i<6; i++) {
