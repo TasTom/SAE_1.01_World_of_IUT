@@ -2,17 +2,19 @@
 // one packed mesh, with the existing material tags and no extra draw calls.
 import { CLS } from './materials.mjs';
 import { hash } from './world-scene.mjs';
+import { workshopCrown, workshopExtras, facadeVines, workshopEmitters, dressRegionalTown } from './town-dressing.mjs';
 
 const TAU = 2*Math.PI;
 // Plate 55 C: keep foundations and door tiles fixed. Apply scale after
 // decoding the mesh, since a raised chimney would overflow packed Int16.
 const HEIGHT_GAIN = 1.4, TREE_SPREAD = 1.12;
 export function villageEmitters(emitters,statics=[]) {
-  return emitters.map(e=>{
+  const mapped=emitters.map(e=>{
     if (e.type!=='smoke') return e;
     const roof=statics.find(o=>o.stack && o.x+.9===e.x && o.z-.4===e.z);
     return {...e,y:roof?.stack ?? e.y*HEIGHT_GAIN};
   });
+  return workshopEmitters(mapped,statics);
 }
 const shade = (color,f) => color.map(c=>Math.max(0,Math.min(255,Math.round(c*f))));
 const sum = (a,b,k=1) => a.map((v,i)=>v+b[i]*k);
@@ -515,6 +517,7 @@ export function villageHouse(label,half,smokeHeight,province=null,craft=null) {
       if (!forge) dormer(g,half?.22:-.48,eave+.48,(inn||archive)?.72:.60,style,archive);
       if (half && (inn||archive)) turret(g,1.48,eave,style,archive);
       else if (inn && !half) dormer(g,1.22,eave+.36,.44,style,false);
+      if (craft) workshopCrown(g,craft,eave,ridge,style,half,hash);
     }
     if (!half) {
       tradeSign(g,label,craft,style);
@@ -778,6 +781,11 @@ function streets(out,lib,area) {
   }),x,0,16.62);
 }
 
+export function dressTownSquare(statics,lights,area,library) {
+  if (!area.id?.endsWith('.town') || !Object.hasOwn(provinces,area.region)) return;
+  dressRegionalTown(statics,lights,area,library,localStyle(area.region),sculpture,hash);
+}
+
 // Keep the logical name, footprint and original tree orientation. The renderer chooses the
 // detailed mesh in every pass, including shadows and the mirrored scene.
 export function dressClairvalScene(statics,area,library) {
@@ -805,5 +813,7 @@ export function dressClairvalScene(statics,area,library) {
     return {...o,detail,scale:[x*TREE_SPREAD,y*HEIGHT_GAIN,z*TREE_SPREAD],radius:Math.max(o.radius,4.6)};
   });
   streets(out,library,area);
+  facadeVines(out,area,library,sculpture,hash,HEIGHT_GAIN);
+  workshopExtras(out,area,library,sculpture);
   return out;
 }

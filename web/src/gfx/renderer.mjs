@@ -678,6 +678,13 @@ export class AsciiRenderer {
     };
     const statics = frame.statics.filter(visible);
     const horizon=frame.lightPlus && frame.horizon;
+    if(frame.wind) for(let i=0;i<statics.length;i++) {
+      const o=statics[i];
+      if(o.spinZ) {
+        const angle=time*o.spinZ+(o.phase||0),c=Math.cos(angle),s=Math.sin(angle);
+        statics[i]={...o,turn:[c,s,0,-s,c,0,0,0,1]};
+      }
+    }
     if(horizon?.zone===16) for(let i=0;i<statics.length;i++) {
       const o=statics[i];
       if(o.letterPhase!==undefined) statics[i]=driftingLetter(o,frame.wind?time:0);

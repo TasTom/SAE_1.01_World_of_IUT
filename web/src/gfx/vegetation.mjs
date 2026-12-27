@@ -1,7 +1,7 @@
 // Exploration only. A patch is a single mesh, including stems and coloured tips.
 import { CLS } from './materials.mjs';
 import { hash, noise } from './world-scene.mjs';
-import { dressClairvalScene, regionalHomes, villageEmitters } from './clairval.mjs';
+import { dressClairvalScene, dressTownSquare, regionalHomes, villageEmitters } from './clairval.mjs';
 import { fieldDetail, bridgeDecks } from './landscape.mjs';
 import { understorey, seedUnderstorey } from './old-growth.mjs';
 import { dressWayside } from './wayside.mjs';
@@ -175,8 +175,10 @@ export function plantScene(scene,area,entities,library) {
   if (scene.indoor || scene.cave) return null;
   if (scene.sunless && scene.biome!=='fungal') {
     const statics=regionalHomes(scene.statics,area,library);
-    if (area.id==='lune.wild') return {statics,trees:[],lights:scene.lights,emitters:scene.emitters};
-    return statics===scene.statics ? null : {statics,trees:[],emitters:villageEmitters(scene.emitters,statics)};
+    const lights=scene.lights ? [...scene.lights] : [];
+    if (area.id?.endsWith('.town')) dressTownSquare(statics,lights,area,library);
+    if (area.id==='lune.wild') return {statics,trees:[],lights,emitters:scene.emitters};
+    return statics===scene.statics && lights.length===(scene.lights?.length||0) ? null : {statics,trees:[],lights,emitters:villageEmitters(scene.emitters,statics)};
   }
   const zone=area.id==='forest'?'darkwood':scene.biome;
   const [grass,primary,accent]=HABITAT[zone] || HABITAT.meadow;
@@ -209,7 +211,8 @@ export function plantScene(scene,area,entities,library) {
   const firstBrush=statics.length;
   seedUnderstorey(scene,area,statics,occupied);
   const brush=statics.slice(firstBrush);
-  const lights=scene.lights?.map(l=>l.threshold ? {...l,y:l.threshold.floor+BRAZIER+.47} : l);
+  const lights=scene.lights?.map(l=>l.threshold ? {...l,y:l.threshold.floor+BRAZIER+.47} : l) || [];
+  if (!village && area.id?.endsWith('.town')) dressTownSquare(statics,lights,area,library);
   // The same bands of growth each visit. Never seed the water, a path or an occupied tile.
   if (!area.plain && ['meadow','wild','darkwood','autumn','marsh','moor','fungal'].includes(zone))
     for (let z=1; z<scene.height-1; z++) for (let x=1; x<scene.width-1; x++) {
