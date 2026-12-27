@@ -40,28 +40,29 @@ function boughs(g) {
   }
 }
 function lily(g) {
-  for(let i=0;i<4;i++) {
-    const x=.51*sin(i*3.9),z=.52*cos(i*2.4),r=.28+.099*cos(i),y=.02*i;
+  for(let i=0;i<5;i++) {
+    const x=.54*sin(i*3.4),z=.54*cos(i*2.3),r=.30+.095*cos(i),y=.02*i;
     const p=a=>[x+r*cos(a+i),y+.018*sin(3*a),z+r*sin(a+i)];
-    for(let k=0;k<10;k++)g.tri([x,y+.026,z],p(.58*k),p(.58*(k+1)),tint(leaf,.76+.25*sin(i+k)),L);
+    for(let k=0;k<10;k++)g.tri([x,y+.026,z],p(.58*k),p(.58*(k+1)),tint(leaf,.78+.26*sin(i+k)),L);
   }
-  for(let i=0;i<9;i++){
-    const p=(a,r,h)=>[r*cos(a),h,.51+r*sin(a)],a=T*i/9;
-    g.quad(p(a,.02,.04),p(a-.61,.14,.13),p(a,.26,.27),p(a+.61,.14,.13),i%2?[253,154,177]:milk,C);
+  for(let i=0;i<10;i++){
+    const p=(a,r,h)=>[r*cos(a),h,.51+r*sin(a)],a=T*i/10;
+    g.quad(p(a,.02,.04),p(a-.56,.15,.14),p(a,.29,.29),p(a+.56,.15,.14),i%2?[254,158,184]:milk,C);
   }
-  g.limb([0,.08,.51],[0,.24,.51],.08,.11,gold,CLS.FLOWER);
+  g.limb([0,.08,.51],[0,.26,.51],.095,.12,gold,CLS.FLOWER);
 }
 function beacon(g) {
-  g.limb([0,-.4,0],[0,1.46,0],.16,.133,bark,W,7);
-  for(let j=0;j<4;j++)drum(g,.75+j*.092,.078,.186,.186,reed,W,8);
-  drum(g,1.33,.14,.26,.39,bronze,M,8);
-  drum(g,1.47,.68,.26,.23,[255,189,76],E,6);
+  // Weathered timber piling bound with iron rings, brass collar and warm hooded lantern.
+  g.limb([0,-.4,0],[0,1.46,0],.18,.14,bark,W,7);
+  for(let j=0;j<4;j++)drum(g,.72+j*.10,.076,.20,.20,j%2?reed:ink,j%2?W:M,8);
+  drum(g,1.31,.15,.27,.42,bronze,M,8);
+  drum(g,1.46,.70,.29,.25,[255,196,82],E,6);
   for(let i=0;i<4;i++) {
-    const x=.22*sin(i*PI/2+.78),z=.22*cos(i*PI/2+.78);
-    g.limb([x,1.43,z],[x,2.16,z],.033,.035,ink,M,4);
+    const x=.25*sin(i*PI/2+.78),z=.25*cos(i*PI/2+.78);
+    g.limb([x,1.42,z],[x,2.18,z],.038,.038,ink,M,4);
   }
-  drum(g,2.13,.37,.42,.074,ink,M,6);
-  drum(g,2.48,.14,.092,.018,gold,M,6);
+  drum(g,2.14,.40,.46,.08,ink,M,6);
+  drum(g,2.52,.18,.11,.02,gold,M,6);
 }
 function porcelain(g) {
   drum(g,0,.24,2.19,2.68,milk);

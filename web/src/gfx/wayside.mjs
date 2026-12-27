@@ -160,7 +160,26 @@ function shelf(g) {
   clump(g,-1.21,-.05,1.67,.42,.55,.37,slate);
   clump(g,.91,-.05,1.28,.37,.64,.42,slate);
 }
-const shapes={fence,cart,stores,shelf,hunters:g=>tent(g,[181,112,55]),pilgrims:g=>tent(g,[80,130,139]),
+function milestone(g) {
+  clump(g,0,-.02,0,.44,.16,.38,moss,leaf,6);
+  g.box(0,.28,0,.44,.52,.28,shade(chalk,.86),stone);
+  g.box(0,.62,0,.52,.22,.34,shade(chalk,1.06),stone);
+  g.box(0,.34,.15,.26,.20,.04,[206,164,87],CLS.METAL);
+  clump(g,.08,.70,-.02,.24,.14,.18,moss,leaf,5);
+}
+function shrine(g) {
+  g.box(0,.16,0,.92,.32,.72,shade(chalk,.74),stone);
+  g.box(0,.62,0,.64,.62,.48,shade(chalk,.92),stone);
+  for(const s of [-1,1]) g.limb([s*.36,.90,.16],[s*.36,1.52,.16],.055,.045,oak,wood,4);
+  g.box(0,1.22,.16,.30,.32,.24,[255,176,62],CLS.EMISSIVE);
+  g.box(0,1.58,0,1.12,.14,.86,umber,wood);
+  g.tri([-.58,1.65,.44],[.58,1.65,.44],[0,2.08,.44],slate,stone);
+  g.tri([-.58,1.65,-.44],[.58,1.65,-.44],[0,2.08,-.44],slate,stone);
+  g.quad([-.58,1.65,.44],[0,2.08,.44],[0,2.08,-.44],[-.58,1.65,-.44],shade(slate,1.12),stone);
+  g.quad([.58,1.65,.44],[0,2.08,.44],[0,2.08,-.44],[.58,1.65,-.44],shade(slate,.84),stone);
+  clump(g,-.34,.34,.28,.12,.14,.12,[198,84,48],CLS.FLOWER,5);
+}
+const shapes={fence,cart,stores,shelf,milestone,shrine,hunters:g=>tent(g,[181,112,55]),pilgrims:g=>tent(g,[80,130,139]),
   arch:g=>relic(g,false),sanctuary:g=>relic(g,true),vine:g=>{
     clump(g,0,0,0,.578,.14,.455,moss,leaf);
     for(let j=0;j<3;j++) ivy(g,(j-1)*.318,.06,.448,4+j%2*3,j);
@@ -177,6 +196,10 @@ const sites=[
   ['hunters',111,66,.27],['stores',115,68,-.34],
   ['pilgrims',176,36,-.35],['stores',173,38,-.29],
 ];
+const markers=[
+  ['milestone',24,54,.12],['milestone',70,56,-.18],['milestone',108,58,.08],
+  ['shrine',55,44,-.14],['shrine',89,54,.18],
+];
 export function dressWayside(area,ground,library,statics,emitters,entities) {
   if(area.id!=='forest') return;
   if(!library.get('verge:cart')) for(const [k,v] of Object.entries(waysideModels())) library.models.set(k,v);
@@ -192,6 +215,10 @@ export function dressWayside(area,ground,library,statics,emitters,entities) {
       if(area.blocked[z]?.[x]!==false || taken.has(z*area.width+x) ||
          ['wood','path','stonefloor'].includes(area.colors[z][x])) fits=false;
     if(fits) place(name,i+.5,j+.5,yaw,undefined,size);
+  }
+  for(const [name,i,j,yaw] of markers) {
+    if(area.blocked[j]?.[i]!==false || taken.has(j*area.width+i) || ['wood','path','stonefloor'].includes(area.colors[j][i])) continue;
+    place(name,i+.5,j+.5,yaw,undefined,name==='shrine'?1.06:1);
   }
   for(const [x,j] of [[34,31],[129.5,22]]) {
     const r=x===34?1.5:2;

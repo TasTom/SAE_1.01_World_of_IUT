@@ -34,6 +34,10 @@ function boat(g) {
   for(const x of [-.89,.62]) g.box(x,.46,0,.29,.08,1.01,oak);
   g.limb([-1.13,.71,-.39],[1.37,.56,.39],.044,.051,cord);
   g.limb([1.29,.56,.37],[1.83,.53,.53],.072,.147,oak, W,5);
+  // Bow mooring post and glowing marsh lantern on the skiff's prow.
+  g.limb([-1.68,.46,0],[-1.68,1.12,0],.055,.045,bark,W,5);
+  g.box(-1.68,1.02,.18,.18,.24,.18,[255,186,72],CLS.EMISSIVE);
+  g.box(-1.68,1.16,.18,.22,.05,.22,black,M);
   for(let i=0;i<4;i++) g.limb([-.45,.12+i*.071,.08],[-.45,.18+i*.071,.08],.28,.27,cord,W,9);
 }
 function reeds(g) {
@@ -94,6 +98,8 @@ function winch(g) {
     for(let i=0;i<3;i++) g.box(x,2.52+i*.089,0,.382,.056,.404,cord);
   }
   g.box(0,2.94,0,3.76,.28,.38,oak);
+  // Brass pulley wheel and forged hoist brackets at the beam crown.
+  g.limb([0,2.82,.38],[0,2.82,.48],.28,.28,brass,M,8);
   g.limb([-.53,2.81,.26],[.53,2.81,.26],.253,.254,black,M,9);
   for(let i=-4;i<=4;i++) g.limb([i*.085,2.81,.26],[i*.085+.067,2.81,.26],.271,.272,cord,W,9);
   for(const s of [-1,1]) {
@@ -124,6 +130,8 @@ function guardian(g) {
   g.limb([0,2.1,0],[0,2.73,0],.42,.273,light,S,8);
   g.limb([0,2.56,0],[0,3.05,-.11],.296,.032,ash,S,7);
   g.box(0,2.51,.314,.328,.294,.105,black,S);
+  // Faint ember-brass rune slits beneath the stone helm visor.
+  for(const s of [-1,1]) g.box(s*.085,2.53,.375,.07,.055,.03,brass,M);
   for(const s of [-1,1]) {
     g.limb([s*.412,2.17,0],[s*.529,1.78,.28],.222,.17,light,S);
     g.limb([s*.529,1.78,.28],[s*.082,1.72,.51],.165,.119,ash,S);
