@@ -104,9 +104,9 @@ export function workshopCrown(g, craft, eave, ridge, style, half, hash) {
         limb([sx, .12, 1.56], [sx, .64, 1.56], .16, .16, col, CLS.CLOTH, 7);
         limb([sx, .64, 1.56], [sx, .74, 1.56], .22, .22, trim, CLS.WOOD, 7);
       }
-      slab(.12, eave + .22, 1.48, 2.38, .10, .10, trim, CLS.WOOD, 'b');
+      slab(.12, eave + .22, 1.14, 2.38, .10, .10, trim, CLS.WOOD, 'b');
       for (let i = 0; i < 5; i++)
-        slab(-.88 + i * .50, eave - .32, 1.48, .42, .96, .04, i % 2 ? LINEN : [46, 122, 146], CLS.CLOTH, 'b');
+        slab(-.88 + i * .50, eave - .32, 1.14, .42, .96, .04, i % 2 ? LINEN : [46, 122, 146], CLS.CLOTH, 'b');
     }
   } else if (craft === 'teintures') {
     if (!half) {
@@ -118,11 +118,11 @@ export function workshopCrown(g, craft, eave, ridge, style, half, hash) {
       }
     } else {
       // High drying pergola with rainbow-dyed fabrics cascading down.
-      for (const s of [-1, 1]) limb([s * .85 + .45, eave - .10, 1.45], [s * .85 + .45, eave + .92, 1.45], .06, .05, trim, CLS.WOOD, 4);
-      slab(.45, eave + .92, 1.45, 1.92, .10, .10, trim, CLS.WOOD, 'b');
+      for (const s of [-1, 1]) limb([s * .85 + .45, eave - .10, 1.12], [s * .85 + .45, eave + .92, 1.12], .06, .05, trim, CLS.WOOD, 4);
+      slab(.45, eave + .92, 1.12, 1.92, .10, .10, trim, CLS.WOOD, 'b');
       const dyes = [[58, 152, 168], [166, 62, 122], [238, 186, 68], [76, 156, 86]];
       for (let i = 0; i < 4; i++)
-        slab(-.22 + i * .45, eave + .34, 1.45, .38, 1.06, .04, dyes[i], CLS.CLOTH, 'b');
+        slab(-.22 + i * .45, eave + .34, 1.12, .38, 1.06, .04, dyes[i], CLS.CLOTH, 'b');
     }
   } else if (craft === 'moulin') {
     if (half) {
@@ -302,7 +302,7 @@ export function facadeVines(out, area, library, sculpture, hash, heightGain = 1.
     const extraLush = ['verger', 'ruches', 'refuge'].includes(slug) || h.label === 'HERBES';
     out.push({ model: 'block', detail: key, x: h.x + .06, y: 0, z: h.y + 2.69, scale: [1, extraLush ? 1.15 : .92, 1], yaw: 0, plant: 2, sway: .035, radius: 4 });
     if (extraLush || hash(h.x, h.y, 17) < .7)
-      out.push({ model: 'block', detail: key, x: h.x + 7.94, y: 0, z: h.y + 2.69, scale: [-1, .88, 1], yaw: 0, plant: 2, sway: .035, radius: 4 });
+      out.push({ model: 'block', detail: key, x: h.x + 7.94, y: 0, z: h.y + (h.label === 'ARCHIVES' ? 2.58 : 2.34), scale: [-1, .88, 1], yaw: 0, plant: 2, sway: .035, radius: 4 });
     // Secondary vine tucked by the center joint on lush guild houses.
     if (extraLush)
       out.push({ model: 'block', detail: key, x: h.x + 4.02, y: .12 * heightGain, z: h.y + 2.67, scale: [.82, .72, .82], yaw: 0, plant: 2, sway: .03, radius: 4 });
