@@ -128,8 +128,8 @@ export function bird(pose, o) {
   const H = [0, y + 0.27 - hot * 0.1, 0.3 + z * 1.6];
   if (bald) { chain(k, [[0, y + 0.1, 0.14 + z], [0, y + 0.18, 0.27 + z], [H[0], H[1] - 0.03, H[2]]], 0.1, 0.08, bald, 1); k.lump([0, y + 0.13, 0.15 + z], [0.25, 0.13, 0.2], '#f0e8dc', 1, SNOW); } else k.limb([0, y + 0.1, 0.12 + z], [H[0], H[1] - 0.02, H[2] - 0.03], 0.16, coat, 1, SOIL, 'tube');
   k.lump(H, [0.17, 0.16, 0.19], bald || coat, 1.15, SOIL); k.limb([0, H[1] + 0.0, H[2] + 0.07], [0, H[1] - 0.035, H[2] + 0.25], [0.075, 0.08], beak, 1.1, SNOW, 'cone'); k.limb([0, H[1] - 0.045, H[2] + 0.06], [0, H[1] - 0.06 - hot * 0.07, H[2] + 0.2], [0.05, 0.04], beak, 0.8, SNOW, 'cone');
-  both(s => { k.eye([s * 0.065, H[1] + 0.03, H[2] + 0.065], 0.045, eye); wing(k, s, [s * 0.1, y + 0.09, 0.02 + z], span, 0.34, 0.28 + beat * 0.5 - hot * 0.3, coat, SOIL, 'vane', coat, 0.62); chain(k, [[s * 0.07, y - 0.1, -0.02 + z], [s * 0.09, y - 0.22, 0.03 + z + hot * 0.12]], 0.05, 0.04, beak, 0.9); for (const c of [-1, 0, 1]) k.limb([s * 0.09, y - 0.22, 0.03 + z + hot * 0.12], [s * 0.09 + c * 0.04, y - 0.28, 0.09 + z + hot * 0.16], 0.03, beak, 1, SNOW, 'cone'); });
-  for (const s of [-1, 0, 1]) k.limb([0, y + 0.03, -0.18 + z], [s * 0.12, y + 0.0 + beat * 0.02, -0.46 + z], [0.12, 0.03], coat, 0.8 + (s ? 0 : 0.25), SOIL, 'tube', [1, 0, 0]);
+  both(s => { k.eye([s * 0.065, H[1] + 0.03, H[2] + 0.065], 0.045, eye); wing(k, s, [s * 0.1, y + 0.09, 0.02 + z], span, 0.34, 0.28 + beat * 0.54 - hot * 0.3, coat, SOIL, 'vane', coat, 0.62); chain(k, [[s * 0.07, y - 0.1, -0.02 + z], [s * 0.09, y - 0.22, 0.03 + z + hot * 0.12]], 0.05, 0.04, beak, 0.9); for (const c of [-1, 0, 1]) k.limb([s * 0.09, y - 0.22, 0.03 + z + hot * 0.12], [s * 0.09 + c * 0.04, y - 0.28, 0.09 + z + hot * 0.16], 0.03, beak, 1, SNOW, 'cone'); });
+  for (const s of [-1, 0, 1]) k.limb([0, y + 0.03, -0.18 + z], [s * 0.12, y + 0.0 + beat * 0.035, -0.46 + z], [0.12, 0.03], coat, 0.8 + (s ? 0 : 0.25), SOIL, 'tube', [1, 0, 0]);
   o.more?.(k, { H, y, z, t });
   return k.parts;
 }
@@ -187,7 +187,11 @@ const WALKERS = {
     }
     if (o.wool) for (const [i, z] of [0.08, -0.04, -0.16, -0.28, -0.4].entries()) both(s => k.lump([s * 0.1, C[1] + 0.08 - (i % 2) * 0.03, C[2] + z], [0.19, 0.17, 0.17], skin, 1.05 + (i % 2) * 0.14, SNOW));
   }, ...o.build }),
-  hound: (skin, glow, p, o) => beast(p, { coat: skin, dark: '#4a3a28', pale: '#d8c49a', eye: glow, ears: 'drop', hip: 0.58, chest: [0.28, 0.36, 0.42], rump: [0.22, 0.25, 0.36], leg: 0.075, snout: [0.11, 0.1, 0.25], tail: [0.32, 0.12, 0.05], more: (k, { C }) => { for (const [i, z] of [0.02, -0.12, -0.26].entries()) k.lump([0, C[1] + 0.13 - i * 0.02, C[2] + z], [0.17, 0.09, 0.13], i % 2 ? '#8a5a9a' : '#6a7a44', 1, GRASS); }, ...o.build }),
+  hound: (skin, glow, p, o) => beast(p, { coat: skin, dark: '#4a3a28', pale: '#d8c49a', eye: glow, ears: 'drop', hip: 0.58, chest: [0.28, 0.36, 0.42], rump: [0.22, 0.25, 0.36], leg: 0.075, snout: [0.11, 0.1, 0.25], tail: [0.32, 0.12, 0.05], more: (k, { C }) => {
+    k.limb([0, C[1] + 0.02, C[2] + 0.11], [0, C[1] + 0.14, C[2] + 0.15], [0.26, 0.24], '#6d4428', 1, WOOD, 'tube');
+    k.lump([0, C[1] - 0.05, C[2] + 0.25], [0.07, 0.07, 0.05], '#e6b852', 1.1, METAL);
+    for (const [i, z] of [0.02, -0.12, -0.26].entries()) k.lump([0, C[1] + 0.13 - i * 0.02, C[2] + z], [0.17, 0.09, 0.13], i % 2 ? '#8a5a9a' : '#6a7a44', 1, GRASS);
+  }, ...o.build }),
   boar: (skin, glow, p) => beast(p, { coat: skin, dark: '#3a241c', pale: '#a87860', eye: glow, hip: 0.46, long: 0.32, chest: [0.46, 0.52, 0.52], rump: [0.34, 0.36, 0.42], leg: 0.1, neck: 0.02, reach: 0.24, head: [0.31, 0.32, 0.34], snout: [0.17, 0.16, 0.2], nose: '#e0988a', ears: 0.11, tail: [0.12, 0.08, 0.03], toothless: true, more: (k, { C, tip }) => {
     both(s => { k.limb([s * 0.07, tip[1] - 0.02, tip[2] - 0.05], [s * 0.15, tip[1] + 0.05, tip[2] + 0.04], 0.06, '#f6ecd0', 1, SNOW, 'tube'); k.limb([s * 0.15, tip[1] + 0.05, tip[2] + 0.04], [s * 0.13, tip[1] + 0.19, tip[2] + 0.03], 0.055, '#fff6e0', 1.1, SNOW, 'cone'); });
     for (const x of spine(7, a => a)) k.limb([0, C[1] + 0.21 - x * 0.12, C[2] + 0.12 - x * 0.6], [0, C[1] + 0.37 - x * 0.14, C[2] + 0.02 - x * 0.62], [0.05, 0.1], '#2e1c18', 1.2, WOOD, 'cone');
@@ -227,13 +231,14 @@ const WALKERS = {
     k.lump([0, y + 0.14, -0.34], [0.56, 0.5, 0.6], skin, 0.85, SOIL); k.lump([0, y + 0.22, -0.36], [0.32, 0.36, 0.42], skin, 1.25, SOIL); k.lump([0, y, 0.08 + z], [0.34, 0.24, 0.36], skin, 1.1, SOIL); k.limb([0, y + 0.06, -0.12], [0, y, 0.05 + z], 0.14, skin, 0.7, SOIL, 'tube');
     both(s => { for (let i = 0; i < 4; i++) { const a = 0.95 - i * 0.62, raise = i === 0 ? hot : 0; legs(k, s, i, [s * 0.12, y, 0.14 - i * 0.07 + z], [s * (0.56 + (i % 3 ? 0.1 : 0)), raise * 0.5, sin(a) * 0.62 + raise * 0.12], 0.66 + (i % 2) * 0.05 + raise * 0.2, 0.055, skin, t, SOIL, p); }
       k.limb([s * 0.06, y - 0.06, 0.23 + z], [s * 0.05, y - 0.2 - hot * 0.05, 0.3 + z], 0.06, '#f0dcb8', 1, SNOW, 'cone'); for (const [x, up, w] of [[0.05, 0.05, 0.06], [0.11, 0.08, 0.042], [0.05, 0.12, 0.036]]) k.eye([s * x, y + up, 0.24 + z - up * 0.5], w, glow); });
-    for (const [x, zz, h] of [[0, -0.3, 0.3], [0.13, -0.42, 0.22], [-0.14, -0.38, 0.24], [0.06, -0.54, 0.18], [-0.05, -0.18, 0.16]]) k.limb([x, y + 0.32, zz], [x * 1.9, y + 0.32 + h, zz - 0.06], 0.1, '#e88a48', 1.1, METAL, 'crystal'); return k.parts; },
+    for (const [x, zz, h] of [[0, -0.3, 0.3], [0.13, -0.42, 0.22], [-0.14, -0.38, 0.24], [0.06, -0.54, 0.18], [-0.05, -0.18, 0.16]]) k.limb([x, y + 0.32, zz], [x * 1.9, y + 0.32 + h, zz - 0.06], 0.1, '#e88a48', 1.1, METAL, 'crystal');
+    k.eye([0, y + 0.32, -0.35], 0.075, glow); return k.parts; },
   scorpion: (skin, glow, p) => { const k = kit(), { t = 0 } = p, hit = p.hit || 0, hot = clampHit(p), y = 0.2 + sin(t * 1.7) * 0.008;
     for (let i = 0; i < 5; i++) k.lump([0, y, 0.2 - i * 0.12], [0.36 - Math.abs(i - 1.5) * 0.035, 0.19, 0.17], skin, i % 2 ? 1.15 : 0.85, CRYSTAL);
     both(s => { for (let i = 0; i < 3; i++) legs(k, s, i, [s * 0.14, y, 0.12 - i * 0.15], [s * 0.48, 0, 0.2 - i * 0.26], 0.36, 0.05, skin, t, CRYSTAL, p); const grab = [s * (0.42 - hot * 0.1), 0.26 + hot * 0.06, 0.52 + hot * 0.16]; k.limb([s * 0.13, y + 0.02, 0.24], [s * 0.4, 0.32, 0.3], 0.08, skin, 0.9, CRYSTAL); k.limb([s * 0.4, 0.32, 0.3], grab, 0.08, skin, 1.05, CRYSTAL); claw(k, s, grab, 0.19, 0.12 + Math.max(0, sin(t * 1.2 + s)) * 0.08 - hot * 0.1, skin, CRYSTAL); k.eye([s * 0.06, y + 0.09, 0.27], 0.05, glow); });
     // The tail arches over the back; on the blow it comes down in front.
     const tail = spine(7, x => { const a = -0.2 + x * (2.5 + hot * 0.9 - Math.min(0, hit) * -0.9) + sin(t * 1.3) * 0.05, r = 0.44; return [sin(t * 0.8) * 0.04 * x, y + 0.02 + (1 - cos(a)) * r * 0.98, -0.34 - sin(a) * r * 0.66 + x * x * (0.6 + hot * 0.42)]; });
-    tail.slice(1).forEach((q, i) => { k.limb(tail[i], q, 0.13 - i * 0.009, skin, i % 2 ? 1.2 : 0.95, CRYSTAL, 'tube'); }); const e = tail[6]; k.lump(e, [0.16, 0.15, 0.16], skin, 1.3, CRYSTAL); k.limb(e, [e[0], e[1] - 0.05 - hot * 0.08, e[2] + 0.2], 0.09, glow, 1.1, EMISSIVE, 'cone'); return k.parts; },
+    tail.slice(1).forEach((q, i) => { k.limb(tail[i], q, 0.13 - i * 0.009, skin, i % 2 ? 1.2 : 0.95, CRYSTAL, 'tube'); }); const e = tail[6]; k.lump(e, [0.16, 0.15, 0.16], skin, 1.3, CRYSTAL); k.eye([e[0], e[1] + 0.03, e[2] + 0.06], 0.08, glow); k.limb(e, [e[0], e[1] - 0.05 - hot * 0.08, e[2] + 0.2], 0.09, glow, 1.1, EMISSIVE, 'cone'); return k.parts; },
   wreckcrab: (skin, glow, p, o) => { const k = kit(), { t = 0 } = p, hot = clampHit(p), b = p.keeper;
     const { load = 0, sink = 0, drop = 0 } = b || {};
     const y = .34 + sin(t*1.5)*.012 - .135*sink - .057*load;

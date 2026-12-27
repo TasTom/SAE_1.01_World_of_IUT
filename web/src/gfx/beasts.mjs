@@ -15,15 +15,16 @@ const eyes = (y, dz, apart, size, color) => [-1, 1].map(side => piece('block', [
 // Things worn over a painted model, in the same units.
 const WORN = {
   crown: glow => [
-    piece('block', [0, 0.97, 0], [0.2, 0.035, 0.2], shade(glow, 0.8), { cls: CLS.METAL }),
-    ...[-0.08, 0, 0.08].map(x => piece('crystal', [x, 0.98, 0.07], [0.05, 0.14 - Math.abs(x) * 0.5, 0.05], shade(glow, 1), glowing)),
+    piece('pillar', [0, 0.94, 0], [0.23, 0.045, 0.23], shade(glow, 0.85), { cls: CLS.METAL }),
+    ...[-0.1, -0.05, 0, 0.05, 0.1].map((x, i) => piece('crystal', [x, 0.97, 0.08 - Math.abs(x) * 0.45], [0.045, 0.15 - Math.abs(i - 2) * 0.025, 0.045], shade(glow, 1), glowing)),
   ],
   shards: glow => [[0, 0.72, -0.1, 0.5], [0.12, 0.66, -0.3, 0.38], [-0.12, 0.66, -0.34, 0.42], [0, 0.6, -0.55, 0.3], [0.1, 0.64, 0.1, 0.26], [-0.1, 0.62, 0.12, 0.3]]
     .map(([x, y, z, tall]) => piece('crystal', [x, y, z], [0.12, tall, 0.12], shade(glow, 1), { cls: CLS.CRYSTAL })),
   chains: glow => [
     ...[-1, 1].flatMap(side => [0, 1, 2, 3].map(i => piece('block', [side * (0.24 + i * 0.03), 0.52 - i * 0.14, 0.12], [i % 2 ? 0.05 : 0.09, 0.1, i % 2 ? 0.09 : 0.05], shade('#a8a0a0', 1), { cls: CLS.METAL }))),
-    ...[-1, 1].map(side => piece('stoneA', [side * 0.36, 0, 0.14], [0.17, 0.14, 0.17], shade('#6a6068', 1), { cls: CLS.METAL })),
-    piece('block', [0, 0.62, 0.13], [0.16, 0.12, 0.04], shade(glow, 1), glowing),
+    ...[-1, 1].map(side => piece('pillar', [side * 0.36, 0, 0.14], [0.18, 0.12, 0.18], shade('#5d5560', 1), { cls: CLS.METAL })),
+    piece('pillar', [0, 0.6, 0.12], [0.22, 0.15, 0.08], shade('#b89254', 1), { cls: CLS.METAL }),
+    piece('block', [0, 0.62, 0.15], [0.14, 0.11, 0.04], shade(glow, 1), glowing),
   ],
   shears: glow => [
     piece('block', [0.3, 0.18, 0.2], [0.05, 0.66, 0.05], shade('#7a5a3a', 1), { cls: CLS.WOOD }),
@@ -56,7 +57,11 @@ const WORN = {
   mirrors: glow => [0, 1, 2, 3, 4, 5, 6].flatMap(i => { const a = i * 0.898 + 0.45, x = Math.cos(a) * 0.46, z = Math.sin(a) * 0.4, y = 0.24 + (i % 3) * 0.14; return [
     piece('block', [x, y, z], [0.19, 0.36, 0.04], shade('#c89a48', 1), { cls: CLS.METAL, yaw: Math.PI / 2 - a }), piece('block', [x * 1.03, y + 0.03, z * 1.03], [0.13, 0.29, 0.05], shade(glow, 0.75 + (i % 2) * 0.3), { ...glowing, yaw: Math.PI / 2 - a })]; }),
   hammer: glow => [
-    piece('pillar', [0.34, 0.12, 0.14], [0.06, 0.62, 0.06], shade('#7a5230', 1), { cls: CLS.WOOD }), piece('stoneA', [0.34, 0.68, 0.14], [0.34, 0.22, 0.22], shade('#8a8088', 1), { cls: CLS.METAL }), piece('block', [0.34, 0.74, 0.26], [0.26, 0.08, 0.03], shade(glow, 1), glowing),
+    piece('pillar', [0.34, 0.12, 0.14], [0.06, 0.62, 0.06], shade('#7a5230', 1), { cls: CLS.WOOD }),
+    piece('rockC', [0.34, 0.08, 0.14], [0.09, 0.08, 0.09], shade('#c89a48', 1), { cls: CLS.METAL }),
+    piece('stoneA', [0.34, 0.68, 0.14], [0.34, 0.22, 0.22], shade('#8a8088', 1), { cls: CLS.METAL }),
+    piece('block', [0.34, 0.69, 0.14], [0.38, 0.06, 0.24], shade('#c89a48', 0.95), { cls: CLS.METAL }),
+    piece('block', [0.34, 0.74, 0.26], [0.26, 0.08, 0.03], shade(glow, 1), glowing),
   ],
   books: glow => [0, 1, 2, 3, 4, 5].flatMap(i => { const a = i * 1.047 + 0.3, x = Math.cos(a) * 0.42, z = Math.sin(a) * 0.36, y = 0.36 + Math.sin(i * 2.1) * 0.2; return [
     piece('block', [x, y, z], [0.24, 0.05, 0.18], shade(['#8a3a4a', '#3a5a8a', '#6a4a8a'][i % 3], 1), { cls: CLS.WOOD, yaw: -a }), piece('block', [x, y + 0.05, z], [0.2, 0.04, 0.15], shade('#f0e4c4', 1), { yaw: -a })]; }).concat([piece('block', [0, 0.87, 0.1], [0.2, 0.05, 0.05], shade(glow, 1), glowing)]),
