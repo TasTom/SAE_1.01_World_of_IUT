@@ -98,8 +98,11 @@ function winch(g) {
     for(let i=0;i<3;i++) g.box(x,2.52+i*.089,0,.382,.056,.404,cord);
   }
   g.box(0,2.94,0,3.76,.28,.38,oak);
-  // Brass pulley wheel and forged hoist brackets at the beam crown.
+  // Brass pulley wheel, forged hoist brackets & warm dusk signal lantern.
   g.limb([0,2.82,.38],[0,2.82,.48],.28,.28,brass,M,8);
+  g.limb([-1.42,2.88,.22],[-1.42,2.60,.22],.03,.03,black,M,4);
+  g.limb([-1.42,2.30,.22],[-1.42,2.60,.22],.16,.18,[255,190,68],CLS.EMISSIVE,6);
+  g.limb([-1.42,2.58,.22],[-1.42,2.70,.22],.22,.06,black,M,6);
   g.limb([-.53,2.81,.26],[.53,2.81,.26],.253,.254,black,M,9);
   for(let i=-4;i<=4;i++) g.limb([i*.085,2.81,.26],[i*.085+.067,2.81,.26],.271,.272,cord,W,9);
   for(const s of [-1,1]) {
@@ -130,8 +133,9 @@ function guardian(g) {
   g.limb([0,2.1,0],[0,2.73,0],.42,.273,light,S,8);
   g.limb([0,2.56,0],[0,3.05,-.11],.296,.032,ash,S,7);
   g.box(0,2.51,.314,.328,.294,.105,black,S);
-  // Faint ember-brass rune slits beneath the stone helm visor.
-  for(const s of [-1,1]) g.box(s*.085,2.53,.375,.07,.055,.03,brass,M);
+  // Faint ember-brass rune slits beneath the stone helm visor & chest crest.
+  for(const s of [-1,1]) g.box(s*.085,2.53,.375,.07,.055,.03,[255,188,68],CLS.EMISSIVE);
+  g.box(0,1.42,.59,.22,.22,.06,[255,182,66],CLS.EMISSIVE);
   for(const s of [-1,1]) {
     g.limb([s*.412,2.17,0],[s*.529,1.78,.28],.222,.17,light,S);
     g.limb([s*.529,1.78,.28],[s*.082,1.72,.51],.165,.119,ash,S);

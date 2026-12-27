@@ -120,9 +120,9 @@ function fronds(brush,magic) {
         else tri(at(u,a+1.57,.026),at(u,a-1.57,.026),v,tint(green,.78),G);
       }
       for(let j=1;j<=5;j++) for(const side of [-1,1]) {
-        const t=.21+j*.126, u=p(t), width=(brush ? .27 : .185)*(1.23-t*.63);
-        const b=a+side*(brush ? .94 : 1.26), tip=at(u,b,width,.115-.067*t);
-        const mid=mix(u,tip,.54), k=brush ? .094 : .056;
+        const t=.21+j*.126, u=p(t), width=(brush ? .31 : .21)*(1.24-t*.60);
+        const b=a+side*(brush ? .94 : 1.26), tip=at(u,b,width,.12-.065*t);
+        const mid=mix(u,tip,.54), k=brush ? .106 : .066;
         const l=at(mid,b+1.57,k,.042), right=at(mid,b-1.57,k,-.028);
         const c=tint(green,(.53+.62*t)*(.76+.42*hash(i,j)));
         tri(u,l,tip,c,G);tri(u,tip,right,tint(c,.72),G);

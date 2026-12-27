@@ -161,23 +161,29 @@ function shelf(g) {
   clump(g,.91,-.05,1.28,.37,.64,.42,slate);
 }
 function milestone(g) {
-  clump(g,0,-.02,0,.44,.16,.38,moss,leaf,6);
-  g.box(0,.28,0,.44,.52,.28,shade(chalk,.86),stone);
-  g.box(0,.62,0,.52,.22,.34,shade(chalk,1.06),stone);
-  g.box(0,.34,.15,.26,.20,.04,[206,164,87],CLS.METAL);
-  clump(g,.08,.70,-.02,.24,.14,.18,moss,leaf,5);
+  // Rounded Roman wayside milestone with stepped stone collar, brass plaque & moss cap.
+  clump(g,0,-.02,0,.48,.16,.42,moss,leaf,7);
+  g.limb([0,.02,0],[0,.20,0],.34,.28,shade(chalk,.78),stone,8);
+  g.limb([0,.18,0],[0,.78,0],.24,.21,shade(chalk,.94),stone,8);
+  g.limb([0,.76,0],[0,.92,0],.23,.09,shade(chalk,1.08),stone,8);
+  g.box(0,.48,.22,.26,.22,.05,[224,178,78],CLS.METAL);
+  clump(g,.08,.82,-.02,.22,.12,.18,moss,leaf,6);
 }
 function shrine(g) {
-  g.box(0,.16,0,.92,.32,.72,shade(chalk,.74),stone);
-  g.box(0,.62,0,.64,.62,.48,shade(chalk,.92),stone);
-  for(const s of [-1,1]) g.limb([s*.36,.90,.16],[s*.36,1.52,.16],.055,.045,oak,wood,4);
-  g.box(0,1.22,.16,.30,.32,.24,[255,176,62],CLS.EMISSIVE);
-  g.box(0,1.58,0,1.12,.14,.86,umber,wood);
-  g.tri([-.58,1.65,.44],[.58,1.65,.44],[0,2.08,.44],slate,stone);
-  g.tri([-.58,1.65,-.44],[.58,1.65,-.44],[0,2.08,-.44],slate,stone);
-  g.quad([-.58,1.65,.44],[0,2.08,.44],[0,2.08,-.44],[-.58,1.65,-.44],shade(slate,1.12),stone);
-  g.quad([.58,1.65,.44],[0,2.08,.44],[0,2.08,-.44],[.58,1.65,-.44],shade(slate,.84),stone);
-  clump(g,-.34,.34,.28,.12,.14,.12,[198,84,48],CLS.FLOWER,5);
+  // Tapered stepped wayside lantern shrine with curved overhang & glowing brass finial.
+  g.limb([0,0,0],[0,.26,0],.56,.46,shade(chalk,.74),stone,8);
+  g.limb([0,.24,0],[0,.88,0],.36,.28,shade(chalk,.92),stone,8);
+  g.limb([0,.86,0],[0,.96,0],.44,.42,shade(chalk,1.06),stone,8);
+  for(const s of [-1,1]) g.limb([s*.30,.92,.14],[s*.30,1.52,.14],.055,.045,oak,wood,5);
+  g.limb([0,1.00,.06],[0,1.46,.06],.22,.25,[255,188,68],CLS.EMISSIVE,6);
+  g.limb([0,.96,.06],[0,1.04,.06],.26,.22,iron,CLS.METAL,6);
+  g.box(0,1.56,0,1.16,.12,.90,umber,wood);
+  g.tri([-.62,1.62,.48],[.62,1.62,.48],[0,2.14,.48],slate,stone);
+  g.tri([-.62,1.62,-.48],[.62,1.62,-.48],[0,2.14,-.48],slate,stone);
+  g.quad([-.62,1.62,.48],[0,2.14,.48],[0,2.14,-.48],[-.62,1.62,-.48],shade(slate,1.14),stone);
+  g.quad([.62,1.62,.48],[0,2.14,.48],[0,2.14,-.48],[.62,1.62,-.48],shade(slate,.84),stone);
+  g.limb([0,2.10,0],[0,2.34,0],.12,.02,[224,178,78],CLS.METAL,5);
+  clump(g,-.32,.34,.32,.14,.14,.12,[214,94,58],CLS.FLOWER,6);
 }
 const shapes={fence,cart,stores,shelf,milestone,shrine,hunters:g=>tent(g,[181,112,55]),pilgrims:g=>tent(g,[80,130,139]),
   arch:g=>relic(g,false),sanctuary:g=>relic(g,true),vine:g=>{

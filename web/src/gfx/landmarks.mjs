@@ -30,7 +30,12 @@ const bell = (put, x, z, w, h, tint) => {
   put('pillar', x, h * 0.16, z, [w * 0.78, h * 0.4, w * 0.78], tint('metal', 1), METAL); put('pillar', x, h * 0.45, z, [w * 0.81, h * 0.05, w * 0.81], tint('metal', 1.45), METAL);
   put('cap', x, h * 0.5, z, [w * 0.79, h * 0.42, w * 0.79], tint('metal', 1.25), METAL); put('rockC', x, h * 0.86, z, [w * 0.2, h * 0.14, w * 0.2], tint('metal', 1.5), METAL);
 };
-const lantern = (put, x, y, z, size, tint, colour = WARM) => { put('block', x, y, z, [size, size * 1.1, size], colour, LIT); put('block', x, y + size * 1.1, z, [size * 1.3, size * 0.3, size * 1.3], tint('metal', 0.6), METAL); };
+const lantern = (put, x, y, z, size, tint, colour = WARM) => {
+  put('pillar', x, y - size * 0.14, z, [size * 1.12, size * 0.16, size * 1.12], tint('metal', 0.58), METAL);
+  put('pillar', x, y, z, [size * 0.94, size * 1.06, size * 0.94], colour, LIT);
+  put('cap', x, y + size * 1.02, z, [size * 1.42, size * 0.44, size * 1.42], tint('metal', 0.62), METAL);
+  put('rockC', x, y + size * 1.38, z, [size * 0.34, size * 0.24, size * 0.34], tint('brass', 1.4), METAL);
+};
 
 export const LANDMARKS = {
   // --- Valombre
@@ -60,7 +65,7 @@ export const LANDMARKS = {
     const wood = tint('wood', 0.8), floor = tall * 0.32, w = wide * 0.72;
     for (const x of [-1, 0, 1]) for (const z of [-1, 1]) put('pillar', x * w * 0.46, -0.2, z * 1.1, [0.24, floor + 0.3, 0.24], wood, WOOD);
     put('block', 0, floor, 0.15, [w * 1.12, 0.18, 3], tint('wood', 1.2), WOOD); put('block', 0, floor + 0.18, -0.2, [w * 0.86, tall * 0.3, 2], tint('wheat', 0.75), WOOD);
-    for (let i = 0; i < 5; i++) put('block', 0, floor + tall * (0.3 + i * 0.075), -0.2, [w * (1.08 - i * 0.14), tall * 0.085, 2.7 - i * 0.5], tint('wheat', i % 2 ? 1 : 0.85), CLOTH);
+    for (let i = 0; i < 5; i++) put('cap', 0, floor + tall * (0.28 + i * 0.068), -0.2, [w * (1.16 - i * 0.16), tall * 0.13, 2.9 - i * 0.44], tint('wheat', i % 2 ? 1.02 : 0.86), CLOTH);
     put('block', -w * 0.14, floor + 0.18, 0.82, [0.8, tall * 0.23, 0.08], DARK); put('block', w * 0.22, floor + tall * 0.13, 0.82, [0.55, 0.5, 0.08], WARM, LIT);
     for (const side of [-0.28, 0.28]) beam(put, [-w * 0.14 + side, 0, 2.3], [-w * 0.14 + side, floor + 0.1, 1.6], 0.12, wood, WOOD);
     for (let i = 1; i < 5; i++) put('block', -w * 0.14, floor * i / 5, 2.3 - i * 0.14, [0.62, 0.1, 0.12], tint('wood', 1.3), WOOD);
