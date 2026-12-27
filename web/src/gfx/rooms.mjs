@@ -83,6 +83,8 @@ export function furnishRoom({ area, palette, matter, walls, place, runs, lights,
   const rug = (x, z, w, d, one = 'cloth1', two = 'cloth4') => {
     const flat = { radius: Math.max(w, d) };
     box(x, 0, z, [w, 0.03, d], one, 0.72, CLS.CLOTH, flat); box(x, 0.03, z, [w - 0.44, 0.015, d - 0.4], BRASS, 0.96, CLS.CLOTH, flat); box(x, 0.045, z, [w - 0.78, 0.015, d - 0.72], two, 0.92, CLS.CLOTH, flat); box(x, 0.055, z, [w - 1.15, 0.012, d - 1.05], one, 0.98, CLS.CLOTH, flat);
+    // Beveled diamond corner rosettes soften the rectangular carpet corners.
+    for (const s of [-1, 1]) for (const t of [-1, 1]) box(x + s * (w / 2 - 0.48), 0.048, z + t * (d / 2 - 0.46), [0.42, 0.016, 0.42], BRASS, 1.04, CLS.CLOTH, { yaw: Math.PI / 4 });
     const along = w >= d, long = (along ? w : d) - 1.4, n = Math.max(1, Math.round(long / 1.5));
     for (let i = 0; i < n; i++) { const t = n === 1 ? 0 : (i / (n - 1) - 0.5) * (long - 0.7); for (const [s, c, v] of [[0.86, BRASS, 1.02], [0.44, one, 1.32]]) box(x + (along ? t : 0), s > 0.5 ? 0.068 : 0.078, z + (along ? 0 : t), [Math.min(s, (along ? d : w) * 0.5), 0.015, Math.min(s, (along ? d : w) * 0.5)], c, v, CLS.CLOTH, { yaw: Math.PI / 4 }); }
     for (let t = -0.5; t <= 0.5; t += 0.45 / (along ? d : w)) for (const s of [-1, 1]) along ? box(x + s * (w / 2 + 0.1), 0, z + t * d, [0.2, 0.025, 0.09], two, 1.08, CLS.CLOTH) : box(x + t * w, 0, z + s * (d / 2 + 0.1), [0.09, 0.025, 0.2], two, 1.08, CLS.CLOTH);
@@ -187,8 +189,11 @@ export function furnishRoom({ area, palette, matter, walls, place, runs, lights,
       box(g.cx, 0, g.y + 0.6, [mouth, 1.35, 1.2], [26, 18, 18], 1, bricks);
       box(g.cx, 0.08, g.y + 0.82, [mouth - 0.3, 0.22, 0.65], [255, 112, 26], 1, CLS.EMISSIVE);
       box(g.cx, 1.2, face - 0.75, [mouth + 0.5, 0.2, 0.6], stone, 1.24, bricks); box(g.cx, 1.38, face - 0.75, [g.w * 0.96, 0.16, 0.84], 'wood', 0.82);
-      box(g.cx, 1.4, g.y + g.h * 0.36, [g.w * 0.62, 0.8, g.h * 0.55], stone, 0.8, bricks); box(g.cx, 2.2, g.y + g.h * 0.32, [g.w * 0.38, 0.7, g.h * 0.4], stone, 0.68, bricks);
+      // Curved arched chimney breast & sculpted stone corbels softening the fireplace box.
+      for (const s of [-1, 1]) { thing('pillar', g.cx + s * (mouth / 2 + 0.24), 0.12, face - 0.46, [0.34, 1.18, 0.34], stone, 1.05, bricks); box(g.cx + s * (g.w * 0.48), 1.42, face - 0.75, [0.16, 0.18, 0.88], BRASS, 0.96, CLS.METAL); }
+      thing('pillar', g.cx, 1.4, g.y + g.h * 0.36, [g.w * 0.56, 0.86, g.h * 0.48], stone, 0.82, bricks); thing('pillar', g.cx, 2.24, g.y + g.h * 0.32, [g.w * 0.34, 0.76, g.h * 0.34], stone, 0.7, bricks);
       box(g.cx, 0, face + 0.3, [mouth + 1.6, 0.1, 0.75], stone, 0.7, bricks);
+      box(g.cx, 0.10, face + 0.62, [mouth + 0.8, 0.16, 0.08], [64, 60, 72], 1, CLS.METAL);
       for (const [i, dx] of [-0.8, 0, 0.8].entries()) { thing('pillar', g.cx + dx * 0.7, 0.1, face + 0.02, [1, 0.24, 0.26], [70, 44, 30], 1, CLS.WOOD, { yaw: (i - 1) * 0.4 }); place('flame', g.cx + dx * 0.75, face - 0.02, { y: 0.2, scale: [0.85, 0.95 + (i % 2) * 0.55, 0.4], tint: [1, 0.5, 0.13, 1], flat: true, sway: 0.14 }); place('flame', g.cx + dx * 0.6, face + 0.08, { y: 0.2, scale: [0.42, 0.65, 0.25], tint: [1, 0.88, 0.42, 1], flat: true, sway: 0.2 }); }
       for (const [i, t] of [-0.4, -0.27, 0.27, 0.4].entries()) i % 2 ? bottle(g.cx + t * g.w, 1.52, face - 0.7, roll(g.x, i, 9)) : candle(g.cx + t * g.w, 1.52, face - 0.7);
       lights.push({ x: g.cx, y: 0.9, z: face + 1.2, color: [2.6, 1.25, 0.42], radius: 8.5, flicker: true });
@@ -211,8 +216,12 @@ export function furnishRoom({ area, palette, matter, walls, place, runs, lights,
       box(g.cx + 1.2, 0.2, g.cz + 0.7, [0.1, 1.5, 0.1], 'wood', 1.1); box(g.cx + 1.2, 0.2, g.cz + 0.78, [0.42, 0.4, 0.08], [170, 174, 188], 0.9, CLS.METAL);
     },
     seal(g) {
-      for (const [k, v] of [[1, 0.7], [0.8, 0.9], [0.56, 1.1]].entries()) box(g.cx, k * 0.22, g.cz, [g.w * v[0], 0.22, g.h * v[0]], 'rock', v[1], CLS.STONE);
-      place('crystal', g.cx, g.cz, { y: 0.66, scale: [1, 1.7, 1], tint: paint('crystal', 1.3), cls: CLS.CRYSTAL });
+      // Rotated octagonal-feel stone altar tiers softening the arcane seal silhouette.
+      for (const [k, v] of [[1, 0.7], [0.8, 0.9], [0.56, 1.1]].entries()) {
+        box(g.cx, k * 0.22, g.cz, [g.w * v[0], 0.22, g.h * v[0]], 'rock', v[1], CLS.STONE, k === 1 ? { yaw: Math.PI / 4 } : {});
+      }
+      thing('pillar', g.cx, 0.64, g.cz, [g.w * 0.42, 0.08, g.h * 0.42], BRASS, 0.98, CLS.METAL);
+      place('crystal', g.cx, g.cz, { y: 0.72, scale: [1, 1.72, 1], tint: paint('crystal', 1.3), cls: CLS.CRYSTAL });
       for (const s of [-1, 1]) for (const t of [-1, 1]) candle(g.cx + s * g.w * 0.4, 0.22, g.cz + t * g.h * 0.38);
       lights.push({ x: g.cx, y: 1.8, z: g.cz + 1, color: [0.85, 0.7, 1.7], radius: 6 });
     },
@@ -233,16 +242,16 @@ export function furnishRoom({ area, palette, matter, walls, place, runs, lights,
       barrel(g.x + 0.8, g.cz - 0.6, 0.6); box(g.x + g.w - 0.8, 0.1, g.cz - 0.3, [0.12, 0.85, 0.12], 'wood', 1.1); box(g.x + g.w - 0.8, 0.85, g.cz - 0.3, [0.5, 0.24, 0.26], steel, 0.9, CLS.METAL);
     },
     larder(g) {
-      box(g.cx, 0, g.cz - 0.3, [g.w - 0.2, 1.9, g.h - 0.9], 'wood', 0.6); for (const s of [-1, 1]) { box(g.cx + s * g.w * 0.23, 0.12, g.cz + g.h / 2 - 0.72, [g.w * 0.42, 1.6, 0.1], 'wood', 0.95); box(g.cx + s * 0.2, 0.8, g.cz + g.h / 2 - 0.64, [0.1, 0.26, 0.08], 'metal', 1.3, CLS.METAL); }
-      box(g.cx, 1.9, g.cz - 0.3, [g.w, 0.12, g.h - 0.7], 'wood', 0.8);
+      box(g.cx, 0, g.cz - 0.3, [g.w - 0.2, 1.9, g.h - 0.9], 'wood', 0.6); for (const s of [-1, 1]) { box(g.cx + s * g.w * 0.23, 0.12, g.cz + g.h / 2 - 0.72, [g.w * 0.42, 1.6, 0.1], 'wood', 0.95); thing('pillar', g.cx + s * 0.2, 0.84, g.cz + g.h / 2 - 0.64, [0.12, 0.16, 0.1], BRASS, 1.05, CLS.METAL); }
+      box(g.cx, 1.9, g.cz - 0.3, [g.w + 0.08, 0.12, g.h - 0.62], 'wood', 0.82); box(g.cx, 2.02, g.cz - 0.3, [g.w * 0.72, 0.12, g.h - 0.8], BRASS, 0.9, CLS.METAL);
     },
     books(g) {
-      box(g.cx, 0, g.cz - 0.1, [g.w, 1.7, 0.6], 'wood', 0.36); box(g.cx, 1.7, g.cz - 0.06, [g.w + 0.1, 0.1, 0.76], 'wood', 0.6);
+      box(g.cx, 0, g.cz - 0.1, [g.w, 1.7, 0.6], 'wood', 0.36); box(g.cx, 1.7, g.cz - 0.06, [g.w + 0.16, 0.12, 0.8], 'wood', 0.62); box(g.cx, 1.81, g.cz + 0.28, [g.w + 0.12, 0.05, 0.08], BRASS, 0.96, CLS.METAL);
       for (const [r, y] of [0.1, 0.92].entries()) {
         box(g.cx, y - 0.05, g.cz + 0.24, [g.w, 0.06, 0.24], 'wood', 0.8);
         for (let x = g.x + 0.2; x < g.x + g.w - 0.2;) { const n = roll(Math.round(x * 10), g.y * 3 + r, 14), wide = 0.2 + n * 0.22; if (n > 0.08) box(x + wide / 2, y, g.cz + 0.24, [wide * 0.92, 0.46 + n * 0.24, 0.2], SPINES[Math.floor(n * 97) % 6], 0.75 + (n * 13 % 1) * 0.5, CLS.PAVING); x += wide; }
       }
-      for (let i = g.x + 3; i < g.x + g.w; i += 7) i % 2 ? candle(i, 1.8, g.cz, 0.8) : box(i, 1.8, g.cz, [0.7, 0.16, 0.5], SPINES[i % 6], 1, CLS.PAVING, { yaw: 0.4 });
+      for (let i = g.x + 3; i < g.x + g.w; i += 7) i % 2 ? candle(i, 1.82, g.cz, 0.8) : box(i, 1.82, g.cz, [0.7, 0.16, 0.5], SPINES[i % 6], 1, CLS.PAVING, { yaw: 0.4 });
     },
     bottles(g) {
       box(g.cx, 0, g.cz - 0.2, [g.w, 1.5, 0.4], 'wood', 0.4);
@@ -253,18 +262,23 @@ export function furnishRoom({ area, palette, matter, walls, place, runs, lights,
       box(g.cx, 0, g.cz, [g.w - 0.1, 0.85, 0.62], 'wood', 0.5);
       for (let i = 0; i < g.w * 1.5; i++) box(g.x + 0.4 + i / 1.5, 0.06, g.cz + 0.32, [0.56, 0.72, 0.06], 'wood', i % 2 ? 0.72 : 0.86);
       box(g.cx, 0.85, g.cz, [g.w + 0.24, 0.15, 1.04], 'wood', 1.28);
+      // Warm brass footrail & cushioned round velvet barstools.
+      box(g.cx, 0.16, g.cz + 0.48, [g.w - 0.3, 0.06, 0.08], BRASS, 0.96, CLS.METAL);
       for (let i = 0; i < g.w - 1; i++) { const n = roll(g.x + i, g.y, 17), px = g.x + 0.8 + i, z = g.cz + (n - 0.5) * 0.3; n < 0.4 ? mug(px, 1.0, z) : n < 0.55 ? bottle(px, 1.0, z, n * 7 % 1) : n < 0.68 ? plate(px, 1.0, z) : n > 0.9 ? candle(px, 1.0, z, 1) : 0; }
       barrel(g.x + g.w - 1.1, g.cz - 0.05, 0.62, 1.0); box(g.x + g.w - 1.1, 1.3, g.cz + 0.42, [0.12, 0.12, 0.32], BRASS, 1.05, CLS.METAL);
-      for (let i = 1; i < g.w; i += 3) { thing('pillar', g.x + i + 0.4, 0, g.y + 1.15, [0.12, 0.42, 0.12], 'wood', 0.5); thing('pillar', g.x + i + 0.4, 0.42, g.y + 1.15, [0.5, 0.1, 0.42], 'wood', 1.05); }
+      for (let i = 1; i < g.w; i += 3) { thing('pillar', g.x + i + 0.4, 0, g.y + 1.15, [0.14, 0.42, 0.14], 'wood', 0.5); thing('pillar', g.x + i + 0.4, 0.42, g.y + 1.15, [0.52, 0.08, 0.46], 'wood', 1.05); thing('pillar', g.x + i + 0.4, 0.48, g.y + 1.15, [0.44, 0.08, 0.38], 'cloth1', 0.96, CLS.CLOTH); }
     },
     table(g) {
       const deep = g.h - 1.35, wide = g.w - 0.9, top = 0.82;
       legs(g, deep, 0.7); board(g, wide, deep, 0.69, 1.05);
+      // Brass corner clasps & rounded ceramic pitcher centerpiece.
+      for (const s of [-1, 1]) for (const t of [-1, 1]) box(g.cx + s * (wide / 2 - 0.06), 0.7, g.cz + t * (deep / 2 - 0.06), [0.14, 0.14, 0.14], BRASS, 0.98, CLS.METAL);
       if (roll(g.x, g.y, 18) < 0.6) box(g.cx, top, g.cz, [wide * 0.4, 0.02, deep + 0.05], roll(g.x, g.y, 19) < 0.5 ? 'cloth1' : 'cloth2', 0.95, CLS.CLOTH);
-      for (const s of [-1, 1]) { box(g.cx, 0.34, g.cz + s * (g.h / 2 - 0.26), [wide - 0.3, 0.1, 0.4], 'wood', 0.86); for (const t of [-1, 1]) box(g.cx + t * (wide / 2 - 0.5), 0, g.cz + s * (g.h / 2 - 0.26), [0.12, 0.34, 0.32], 'wood', 0.5); }
+      for (const s of [-1, 1]) { box(g.cx, 0.34, g.cz + s * (g.h / 2 - 0.26), [wide - 0.3, 0.1, 0.4], 'wood', 0.86); for (const t of [-1, 1]) thing('pillar', g.cx + t * (wide / 2 - 0.5), 0, g.cz + s * (g.h / 2 - 0.26), [0.16, 0.34, 0.26], 'wood', 0.52); }
       candle(g.cx, top + 0.02, g.cz, 1);
+      thing('pillar', g.cx + 0.46, top, g.cz - 0.08, [0.24, 0.28, 0.24], [190, 108, 66], 1, CLS.SOIL);
       const n = Math.floor(wide);
-      for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const r = roll(g.x + i, g.y + s, 20), px = g.cx - wide / 2 + (i + 0.5) * wide / n, z = g.cz + s * deep * 0.27; if (Math.abs(px - g.cx) < 0.3) continue; r < 0.34 ? plate(px, top, z) : r < 0.66 ? mug(px, top, z) : r < 0.78 ? bottle(px, top, z, r * 9 % 1) : 0; }
+      for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const r = roll(g.x + i, g.y + s, 20), px = g.cx - wide / 2 + (i + 0.5) * wide / n, z = g.cz + s * deep * 0.27; if (Math.abs(px - g.cx) < 0.35) continue; r < 0.34 ? plate(px, top, z) : r < 0.66 ? mug(px, top, z) : r < 0.78 ? bottle(px, top, z, r * 9 % 1) : 0; }
     },
     herbs(g) {
       const deep = g.h - 1, top = 0.82; legs(g, deep, 0.7); board(g, g.w - 0.4, deep, 0.69, 1.05); candle(g.x + 0.8, top, g.cz - 0.4, 1);
