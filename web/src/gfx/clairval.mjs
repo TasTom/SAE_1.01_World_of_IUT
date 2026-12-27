@@ -84,75 +84,76 @@ export function sculpture(build) {
     meta:{kind:'static',frames:1,clips:{idle:[0,1,1]},vertices:rgba.length/4,quantum:1/6000,min,max}};
 }
 
-// An irregular, overhanging skirt and a broken upper edge. The foliage
-// shader supplies the small scale breakup, not a noisy animated silhouette.
+// Layered, airy three-tier foliage cluster with deep shadow underside and
+// crisp sunlit cap so canopies read like storybook crowns in colored ASCII.
 export function spray({tri,quad},p,w,h,color,seed) {
-  const n=7, skirt=[], top=[];
+  const n=8, skirt=[], mid=[], top=[];
   for (let i=0;i<n;i++) {
-    const a=(i+.27*hash(i,seed))*TAU/n;
-    skirt.push(radial(p,a,w*(.71+.43*hash(i,seed+1)),h*(hash(i,seed+2)*.48-.45)));
-    top.push(radial(p,a+.22,w*(.43+.36*hash(i,seed+3)),h*(.28+hash(i,seed+4)*.48)));
+    const a=(i+.28*hash(i,seed))*TAU/n;
+    const lobe=.76+.38*hash(i,seed+1);
+    skirt.push(radial(p,a,w*lobe,h*(hash(i,seed+2)*.34-.42)));
+    mid.push(radial(p,a+.18,w*lobe*.90,h*(.06+hash(i,seed+3)*.22)));
+    top.push(radial(p,a+.32,w*(.44+.28*hash(i,seed+4)),h*(.42+hash(i,seed+6)*.34)));
   }
+  const under=sum(p,[0,-.66*h,0]), crown=sum(p,[.16*w,h*1.04,.12*w]);
   for (let i=0;i<n;i++) {
     const j=(i+1)%n;
-    tri(sum(p,[0,-.68*h,0]),skirt[i],skirt[j],shade(color,.62),CLS.FOLIAGE);
-    quad(skirt[i],skirt[j],top[j],top[i],shade(color,.84+.32*hash(i,seed+5)),CLS.FOLIAGE);
-    tri(top[i],top[j],sum(p,[.13*w,h,.1*w]),shade(color,1.22),CLS.FOLIAGE);
+    tri(under,skirt[i],skirt[j],shade(color,.58),CLS.FOLIAGE);
+    quad(skirt[i],skirt[j],mid[j],mid[i],shade(color,.80+.22*hash(i,seed+5)),CLS.FOLIAGE);
+    quad(mid[i],mid[j],top[j],top[i],shade(color,.98+.24*hash(i,seed+7)),CLS.FOLIAGE);
+    tri(top[i],top[j],crown,shade(color,1.26),CLS.FOLIAGE);
   }
 }
 
 export function villageTree(name,variant) {
   const elder=name.startsWith('ancient'), birch=name==='birch', broad=name==='oak3';
   const seed=variant*109+name.length*17+(Number(name.at(-1))||0);
-  const bark=birch?[216,207,176]:elder?[120,79,51]:[135,88,55];
-  const green=birch?[155,193,72]:elder?[88,142,79]:broad?[132,176,61]:[103,166,69];
-  const h=birch?4.59:elder?4.68:broad?3.93:4.32;
-  const radius=birch ? .145 : elder ? .36 : .235;
-  const reach=birch ? .83 : elder ? 1.52 : broad ? 1.48 : 1.18;
+  const bark=birch?[222,214,186]:elder?[124,80,50]:[138,90,56];
+  const green=birch?[162,202,78]:elder?[92,150,82]:broad?[138,184,66]:[108,172,72];
+  const h=birch?4.62:elder?4.74:broad?3.98:4.36;
+  const radius=birch ? .148 : elder ? .37 : .24;
+  const reach=birch ? .94 : elder ? 1.66 : broad ? 1.62 : 1.32;
   return sculpture(g=>{
     const {limb}=g;
-    const base=[0,0,0], knee=[.08,.46,-.04], elbow=[-.14,h*.31,.07], fork=[.05,h*.54,-.09];
-    // The toes split near the soil. Alternate long and short heels to keep
-    // the outline legible where the roots meet the grass.
+    const base=[0,0,0], knee=[.09,.48,-.04], elbow=[-.14,h*.31,.07], fork=[.05,h*.54,-.09];
     for (let i=0;i<7;i++) {
-      const a=i*TAU/7+.51*hash(i,seed), size=(i%2===0?1:.66)*(elder?1.08:birch ? .62 : .88);
-      const heel=radial(base,a,size*.5,.105), toe=radial(base,a+.27,size,.015);
-      limb([0,.32,0],heel,radius*.85,radius*.42,bark,CLS.WOOD,5);
-      limb(heel,toe,radius*.44,.022,shade(bark,.84),CLS.WOOD,4);
-      if (!birch && i%2===0) limb(heel,radial(base,a-.32,size*.81,.015),.074,.012,bark,CLS.WOOD,4);
+      const a=i*TAU/7+.51*hash(i,seed), size=(i%2===0?1:.68)*(elder?1.12:birch ? .66 : .92);
+      const heel=radial(base,a,size*.52,.11), toe=radial(base,a+.27,size*1.04,.015);
+      limb([0,.34,0],heel,radius*.88,radius*.44,bark,CLS.WOOD,5);
+      limb(heel,toe,radius*.46,.024,shade(bark,.84),CLS.WOOD,4);
+      if (!birch && i%2===0) limb(heel,radial(base,a-.32,size*.84,.015),.076,.014,bark,CLS.WOOD,4);
     }
-    limb(base,knee,radius*1.44,radius*1.04,bark,CLS.WOOD,8);
-    limb(knee,elbow,radius*1.06,radius*.88,bark,CLS.WOOD,8);
+    limb(base,knee,radius*1.48,radius*1.06,bark,CLS.WOOD,8);
+    limb(knee,elbow,radius*1.08,radius*.88,bark,CLS.WOOD,8);
     limb(elbow,fork,radius*.93,radius*.63,bark,CLS.WOOD,7);
-    const leader=[-.12,h*.86,-.06];
-    limb(fork,leader,radius*.7,.046,bark);
+    const leader=[-.10,h*.88,-.06];
+    limb(fork,leader,radius*.70,.048,bark);
     const arms=birch?5:elder?7:6;
     for (let i=0;i<arms;i++) {
       const a=i*2.4+variant*.73, t=i/(arms-1);
-      const width=reach*(1.06-.36*t)*(.88+.21*hash(i,seed+8));
+      const width=reach*(1.08-.34*t)*(.88+.20*hash(i,seed+8));
       const shoulder=sum(elbow,sum(fork,elbow,-1),t);
-      const knuckle=radial(shoulder,a,width*.67,.16+.31*hash(i,seed+1));
-      const tip=radial(base,a+.18,width,h*(.65+.21*t+.04*hash(i,seed+4)));
-      const finger=radial(knuckle,a-.62,width*.52,(tip[1]-knuckle[1])*.73);
+      const knuckle=radial(shoulder,a,width*.68,.18+.30*hash(i,seed+1));
+      const tip=radial(base,a+.18,width,h*(.64+.22*t+.04*hash(i,seed+4)));
+      const finger=radial(knuckle,a-.62,width*.54,(tip[1]-knuckle[1])*.74);
       limb(shoulder,knuckle,radius*.58,radius*.37,bark);
       limb(knuckle,tip,radius*.39,.044,bark,CLS.WOOD,5);
-      limb(knuckle,finger,radius*.24,.021,bark,CLS.WOOD,4);
-      const color=shade(green,.79+.32*hash(i,seed+5)+.15*t);
-      const span=(birch ? .46 : elder ? .76 : .65)*(.86+.27*hash(i,seed+3));
-      spray(g,tip,span,birch ? .58 : .50,color,seed+17*i);
-      if (i%3===0) {
-        const twig=radial(finger,a-.15,.28,.25);
-        limb(finger,twig,.038,.012,bark,CLS.WOOD,4);
-        spray(g,twig,span*.48,.25,shade(color,1.2),seed+31+i);
-      } else spray(g,finger,span*.69,.31,shade(color,1.06),seed+51+i);
+      limb(knuckle,finger,radius*.24,.022,bark,CLS.WOOD,4);
+      const color=shade(green,.80+.30*hash(i,seed+5)+.14*t);
+      const span=(birch ? .52 : elder ? .82 : .72)*(.86+.26*hash(i,seed+3));
+      spray(g,tip,span,birch ? .58 : .52,color,seed+17*i);
+      if (i%2===0) {
+        const twig=radial(finger,a-.18,.30,.26);
+        limb(finger,twig,.04,.014,bark,CLS.WOOD,4);
+        spray(g,twig,span*.54,.28,shade(color,1.18),seed+31+i);
+      } else spray(g,finger,span*.74,.34,shade(color,1.06),seed+51+i);
     }
-    spray(g,leader,birch ? .59 : .87,h*.16,shade(green,1.18),seed+97);
+    spray(g,leader,birch ? .66 : .94,h*.17,shade(green,1.20),seed+97);
     if (elder) {
-      // A snapped lateral stub with a pale cut face and two shelf fungi.
-      const end=[-.62,1.66,.36];
+      const end=[-.64,1.68,.38];
       limb(elbow,end,.19,.115,bark);
-      limb(end,sum(end,[-.025,.02,.02]),.116,.109,[202,154,85]);
-      for (let k=0;k<2;k++) limb([.24,.63+k*.24,.21],[.24,.71+k*.24,.21],.18,.12,[203,133,59],CLS.FLOWER,7);
+      limb(end,sum(end,[-.025,.02,.02]),.116,.109,[206,158,88]);
+      for (let k=0;k<2;k++) limb([.24,.63+k*.24,.21],[.24,.71+k*.24,.21],.19,.13,[212,138,62],CLS.FLOWER,7);
     }
   });
 }
@@ -781,25 +782,31 @@ function verge(seed) {
   });
 }
 
-// Three bays of striped linen and shallow fruit baskets. Everything rests
-// on the three blocked counter cells; the painted valance is above head height.
+// Curved scalloped market stalls with rounded baskets & brass finials.
 function booth(dye) {
-  return sculpture(({box,limb,quad})=>{
+  return sculpture(({box,limb,quad,tri})=>{
     const cloth=[[162,49,35],[39,108,119],[192,111,34]][dye], linen=[245,211,157];
     for(const side of [-1,1]) {
-      limb([side*1.32,0,0],[side*1.32,2.55,0],.09,.062,WOOD);
-      box(side*1.32,2.52,0,.19,.2,.19,TRIM);
+      limb([side*1.32,0,0],[side*1.32,2.55,0],.095,.062,WOOD,CLS.WOOD,6);
+      limb([side*1.32,2.50,0],[side*1.32,2.74,0],.11,.025,BRASS,CLS.METAL,6);
+      limb([side*1.32,1.80,0],[side*1.32,2.24,.46],.05,.045,TRIM,CLS.WOOD,4);
     }
     box(0,.41,0,2.85,.78,.82,WOOD);
-    box(-1.33,1.63,.41,.24,.39,.22,[255,177,62],CLS.EMISSIVE);
-    for(const y of [1.41,1.85]) box(-1.33,y,.41,.32,.07,.31,TRIM);
+    limb([-1.33,1.46,.41],[-1.33,1.80,.41],.14,.16,[255,177,62],CLS.EMISSIVE,6);
+    limb([-1.33,1.78,.41],[-1.33,1.94,.41],.20,.05,IRON,CLS.METAL,6);
     for(const y of [.18,.66,.83]) box(0,y,.41,2.88,.086,.09,TRIM);
     for(let i=0;i<9;i++){
-      const x=i*.35-1.575, c=i%2?linen:cloth;
-      for(const s of [-1,1]) quad([x,2.51,0],[x+.35,2.51,0],[x+.35,2.14,s*.72],[x,2.14,s*.72],c,CLS.CLOTH);
-      box(x+.175,2.05,.72,.35,.2,.055,c,CLS.CLOTH);
-      for(let j=0;j<2;j++) box(x+.175,.94+j*.043,.18-j*.31,.24,.21,.22,
-        [[221,70,37],[241,177,44],[128,171,59]][(dye+Math.floor(i/3))%3],CLS.FLOWER);
+      const x=i*.35-1.575, xm=x+.175, c=i%2?linen:cloth;
+      for(const s of [-1,1]) {
+        quad([x,2.58,0],[x+.35,2.58,0],[x+.35,2.30,s*.40],[x,2.30,s*.40],shade(c,.94),CLS.CLOTH);
+        quad([x,2.30,s*.40],[x+.35,2.30,s*.40],[x+.35,2.10,s*.78],[x,2.10,s*.78],c,CLS.CLOTH);
+      }
+      tri([x,2.10,.78],[x+.35,2.10,.78],[xm,1.86,.80],c,CLS.CLOTH);
+      for(let j=0;j<2;j++) {
+        const fruit=[[221,70,37],[241,177,44],[128,171,59]][(dye+Math.floor(i/3))%3];
+        limb([xm,.86,.18-j*.31],[xm,1.02,.18-j*.31],.12,.15,TRIM,CLS.WOOD,7);
+        limb([xm,1.00,.18-j*.31],[xm,1.10,.18-j*.31],.13,.08,fruit,CLS.FLOWER,7);
+      }
     }
   });
 }

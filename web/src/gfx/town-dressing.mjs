@@ -393,89 +393,128 @@ export function workshopEmitters(emitters, statics) {
 // ---------------------------------------------------------------------------
 function regBanner(sculpture, style) {
   return sculpture(({ box, limb, quad, tri }) => {
-    box(0, 1.88, 0, .09, 3.76, .09, style.timber, CLS.WOOD);
-    box(.44, 3.45, 0, 1.16, .08, .09, style.iron, CLS.METAL);
-    limb([0, 3.74, 0], [0, 4.08, 0], .12, .012, BRASS, CLS.METAL, 5);
-    const pin = (x, y) => [x, y, .05 + .04 * Math.sin(x * 14)];
+    limb([0, 0, 0], [0, .38, 0], .19, .14, style.stone, CLS.STONE, 6);
+    limb([0, .34, 0], [0, 3.80, 0], .075, .055, style.timber, CLS.WOOD, 6);
+    limb([-.06, 3.45, 0], [1.06, 3.45, 0], .055, .042, style.iron, CLS.METAL, 5);
+    limb([1.04, 3.45, 0], [1.18, 3.45, 0], .075, .016, BRASS, CLS.METAL, 5);
+    limb([0, 3.76, 0], [0, 4.14, 0], .13, .014, BRASS, CLS.METAL, 6);
+    const pin = (x, y) => [x, y, .04 + .065 * Math.sin(x * 11)];
     for (let i = 0; i < 6; i++) {
-      const a = .08 + i * .145, b = a + .145;
+      const a = .08 + i * .15, b = a + .15;
       const col = i === 0 || i === 5 ? BRASS : i % 2 ? style.shutter : style.roof;
-      const hem = x => 1.76 + .62 * Math.abs(x - .52);
-      quad(pin(a, 3.43), pin(b, 3.43), pin(b, 2.52), pin(a, 2.52), col, CLS.CLOTH);
-      quad(pin(a, 2.52), pin(b, 2.52), pin(b, hem(b)), pin(a, hem(a)), col, CLS.CLOTH);
-      quad(pin(a, hem(a)), pin(b, hem(b)), pin(b, hem(b) - .09), pin(a, hem(a) - .09), BRASS, CLS.CLOTH);
+      const hem = x => 1.72 + .64 * Math.abs(x - .52);
+      quad(pin(a, 3.43), pin(b, 3.43), pin(b, 2.50), pin(a, 2.50), col, CLS.CLOTH);
+      quad(pin(a, 2.50), pin(b, 2.50), pin(b, hem(b)), pin(a, hem(a)), col, CLS.CLOTH);
+      quad(pin(a, hem(a)), pin(b, hem(b)), pin(b, hem(b) - .08), pin(a, hem(a) - .08), BRASS, CLS.CLOTH);
     }
     for (const s of [-1, 1]) tri([.52, 3.16, .14], [.52 + s * .22, 2.72, .14], [.52, 2.40, .14], LINEN, CLS.CLOTH);
   });
 }
 
 function regLantern(sculpture, style) {
-  return sculpture(({ box, limb }) => {
-    limb([0, 0, 0], [0, .42, 0], .32, .24, style.stone, CLS.STONE, 6);
-    limb([0, .38, 0], [0, 2.54, 0], .12, .09, style.iron, CLS.METAL, 6);
-    box(.28, 2.48, 0, .66, .10, .10, style.iron, CLS.METAL);
-    limb([0, 1.98, 0], [.42, 2.46, 0], .045, .04, style.iron, CLS.METAL, 4);
-    box(.50, 2.12, 0, .34, .44, .34, style.glass, CLS.EMISSIVE);
-    box(.50, 2.38, 0, .44, .09, .44, style.iron, CLS.METAL);
-    box(.50, 1.88, 0, .38, .08, .38, style.iron, CLS.METAL);
-    limb([.50, 2.40, 0], [.50, 2.66, 0], .17, .02, BRASS, CLS.METAL, 5);
+  return sculpture(({ limb }) => {
+    // Stepped octagonal stone plinth + tapered fluted iron column.
+    limb([0, 0, 0], [0, .24, 0], .38, .32, style.stone, CLS.STONE, 8);
+    limb([0, .22, 0], [0, .50, 0], .28, .20, shade(style.stone, 1.12), CLS.STONE, 8);
+    limb([0, .46, 0], [0, 2.34, 0], .13, .085, style.iron, CLS.METAL, 8);
+    limb([0, 1.32, 0], [0, 1.44, 0], .15, .15, BRASS, CLS.METAL, 8);
+    // Curved scroll gooseneck arm arching gracefully over the street.
+    limb([0, 2.32, 0], [.22, 2.68, 0], .065, .055, style.iron, CLS.METAL, 6);
+    limb([.22, 2.68, 0], [.54, 2.70, 0], .055, .05, style.iron, CLS.METAL, 6);
+    limb([.54, 2.70, 0], [.56, 2.40, 0], .05, .04, style.iron, CLS.METAL, 6);
+    limb([0, 1.88, 0], [.36, 2.54, 0], .042, .036, style.iron, CLS.METAL, 5);
+    // Larger suspended hexagonal glowing lantern clearly visible from 50° camera.
+    limb([.56, 1.76, 0], [.56, 2.28, 0], .24, .28, style.glass, CLS.EMISSIVE, 6);
+    limb([.56, 1.68, 0], [.56, 1.78, 0], .18, .28, style.iron, CLS.METAL, 6);
+    limb([.56, 2.28, 0], [.56, 2.40, 0], .31, .14, style.iron, CLS.METAL, 6);
+    limb([.56, 2.38, 0], [.56, 2.62, 0], .10, .02, BRASS, CLS.METAL, 5);
   });
 }
 
 function regBooth(sculpture, style, dye) {
-  // Always favour the bolder shutter accent on the first booth for high contrast against linen.
   const stripe = shade(dye ? style.roof : style.shutter, .86);
-  return sculpture(({ box, limb, quad }) => {
+  return sculpture(({ box, limb, quad, tri }) => {
     for (const side of [-1, 1]) {
-      limb([side * 1.18, 0, 0], [side * 1.18, 2.42, 0], .085, .06, style.timber, CLS.WOOD, 5);
-      box(side * 1.18, 2.42, 0, .18, .18, .18, style.trim, CLS.WOOD);
+      limb([side * 1.18, 0, 0], [side * 1.18, 2.42, 0], .095, .062, style.timber, CLS.WOOD, 6);
+      limb([side * 1.18, 2.38, 0], [side * 1.18, 2.62, 0], .11, .025, BRASS, CLS.METAL, 6);
+      limb([side * 1.18, 1.72, 0], [side * 1.18, 2.18, .44], .05, .045, style.trim, CLS.WOOD, 4);
     }
-    box(0, .39, 0, 2.56, .74, .78, style.timber, CLS.WOOD);
-    box(0, .78, 0, 2.66, .09, .86, style.trim, CLS.WOOD);
-    box(-1.18, 1.56, .38, .22, .32, .22, style.glass, CLS.EMISSIVE);
+    // Timber counter with recessed front apron & rounded wares.
+    box(0, .38, 0, 2.52, .72, .76, style.timber, CLS.WOOD);
+    box(0, .77, 0, 2.68, .09, .88, style.trim, CLS.WOOD);
+    limb([-1.18, 1.44, .38], [-1.18, 1.74, .38], .14, .16, style.glass, CLS.EMISSIVE, 6);
+    limb([-1.18, 1.72, .38], [-1.18, 1.88, .38], .20, .05, style.iron, CLS.METAL, 6);
+    // Curved bell-cast scalloped market canopy!
     for (let i = 0; i < 8; i++) {
-      const x = i * .35 - 1.40, c = i % 2 ? LINEN : stripe;
-      for (const s of [-1, 1]) quad([x, 2.44, 0], [x + .35, 2.44, 0], [x + .35, 2.08, s * .68], [x, 2.08, s * .68], c, CLS.CLOTH);
-      box(x + .175, 1.99, .68, .35, .18, .05, c, CLS.CLOTH);
-      box(x + .175, .92, .12, .22, .20, .20, i % 3 === 0 ? style.roof : i % 3 === 1 ? style.shutter : BRASS, CLS.FLOWER);
+      const x0 = i * .35 - 1.40, x1 = x0 + .35, xm = (x0 + x1) / 2, c = i % 2 ? LINEN : stripe;
+      for (const s of [-1, 1]) {
+        quad([x0, 2.52, 0], [x1, 2.52, 0], [x1, 2.26, s * .38], [x0, 2.26, s * .38], shade(c, .94), CLS.CLOTH);
+        quad([x0, 2.26, s * .38], [x1, 2.26, s * .38], [x1, 2.08, s * .74], [x0, 2.08, s * .74], c, CLS.CLOTH);
+      }
+      tri([x0, 2.08, .74], [x1, 2.08, .74], [xm, 1.86, .76], c, CLS.CLOTH);
+      // Round wicker baskets & terracotta jars on the counter (no harsh cubes).
+      const ware = i % 3 === 0 ? style.roof : i % 3 === 1 ? style.shutter : BRASS;
+      if (i % 2 === 0) {
+        limb([xm, .82, .12], [xm, .98, .12], .13, .16, style.trim, CLS.WOOD, 7);
+        limb([xm, .96, .12], [xm, 1.06, .12], .14, .09, ware, CLS.FLOWER, 7);
+      } else {
+        limb([xm, .82, .10], [xm, 1.02, .10], .10, .14, ware, CLS.STONE, 7);
+        limb([xm, 1.00, .10], [xm, 1.12, .10], .08, .05, shade(ware, 1.18), CLS.STONE, 6);
+      }
     }
   });
 }
 
 function regFountain(sculpture, style) {
-  return sculpture(({ box, limb, quad }) => {
+  return sculpture(({ limb, quad }) => {
     const drum = (a, b, r, s, c, tag = CLS.STONE) => limb([0, a, 0], [0, b, 0], r, s, c, tag, 10);
-    drum(0, .18, 1.12, 1.08, style.stone);
-    drum(.18, .48, .98, 1.02, shade(style.stone, 1.10));
-    drum(.44, .49, .92, .92, style.glass, CLS.CRYSTAL);
+    drum(0, .18, 1.18, 1.10, style.stone);
+    drum(.18, .50, 1.02, 1.08, shade(style.stone, 1.10));
+    drum(.45, .51, .94, .94, style.glass, CLS.CRYSTAL);
+    // Curved carved stone coping ring around the lower basin.
     for (let i = 0; i < 10; i++) {
-      const a0 = i * TAU / 10, a1 = (i + .95) * TAU / 10;
+      const a0 = i * TAU / 10, a1 = (i + .94) * TAU / 10;
       const p = (a, r, y) => [r * Math.sin(a), y, r * Math.cos(a)];
-      quad(p(a0, 1.04, .42), p(a1, 1.04, .42), p(a1, 1.06, .62), p(a0, 1.06, .62), i % 2 ? style.stone : style.plaster, CLS.STONE);
+      quad(p(a0, 1.02, .44), p(a1, 1.02, .44), p(a1, 1.12, .64), p(a0, 1.12, .64), i % 2 ? style.stone : style.plaster, CLS.STONE);
     }
-    drum(.48, 1.32, .28, .20, shade(style.stone, .94));
-    drum(1.24, 1.48, .22, .48, style.plaster, CLS.STONE);
-    drum(1.48, 1.54, .44, .44, style.glass, CLS.CRYSTAL);
-    drum(1.52, 1.98, .12, .06, BRASS, CLS.METAL);
-    box(0, 2.08, 0, .20, .28, .20, style.glass, CLS.EMISSIVE);
+    // Sculpted fluted central pedestal & twin cascading water bowls.
+    drum(.50, 1.24, .32, .20, shade(style.stone, .94));
+    drum(1.20, 1.48, .22, .56, style.plaster, CLS.STONE);
+    drum(1.46, 1.54, .50, .50, style.glass, CLS.CRYSTAL);
+    drum(1.52, 1.88, .18, .10, shade(style.stone, 1.08));
+    drum(1.86, 2.02, .09, .24, BRASS, CLS.METAL);
+    limb([0, 2.00, 0], [0, 2.28, 0], .16, .06, style.glass, CLS.EMISSIVE, 8);
+    // Soft water arcs spilling from the upper bowl into the basin.
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + .4;
+      limb([Math.cos(a) * .46, 1.48, Math.sin(a) * .46], [Math.cos(a) * .72, .52, Math.sin(a) * .72], .045, .065, style.glass, CLS.CRYSTAL, 5);
+    }
   });
 }
 
 function regCrates(sculpture, style) {
   return sculpture(({ box, limb }) => {
-    box(-.36, .34, 0, .68, .66, .62, style.timber, CLS.WOOD);
-    box(-.36, .66, 0, .72, .08, .66, style.trim, CLS.WOOD);
-    limb([.34, 0, 0], [.34, .44, 0], .26, .32, style.trim, CLS.WOOD, 8);
-    limb([.34, .44, 0], [.34, .88, 0], .32, .26, style.trim, CLS.WOOD, 8);
-    for (const h of [.16, .68]) limb([.34, h, 0], [.34, h + .06, 0], .31, .31, style.iron, CLS.METAL, 8);
+    box(-.38, .34, 0, .64, .64, .60, style.timber, CLS.WOOD);
+    box(-.38, .66, 0, .70, .07, .64, style.trim, CLS.WOOD);
+    // Rounded iron-hooped barrel & terracotta amphora beside the crate.
+    limb([.34, 0, 0], [.34, .44, 0], .26, .34, style.trim, CLS.WOOD, 8);
+    limb([.34, .44, 0], [.34, .90, 0], .34, .26, style.trim, CLS.WOOD, 8);
+    for (const h of [.16, .68]) limb([.34, h, 0], [.34, h + .06, 0], .32, .32, style.iron, CLS.METAL, 8);
+    limb([-.06, 0, .42], [-.06, .38, .42], .14, .22, style.roof, CLS.STONE, 7);
+    limb([-.06, .36, .42], [-.06, .58, .42], .20, .09, shade(style.roof, 1.12), CLS.STONE, 7);
   });
 }
 
 function regBench(sculpture, style) {
-  return sculpture(({ box }) => {
-    box(0, .42, 0, 1.72, .12, .48, style.trim, CLS.WOOD);
-    for (const s of [-1, 1]) box(s * .68, .21, 0, .18, .42, .44, style.stone, CLS.STONE);
-    box(0, .72, -.20, 1.72, .32, .08, style.timber, CLS.WOOD);
+  return sculpture(({ box, limb }) => {
+    // Rounded timber plank seat, scrolled stone ends & slightly reclined backrest.
+    box(0, .42, 0, 1.72, .11, .46, style.trim, CLS.WOOD);
+    for (const s of [-1, 1]) {
+      limb([s * .68, 0, 0], [s * .68, .44, 0], .18, .13, style.stone, CLS.STONE, 6);
+      limb([s * .78, .44, .18], [s * .78, .62, -.16], .055, .05, style.timber, CLS.WOOD, 4);
+    }
+    limb([-.82, .72, -.20], [.82, .72, -.20], .085, .085, style.timber, CLS.WOOD, 5);
+    limb([-.82, .88, -.26], [.82, .88, -.26], .085, .085, style.trim, CLS.WOOD, 5);
   });
 }
 
