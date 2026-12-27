@@ -309,6 +309,27 @@ export function facadeVines(out, area, library, sculpture, hash, heightGain = 1.
   }
 }
 
+function hubUrn(sculpture) {
+  return sculpture(({ box, limb }) => {
+    limb([0, 0, 0], [0, .26, 0], .34, .28, [178, 170, 154], CLS.STONE, 8);
+    limb([0, .26, 0], [0, .72, 0], .24, .38, [194, 184, 166], CLS.STONE, 8);
+    limb([0, .68, 0], [0, .76, 0], .42, .42, [158, 148, 134], CLS.STONE, 8);
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + .4;
+      limb([Math.cos(a) * .16, .74, Math.sin(a) * .16], [Math.cos(a) * .28, 1.06, Math.sin(a) * .28], .10, .03, LEAF, CLS.GRASS, 4);
+      box(Math.cos(a) * .24, 1.08, Math.sin(a) * .24, .14, .12, .14, i % 2 ? [246, 128, 108] : BRASS, CLS.FLOWER);
+    }
+  });
+}
+
+function hubBollard(sculpture) {
+  return sculpture(({ box, limb }) => {
+    limb([0, 0, 0], [0, .58, 0], .24, .19, [166, 158, 144], CLS.STONE, 6);
+    limb([0, .58, 0], [0, .76, 0], .23, .08, [196, 188, 172], CLS.STONE, 6);
+    box(0, .54, 0, .42, .06, .42, [74, 72, 82], CLS.METAL);
+  });
+}
+
 export function workshopExtras(out, area, library, sculpture) {
   const moulin = (area.houseLabels || []).find(h => h.court?.slug === 'moulin');
   if (moulin) {
@@ -325,6 +346,25 @@ export function workshopExtras(out, area, library, sculpture) {
   if (!library.get(buntKey)) library.models.set(buntKey, buntingMesh(sculpture, [196, 56, 42], [44, 128, 168], 5.9));
   for (const [x, z, yaw] of [[22.5, 16.44, 0], [57.0, 12.46, 0], [29.8, 42.2, 0], [82.0, 42.2, 0]])
     out.push({ model: 'block', detail: buntKey, x, y: .12, z, scale: [1, 1, 1], yaw, plant: 3, sway: .14, radius: 5 });
+
+  // Hub forecourt urns & stone bollards (prefix 'hub-trim:' keeps 'town:' untouched).
+  const urnKey = 'hub-trim:urn', bolKey = 'hub-trim:bollard';
+  if (!library.get(urnKey)) library.models.set(urnKey, hubUrn(sculpture));
+  if (!library.get(bolKey)) library.models.set(bolKey, hubBollard(sculpture));
+  const blocked = area.blocked, entities = area.entities || [], doors = area.doors || [];
+  const freeSpot = (x, z) => {
+    const ix = Math.floor(x), iz = Math.floor(z);
+    if (blocked[iz]?.[ix] !== false) return false;
+    if (doors.some(d => Math.hypot(d.x + .5 - x, d.y + .5 - z) < 1.6)) return false;
+    if (entities.some(e => Math.hypot(e.x + .5 - x, e.y + .5 - z) < 1.6)) return false;
+    return true;
+  };
+  for (const [x, z] of [[39.1, 9.6], [48.7, 9.6], [28.4, 12.4], [34.6, 12.4], [26.6, 41.2], [34.2, 41.2], [52.2, 12.2]]) {
+    if (freeSpot(x, z)) out.push({ model: 'block', detail: urnKey, x, y: 0, z, scale: [1, 1, 1], yaw: 0, radius: 2.6 });
+  }
+  for (const [x, z] of [[40.5, 11.4], [47.5, 11.4], [20.4, 11.4], [10.8, 11.4]]) {
+    if (freeSpot(x, z)) out.push({ model: 'block', detail: bolKey, x, y: 0, z, scale: [1, 1, 1], yaw: 0, radius: 2.4 });
+  }
 }
 
 // Secondary smoke / ember / steam plumes on Clairval's active guild workshops.
@@ -440,7 +480,8 @@ function regBench(sculpture, style) {
 }
 
 export function dressRegionalTown(statics, lights, area, library, style, sculpture, hash) {
-  if (!area.id?.endsWith('.town') || area.plain || !style) return;
+  const isTown = area.id?.endsWith('.town'), isHamlet = area.id?.endsWith('.hamlet');
+  if ((!isTown && !isHamlet) || area.plain || !style) return;
   const r = area.region;
   const blocked = area.blocked, h = blocked.length, w = blocked[0].length;
   const reserved = [
@@ -470,8 +511,55 @@ export function dressRegionalTown(statics, lights, area, library, style, sculptu
     statics.push({ model: 'block', detail, x, y: 0, z, scale: [1, 1, 1], yaw: 0, radius, ...extra });
   };
 
-  // Facade climbing vines on every regional town building.
+  // Facade climbing vines on every regional town or hamlet building.
   facadeVines(statics, area, library, sculpture, hash);
+
+  if (isHamlet) {
+    const bKey = 'reg-ham:banner:' + r;
+    const lKey = 'reg-ham:lantern:' + r;
+    const cKey = 'reg-ham:crates:' + r;
+    const sKey = 'reg-ham:bench:' + r;
+    const fKey = 'reg-ham:fountain:' + r;
+    const gKey = 'reg-ham:bunting:' + r;
+    let lamps = 0, wellPlaced = false, buntingPlaced = 0;
+    for (const lot of area.houseLabels || []) {
+      // Flank each hamlet house with crates/barrels, lanterns and banners (never on doors).
+      for (const [cx, cz] of [[lot.x - 1.1, lot.y + 1.8], [lot.x + 9.1, lot.y + 1.8]]) {
+        if (clear(cx, cz, .4)) add(cKey, () => regCrates(sculpture, style), cx, cz, 2.8, {}, .5);
+      }
+      if (lamps < 4 && clear(lot.x - .8, lot.y + 3.6, .45)) {
+        add(lKey, () => regLantern(sculpture, style), lot.x - .8, lot.y + 3.6, 3.2, { yaw: 0 }, .55);
+        lights.push({ x: lot.x - .8, y: 2.3, z: lot.y + 3.6, color: style.glass.map(v => v / 255 * 1.35), radius: 4.4, flicker: true });
+        lamps++;
+      } else if (clear(lot.x + 8.8, lot.y + 3.6, .4)) {
+        add(bKey, () => regBanner(sculpture, style), lot.x + 8.8, lot.y + 3.6, 3.5, { plant: 3, sway: .2, yaw: 0 }, .55);
+      }
+      if (buntingPlaced < 2 && lot.label === 'LOGIS') {
+        statics.push({ model: 'block', detail: ensure(gKey, () => buntingMesh(sculpture, style.roof, style.shutter, 6.2)), x: lot.x + 4.0, y: .25, z: lot.y + 3.8, scale: [1, 1, 1], yaw: 0, plant: 3, sway: .14, radius: 5 });
+        buntingPlaced++;
+      }
+      // Keep the central walkway directly south of each house clear for the hero and crossings.
+      const groundAt = (x, z) => area.colors?.[Math.floor(z)]?.[Math.floor(x)] || '';
+      const offRoad = (x, z) => !['path', 'cobble', 'flagstone', 'thread', 'wood'].includes(groundAt(x, z));
+      for (const [bx, bz] of [[lot.x - 1.6, lot.y + 5.6], [lot.x + 9.6, lot.y + 5.6]]) {
+        if (offRoad(bx, bz) && clear(bx, bz, .55)) {
+          add(sKey, () => regBench(sculpture, style), bx, bz, 2.8, {}, .65);
+          break;
+        }
+      }
+      if (!wellPlaced) {
+        for (const [fx, fz] of [[lot.x + 12.2, lot.y + 6.4], [lot.x - 4.2, lot.y + 6.4], [lot.x + 12.2, lot.y + 2.4], [lot.x - 4.2, lot.y + 2.4]]) {
+          if (offRoad(fx, fz) && clear(fx, fz, 1.1)) {
+            add(fKey, () => regFountain(sculpture, style), fx, fz, 4.0, {}, 1.25);
+            lights.push({ x: fx, y: 2.1, z: fz, color: style.glass.map(v => v / 255 * 1.2), radius: 4.0 });
+            wellPlaced = true;
+            break;
+          }
+        }
+      }
+    }
+    return;
+  }
 
   // 1. Pair of guild banners flanking the north rift road and building corners.
   const bKey = 'reg-town:banner:' + r;

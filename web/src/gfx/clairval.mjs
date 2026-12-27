@@ -782,7 +782,7 @@ function streets(out,lib,area) {
 }
 
 export function dressTownSquare(statics,lights,area,library) {
-  if (!area.id?.endsWith('.town') || !Object.hasOwn(provinces,area.region)) return;
+  if ((!area.id?.endsWith('.town') && !area.id?.endsWith('.hamlet')) || !Object.hasOwn(provinces,area.region)) return;
   dressRegionalTown(statics,lights,area,library,localStyle(area.region),sculpture,hash);
 }
 
