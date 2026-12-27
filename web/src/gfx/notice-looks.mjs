@@ -29,8 +29,8 @@ const LOOKS = {
   halfstove: () => ({ parts: [...half(-1), ...stoveSide(0, true)], tall: 2.9, mark: '?', light: GLOW }),
   // Together again, one side lower than the other, red wool in the crack.
   cabin: () => ({ parts: [...half(1, -0.95, 0, true), ...windowSide(-0.95), ...half(-1, 0.95, 0.16, true), ...stoveSide(0.95), part('block', 0, 0.1, 0.68, [0.13, 2.4, 0.1], [0.86, 0.28, 0.24], CLS.CLOTH), part('block', 0, 2.42, 0, [0.2, 0.22, 1.7], [0.86, 0.28, 0.24], CLS.CLOTH)], tall: 3.3, mark: '?', light: GLOW }),
-  saw: () => ({ parts: [part('block', 0, 0, 0, [0.95, 0.42, 0.44], PLANK, CLS.WOOD), part('block', 0.02, 0.42, 0, [0.95, 0.05, 0.42], SNOW, CLS.CLOTH), part('block', 0, 0.44, 0, [1.9, 0.24, 0.05], [0.72, 0.78, 0.86], CLS.METAL), ...[-1, 1].map(s => part('pillar', s * 0.98, 0.42, 0, [0.1, 0.5, 0.1], [0.72, 0.42, 0.2], CLS.WOOD))], tall: 1, mark: '?' }),
-  crate: () => ({ parts: [part('block', 0, 0, 0, [0.9, 0.42, 0.6], PLANK, CLS.WOOD), part('block', 0, 0.4, 0, [0.78, 0.06, 0.48], [0.62, 0.66, 0.74], CLS.METAL), part('block', 0, 0.3, -0.34, [0.95, 0.5, 0.06], DARK, CLS.WOOD), part('block', 0, 0.42, -0.3, [0.5, 0.24, 0.03], [0.86, 0.8, 0.62], CLS.CLOTH)], tall: 0.9, mark: '?' }),
+  saw: () => ({ parts: [part('block', 0, 0, 0, [0.95, 0.42, 0.44], PLANK, CLS.WOOD), part('block', 0.02, 0.42, 0, [0.95, 0.05, 0.42], SNOW, CLS.CLOTH), part('block', 0, 0.44, 0, [1.9, 0.24, 0.05], [0.76, 0.82, 0.9], CLS.METAL), ...[-1, 1].flatMap(s => [part('pillar', s * 0.98, 0.42, 0, [0.1, 0.5, 0.1], [0.72, 0.42, 0.2], CLS.WOOD), part('ball', s * 0.98, 0.9, 0, [0.13, 0.1, 0.13], [0.9, 0.72, 0.36], CLS.METAL)])], tall: 1, mark: '?' }),
+  crate: () => ({ parts: [part('block', 0, 0, 0, [0.9, 0.42, 0.6], PLANK, CLS.WOOD), part('block', 0, 0.4, 0, [0.78, 0.06, 0.48], [0.64, 0.68, 0.76], CLS.METAL), ...[-0.38, 0.38].map(x => part('block', x, 0.02, 0.3, [0.08, 0.38, 0.03], [0.78, 0.62, 0.32], CLS.METAL)), part('block', 0, 0.3, -0.34, [0.95, 0.5, 0.06], DARK, CLS.WOOD), part('block', 0, 0.42, -0.3, [0.5, 0.24, 0.03], [0.88, 0.82, 0.66], CLS.CLOTH)], tall: 0.9, mark: '?' }),
   // A breath of heat under the snow; then the hole that was dug.
   buried: (entity, game) => (game?.townQuests?.events.includes('read:' + entity.id)
     ? { parts: [part('disc', 0, 0.04, 0, [0.62, 1, 0.5], [0.2, 0.26, 0.38], CLS.STONE, { flat: true }), part('ball', 0.6, 0.02, 0.1, [0.5, 0.34, 0.44], SNOW, CLS.CLOTH), part('ball', -0.5, 0, 0.3, [0.4, 0.26, 0.36], SNOW, CLS.CLOTH)], tall: 0.5 }
@@ -55,13 +55,20 @@ const LOOKS = {
   steps: () => ({ parts: [0, 1, 2, 3].map(i => part('disc', i % 2 ? 0.3 : -0.3, 0.05, 0.9 - i * 0.6, [0.27, 1, 0.42], [0.5, 0.78, 0.95], CLS.STONE, { flat: true })), tall: 0.6, mark: '?' }),
   // Somebody lying flat, with nobody standing above.
   shade: () => ({ parts: [[0, -0.75, 0.4, 0.34], [0.1, -1, 0.54, 0.2], [0, -0.15, 0.55, 0.62], [-0.2, 0.62, 0.22, 0.55], [0.2, 0.62, 0.22, 0.55]].map(([x, z, w, d]) => part('disc', x, 0.05, z, [w, 1, d], [0.1, 0.07, 0.24], CLS.STONE, { flat: true })), tall: 0.6, mark: '?' }),
-  parasol: () => ({ parts: [part('disc', 0, 0.04, 0, [1.3, 1, 1], [0.1, 0.08, 0.2], CLS.STONE, { flat: true }), part('pillar', 0, 0, -0.3, [0.1, 2.3, 0.1], [0.5, 0.36, 0.22], CLS.WOOD), part('block', 0, 1.85, -0.3, [2.1, 0.14, 1.7], [0.36, 0.5, 0.95], CLS.CLOTH), part('block', 0, 1.99, -0.3, [1.5, 0.16, 1.2], [0.9, 0.86, 0.76], CLS.CLOTH), part('block', 0, 2.15, -0.3, [0.8, 0.16, 0.65], [0.36, 0.5, 0.95], CLS.CLOTH)], tall: 2.4, mark: '?' }),
+  parasol: () => ({ parts: [part('disc', 0, 0.04, 0, [1.3, 1, 1], [0.1, 0.08, 0.2], CLS.STONE, { flat: true }), part('pillar', 0, 0, -0.3, [0.1, 2.28, 0.1], [0.5, 0.36, 0.22], CLS.WOOD), part('pillar', 0, 1.76, -0.3, [0.22, 0.14, 0.22], [0.88, 0.7, 0.36], CLS.METAL), part('cap', 0, 1.84, -0.3, [2.18, 0.34, 1.84], [0.36, 0.52, 0.96], CLS.CLOTH), part('cap', 0, 2.02, -0.3, [1.52, 0.26, 1.28], [0.94, 0.9, 0.8], CLS.CLOTH), part('cap', 0, 2.2, -0.3, [0.82, 0.22, 0.68], [0.36, 0.52, 0.96], CLS.CLOTH), part('ball', 0, 2.38, -0.3, [0.15, 0.15, 0.15], [0.94, 0.76, 0.38], CLS.METAL)], tall: 2.5, mark: '?' }),
   boots: () => ({ parts: [0, 1, 2, 3].flatMap(i => { const x = i * 0.42 - 0.63; return [part('pillar', x, 0, 0, [0.07, 0.62, 0.07], [0.5, 0.36, 0.22], CLS.WOOD), part('block', x, 0.42, 0, [0.24, 0.5, 0.24], [0.4, 0.3, 0.3], CLS.CLOTH), part('block', x, 0.84, 0.1, [0.24, 0.15, 0.42], [0.52, 0.4, 0.36], CLS.CLOTH)]; }), tall: 1.2, mark: '?' }),
   lamp: (entity, game) => {
     const quest = TOWN_QUEST_BY_ID[entity.row], lit = !!game && quest.row.order.slice(0, rowLit(game, quest)).includes(entity.id), tint = entity.tint;
     return {
-      parts: [part('pillar', 0, 0, 0, [0.14, 1.25, 0.14], [0.46, 0.33, 0.2], CLS.WOOD), part('block', 0, 1.22, 0, [0.58, 0.08, 0.58], [0.42, 0.42, 0.46], CLS.METAL), part('block', 0, 1.3, 0, [0.46, 0.5, 0.46], tint.map(v => (lit ? v ** 2 : 0.1 + v * 0.35)), lit ? CLS.EMISSIVE : CLS.CRYSTAL, lit ? { flat: true } : {}), part('block', 0, 1.8, 0, [0.58, 0.12, 0.58], [0.42, 0.42, 0.46], CLS.METAL)],
-      tall: 2, mark: lit ? null : '?', ...(lit ? { light: { color: tint.map(v => v * 1.5), radius: 5, height: 1.4 } } : {}),
+      parts: [
+        part('pillar', 0, 0, 0, [0.28, 0.18, 0.28], [0.38, 0.36, 0.42], CLS.STONE),
+        part('pillar', 0, 0.16, 0, [0.14, 1.08, 0.14], [0.46, 0.33, 0.2], CLS.WOOD),
+        part('pillar', 0, 1.18, 0, [0.48, 0.1, 0.48], [0.42, 0.42, 0.48], CLS.METAL),
+        part('pillar', 0, 1.27, 0, [0.44, 0.5, 0.44], tint.map(v => (lit ? v ** 2 : 0.1 + v * 0.35)), lit ? CLS.EMISSIVE : CLS.CRYSTAL, lit ? { flat: true } : {}),
+        part('cap', 0, 1.74, 0, [0.66, 0.24, 0.66], [0.38, 0.4, 0.46], CLS.METAL),
+        part('ball', 0, 1.94, 0, [0.14, 0.12, 0.14], [0.9, 0.72, 0.36], CLS.METAL),
+      ],
+      tall: 2.08, mark: lit ? null : '?', ...(lit ? { light: { color: tint.map(v => v * 1.5), radius: 5, height: 1.4 } } : {}),
     };
   },
 };

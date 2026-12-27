@@ -120,7 +120,7 @@ export function mapView({ known, pins, letters = [], focus, state }) {
     ask(scale, { col: 0, row: 0, ...whole }, drawing => {
       if (scale !== baseScale) return;
       paintMap(base, drawing, ratio); note.hidden = true;
-      small.width = 440; small.height = Math.round(440 * MAP_HEIGHT / MAP_WIDTH); const ctx = small.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(base, 0, 0, small.width, small.height);
+      small.width = 520; small.height = Math.round(520 * MAP_HEIGHT / MAP_WIDTH); const ctx = small.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(base, 0, 0, small.width, small.height);
     });
     if (queue.length > before) { queue.at(-1).base = true; queue.unshift(queue.pop()); }
   }
@@ -168,6 +168,7 @@ export function mapView({ known, pins, letters = [], focus, state }) {
   const release = () => { grip = null; frame.classList.remove('dragging'); };
   frame.addEventListener('pointerup', release); frame.addEventListener('pointercancel', release);
   frame.addEventListener('click', event => { if (dragged) { dragged = false; event.preventDefault(); event.stopPropagation(); } }, true);
+  frame.addEventListener('dblclick', event => { if (event.target.closest('.map-pin')) return; const box = frame.getBoundingClientRect(); zoom(1, event.clientX - box.left, event.clientY - box.top); });
   // The small map leads anywhere at once.
   const jump = event => { const box = mini.getBoundingClientRect(); layout([(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height]); };
   mini.addEventListener('pointerdown', event => { event.preventDefault(); mini.setPointerCapture(event.pointerId); jump(event); });

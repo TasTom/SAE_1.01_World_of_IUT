@@ -182,6 +182,7 @@ dialog p { margin: 7px 0; }
 .modal-body.with-figure { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 20px; align-items: start; }
 .bust { position: relative; height: 320px; border: 1px solid var(--edge); overflow: hidden; }
 .stage-view { position: absolute; inset: 0; background: var(--night); }
+.stage-view .dialogue-portrait { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #1e3034; pointer-events: none; }
 .portrait { margin: 0; font: bold 5px/1.02 var(--font); overflow: hidden; white-space: pre; }
 .dialog-art { justify-self: center; font-size: 4px; }
 .profile-art { font-size: 6px; margin-top: 8px; }
@@ -320,8 +321,8 @@ summary { cursor: pointer; color: var(--gold); }
 /* The map of the world. */
 dialog.atlas { width: min(1320px, calc(100vw - 24px)); }
 dialog.atlas .modal-header { padding: 10px 0 8px; }
-.map-box { position: relative; border: 1px solid var(--edge-strong); box-shadow: inset 0 0 0 3px #0b0e15, 0 0 0 3px rgba(242, 196, 109, 0.08); }
-.map-frame { height: calc(100vh - 170px); max-height: 760px; overflow: auto; cursor: grab; background: #123a5a; scrollbar-width: none; overscroll-behavior: contain; }
+.map-box { position: relative; border: 1px solid var(--edge-strong); border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(242, 196, 109, 0.2), inset 0 0 0 4px #0b0e15, 0 8px 32px rgba(0, 0, 0, 0.65), 0 0 0 3px rgba(242, 196, 109, 0.08); }
+.map-frame { height: calc(100vh - 170px); max-height: 760px; overflow: auto; cursor: grab; background: radial-gradient(ellipse at center, #164466 0%, #0d2b44 100%); scrollbar-width: none; overscroll-behavior: contain; }
 .map-frame::-webkit-scrollbar { display: none; }
 .map-frame.dragging { cursor: grabbing; user-select: none; }
 .map-frame.dragging .map-pin { pointer-events: none; }
@@ -330,7 +331,7 @@ dialog.atlas .modal-header { padding: 10px 0 8px; }
 .map-tiles { position: absolute; inset: 0; }
 .map-tiles canvas { position: absolute; display: block; image-rendering: pixelated; }
 .map-note { position: absolute; left: 0; right: 0; top: 45%; text-align: center; color: var(--ink); }
-.map-pin { position: absolute; transform: translate(-50%, 24px); display: grid; justify-items: center; gap: 0; min-height: 0; padding: 1px 6px 2px; line-height: 1.25; white-space: nowrap; color: #ffe9b8; background: rgba(6, 8, 13, 0.76); border: 1px solid transparent; }
+.map-pin { position: absolute; transform: translate(-50%, 24px); display: grid; justify-items: center; gap: 0; min-height: 0; padding: 2px 7px 3px; line-height: 1.25; white-space: nowrap; color: #ffe9b8; background: rgba(6, 9, 15, 0.84); border: 1px solid rgba(242, 196, 109, 0.22); border-radius: 3px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55); transition: border-color 0.14s ease, background-color 0.14s ease; }
 .map-pin strong { font-size: 11px; font-weight: 700; }
 .map-pin small { font-size: 10px; color: #cbbf9f; }
 .map-pin.known { color: #b9bdc4; background: rgba(6, 8, 13, 0.62); }
@@ -360,7 +361,7 @@ dialog.atlas .modal-header { padding: 10px 0 8px; }
 .map-letters.sea { font-size: 13px; letter-spacing: 0.24em; color: #a9d6ea; }
 .map-sheet:is([data-zoom="2"], [data-zoom="3"]) .map-letters.continent { font-size: 30px; }
 .map-sheet:is([data-zoom="2"], [data-zoom="3"]) .map-letters.sea { font-size: 22px; }
-.map-mini { position: absolute; right: 12px; bottom: 12px; width: 216px; aspect-ratio: 480 / 270; border: 1px solid var(--edge-strong); box-shadow: 0 4px 18px #000; background: #123a5a; cursor: crosshair; touch-action: none; overflow: hidden; }
+.map-mini { position: absolute; right: 12px; bottom: 12px; width: 216px; aspect-ratio: 480 / 270; border: 1px solid var(--edge-strong); border-radius: 3px; box-shadow: 0 0 0 1px rgba(242, 196, 109, 0.16), 0 6px 22px rgba(0, 0, 0, 0.78); background: #0f304c; cursor: crosshair; touch-action: none; overflow: hidden; }
 .map-mini[hidden] { display: none; }
 .map-mini canvas { width: 100%; height: 100%; display: block; }
 .map-lens { position: absolute; border: 1px solid #ffe9b8; box-shadow: 0 0 0 400px rgba(4, 8, 16, 0.42); pointer-events: none; }
@@ -369,7 +370,7 @@ dialog.atlas .modal-header { padding: 10px 0 8px; }
 .map-you span:last-child { font-size: 15px; color: #ffb050; }
 .map-you.still { animation: none; }
 @keyframes map-you { 50% { transform: translate(-50%, calc(-100% - 6px)); } }
-.map-card { position: absolute; z-index: 4; top: 12px; bottom: auto; right: 12px; width: 310px; max-height: calc(100% - 160px); overflow: auto; padding: 12px 16px 14px; background: rgba(10, 13, 19, 0.95); border: 1px solid var(--edge-strong); border-radius: 4px; font-size: 13px; }
+.map-card { position: absolute; z-index: 4; top: 12px; bottom: auto; right: 12px; width: 310px; max-height: calc(100% - 160px); overflow: auto; padding: 12px 16px 14px; background: rgba(10, 13, 19, 0.94); border: 1px solid var(--edge-strong); border-radius: 4px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65); backdrop-filter: blur(6px); font-size: 13px; }
 .map-card.left { right: auto; left: 12px; max-height: calc(100% - 72px); }
 .map-card[hidden] { display: none; }
 .map-card h3 { margin: 2px 32px 4px 0; font-size: 16px; }
@@ -377,7 +378,7 @@ dialog.atlas .modal-header { padding: 10px 0 8px; }
 .map-places { margin: 8px 0; padding: 0; list-style: none; }
 .map-places li { padding: 1px 0; }
 .map-tools { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; }
-.map-tools button { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 16px; font-weight: 700; }
+.map-tools button { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 16px; font-weight: 700; background: rgba(10, 14, 22, 0.88); box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5); transition: border-color 0.14s ease, background-color 0.14s ease; }
 .map-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 20px; margin: 10px 0 0; font-size: 12px; }
 /* Elements and ways */
 .battle-actions small .chip { margin-left: 6px; }
@@ -512,6 +513,7 @@ dialog .intent .aimed { color: var(--ink); }
   .hud-prompt { bottom: 208px; max-width: 94vw; white-space: normal; }
   .modal-body.with-figure { grid-template-columns: minmax(0, 1fr); }
   .bust { height: 210px; }
+  .bust:has(.dialogue-portrait) { width: min(100%, 197px); justify-self: center; }
   .codex { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'lands' 'page' 'plates'; } .codex-plates { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); } .codex-page { position: static; } .arena.codex-view { height: 260px; }
   .duel { gap: 10px; }
   .arena, .arena.tight { height: 21vh; min-height: 130px; }
@@ -552,16 +554,16 @@ dialog .intent .aimed { color: var(--ink); }
 
 /* Passage from one place to another: the old view darkens, then the new one opens. */
 .passage { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
-.passage canvas { position: absolute; inset: 0; width: 100%; height: 100%; animation: passage-old 0.34s linear forwards; }
-.passage-veil { position: absolute; inset: 0; background: #05070b; animation: passage-veil 1.3s ease-in-out forwards; }
-.passage-title { position: absolute; left: 0; right: 0; top: 40%; text-align: center; animation: passage-title 1.3s ease-in-out forwards; }
-.passage-title strong { display: block; font-size: clamp(22px, 4vw, 38px); letter-spacing: 0.08em; color: var(--gold); }
-.passage-title span { display: block; margin-top: 8px; font-size: 13px; opacity: 0.75; }
-.passage-title::before { content: ".  *  /\\  *  ."; display: block; letter-spacing: .22em; margin-bottom: .7rem; color: var(--gold); white-space: pre; }
+.passage canvas { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: center; animation: passage-old 0.36s ease-in forwards; }
+.passage-veil { position: absolute; inset: 0; background: radial-gradient(ellipse at center, #0e131e 0%, #05070b 74%); animation: passage-veil 1.3s ease-in-out forwards; }
+.passage-title { position: absolute; left: 0; right: 0; top: 40%; padding: 0 18px; text-align: center; animation: passage-title 1.3s ease-in-out forwards; }
+.passage-title strong { display: block; font-size: clamp(22px, 4vw, 38px); letter-spacing: 0.12em; color: var(--gold); text-shadow: 0 0 22px rgba(242, 196, 109, 0.35), 0 2px 12px rgba(0, 0, 0, 0.9); }
+.passage-title span { display: block; margin-top: 8px; font-size: 13px; letter-spacing: 0.08em; color: var(--ink); opacity: 0.8; }
+.passage-title::before { content: ".  *  /\\  *  ."; display: block; letter-spacing: .22em; margin-bottom: .7rem; color: var(--gold); opacity: 0.85; white-space: pre; }
 .passage-title::after { content: ""; display: block; margin: 1rem auto 0; width: min(38vw,18rem); height: 1px; background: linear-gradient(90deg,transparent,var(--gold),transparent); }
-@keyframes passage-old { 0%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes passage-old { 0%, 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.025); } }
 @keyframes passage-veil { 0% { opacity: 0; } 24%, 56% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes passage-title { 0%, 18% { opacity: 0; } 30%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes passage-title { 0%, 16% { opacity: 0; transform: translateY(6px); } 32%, 68% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-4px); } }
 
 .errand { margin-top: 6px; font-size: 12px; color: var(--gold); }
 .atlas-level { margin: 2px 0 6px; font-size: 12px; color: var(--gold); }
