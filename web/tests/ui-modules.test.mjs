@@ -5,6 +5,7 @@ import { journalCounts } from '../src/ui/journal-view.mjs';
 import { bagCounts, filterAndSortBag } from '../src/ui/bag-view.mjs';
 import { nextTabIndex } from '../src/ui/nav.mjs';
 import { LOGO_LINES, LOGO_WIDTH, LOGO_PALETTE } from '../src/ui/logo.mjs';
+import { composeBackdrop } from '../src/ui/title-backdrop.mjs';
 
 function memStorage(initial = {}) {
   const map = new Map(Object.entries(initial));
@@ -89,4 +90,16 @@ test('title logo uses printable ASCII, uniform width and valid palette codes', (
       if (text[i] !== ' ') assert.ok(Object.hasOwn(LOGO_PALETTE, colors[i]), `bad code ${colors[i]} at ${text}`);
     }
   }
+});
+
+test('title backdrop produces printable ASCII landscape with parallax and animation', () => {
+  const a = composeBackdrop(100, 40, 0, 0, 0);
+  const b = composeBackdrop(100, 40, 3.5, 0, 0);
+  const shifted = composeBackdrop(100, 40, 0, 0.9, -0.3);
+  assert.equal(a.chars.length, 4000);
+  assert.ok(a.chars.every(ch => ch.length === 1 && ch >= ' ' && ch <= '~'));
+  const animDiffs = a.chars.reduce((n, ch, i) => n + (ch !== b.chars[i] ? 1 : 0), 0);
+  const parallaxDiffs = a.chars.reduce((n, ch, i) => n + (ch !== shifted.chars[i] ? 1 : 0), 0);
+  assert.ok(animDiffs > 40, `expected animated movement, got ${animDiffs}`);
+  assert.ok(parallaxDiffs > 60, `expected parallax shift, got ${parallaxDiffs}`);
 });
