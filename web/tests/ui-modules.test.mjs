@@ -4,6 +4,7 @@ import { DEFAULT_PREFS, loadPrefs, savePrefs, sanitizePrefs, applyPrefs } from '
 import { journalCounts } from '../src/ui/journal-view.mjs';
 import { bagCounts, filterAndSortBag } from '../src/ui/bag-view.mjs';
 import { nextTabIndex } from '../src/ui/nav.mjs';
+import { LOGO_LINES, LOGO_WIDTH, LOGO_PALETTE } from '../src/ui/logo.mjs';
 
 function memStorage(initial = {}) {
   const map = new Map(Object.entries(initial));
@@ -76,4 +77,16 @@ test('nextTabIndex wraps cleanly in both directions', () => {
   assert.equal(nextTabIndex(4, 5, 1), 0);
   assert.equal(nextTabIndex(2, 5, 1), 3);
   assert.equal(nextTabIndex(0, 0, 1), -1);
+});
+
+test('title logo uses printable ASCII, uniform width and valid palette codes', () => {
+  assert.ok(LOGO_LINES.length >= 24);
+  for (const { text, colors } of LOGO_LINES) {
+    assert.equal(text.length, LOGO_WIDTH);
+    assert.equal(colors.length, LOGO_WIDTH);
+    assert.match(text, /^[ -~]+$/);
+    for (let i = 0; i < text.length; i++) {
+      if (text[i] !== ' ') assert.ok(Object.hasOwn(LOGO_PALETTE, colors[i]), `bad code ${colors[i]} at ${text}`);
+    }
+  }
 });
