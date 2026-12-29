@@ -31,12 +31,18 @@ export const MOTION_MODES = {
   reduced: { label: 'Réduit', note: 'Coupe les animations d’interface.' },
 };
 
+export const ASCII_STYLES = {
+  organic: { label: 'Multi-échelles', note: 'Caractères multi-tailles décalés et gravure directionnelle (Lumière +).' },
+  grid: { label: 'Grille classique', note: 'Grille uniforme 3×5 d’origine sur toute l’image.' },
+};
+
 export const DEFAULT_PREFS = Object.freeze({
   textScale: 'normal',
   colorblind: 'none',
   hudOpacity: 'normal',
   safeMargin: 'normal',
   motion: 'system',
+  asciiStyle: 'organic',
 });
 
 export function sanitizePrefs(raw) {
@@ -47,6 +53,7 @@ export function sanitizePrefs(raw) {
     hudOpacity: Object.hasOwn(HUD_OPACITIES, src.hudOpacity) ? src.hudOpacity : DEFAULT_PREFS.hudOpacity,
     safeMargin: Object.hasOwn(SAFE_MARGINS, src.safeMargin) ? src.safeMargin : DEFAULT_PREFS.safeMargin,
     motion: Object.hasOwn(MOTION_MODES, src.motion) ? src.motion : DEFAULT_PREFS.motion,
+    asciiStyle: Object.hasOwn(ASCII_STYLES, src.asciiStyle) ? src.asciiStyle : DEFAULT_PREFS.asciiStyle,
   };
 }
 
@@ -72,6 +79,7 @@ export function applyPrefs(rootEl, prefs, osReducedMotion = false) {
   rootEl.style.setProperty('--safe-gap', SAFE_MARGINS[clean.safeMargin].px);
   rootEl.dataset.cb = clean.colorblind;
   rootEl.dataset.motion = clean.motion === 'reduced' || (clean.motion === 'system' && osReducedMotion) ? 'reduced' : 'full';
+  rootEl.dataset.ascii = clean.asciiStyle;
 }
 
 export function settingsPanel({ h, button, modalHeader, prefs, game, difficultyChoice, trialMode, modes, soundName, onSound }) {
@@ -94,6 +102,7 @@ export function settingsPanel({ h, button, modalHeader, prefs, game, difficultyC
     row('Opacité des panneaux', 'Ajuste la transparence des blocs du HUD.', HUD_OPACITIES, 'hudOpacity'),
     row('Marges sûres', 'Éloigne le HUD des bords sur grand écran ou TV.', SAFE_MARGINS, 'safeMargin'),
     row('Animations', 'Réduit les transitions si besoin de confort visuel.', MOTION_MODES, 'motion'),
+    row('Moteur ASCII', 'Multi-échelles organiques (4×6 / 5×7 / 6×10) ou grille uniforme 3×5.', ASCII_STYLES, 'asciiStyle'),
     h('h3', {}, 'Audio'),
     h('div', { class: 'setting-row' },
       h('div', { class: 'setting-copy' }, h('strong', {}, 'Niveau sonore'), h('small', { class: 'muted' }, 'Raccourci : touche O.')),
