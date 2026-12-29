@@ -182,7 +182,7 @@ export const TRAITS = {
   hush: v => `Après un tour sans technique, les coups reçus ${percent(-v)} : personne ne vous a entendu`,
   late: v => `${Math.round(v * 100)} % de chaque coup reçu arrivent un tour plus tard, et une garde, ce tour-là, les renvoie d'où ils viennent`,
   mist: () => 'Au premier tour, aucun coup ne vous atteint', ripple: v => `Vos coups simples reviennent au tour suivant, à ${Math.round(v * 100)} %`,
-  frozen: v => `${v > 1 ? `Les ${v} premiers tours` : 'Le premier tour'}, aucun coup lourd ne peut partir`, kennel: v => `Votre compagnon revient ${v} tours plus tôt`, bond: v => `Coups de votre compagnon ${percent(v)}`,
+  frozen: v => `${v > 1 ? `Les ${v} premiers tours` : 'Le premier tour'}, aucun coup lourd ne peut partir`, kennel: v => `Votre bête revient ${v} tours plus tôt`, bond: v => `Coups de votre bête ${percent(v)}`,
   crowd: v => `Coups ${percent(v)} par adversaire debout au-delà du premier`, gift: () => 'La première technique de chaque combat est gratuite et revient aussitôt',
   bulwark: v => `Chaque combat commence à l'abri : ${Math.round(v * 100)} % de votre vie sont encaissés`, flow: () => 'Ce qu\'un coup mortel a de trop passe à l\'adversaire suivant',
   topple: v => `Un élan se brise avec ${Math.round(v * 100)} % de dégâts en moins`, spread: () => 'Les brûlures, plaies et spores que vous donnez gagnent tout le groupe',

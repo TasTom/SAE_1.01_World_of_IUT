@@ -23,6 +23,8 @@ import { GUESTS, ROAD_FIRES } from './table.mjs';
 import { PIECES, SOUVENIRS, souvenirsHome } from './home.mjs';
 import { HOUSE_IDS } from './orders/orders.mjs';
 import { rankOf, townsOf, TOWN_IDS } from './orders/rules.mjs';
+import { MATE_IDS, MATE_QUESTS } from './mates/mates.mjs';
+import { rankWith, TRUST } from './mates/rules.mjs';
 
 const slain = (game, ids) => ids.filter(id => game.defeated.includes(id)).length;
 const LAIR_BOSSES = ZONE_REGIONS.flatMap(lairsOf).map(place => lairId(place) + '.boss');
@@ -77,6 +79,9 @@ const FAMILIES = [
   ['Les métiers', g => MASTERPIECES.filter(piece => g.bag[piece.item]).length, [[1, 'Chef-d\'œuvre', 'Achever un chef-d\'œuvre.', 30], [4, 'Les Mains du pays', 'Achever les quatre chefs-d\'œuvre.', 60]]],
   ['L\'almanach', g => g.almanac.pages.length, [[7, 'Une semaine à soi', 'Garder sept pages de l\'almanach.', 10], [30, 'Trente fois merci', 'Garder trente pages de l\'almanach.', 20], [180, 'La moitié du livre', 'Garder cent quatre-vingts pages de l\'almanach.', 40], [366, 'Aucun jour pour lui', 'Garder toutes les pages, même le 29 février.', 90]]],
   ['L\'almanach', g => Object.keys(g.almanac.ends).length, [[1, 'On vous attendait', 'Finir une fête de saison.', 15], [4, 'De toutes les fêtes', 'Finir les quatre fêtes de l\'année.', 45]]],
+  ['Les compagnons', g => g.mates.met.length, [[1, 'On sera deux', 'Faire route avec un compagnon.', 5], [MATE_IDS.length, 'Du monde sur la route', 'Avoir fait route avec les six compagnons.', 25]]],
+  ['Les compagnons', g => MATE_IDS.filter(id => rankWith(g, id) >= TRUST.length).length, [[1, 'De la famille', 'Atteindre la plus grande confiance avec un compagnon.', 20], [MATE_IDS.length, 'Il faudra une plus grande table', 'Atteindre la plus grande confiance avec les six.', 50]]],
+  ['Les compagnons', g => MATE_IDS.filter(id => g.townQuests.completed.includes(MATE_QUESTS[id].at(-1).id)).length, [[1, 'Jusqu\'au bout avec quelqu\'un', 'Finir l\'histoire d\'un compagnon.', 20], [MATE_IDS.length, 'Six histoires qui ne sont pas la vôtre', 'Finir l\'histoire des six compagnons.', 60]]],
   ['Les confréries', g => g.orders.id ? Math.max(...HOUSE_IDS.map(id => rankOf(g, id))) : 0, [[2, 'Quelqu\'un de la maison', 'Atteindre le rang 2 d\'une confrérie.', 10], [5, 'Habillé pour l\'occasion', 'Atteindre le rang 5 d\'une confrérie.', 25], [10, 'On vous écrit à cette adresse', 'Atteindre le rang 10 d\'une confrérie.', 60]]],
   ['Les confréries', g => g.orders.kept, [[5, 'Une semaine de service', 'Remplir cinq missions de confrérie.', 10], [40, 'On compte sur vous', 'Remplir quarante missions de confrérie.', 30]]],
   ['Les confréries', g => (g.orders.id ? townsOf(g, g.orders.id) : 0), [[17, 'Le vent a tourné', 'Avoir dix-sept villages sous sa bannière.', 20], [TOWN_IDS.length + 1, 'Une seule couleur', 'Avoir tous les villages de Kavok sous sa bannière.', 70]]],

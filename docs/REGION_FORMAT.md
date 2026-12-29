@@ -302,3 +302,11 @@ Les quatre quêtes de l'auberge (`src/orders/tales-*.mjs`, voir `docs/ORDERS.md`
 - `not: { ... }` dans `after` ou `gone` : la condition inverse (même forme).
 - `measured: true` sur une créature : elle a le niveau du voyageur, 12 au moins.
 - Sur une salle : `cabin: true` (sa propre taille), `cloths: [[r, v, b], [r, v, b]]` (couleurs du tapis).
+
+### Une histoire de compagnon
+
+Les six histoires (`src/mates/`, voir `docs/COMPANIONS.md`) ajoutent :
+
+- `mate: { id, rank }` sur une étape : proposée par ce compagnon, à partir d'une confiance. Son `giver` est `route.<id>`, et se trouve là où il marche.
+- `along: true` sur une étape : la réponse se donne à deux, le compagnon présent.
+- Une créature « à la mesure » descend jusqu'au niveau du voyageur ; ses points de vie ont un plancher (`enemyFor`, `src/engine.mjs`).

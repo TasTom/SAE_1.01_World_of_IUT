@@ -48,6 +48,9 @@ import { almanacInteract, almanacChoose, almanacOptions } from './almanac/play.m
 import { newOrders, tallyOrder, settleOrders, questPay, earn, ESTEEM } from './orders/rules.mjs';
 import { orderInteract, orderChoose, orderOptions, orderTalk, orderTraits } from './orders/play.mjs';
 import { atMeasure, bannersOf } from './orders/places.mjs';
+import { newMates, mateOf, mateTraits, moveOf as mateMove, remark, wonTogether, warm, WARMTH } from './mates/rules.mjs';
+import { bodyOf } from './mates/mates.mjs';
+import { mateInteract, mateChoose, mateOptions, mateTalk, mateWords, walkWith } from './mates/play.mjs';
 import { DEFAULT_TRAVELER_APPEARANCE, TRAVELER_APPEARANCE_IDS, travelerAppearance } from './traveler-appearance.mjs';
 import { de } from './words.mjs';
 export { questStatus, completedRegions, fastTravel } from './campaign.mjs';
@@ -68,7 +71,7 @@ export function createGame() {
     defeated: [], looted: [], visited: ['village'], ui: null,
     appearance: DEFAULT_TRAVELER_APPEARANCE,
     campaign: newCampaign(),
-    saga: newSaga(), deeds: [], bounties: newBounties(), reserve: newReserve(), home: newHome(), table: newTable(), strays: newStrays(), trades: newTrades(), almanac: newAlmanac(), orders: newOrders(), wonders: [], hints: [],
+    saga: newSaga(), deeds: [], bounties: newBounties(), reserve: newReserve(), home: newHome(), table: newTable(), strays: newStrays(), trades: newTrades(), almanac: newAlmanac(), orders: newOrders(), mates: newMates(), wonders: [], hints: [],
     log: ['Vous arrivez à Clairval. Le feu crépite encore.', 'Mira vous attend près du puits.'],
   };
 }
@@ -83,7 +86,7 @@ export function perks(game) {
   if (!game.worn) return sum;
   const worn = wornItems(game);
   // What is worn and what it makes together, what was signed, and what people call the traveller.
-  for (const trait of [...worn.map(id => ITEMS[id].trait || {}), ...setTraits(worn), ...pactGifts(game), ...titleTraits(game), ...reserveGifts(game), ...homeTraits(game), ...tableTraits(game), ...strayTraits(game), ...pathTraits(game), ...almanacTraits(game), ...orderTraits(game)]) for (const [key, value] of Object.entries(trait)) sum[key] = (sum[key] || 0) + value;
+  for (const trait of [...worn.map(id => ITEMS[id].trait || {}), ...setTraits(worn), ...pactGifts(game), ...titleTraits(game), ...reserveGifts(game), ...homeTraits(game), ...tableTraits(game), ...strayTraits(game), ...pathTraits(game), ...almanacTraits(game), ...orderTraits(game), ...mateTraits(game)]) for (const [key, value] of Object.entries(trait)) sum[key] = (sum[key] || 0) + value;
   return sum;
 }
 // A rare arm keeps the best strength a workshop gave it.
@@ -112,7 +115,7 @@ export function entities(game) {
   const led = ledIn(game);
   // A pulled lever and a lit brazier stay standing; an opened grille is gone.
   const there = all.filter(e => e.type === 'lever' || e.type === 'brazier' || e.type === 'device'
-    || ((!area.home || e.type === 'door' || inHouse(e, game)) && present(e, game) && !calledAway(e, game) && !(e.type === 'crop' && isResting(game, e.id)) && !(e.stray && !strayPresent(e, game)) && !(e.type === 'sitter' && backHome(game, e.guest)) && !(e.type === 'laststool' && !game.saga.ending) && !state.defeated.includes(e.id) && !state.looted.includes(e.id)));
+    || ((!area.home || e.type === 'door' || inHouse(e, game)) && present(e, game) && !calledAway(e, game) && !(e.type === 'crop' && isResting(game, e.id)) && !(e.stray && !strayPresent(e, game)) && !(e.mate && e.type === 'townsfolk' && game.mates.with === e.mate) && !(e.type === 'sitter' && backHome(game, e.guest)) && !(e.type === 'laststool' && !game.saga.ending) && !state.defeated.includes(e.id) && !state.looted.includes(e.id)));
   const trial = trialIn(game);
   if (trial?.rules.entities) return trial.rules.entities(trial.state, there, trialContext(game));
   const known = there.some(e => e.measured) ? there.map(e => (e.measured ? atMeasure(e, game) : e)) : there;
@@ -381,7 +384,7 @@ export function interact(game) {
 }
 
 function activate(game, e) {
-  const handled = preludeInteract(game, e, campaignApi) ?? almanacInteract(game, e, campaignApi) ?? orderInteract(game, e, campaignApi) ?? tradeInteract(game, e, campaignApi) ?? strayInteract(game, e, campaignApi) ?? eveningInteract(game, e, campaignApi) ?? tableInteract(game, e, campaignApi) ?? homeInteract(game, e, campaignApi) ?? reserveInteract(game, e, campaignApi) ?? campaignInteract(game, e, campaignApi) ?? sagaInteract(game, e, campaignApi);
+  const handled = preludeInteract(game, e, campaignApi) ?? almanacInteract(game, e, campaignApi) ?? orderInteract(game, e, campaignApi) ?? mateInteract(game, e, campaignApi) ?? tradeInteract(game, e, campaignApi) ?? strayInteract(game, e, campaignApi) ?? eveningInteract(game, e, campaignApi) ?? tableInteract(game, e, campaignApi) ?? homeInteract(game, e, campaignApi) ?? reserveInteract(game, e, campaignApi) ?? campaignInteract(game, e, campaignApi) ?? sagaInteract(game, e, campaignApi);
   if (handled !== null) return handled;
   switch (e.type) {
     case 'portal':
@@ -489,7 +492,7 @@ function activate(game, e) {
         recordTownEvent(game, 'camp:' + game.area);
       }
       log(game, 'Vous vous reposez au feu. Vie et aura restaurées.');
-      open(game, 'dialog', 'Le feu ' + de(areaFor(game).name), ['Le pain est chaud. La soupe aussi.', e.rest || 'Vous oubliez un instant les voix qui montent de la forêt.', 'Vos PV et votre aura sont entièrement restaurés.'], 'fire', prepareChoices(game));
+      open(game, 'dialog', 'Le feu ' + de(areaFor(game).name), ['Le pain est chaud. La soupe aussi.', e.rest || 'Vous oubliez un instant les voix qui montent de la forêt.', 'Vos PV et votre aura sont entièrement restaurés.'], 'fire', [...mateOptions(game), ...prepareChoices(game)]);
       return true;
     case 'chest':
       for (const [item, count] of Object.entries(e.loot)) add(game, item, count);
@@ -639,7 +642,7 @@ function activate(game, e) {
       // While a trial is played, a person can be one of its pieces.
       const played = e.trial ? trialIn(game) : null;
       if (played && played.quest.id === e.trial) { const said = played.rules.touch(played.state, e.id, trialContext(game)); if (said) return trialSays(game, played, said, e.name, e.id) || true; }
-      const lines = [...e.text, ...recalled(game, e.recall)], choices = [];
+      const lines = [...(e.mate ? mateWords(game, e.mate) : e.text), ...recalled(game, e.recall)], choices = [];
       // A carrier quest can end with this resident: their answer is written,
       // recorded once, and the giver still has to be told.
       for (const quest of ALL_ERRANDS) {
@@ -652,6 +655,8 @@ function activate(game, e) {
       // A witness repeats what they saw as long as the question is open.
       for (const quest of ALL_ERRANDS) {
         if (!quest.hears?.[e.id] || !game.townQuests.accepted.includes(quest.id) || game.townQuests.completed.includes(quest.id)) continue;
+        // Some words are for a companion: they are not said to whoever comes alone.
+        if (quest.along && game.mates.with !== quest.mate.id) { lines.push(`Il faudrait revenir avec ${bodyOf(quest.mate.id).name.split(',')[0]}.`); continue; }
         lines.push(...quest.hears[e.id]);
         if (recordTownEvent(game, `hear:${quest.id}:${e.id}`)) log(game, quest.name + ' : témoignage ' + de(e.name.split(',')[0]) + '.');
       }
@@ -663,8 +668,9 @@ function activate(game, e) {
       lines.push(...echoOf(game, e.id));
       // A house of the inn: what its people make of the traveller.
       const house = orderTalk(game, e); lines.push(...house.lines); choices.push(...house.choices);
+      const mate = mateTalk(game, e); lines.push(...mate.lines);
       const quest = townQuestFor(e.id, game);
-      const rumor = rumorFor(game, game.area);
+      const rumor = e.mate ? null : rumorFor(game, game.area);
       if (rumor) lines.push(rumor);
       if (quest) {
         const status = townQuestStatus(game, quest);
@@ -689,6 +695,7 @@ function activate(game, e) {
           if (status.ready) choices.push({ label: 'Remettre : ' + quest.name, action: 'town-quest', mode: 'claim', quest: quest.id });
         }
       }
+      choices.push(...mate.choices);
       open(game, 'dialog', e.name, lines, e.art || 'mira', choices);
       return true;
     }
@@ -702,7 +709,7 @@ function activate(game, e) {
         ...e.text,
         'Vos PV et votre aura sont restaurés. Cette auberge est votre dernier feu de repos.',
         ...lessonLines(game),
-      ], e.art || 'bard', [...orderOptions(game), ...almanacOptions(game), ...boardOptions(game), ...lessonChoices(game), ...prepareChoices(game)]);
+      ], e.art || 'bard', [...mateOptions(game), ...orderOptions(game), ...almanacOptions(game), ...boardOptions(game), ...lessonChoices(game), ...prepareChoices(game)]);
       return true;
     }
     case 'keeper': {
@@ -760,7 +767,7 @@ function temper(game, { item, region, rank }) {
 export function choose(game, index) {
   const option = game.ui?.choices?.[index];
   if (!option) return false;
-  const handled = almanacChoose(game, option, campaignApi) ?? orderChoose(game, option, campaignApi) ?? tradeChoose(game, option, campaignApi) ?? strayChoose(game, option, campaignApi) ?? tableChoose(game, option, campaignApi) ?? homeChoose(game, option, campaignApi) ?? reserveChoose(game, option, campaignApi) ?? campaignChoose(game, option, campaignApi) ?? sagaChoose(game, option, campaignApi);
+  const handled = almanacChoose(game, option, campaignApi) ?? orderChoose(game, option, campaignApi) ?? mateChoose(game, option, campaignApi) ?? tradeChoose(game, option, campaignApi) ?? strayChoose(game, option, campaignApi) ?? tableChoose(game, option, campaignApi) ?? homeChoose(game, option, campaignApi) ?? reserveChoose(game, option, campaignApi) ?? campaignChoose(game, option, campaignApi) ?? sagaChoose(game, option, campaignApi);
   // A gift given back may leave more life than the traveller can hold.
   if (handled === 'settle') { settle(game); return true; }
   if (handled !== null) return handled;
@@ -1045,6 +1052,7 @@ function completeTownQuest(game, quest, reward, lines) {
   if (learned) gains.push('+' + learned + ' expérience');
   if (reward.item) gains.push('+' + (reward.count || 1) + ' ' + ITEMS[reward.item].name);
   if (quest.order?.id) earn(game, ESTEEM.quest, log);
+  if (quest.mate) warm(game, quest.mate.id, WARMTH.step, log);
   const page = pageGiven(quest);
   game.ui.kind = 'dialog';
   game.ui.text = ['Quête accomplie : ' + quest.name, ...lines, ...(gains.length ? [gains.join(' / ')] : []), ...(TRINKETS[reward.item] ? findLines(game, reward.item) : []), ...(page ? [...page.found, `Page du Registre : "${page.name}". Elle se lit avec [K], onglet Registre.`] : [])];
@@ -1248,11 +1256,22 @@ export function takeStock(game) {
   const paid = settleBounties(game, campaignApi), houses = settleOrders(game, campaignApi), { fresh, title } = claimDeeds(game);
   for (const deed of fresh) log(game, `Exploit : ${deed.name}. Renom +${deed.renown}.`);
   if (title) log(game, `On vous appelle désormais : ${title.name}.`);
-  return { paid, houses, fresh, title };
+  return { paid, houses, fresh, title, said: remark(game, log) };
 }
 // Lets the story speak if its moment has come. The interface calls it once a talk is over.
 // A companion may be called or sent home at any time, except in the middle of a fight.
 export const keepCompany = (game, id) => befriend(game, id, log);
+/** The person who walks along: called, or left at home. What is said opens as a talk. */
+export function takeAlong(game, id) {
+  if (id && !game.mates.met.includes(id)) return false;
+  const who = id || game.mates.with, said = walkWith(game, id, log); if (!said) return false;
+  open(game, 'dialog', bodyOf(who).name, said, 'hero'); game.ui.mate = who; return true;
+}
+/** A word with whoever walks along, wherever one stands. */
+export function talkAlong(game) {
+  const one = mateOf(game); if (!one || game.ui) return false;
+  activate(game, { ...bodyOf(one.id), x: game.x, y: game.y }); game.ui.mate = one.id; return true;
+}
 export const listen = game => whisper(game, open, !!areaFor(game).safe);
 
 export function closeDialog(game) {
@@ -1433,8 +1452,9 @@ function enemyFor(enemyId, scale = 0, affixId = null, level = 1, weak = 0, minor
   if (minor) {
     // In the Reserve a creature is only a shape: its strength is that of the shelf.
     if (minor.sized) return { ...base, rage: undefined, soften: undefined, fall: undefined, spoils: undefined, ...minor.sized, name: `${minor.name} niv. ${minor.level}`, xp: minor.xp, gold: minor.gold, elite: null };
+    // Brought far below its own country, it keeps the body of its level: never none at all.
     const rise = minor.level - base.tier;
-    return { ...base, name: `${minor.name || base.name} niv. ${minor.level}`, hp: Math.round((Math.round(base.hp * 0.7) + rise * 8) * (minor.brute ? 1.7 : 1)),
+    return { ...base, name: `${minor.name || base.name} niv. ${minor.level}`, hp: Math.round(Math.max(Math.round(base.hp * 0.7) + rise * 8, 6 + minor.level * 4) * (minor.brute ? 1.7 : 1)),
       attack: base.attack - 1 + rise + (minor.brute ? 1 + Math.round(minor.level / 12) : 0), xp: minor.xp, gold: minor.gold, elite: null };
   }
   return { ...base,
@@ -1664,7 +1684,7 @@ function finishVictory(game, enemy, battle) {
   // A creature of a contract belongs to the board, not to the map.
   if (battle.entityId.startsWith('bounty.')) bountySlain(game, battle.entityId); else if (!isStray(battle.entityId)) defeated.push(battle.entityId);
   game.player.gold += gold;
-  tally(game, 'fights'); tallyOrder(game, 'fight');
+  tally(game, 'fights'); tallyOrder(game, 'fight'); wonTogether(game, enemy.boss, log);
   // Both fell on the same turn: the traveller is the one who gets up.
   if (game.player.hp <= 0) { game.player.hp = 1; log(game, 'Vous tenez debout, de justesse.'); }
   if (enemy.material) add(game, enemy.material, (enemy.boss ? 3 : enemy.elite || others > 1 ? 2 : 1) + (worn.gather || 0));
@@ -1773,7 +1793,7 @@ function playerDefeat(game) {
   Object.assign(game, game.campaign.checkpoint);
   open(game, 'dialog', 'Encore une aube', [
     'Un voyageur vous ramène à votre dernier feu de repos.', lost ? `Vous perdez ${lost} or, mais conservez votre équipement et vos quêtes.` : 'Vous n\'avez rien perdu : ni or, ni équipement, ni quête.',
-    `${lesson} Votre adversaire, lui, a retrouvé ses forces.`,
+    `${lesson} Votre adversaire, lui, a retrouvé ses forces.`, ...(mateOf(game) ? [mateOf(game).fall[game.steps % mateOf(game).fall.length]] : []),
     ...(game.difficulty === 'conte' ? [] : ['Si un combat vous résiste trop, l\'Aide permet de choisir une difficulté plus douce.']),
   ], 'fire');
   log(game, `Vous vous relevez à ${areaFor(game).name}.${lost ? ` -${lost} or.` : ''}`);
@@ -1984,7 +2004,7 @@ function savour(game, element) {
 // move: without it nothing is ever critical, so that tests and simulations always agree.
 export function combatAction(game, action, { grade = 'ok', roll = 1 } = {}) {
   if (game.ui?.kind !== 'combat') return false;
-  if (action === 'beast') return sendBeast(game);
+  if (action === 'beast' || action === 'mate') return sendHelper(game, action);
   if (action === 'potion' && perks(game).brew) return sip(game);
   const before = knownTechniques(game), battle = game.ui, played = playTurn(game, action, grade, roll);
   battle.hand = 0;
@@ -2018,6 +2038,12 @@ export function beastState(game) {
   const enemy = combatEnemy(game), s = stats(game), plain = Math.max(1, s.attack - (enemy.armor || 0), s.magic - (enemy.ward || 0));
   return { friend, move, wait: Math.max(0, (battle.beast || 0) - battle.turn), damage: move.hit ? Math.max(1, Math.round(plain * move.hit * (1 + (perks(game).bond || 0)))) : 0, rest: Math.max(1, move.rest - (perks(game).kennel || 0)) };
 }
+/** The same, for the person who walks along. */
+export function mateState(game) {
+  const battle = game.ui, friend = mateOf(game); if (!friend || battle?.kind !== 'combat') return null;
+  const move = mateMove(game, friend.id), enemy = combatEnemy(game), s = stats(game), plain = Math.max(1, s.attack - (enemy.armor || 0), s.magic - (enemy.ward || 0));
+  return { friend, move: { ...move, text: move.texts[battle.turn % move.texts.length] }, wait: Math.max(0, (battle.mate || 0) - battle.turn), damage: move.hit ? Math.max(1, Math.round(plain * move.hit)) : 0, rest: move.rest };
+}
 // The Hands of the country: a flask is drunk between two gestures.
 function sip(game) {
   const battle = game.ui;
@@ -2026,8 +2052,8 @@ function sip(game) {
   battle.text = [game.log.at(-1) + (battle.poison ? ' Le poison se dissipe.' : '') + ' À vous de jouer.']; battle.poison = 0;
   return true;
 }
-function sendBeast(game) {
-  const battle = game.ui, state = beastState(game); if (!state) return false;
+function sendHelper(game, who) {
+  const battle = game.ui, state = who === 'mate' ? mateState(game) : beastState(game); if (!state) return false;
   const { friend, move, wait, damage } = state, p = game.player, s = stats(game), said = [], told = [];
   if (wait) { battle.text = [`${friend.name} reprend son souffle : encore ${wait} tour${wait > 1 ? 's' : ''}.`]; return false; }
   const lives = livesOf(battle), touched = [battle.target ?? 0, ...(move.wide ? neighbours(battle) : [])], before = glassOf(game)?.most ?? Infinity;
@@ -2042,9 +2068,9 @@ function sendBeast(game) {
   if (move.weaken) said.push(touched.length > 1 ? 'leurs coups faiblissent' : 'ses coups faiblissent');
   if (move.chill) said.push('les coups lourds sont gelés');
   if (move.hurry) for (const id of Object.keys(battle.rest ||= {})) if (battle.rest[id] < 20 && --battle.rest[id] <= 0) delete battle.rest[id];
-  battle.beast = battle.turn + state.rest;
+  battle[who] = battle.turn + state.rest;
   const down = fallen(game, lives), text = `${move.text}${said.length ? ` ${said.join(', ').replace(/^./, c => c.toUpperCase())}.` : ''}${told.length ? ' ' + told.join(' ') : ''}`;
-  battle.film = { beast: true, main: livesOf(battle).map((hp, index) => lives[index] - hp), aimed: lives.length > 1 ? touched[0] : 0, cracked: told.length };
+  battle.film = { [who]: true, main: livesOf(battle).map((hp, index) => lives[index] - hp), aimed: lives.length > 1 ? touched[0] : 0, cracked: told.length };
   battle.text = [text + down]; log(game, text + down);
   if (over(battle)) return win(game);
   return true;

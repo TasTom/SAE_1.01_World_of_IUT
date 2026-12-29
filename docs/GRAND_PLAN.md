@@ -42,6 +42,7 @@ Aujourd'hui, chaque récit se suffit. Il manque une raison de les lire ensemble.
 5. **L'acte du Registre**, la suite de l'histoire. Fait : « La première ligne », six étapes, une épreuve à deux rives, un duel et trois fins (`web/src/act.mjs`).
 6. **Une raison de revenir demain.** Fait : l'almanach, 366 jours et quatre fêtes de saison (`docs/ALMANAC.md`).
 7. **Une raison de revenir la semaine prochaine, et de recommencer autrement.** Fait : trois confréries, leurs rangs, leurs missions, leurs bannières et leurs longues quêtes (`docs/ORDERS.md`).
+8. **Quelqu'un avec qui faire la route.** Fait : six compagnons, leur confiance, leurs veillées et leurs six histoires (`docs/COMPANIONS.md`).
 
 ## Règles
 

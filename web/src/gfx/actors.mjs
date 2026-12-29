@@ -851,13 +851,13 @@ export function entityLook(library, entity, { enemy, game } = {}) {
     const errand = entity.almanac ? almanacMark(entity, game) : entity.master && houseMark(entity, game) ? '!' : !status || status.completed ? null : !status.accepted ? '!' : status.ready ? '?' : null;
     // Moored beside him, the boat must not turn when he does.
     return {
-      ...base, hostile: false, ...(entity.boat ? { parts: [...base.parts, ...boatParts(library, entity.boat)] } : {}), tall: entity.beast ? base.tall : (base.multiview ? 2.96 : 2.45) * (entity.size || 1), npc: true, facesHero: !entity.boat, mark: service ? '!' : errand,
+      ...base, hostile: false, ...(known?.bust ? { bust: known.bust } : {}), ...(entity.boat ? { parts: [...base.parts, ...boatParts(library, entity.boat)] } : {}), tall: entity.beast ? base.tall : (base.multiview ? 2.96 : 2.45) * (entity.size || 1), npc: true, facesHero: !entity.boat, mark: service ? '!' : errand,
       light: entity.sight ? { color: [1.5, 1.35, 0.5], radius: entity.sight + 1, height: 1.6 } : known?.light ? { color: [1.6, 1, 0.45], radius: 3.6, height: 1.2 } : null,
     };
   }
   if (type === 'homeguest' && entity.guest !== 'nobody') {
     // Someone at the table: known faces keep their clothes, the others get their own.
-    const known = NPC[entity.guest], { tall = 1 } = GUEST_BY_ID[entity.guest], base = known
+    const known = NPC[entity.guest] || TRAVELLERS[GUEST_BY_ID[entity.guest].like], { tall = 1 } = GUEST_BY_ID[entity.guest], base = known
       ? { parts: humanParts(library, { variant: known.variant, colors: palette(known.colors), hood: false, cape: false, scale: known.scale, extras: known.extras }), rim: true } : villager(library, entity.id);
     return { ...base, parts: base.parts.map(part => ({ ...part, scale: part.scale * tall })), tall: 2.45 * tall, npc: true, facesHero: true, mark: game && !game.home.seen.includes(entity.guest) ? '!' : null, light: known?.light ? { color: [1.4, 1, 0.7], radius: 3.6, height: 1.2 } : null };
   }

@@ -198,6 +198,7 @@ ce document en donne le fil, donc **il raconte la fin**.
 | Ce que l'on oublie grandit : Kovak a pris le nom des bêtes, elles sont devenues énormes | Les 25 avis de recherche, puis les bêtes rentrées chez elles |
 | Les 24 soirs d'avant (`src/evenings.mjs`), derrière une glace dorée dans chaque salle de la Cour | ce que Kovak n'a pas pris, parce qu'on ne le lui avait pas donné |
 | L'Auberge des Quatre (`src/orders/`) | trois réponses à la question de Kovak : rendre, garder, laisser s'éteindre ; et un cuisinier parti chercher du sel, revenu depuis vingt ans sans oser frapper |
+| Les six compagnons de route (`src/mates/`) | six façons d'avoir perdu quelque chose sans que Kovak y soit pour rien : une relève, une famille, le nord, un ami, une voix, quelqu'un à qui tenir |
 | La petite maison (après la fin) | ce qui reste d'Alban et de Lou : la glace, le petit lit, et ce que le voyageur en fait |
 
 Accepter une offre donne un bonus permanent et rend Kovak 10 % plus fort par dette.

@@ -24,6 +24,7 @@ Ouvrir ensuite <http://127.0.0.1:4173> et garder le terminal ouvert pendant la p
 | B | bestiaire |
 | T / X | techniques / voie |
 | Y / K | métiers / renom |
+| L | parler au compagnon de route |
 | H | potion |
 | C | apparence |
 | P | sauvegardes |
@@ -31,7 +32,7 @@ Ouvrir ensuite <http://127.0.0.1:4173> et garder le terminal ouvert pendant la p
 | + / - | zoom |
 | ? ou F1 | aide |
 
-En combat : 1 à 5 pour attaque, magie, garde, potion et fuite ; 6 à 9, A, Z, E, R pour les sorts et techniques ; Q et D pour changer de cible ; B pour la bête compagne.
+En combat : 1 à 5 pour attaque, magie, garde, potion et fuite ; 6 à 9, A, Z, E, R pour les sorts et techniques ; Q et D pour changer de cible ; B pour la bête, L pour le compagnon de route.
 
 ## Contenu
 
@@ -41,9 +42,10 @@ En combat : 1 à 5 pour attaque, magie, garde, potion et fuite ; 6 à 9, A, Z, E
 - 54 sorts de voie, 50 techniques ouvertes à tous ([techniques](docs/TECHNIQUES.md)).
 - 39 panoplies et un équipement visible sur le personnage ([panoplies](docs/SETS.md), [équipement](docs/EQUIPMENT.md)).
 - Six métiers : cueillette, mine, forge, couture, bijouterie, alchimie ([métiers](docs/TRADES.md)).
-- 412 fiches de bestiaire, 70 bêtes perdues à retrouver, 118 exploits, trois difficultés.
+- 416 fiches de bestiaire, 70 bêtes perdues à retrouver, 124 exploits, trois difficultés.
 - Un almanach de 366 jours, chacun avec son histoire et son cadeau, et quatre fêtes de saison ([almanach](docs/ALMANAC.md)).
 - Trois confréries à dix rangs, des missions chaque semaine et des villages qui changent de bannière ([confréries](docs/ORDERS.md)).
+- Six compagnons de route qui marchent, parlent et se battent à côté du joueur, chacun avec son histoire ([compagnons](docs/COMPANIONS.md)).
 - 95 morceaux d'orchestre, des bruitages et des ambiances enregistrés (écoute : `web/music-review.html`).
 - Sauvegarde automatique et manuelle, copie de secours, import et export JSON.
 
@@ -54,7 +56,7 @@ cd web
 npm test
 ```
 
-1 209 tests au 29 décembre 2026 (un échoue : un modèle 3D de décor dépasse la taille prévue). Une partie automatique complète permet de contrôler la progression (environ 19 h de jeu estimées, à confirmer par une vraie partie) :
+1 240 tests au 29 décembre 2026 (un échoue : un modèle 3D de décor dépasse la taille prévue). Une partie automatique complète permet de contrôler la progression (environ 19 h de jeu estimées, à confirmer par une vraie partie) :
 
 ```sh
 node tools/playtest/play-through.mjs wise

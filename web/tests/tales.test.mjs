@@ -11,12 +11,15 @@ import { SCENES } from '../src/saga.mjs';
 import { ACT_AFTER, ACT_QUESTS, actOpen, actObjective } from '../src/act.mjs';
 import { HOUSE_BY_ID, RANKS } from '../src/orders/orders.mjs';
 import { join } from '../src/orders/rules.mjs';
+import { MATE_BY_ID } from '../src/mates/mates.mjs';
+import { TRUST } from '../src/mates/rules.mjs';
+import { talkAlong } from '../src/engine.mjs';
 
 const everywhere = Object.values(WORLD).flatMap(area => [...area.entities, ...(area.folk || []), ...(area.crew || [])].map(e => [e.id, { area: area.id, e }]));
 const PLACE = new Map(everywhere);
 function meet(game, id) {
   // Somebody may stand elsewhere in the same place, once things have changed.
-  const { area, e: known } = PLACE.get(id); closeDialog(game); game.area = area; if (!game.visited.includes(area)) game.visited.push(area); const e = entities(game).find(one => one.id === id) || known;
+  const { area, e: known } = PLACE.get(id); closeDialog(game); if (known.mate && known.type === 'townsfolk' && game.mates.with === known.mate) { assert.ok(talkAlong(game), id); return game.ui; } game.area = area; if (!game.visited.includes(area)) game.visited.push(area); const e = entities(game).find(one => one.id === id) || known;
   Object.assign(game, { x: e.x, y: e.y }); assert.ok(interact(game), id); assert.equal(game.ui.title, e.name, id); return game.ui;
 }
 const reload = game => (closeDialog(game), decode(encode(game)).game);
@@ -96,6 +99,7 @@ for (const [id, { name, steps, road }] of Object.entries(TALES)) {
     if (steps[0].over) { assert.equal(townQuestFor(steps[0].giver, game), null); game.defeated.push('sentinel', 'kovak'); game.saga.ending = 'give'; game.saga.seen.push(...SCENES.map(scene => scene.id)); game.flags.ending = game.flags.metMira = true; game.bag.ember = 1; }
     // A house of the inn tells its own to those who belong to it, rank after rank; the last tale waits for any of the three.
     if (HOUSE_BY_ID[id]) { game.almanac.date = 20261230; join(game, id); game.orders.esteem[id] = RANKS.at(-1); }
+    if (MATE_BY_ID[id]) Object.assign(game.mates, { met: [id], with: id, trust: { [id]: TRUST.at(-1) } });
     if (steps[0].oneOf) for (const one of TALES[steps[0].oneOf[0].split('.')[0]].steps) { game.townQuests.accepted.push(one.id); game.townQuests.completed.push(one.id); if (one.options) game.townQuests.choices[one.id] = right(one).value; }
     // What the first step waits for outside the tale: a favour that earns the confidence.
     for (const id of steps[0].requires || []) { game.townQuests.accepted.push(id); game.townQuests.completed.push(id); }
@@ -108,12 +112,12 @@ for (const [id, { name, steps, road }] of Object.entries(TALES)) {
       const end = play(decode(before).game, last, option.value);
       assert.equal(end.townQuests.choices[last.id], option.value);
       assert.ok(meet(end, last.giver).text.includes(option.after)); told.add(option.after);
-      for (const [person, lines] of Object.entries(last.echo)) for (const line of lines[option.value]) { assert.ok(meet(end, person).text.includes(line), person); told.add(line); }
+      for (const [person, lines] of Object.entries(last.echo || {})) for (const line of lines[option.value]) { assert.ok(meet(end, person).text.includes(line), person); told.add(line); }
       // The great quest of a continent gave nothing to the Registry: it has no page.
       const page = PAGES.find(one => one.region === id); assert.equal(!page, !!road); if (page) assert.ok(pagesFound(end).includes(page) && page.margin[option.value] && marginOf(end, page) === page.margin[option.value]);
       assert.equal(end.bag[option.reward.item], 1); assert.ok(isWorn(end, option.reward.item) && ITEMS[option.reward.item].from.errand === last.id);
     }
-    assert.equal(told.size, last.options.length * (1 + Object.keys(last.echo).length), 'Nobody says the same thing after another choice');
+    assert.equal(told.size, last.options.length * (1 + Object.keys(last.echo || {}).length), 'Nobody says the same thing after another choice');
   });
   test(`${name}: every line can be drawn`, () => {
     const lines = value => (typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(lines) : []);

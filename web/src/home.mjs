@@ -5,6 +5,7 @@
 import { ALL_REGIONS, THIRD_REGIONS } from './campaign-content.mjs';
 import { HALLS } from './court.mjs';
 import { chroniclesKnown, pactsFound } from './saga.mjs';
+import { MATE_GUESTS } from './mates/mates.mjs';
 
 export const HOME = 'in-village-maison';
 export const HOME_DOOR = { x: 47, y: 25 };
@@ -130,6 +131,7 @@ export const GUESTS = [
   { id: 'nobody', name: 'Une tasse encore tiède', art: 'fire', still: true, when: game => game.saga.ending === 'break', gift: { elixir: 5 }, text: ['La chaise en face est vide. La tasse aussi, et elle est tiède.', 'Dans le fond du thé, il reste un peu de ciel. Il vous fait une grimace.', 'Vous la lui rendez.'], again: ['La tasse est vide et tiède. On a mangé les biscuits. On a laissé le dernier, par politesse.'] },
   { id: 'alban', name: 'Alban', art: 'hero', when: game => game.townQuests.completed.includes('act.tale6'), gift: { elixir: 3 }, text: ['Alban a frappé chez lui. Il a attendu qu\'on lui ouvre. "C\'est chez vous", dit-il. "Moi, je passais."', 'Il s\'assied. Il regarde le petit lit, longtemps, puis la table. "Il manque une chaise haute", dit-il. Puis : "Non. Non, il n\'en manque pas."', 'Il a tout mangé. Il a fait la vaisselle, et il a rangé chaque chose à l\'ancienne place.'], again: ['Alban est venu raconter l\'histoire des sept bonshommes au chat. Le chat la connaît. Il préfère la fin d\'avant.'] },
   { id: 'clerk', name: 'Le greffier', art: 'hero', when: game => game.townQuests.completed.includes('act.tale6'), gift: { tonic: 5 }, text: ['Le greffier s\'est assis, il s\'est relevé, il s\'est rassis. "C\'est la première fois que je m\'assieds sans rien sur les genoux", dit-il. "On ne sait pas où mettre ses mains."', '"J\'ai retrouvé où j\'allais, il y a vingt ans, avec mon parapluie. J\'allais acheter du pain."', 'Il a apporté le pain.'], again: ['Le greffier a compté les cuillères, par plaisir. Il n\'a rien noté.'] },
+  ...MATE_GUESTS,
 ];
 export const GUEST_BY_ID = Object.fromEntries(GUESTS.map(g => [g.id, g]));
 export const GUEST_IDS = new Set(GUESTS.map(g => g.id));

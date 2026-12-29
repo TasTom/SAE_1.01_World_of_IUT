@@ -16,6 +16,8 @@ import { GARDER_QUESTS } from './orders/tales-garder.mjs';
 import { SOUFFLE_QUESTS } from './orders/tales-souffle.mjs';
 import { QUATRE_NAME, QUATRE_QUESTS } from './orders/tales-quatre.mjs';
 import { orderOpen } from './orders/rules.mjs';
+import { MATE_QUESTS, MATE_TALES } from './mates/mates.mjs';
+import { mateOpen, setEnds } from './mates/rules.mjs';
 import { FETE_NAME, FETE_QUESTS } from './fete.mjs';
 
 export const TOWN_QUESTS = [
@@ -202,14 +204,15 @@ export const TOWN_QUESTS = [
 ];
 
 // Town errands and those of the large zone share one set of rules and one save.
-export const ALL_ERRANDS = [...TOWN_QUESTS, ...VALOMBRE_QUESTS, ...ZONE_REGIONS.flatMap(region => region.errands || []), ...ZONE_REGIONS.flatMap(lairsOf).map(lairQuest), ...ISLE_ERRANDS, ...ACT_QUESTS, ...NOCE_QUESTS, ...LARGE_QUESTS, ...CONFINS_QUESTS, ...FETE_QUESTS, ...RENDRE_QUESTS, ...GARDER_QUESTS, ...SOUFFLE_QUESTS, ...QUATRE_QUESTS];
+export const ALL_ERRANDS = [...TOWN_QUESTS, ...VALOMBRE_QUESTS, ...ZONE_REGIONS.flatMap(region => region.errands || []), ...ZONE_REGIONS.flatMap(lairsOf).map(lairQuest), ...ISLE_ERRANDS, ...ACT_QUESTS, ...NOCE_QUESTS, ...LARGE_QUESTS, ...CONFINS_QUESTS, ...FETE_QUESTS, ...RENDRE_QUESTS, ...GARDER_QUESTS, ...SOUFFLE_QUESTS, ...QUATRE_QUESTS, ...Object.values(MATE_QUESTS).flat()];
 // The story of a great region, in order: { region: [quest, ...] }.
 export const CHAPTERS = Object.fromEntries(ZONE_REGIONS.map(({ story, errands }) => [story.id, (errands || []).filter(quest => quest.chapter)]).filter(([, told]) => told.length));
 // The tale of a region: optional, told in steps, with witnesses, wrong answers and a choice that stays.
 // { region: { name, steps: [quest, ...] } }. The region file names it (`tale`), its errands carry `tale: 1, 2...`.
 // Two belong to no region: the act of the Registry, after the end (act.mjs), and the great quest of the Old
 // Lands (noces.mjs). `road`: it crosses a whole continent, and has no page in the Registry.
-export const TALES = { ...Object.fromEntries(ZONE_REGIONS.filter(region => region.tale).map(({ story, tale, errands }) => [story.id, { name: tale, steps: errands.filter(quest => quest.tale) }])), act: { name: ACT_NAME, steps: ACT_QUESTS }, fete: { name: FETE_NAME, steps: FETE_QUESTS, road: true }, rendre: { name: 'Rendu à domicile', steps: RENDRE_QUESTS, road: true }, garder: { name: 'L\'inventaire du soir', steps: GARDER_QUESTS, road: true }, souffle: { name: 'La lampe de la fenêtre', steps: SOUFFLE_QUESTS, road: true }, quatre: { name: QUATRE_NAME, steps: QUATRE_QUESTS, road: true }, noce: { name: NOCE_NAME, steps: NOCE_QUESTS, road: true }, large: { name: LARGE_NAME, steps: LARGE_QUESTS, road: true }, confins: { name: CONFINS_NAME, steps: CONFINS_QUESTS, road: true } };
+export const TALES = { ...Object.fromEntries(ZONE_REGIONS.filter(region => region.tale).map(({ story, tale, errands }) => [story.id, { name: tale, steps: errands.filter(quest => quest.tale) }])), act: { name: ACT_NAME, steps: ACT_QUESTS }, fete: { name: FETE_NAME, steps: FETE_QUESTS, road: true }, rendre: { name: 'Rendu à domicile', steps: RENDRE_QUESTS, road: true }, garder: { name: 'L\'inventaire du soir', steps: GARDER_QUESTS, road: true }, souffle: { name: 'La lampe de la fenêtre', steps: SOUFFLE_QUESTS, road: true }, quatre: { name: QUATRE_NAME, steps: QUATRE_QUESTS, road: true }, ...MATE_TALES, noce: { name: NOCE_NAME, steps: NOCE_QUESTS, road: true }, large: { name: LARGE_NAME, steps: LARGE_QUESTS, road: true }, confins: { name: CONFINS_NAME, steps: CONFINS_QUESTS, road: true } };
+setEnds(TALES);
 export function taleLine(quest) {
   const tale = quest.tale && TALES[quest.id.split('.')[0]];
   return tale ? `${tale.name}, ${quest.tale} sur ${tale.steps.length} : ${quest.name}` : null;
@@ -247,7 +250,7 @@ export function newTownQuests() {
 
 // Some requests wait for others: `requires` lists them.
 // `over`: only once the great story has ended.
-export const questOpen = (game, quest) => (!quest.over || !!game.saga?.ending) && orderOpen(game, quest) && (quest.requires || []).every(id => game.townQuests?.completed.includes(id));
+export const questOpen = (game, quest) => (!quest.over || !!game.saga?.ending) && orderOpen(game, quest) && mateOpen(game, quest) && (quest.requires || []).every(id => game.townQuests?.completed.includes(id));
 
 // The errand a resident is holding: the first one not done yet, else the last.
 export function townQuestFor(giverId, game) {

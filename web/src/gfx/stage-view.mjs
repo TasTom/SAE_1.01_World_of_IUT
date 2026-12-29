@@ -68,6 +68,9 @@ function stageGround(palette, indoor, hall, walls) {
   return { colors: new Uint8Array(colors.buffer), kinds, width, height, rect: RECT, heightAt: () => 0 };
 }
 
+// Those who help stand behind the traveller: the beast in front, the person at the back.
+const HELP = { friend: { dx: -1.25, z: 0.75, id: 2003 }, mate: { dx: -1.8, z: -0.7, id: 2006 } };
+
 export class StageView {
   constructor() {
     this.element = document.createElement('div');
@@ -126,6 +129,7 @@ export class StageView {
         hero: cast.hero && { ...keep('hero'), look: cast.hero(this.library) },
         foe: cast.foe && { ...keep('foe'), look: cast.foe(this.library), rage: cast.enraged ? keep('foe').rage ?? this.time : undefined },
         friend: cast.friend && { ...keep('friend'), look: cast.friend(this.library) },
+        mate: cast.mate && { ...keep('mate'), look: cast.mate(this.library) },
       };
       this.crowd = cast.foes?.length || 1; this.aim = 'foe';
       this.speaker=cast.conversation && cast.mode==='bust' ? speakerFrame(this.library,this.figures.foe?.look) : null;
@@ -179,7 +183,7 @@ export class StageView {
       this.seats[side] = { x, z: index % 2 ? -0.75 : 0.55 };
     }
     // What the camera must hold: from behind the traveller to past the last one.
-    const left = this.seats.hero.x - (this.figures.friend ? 1.9 : 1.1), last = sideOf(this.crowd - 1);
+    const left = this.seats.hero.x - (this.figures.mate ? 2.5 : this.figures.friend ? 1.9 : 1.1), last = sideOf(this.crowd - 1);
     this.span = this.crowd > 1 || behind('foe') ? { left, right: this.seats[last].x + Math.max(size(last) * 0.5, behind(last)) + 0.3 } : null;
     this.#spots();
   }
@@ -270,7 +274,7 @@ export class StageView {
    * `struck` ([{ index, dealt, after, note }]) and `foes` lists what each one does.
    * `friend`: the same as hero, for the beast that walks along.
    */
-  play({ hero, foe, foes, friend }) {
+  play({ hero, foe, foes, friend, mate }) {
     if (!this.motion || !this.figures.hero) return 0;
     this.ending = null;
     this.settleAt = this.time + .8;
@@ -281,7 +285,7 @@ export class StageView {
     let start = this.time, told = 0;
     const act = (side, one, targets, wait) => {
       const figure = this.figures[side]; if (!figure || !one) return;
-      const lands = start + (FX_LANDS[one.fx] || 0.4), aims = targets.length ? targets : [{ side: side === 'hero' || side === 'friend' ? this.aim : 'hero', dealt: 0 }];
+      const lands = start + (FX_LANDS[one.fx] || 0.4), aims = targets.length ? targets : [{ side: side === 'hero' || HELP[side] ? this.aim : 'hero', dealt: 0 }];
       const incoming = side.startsWith('foe') && receive(defence, one, lands);
       if (side.startsWith('foe')) this.settleAt = Math.max(this.settleAt, lands + (defence.guard ? .47 : .49));
       Object.assign(figure, { strike: start, act: one, toward: aims[0].side, closing: incoming && one.fx === 'slash' });
@@ -308,6 +312,7 @@ export class StageView {
       start += wait;
     };
     act('friend', friend, (friend?.struck || []).map(one => ({ ...one, side: sideOf(one.index) })), 0.8);
+    act('mate', mate, (mate?.struck || []).map(one => ({ ...one, side: sideOf(one.index) })), 0.8);
     defence.start = start;
     act('hero', hero, hero?.struck ? hero.struck.map(one => ({ ...one, side: sideOf(one.index) })) : hero ? [{ side: 'foe', dealt: hero.dealt, after: hero.after, note: hero.note }] : [], 0.8);
     const replies = foes || (foe ? [{ ...foe, index: 0 }] : []);
@@ -427,13 +432,15 @@ export class StageView {
         yaw: part.yaw || 0, id: 2005, clip: 'idle', clipTime: fieldTime, radius: 4 });
       lights.push({ x: .66, y: .88, z: .37, color: camp ? [2,1,.32] : [1,.72,.27], radius: camp ? 4.5 : 2.45 });
     }
-    const stand = side => ({ x: side === 'friend' ? this.seats.hero.x - 1.25 : this.seats[side]?.x ?? 0,
+    const stand = side => ({ x: HELP[side] ? this.seats.hero.x + HELP[side].dx : this.seats[side]?.x ?? 0,
       z: this.seats[side]?.z || 0, tall: this.figures[side]?.look.tall || 2.4, ahead: this.figures[side]?.look.ahead });
     const place = (figure, side, id) => {
       if (!figure) return;
       const { look } = figure;
       if(this.portrait && side==='foe' && !duel){
         actors.push(...portraitActors(this.library,this.portrait,this.time-this.spokenAt,this.motion));
+        // What one knows somebody by, worn or held in front of the face.
+        for (const part of look.bust || []) actors.push({ ...part, id: 2001, x: part.dx, y: 2 + part.y, z: part.dz, yaw: 0.1 + (part.yaw || 0), radius: 4, clip: 'idle', clipTime: 0 });
         return;
       }
       const direction = side === 'hero' ? 1 : -1;
@@ -531,10 +538,11 @@ export class StageView {
     place(foe, 'foe', 2001);
     if (duel) for (let index = 1; index < this.crowd; index++) place(this.figures[sideOf(index)], sideOf(index), 2010 + index);
     // The companion stays behind the traveller, and has an opinion.
-    if (duel && this.figures.friend) {
-      const { look } = this.figures.friend, yaw = 1.15, since = this.time - (this.figures.friend.strike ?? -10), run = since >= 0 && since < 0.7 && this.figures.friend.act?.fx !== 'heal' ? Math.sin(since / 0.7 * Math.PI) : 0,
-        home = this.seats.hero.x - 1.25, back = home + ((this.seats[this.figures.friend.toward]?.x ?? 0) - 1 - home) * run;
-      for (const part of alive(look, { t: this.motion ? this.time : 0, hit: striking(since) })) { const [dx, dz] = turnedBy(part, yaw); actors.push({ ...part, id: 2003, x: back + dx, y: (part.y || 0) + (look.hover || 0) + (this.motion ? Math.abs(Math.sin(this.time * 2.2)) * 0.05 : 0), z: 0.75 + dz, yaw: yaw + (part.yaw || 0), clip: 'idle', clipTime: this.motion ? this.time : 0, radius: 8 }); }
+    if (duel) for (const [side, seat] of Object.entries(HELP)) {
+      const helper = this.figures[side]; if (!helper) continue;
+      const { look } = helper, yaw = 1.15, since = this.time - (helper.strike ?? -10), run = since >= 0 && since < 0.7 && !['heal', 'shield'].includes(helper.act?.fx) ? Math.sin(since / 0.7 * Math.PI) : 0,
+        home = this.seats.hero.x + seat.dx, back = home + ((this.seats[helper.toward]?.x ?? 0) - 1 - home) * run;
+      for (const part of alive(look, { t: this.motion ? this.time : 0, hit: striking(since) })) { const [dx, dz] = turnedBy(part, yaw); actors.push({ ...part, id: seat.id, x: back + dx, y: (part.y || 0) + (look.hover || 0) + (this.motion && side === 'friend' ? Math.abs(Math.sin(this.time * 2.2)) * 0.05 : 0), z: seat.z + dz, yaw: yaw + (part.yaw || 0), clip: 'idle', clipTime: this.motion ? this.time : 0, radius: 8 }); }
     }
     if (duel && this.effects?.length) {
       this.effects = this.effects.filter(one => this.time - one.at < FX_SECONDS);

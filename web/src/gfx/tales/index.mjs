@@ -15,5 +15,6 @@ import confins from './confins.mjs';
 import fete from './fete.mjs';
 import feasts from './feasts.mjs';
 import orders from './orders.mjs';
+import mates from './mates.mjs';
 
-export const TALE_LOOKS = [ash, veil, moor, gold, bone, spore, rust, reef, hour, act, noce, large, confins, fete, feasts, ...orders].filter(Boolean);
+export const TALE_LOOKS = [ash, veil, moor, gold, bone, spore, rust, reef, hour, act, noce, large, confins, fete, feasts, ...orders, ...mates].filter(Boolean);

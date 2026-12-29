@@ -4,6 +4,7 @@ import { ITEM_ART } from './item-art.mjs';
 import { FEAST_ARMS, layFeasts } from './almanac/feasts.mjs';
 import { ORDER_ARMS } from './orders/orders.mjs';
 import { buildYard, buildRooms, layOrders, orderEnemies } from './orders/places.mjs';
+import { layMates, mateEnemies } from './mates/mates.mjs';
 import { FINE_ITEMS, MASTER_ARMS, MASTER_RANK, MASTER_GOLD, sowCrops } from './trades.mjs';
 import { buildZone } from './zone-builder.mjs';
 import { buildLair, lairEnemies, lairItems, lairsOf } from './lair-builder.mjs';
@@ -352,7 +353,7 @@ ITEMS.cinderblade.trait = { burn: 0.25 };
 Object.assign(ENEMIES, expansion.enemies);
 // What a tale brings with a body, a rhythm and words of its own (`own` in its duel).
 for (const { story, zone } of ZONE_REGIONS) for (const { foe, name, own } of zone.duels || []) if (own) ENEMIES[`${story.id}.${own.key}`] = { ...ENEMIES[`${story.id}.foe${foe}`], name, pattern: own.pattern, element: own.element };
-Object.assign(ENEMIES, strayEnemies(), PRELUDE_ENEMIES, ACT_ENEMIES, noceEnemies(ENEMIES), largeEnemies(ENEMIES), confinsEnemies(ENEMIES), feteEnemies(ENEMIES), orderEnemies(ENEMIES));
+Object.assign(ENEMIES, strayEnemies(), PRELUDE_ENEMIES, ACT_ENEMIES, noceEnemies(ENEMIES), largeEnemies(ENEMIES), confinsEnemies(ENEMIES), feteEnemies(ENEMIES), orderEnemies(ENEMIES), mateEnemies(ENEMIES));
 const initialExpedition = { region: 'fen', seed: 1, run: 0 };
 // The house opens on its first hall; a ferryman waits at the port of Port-Lanterne.
 voyage.find(area => area.id === 'isle.cursed').entities.find(e => e.to === 'court.h1').tx = voyage.find(area => area.id === 'court.h1').entry[0];
@@ -393,7 +394,7 @@ hangGlasses(WORLD);
 seatVisitors(voyage);
 looseStrays(WORLD);
 sowCrops(WORLD);
-layAct(WORLD); layNoce(WORLD); layLarge(WORLD); layConfins(WORLD); layFete(WORLD); layFeasts(WORLD); layOrders(WORLD);
+layAct(WORLD); layNoce(WORLD); layLarge(WORLD); layConfins(WORLD); layFete(WORLD); layFeasts(WORLD); layOrders(WORLD); layMates(WORLD);
 export const ALL_ENTITIES = Object.values(WORLD).flatMap(area => area.entities);
 for (const e of ALL_ENTITIES) if (e.type === 'chest' && inChest[e.id]) e.loot = { ...e.loot, [inChest[e.id]]: 1 };
 for (const arm of COURT_ARMS) { const chest = ALL_ENTITIES.find(e => e.id === arm.chest); chest.loot = { ...chest.loot, [arm.id]: 1 }; }

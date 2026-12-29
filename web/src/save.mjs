@@ -26,6 +26,8 @@ import { validateStrays } from './strays.mjs';
 import { validateTrades } from './trades.mjs';
 import { validateAlmanac } from './almanac/rules.mjs';
 import { validateOrders } from './orders/rules.mjs';
+import { validateMates } from './mates/rules.mjs';
+import { PAIRS } from './mates/pairs.mjs';
 import { HINT_IDS } from './hints.mjs';
 import { COURT_RANK_MAX } from './court.mjs';
 
@@ -234,6 +236,7 @@ export function validateState(raw) {
   game.trades = validateTrades(raw.trades, raw.steps, requireValue);
   game.almanac = validateAlmanac(raw.almanac, raw.steps, requireValue);
   game.orders = validateOrders(raw.orders, requireValue);
+  game.mates = validateMates(raw.mates, requireValue, raw.steps, Object.keys(PAIRS));
   // Someone already on the road does not need the first lessons.
   requireValue(raw.wonders === undefined || idList(raw.wonders, WONDER_IDS), 'Merveilles invalides.');
   game.wonders = [...(raw.wonders || [])];
