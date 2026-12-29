@@ -8,7 +8,10 @@ import { buildScene } from './world-scene.mjs';
 import { hallScene } from './halls.mjs';
 import { vaultScene } from './vaults.mjs';
 import { regionalAir } from './regional-air.mjs';
-import { wildlife, wildFrame } from './wildlife.mjs';
+import { wildlife, wildFrame, farmPose } from './wildlife.mjs';
+import { LANES, lanePose } from '../clairval-districts.mjs';
+import { isLivingTown, buildTownLanes, townHasSwallows, ensureTownLifeModels } from './town-life.mjs';
+import { proportions } from './expressive-busts.mjs';
 import { eastScene } from './landmarks-east.mjs';
 import { horizonScene } from './horizons.mjs';
 import { namelessTownScene } from './nameless-towns.mjs';
@@ -22,7 +25,7 @@ import { Particles } from './particles.mjs';
 import { entities, nearby, stats } from '../engine.mjs';
 import { fieldPose } from './field-motion.mjs';
 import { closingModel } from './hero-actions.mjs';
-import { weather, fieldWeather, resident, butterflies, solarTime, swallows, errand, onDuty } from './ambient-life.mjs';
+import { weather, fieldWeather, resident, butterflies, solarTime, swallows, errand, onDuty, sentry } from './ambient-life.mjs';
 import { Footfall } from './footfall.mjs';
 import { Passage } from './transition.mjs';
 import { areaFor, walkable, ENEMIES, REGION_BY_ID, WORLD } from '../world.mjs';
@@ -38,7 +41,7 @@ export const UPRIGHT = 1.22;
 // shared rig: the same traveller also appears in battle and in the wardrobe.
 export const FIELD_PERSON = .75;
 export const residentScale = (look, enhanced) =>
-  enhanced && look.npc && !look.hostile && look.parts[0]?.model === 'human' ? FIELD_PERSON : 1;
+  enhanced && look.npc && !look.hostile && (look.multiview || look.parts[0]?.model === 'human') ? FIELD_PERSON : 1;
 // Local units only. Neither party formation nor collision and interaction
 // distances are derived from this value. The battle view uses the original look.
 export function fieldScale(look, entity, enhanced) {
@@ -56,6 +59,8 @@ export function fieldPartScale(entity, part, size, enhanced) {
   return size;
 }
 export const upright = (part, factor = 1) => {
+  // Only field actors go through upright. Leave the dialogue and duel rigs alone.
+  if(part.sharedRig)part={...part,fieldRig:true,fineInk:true};
   const [x, y, z] = Array.isArray(part.scale) ? part.scale : [part.scale, part.scale, part.scale];
   if (part.turn) return { ...part, turn: part.turn.map((v, i) => (i % 3 === 1 ? v * UPRIGHT : v) * factor) };
   return { ...part, scale: [x * factor, y * UPRIGHT * factor, z * factor] };
@@ -150,7 +155,7 @@ export class GameView {
       this.heroLook = look ? heroLook(this.library, look, outfit || undefined) : { parts: [] };
       this.told = told; this.camera = null;
       this.figures.clear();
-      for (const entity of [...area.entities, ...(area.crew || []).filter(e => !e.opens && !e.stray)]) this.#figure(entity, {});
+      for (const entity of [...area.entities, ...(area.crew || []).filter(e => !e.opens && !e.stray && !e.after?.feast)]) this.#figure(entity, {});
       this.cinematic = true;
     };
     if (this.library) this.pending();
@@ -186,6 +191,7 @@ export class GameView {
     this.scene = scene;
     this.trail.length = 0;
     this.wild = null;
+    this.townLanes = null;
     this.footfall.clear();
     this.grove = null;
     this.plantArea = area;
@@ -195,7 +201,8 @@ export class GameView {
     // Nothing has drawn since the frame above: the canvas still shows the old place.
     if (leaving) {
       this.passage ??= new Passage(this.element);
-      this.passage.play(this.canvas, area.name, area.subtitle || area.province || '');
+      const badge = area.generated ? `Étage ${area.id.replace('rift-', '')} / 3` : area.levels ? `Niveaux ${area.levels}` : area.safe ? 'Refuge' : '';
+      this.passage.play(this.canvas, area.name, area.subtitle || area.province || '', { safe: !!area.safe, generated: !!area.generated, deep: !!area.deep, badge });
     }
     this.particles.reset(this.scene);
     this.flowers = this.scene.statics.filter(p => p.model === 'flowers');
@@ -336,6 +343,8 @@ export class GameView {
   #frame(delta) {
     const { scene, hero } = this;
     if (!scene || !hero || !this.element.isConnected) return;
+    // Not laid out yet: without a size the camera would be lost for good, on a white screen.
+    if (!this.ratio) return;
     const moving = this.options.motion;
     if (moving) this.time += delta;
     this.fade = moving ? Math.min(1, (performance.now() - this.enteredAt) / 280) : 1;
@@ -446,7 +455,7 @@ export class GameView {
       const near = Math.abs(x - this.camera.x) < halfX + 9 && Math.abs(z - this.camera.z) < halfZ + 9;
       const working=enhanced && (street || this.plantArea.houseLabels?.length || scene.indoor)
         && !entity.walks && (figure.route || ['keeper','innkeeper','townsfolk','smith','bard','healer','elder','market','workshop'].includes(entity.type));
-      const person = near && moving && look.npc && !entity.boat && look.parts[0]?.model === 'human'
+      const person = near && moving && look.npc && !entity.boat && (look.multiview || look.parts[0]?.model === 'human')
         ? working ? onDuty(entity,figure.route||0,this.time,figure.phase,reach,
             scene.indoor && this.options.cycle ? solarTime(this.time).night : night)
           : resident(entity.type, this.time + figure.phase, reach,street) : null;
@@ -455,7 +464,9 @@ export class GameView {
       if(near && !entity.boat && (look.npc || look.hostile || look.body || entity.stray || entity.beast))
         mark(x+figure.offset,z,(look.tall || 2.3)*size*.31,hover);
       figure.effectScale = look.hostile || entity.stray || entity.beast || look.body ? size : 1;
-      const pace = near && moving && look.hostile && look.body ? .18 * Math.max(0, Math.sin(this.time * 1.24 + figure.phase)) ** 4 : 0;
+      const watch=near && look.hostile && look.body ? sentry(this.time+figure.phase,reach,moving) : null;
+      const bearing=figure.yaw+(watch?.turn||0);
+      const build=look.npc && look.parts[0]?.model==='human' ? (figure.build??=proportions(entity.id)) : null;
       if (enhanced && entity.type === 'door') {
         if (!near) continue;
         // In Lumière +, replace the glaring flat yellow doormat disc with a low
@@ -466,15 +477,16 @@ export class GameView {
         );
         continue;
       }
-      for (const part of near ? alive(look, { t: moving ? this.time + figure.phase : 0, walk: pace }) : []) {
+      for (const part of near ? alive(look, { t: moving ? this.time + figure.phase : 0, walk: watch?.walk||0, hit:watch?.hit||0 }) : []) {
         // A creature built of pieces turns as a whole.
-        const [dx, dz] = look.built ? turnedBy(part, figure.yaw) : [part.dx || 0, part.dz || 0];
+        const [dx, dz] = look.built ? turnedBy(part, bearing) : [part.dx || 0, part.dz || 0];
         const k = fieldPartScale(entity, part, size, enhanced);
+        const dressed=fieldPart(part,k,look.rim);
         actors.push({
-          ...fieldPart(part,k,look.rim), ...(look.rim ? { rim: 0.7 } : {}), id: figure.id, giant: look.hostile && look.tall > 2.9,
+          ...dressed, build, ...(look.rim ? { rim: 0.7 } : {}), id: figure.id, giant: look.hostile && look.tall > 2.9,
           x: x + dx * k + figure.offset, z: z + dz * k,
           y: ((part.y || 0) * (look.built ? UPRIGHT : 1) + hover + (part.bob ? Math.sin(this.time * 2.4 + figure.phase) * 0.14 : 0)) * k,
-          yaw: part.spin ? this.time * 1.4 : look.parts[0].dx === undefined && (look.npc || look.hostile) || look.built ? figure.yaw + (part.yaw || 0) : part.yaw || 0,
+          yaw: part.spin ? this.time * 1.4 : look.parts[0].dx === undefined && (look.npc || look.hostile) || look.built ? bearing + (part.yaw || 0) : part.yaw || 0,
           clip: 'idle', clipTime: moving ? this.time + figure.phase : 0,
           ...(person && !part.turn ? { ...person.pose, yaw: (person.facing ?? figure.yaw) + person.turn + (part.yaw || 0) } : {}),
         });
@@ -497,11 +509,32 @@ export class GameView {
     if (grove && moving) brushedLeaves(grove,this.trail,this.time,actors);
     if (grove && moving && !scene.sunless && !scene.indoor && !scene.cave) fallingLeaves(grove,this.camera,this.time,halfX,halfZ,actors);
     const sky = weather(scene, this.time, moving);
-    const fauna=enhanced && this.plantArea?.id==='forest'
+    const fauna=enhanced && (this.plantArea?.id==='forest' || street)
       ? (this.wild ??= wildlife(this.plantArea,this.library,this.plantEntities)) : null;
     const pond=fauna ? wildFrame(fauna,hero,this.time,moving,this.camera,halfX,halfZ,scene.ground,actors,mark,FIELD_PERSON) : null;
-    const climate=fieldWeather(scene,this.time,enhanced && moving,sky);
-    if(street && moving) swallows(actors,this.time,this.camera,night,sky.rain);
+    const livingTown = enhanced && !street && isLivingTown(this.plantArea);
+    const activeLanes = street ? LANES : livingTown
+      ? (this.townLanes ??= (ensureTownLifeModels(this.library), buildTownLanes(this.plantArea, this.plantEntities)))
+      : null;
+    if (activeLanes?.length) {
+      // Passing townspeople carry no quest markers. Only the merchant
+      // at the counter owns dialogue, not the background traffic.
+      for (const [i, lane] of activeLanes.entries()) {
+        const t = moving ? this.time : 0, p = lanePose(lane, t), id = 1850 + i;
+        if (Math.abs(p.x - this.camera.x) > halfX + 2 || Math.abs(p.z - this.camera.z) > halfZ + 3) continue;
+        const y = scene.ground.heightAt(p.x, p.z);
+        if (lane.kind === 'porter') {
+          this.passers ??= new Map();
+          const pKey = street ? i : `${this.plantArea.id}:${i}`;
+          if (!this.passers.has(pKey)) this.passers.set(pKey, entityLook(this.library, { id: 'courrier' + pKey, type: 'townsfolk' }, { game: this.game }).parts);
+          for (const part of this.passers.get(pKey)) actors.push({ ...upright(part, .68), id, x: p.x, y, z: p.z, yaw: p.yaw,
+            clip: 'idle', clipTime: t, gait: p.gait, stride: (p.distance / 1.45) % 1, rim: .48 });
+        } else actors.push(...farmPose(lane, t, y, id));
+        mark(p.x, p.z, lane.kind === 'horse' ? .68 : lane.kind === 'porter' ? .47 : .29);
+      }
+    }
+    const climate = fieldWeather(scene, this.time, enhanced && moving, sky);
+    if ((street || (livingTown && townHasSwallows(this.plantArea))) && moving) swallows(actors, this.time, this.camera, night, sky.rain);
     if (moving && night < .35 && !scene.indoor && !scene.cave && !scene.sunless && sky.rain < .1)
       butterflies(this.flowers, this.camera, this.time, actors);
     this.footfall.advance(hero,this.time,this.plantArea,scene,climate?.wet||0,!!climate);
@@ -546,7 +579,8 @@ export class GameView {
       if (!named && !look.mark) continue;
       const scale = fieldScale(look, entity, this.options.lightPlus);
       const anchor = figure.at || entity;
-      const [px, py] = this.renderer.project(anchor.x + 0.5 + (figure.offset || 0), look.tall * (look.rim ? UPRIGHT : 1) * scale + 0.15, anchor.y + 0.5).map(v => v / this.ratio);
+      const headroom=look.parts[0]?.sharedRig ? .34 : 0;
+      const [px, py] = this.renderer.project(anchor.x + 0.5 + (figure.offset || 0), (look.tall+headroom) * (look.rim ? UPRIGHT : 1) * scale + 0.15, anchor.y + 0.5).map(v => v / this.ratio);
       if (px < -40 || px > width + 40 || py < -20 || py > height + 20) continue;
       items.push({ entity, look, anchor, adjacent, named, px, py });
     }

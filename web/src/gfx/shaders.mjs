@@ -13,15 +13,26 @@ layout(location=1) in vec3 aPosB;
 layout(location=2) in vec4 aColor;
 layout(location=3) in vec3 aStrideA;
 layout(location=4) in vec3 aStrideB;
+layout(location=5) in vec4 aExpression;
+layout(location=6) in vec4 aDetail;
+layout(location=7) in float aFieldRegion;
+uniform float uFieldRig;
+uniform vec4 uGaze;
+uniform float uLocks;
+uniform float uLayered;
+uniform float uOralGeometry;
 uniform float uGait, uStrideMix;
 uniform mat4 uViewProj;
 uniform mat4 uLightViewProj;
 uniform vec3 uPos, uScale;
+uniform vec3 uBuild;
 uniform mat3 uTurn;
 uniform float uYaw, uMix, uQuantum, uTime, uSway, uHeight, uClass;
 uniform float uPlant;
 uniform vec3 uBend;
 uniform vec4 uTint;
+uniform vec4 uFace;
+uniform vec2 uMouthCenter;
 uniform vec4 uPalette[8];
 uniform int uPaletted;
 out vec3 vWorld;
@@ -34,13 +45,46 @@ out vec3 vCore;
 uniform float uPiece;
 void main() {
   vec3 local = mix(aPosA, aPosB, uMix) * uQuantum;
+  if(any(notEqual(uFace,vec4(0.))) || any(notEqual(uGaze,vec4(0.))) || uLocks!=0.){
+    float partId=floor(aColor.a*255.+.5);
+    vec4 expression=uFace;
+    if(partId==32.)expression.y=max(0.,expression.y)*(1.-expression.w);
+    local.y+=.001*(dot(aExpression,expression)+uGaze.w*aDetail.x);
+    if(partId==30. || partId==31.){
+      vec2 shift=uGaze.xy*(1.-uFace.w);
+      local.xy+=shift;
+      local.z+=dot(shift,aDetail.zw)/48.;
+    }else{
+      local.x+=.001*(uGaze.z*aDetail.y+uFace.y*aDetail.z);
+      local.z+=.001*(partId==32.?uFace.w:uGaze.z)*aDetail.w;
+      if(partId==32.)local.z+=.006*uFace.w*(1.-uFace.w);
+    }
+    float lock=smoothstep(.37,.55,abs(local.x))*(1.-smoothstep(-.52,.2,local.y))*smoothstep(-1.14,-.78,local.y);
+    if(uLayered>.5)lock=partId==12.?lock*.43:0.;
+    local.x+=uLocks*lock;
+  }
   if (uGait > 0.0) local = mix(local, mix(aStrideA, aStrideB, uStrideMix) * uQuantum, uGait);
+  if (uBuild.x>0.) {
+    float h=local.y;
+    float w=mix(1.,uBuild.z,smoothstep(1.18,2.24,h));
+    w=mix(w,uBuild.y,smoothstep(2.29,2.98,h));
+    w=mix(w,uBuild.x,smoothstep(3.03,3.74,h));
+    w=mix(w,1.,smoothstep(3.86,4.37,h));
+    local.x*=w;
+    local.z*=sqrt(w);
+  }
+  if(uFieldRig>0.){
+    // Match A's 8% height gain without separating equipment or moving soles.
+    float head=smoothstep(4.04,4.53,local.y);
+    local.xz*=mix(1.10,1.18,head);
+    local.y=local.y*1.055+max(local.y-4.18,0.)*.125;
+  }
   float lift = clamp(local.y / max(uHeight, 0.001), 0.0, 1.0);
   // Laid the way a limb points before the whole creature turns.
   local = uTurn * (local * uScale);
   float c = cos(uYaw), s = sin(uYaw);
   vec3 world = vec3(c * local.x + s * local.z, local.y, -s * local.x + c * local.z) + uPos;
-  float leaf = floor((uClass >= 0.0 ? uClass : aColor.a * 255.0) + 0.5);
+  float leaf = uPiece<0. ? 8. : floor((uClass >= 0.0 ? uClass : aColor.a * 255.0) + 0.5);
   if (uPaletted == 0 && leaf == 7.0) {
     // Hashed from the resting position: the same ragged crown on every frame.
     vec3 ragged = fract(sin(world * 12.9898 + world.yzx * 78.233) * 43758.5453) - 0.5;
@@ -84,13 +128,28 @@ void main() {
     world.z += 0.21 * sin(uTime * 1.42 + world.x * 0.63) * uSway * lift * lift;
   }
   vec3 albedo = aColor.rgb;
+  if(uOralGeometry<.5 && uFace.x>0. && local.z>.08){
+    vec2 lip=(mix(aPosA,aPosB,uMix)*uQuantum).xy;
+    float inside=length((lip-uMouthCenter)/vec2(.086,.014));
+    albedo=mix(albedo,vec3(.23,.07,.095),uFace.x*(1.-smoothstep(.56,1.,inside)));
+  }
   float tag = floor(aColor.a * 255.0 + 0.5);
   float kind = tag;
-  if (uPaletted == 1) {
+  if (uPaletted > 0) {
     vec4 swap = uPalette[int(min(tag, 7.0))];
+    // Blender stores the light and dark sides of locks and folds relative
+    // to 192. Dyes change their hue, not the variation within a strand.
+    if (uPaletted == 2) swap.rgb *= aColor.r * (255.0 / 192.0);
     // Dark hair goes darker still, or it melts into the face.
     if (tag == 1.0) swap.rgb *= mix(0.55, 1.0, smoothstep(0.2, 0.6, dot(swap.rgb, vec3(0.3, 0.55, 0.15))));
-    if (tag != 10.0) albedo = mix(albedo, swap.rgb, swap.a);
+    if(uPaletted==3){
+      float luma=dot(albedo,vec3(.299,.587,.114));
+      if(tag==5.) albedo=mix(albedo,swap.rgb*(.12+3.25*luma),.78*swap.a);
+      else if(tag==1.) albedo=mix(albedo,swap.rgb*(.15+2.8*luma),.55*swap.a);
+      else if(tag==2.) albedo=mix(albedo,swap.rgb*(.11+3.0*luma),.32*swap.a);
+      else if(tag==3.) albedo=mix(albedo,swap.rgb*(.06+1.25*luma),.19*swap.a);
+      albedo=clamp(albedo*1.12,0.,1.);
+    }else if (tag != 10.0) albedo = mix(albedo, swap.rgb, swap.a);
     kind = 8.0;
   }
   // Creature eyes (tag 29) glow in their own colour whatever tints the body.
@@ -101,7 +160,13 @@ void main() {
   if (uClass >= 0.0) kind = uClass;
   if (kind > 30.0) kind = 4.0;
   // What a figure is made of, piece by piece: a seam is drawn where two of them meet.
-  vPiece = uPaletted == 1 ? tag + 1.0 : 16.0 + mod(kind * 7.0 + uPiece * 13.0, 230.0);
+  vPiece = uPaletted > 0 ? tag + 1.0 : 16.0 + mod(kind * 7.0 + uPiece * 13.0, 230.0);
+  // Keep cloth lighting for all regions. 246..249 sit between ordinary
+  // piece IDs (16..245) and special quest materials (250..252).
+  if(uFieldRig>0.){
+    vPiece=clamp(aFieldRegion,246.,249.);
+    if(uPaletted>0)kind=8.;
+  }else if(uPiece<0.){kind=8.;vPiece=clamp(tag,246.,249.);}
   // Packed geode facets: keep the crystal glyph ramp. 250 is outside
   // the normal piece range, so quest shards and glass are unaffected.
   if (tag == 30.0 && uClass == -2.0) {
@@ -260,6 +325,8 @@ flat in float vClass;
 flat in float vPiece;
 in vec3 vCore;
 uniform float uObject, uFlash, uTime, uGlow, uRim, uCut, uPlain;
+uniform float uHeroInk;
+uniform float uFieldRig;
 uniform float uMoss, uBark, uYaw, uGlass;
 uniform vec3 uScale, uPos;
 uniform vec3 uRimColor, uViewDir, uFocus;
@@ -310,26 +377,30 @@ vec3 woodFace(vec3 base, vec3 p, vec3 n) {
 }
 
 void main() {
-  // Whatever stands between the camera and the traveller thins out around them.
+  // Whatever stands between the camera and the traveller opens a calm, ordered window around them.
   if (uCut > 0.0) {
     vec3 gap = vWorld - uFocus;
     float toward = dot(gap, uViewDir);
     vec3 projected=gap-uViewDir*toward;
-    if (toward > 0.45 && length(projected) < 1.7) {
-      float cut=.72;
-      if (uCut>1.5) {
-        // A layered crown can cover the whole sprite, even through the old
-        // dither. Clear a narrow capsule from boots to hood, keeping the
-        // existing glyph-space pattern towards its edge and on masonry.
+    if (toward > 0.45 && length(projected) < 1.85) {
+      vec3 up=normalize(vec3(.0,uViewDir.z,-uViewDir.y));
+      float rise=dot(projected,up);
+      float d=length(vec2(projected.x,rise-clamp(rise,-.65,.42)));
+      float cut = 1.0 - smoothstep(.62, 1.52, d);
+      if (uCut > 1.5) {
         int tag=int(vClass+.5);
         if(tag==1 || tag==5 || tag==7 || tag==14 || tag==15 || tag==9) {
-          vec3 up=normalize(vec3(.0,uViewDir.z,-uViewDir.y));
-          float rise=dot(projected,up);
-          float d=length(vec2(projected.x,rise-clamp(rise,-.63,.34)));
-          cut=mix(1.,.72,smoothstep(.39,1.04,d));
+          cut = 1.0 - smoothstep(.74, 1.62, d);
         }
       }
-      if(hash(floor(gl_FragCoord.xy / ${SAMPLES}.0)) < cut) discard;
+      ivec2 bp = ivec2(floor(gl_FragCoord.xy / 3.0)) & 3;
+      const float bayer[16] = float[16](
+        0.0/16.0,  8.0/16.0,  2.0/16.0, 10.0/16.0,
+       12.0/16.0,  4.0/16.0, 14.0/16.0,  6.0/16.0,
+        3.0/16.0, 11.0/16.0,  1.0/16.0,  9.0/16.0,
+       15.0/16.0,  7.0/16.0, 13.0/16.0,  5.0/16.0
+      );
+      if (cut >= 0.99 || bayer[bp.y * 4 + bp.x] < cut) discard;
     }
   }
   vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
@@ -409,6 +480,7 @@ void main() {
       float lit = smoothstep(.41,.94,uLocalGain);
       color = vAlbedo*mix(vec3(.69,.78,.89),vec3(1.85,1.52,1.12),lit);
     }
+    else if (uObject == 2001.0) color = vAlbedo * uGlow;
     else color = vAlbedo * (1.05 + 0.2 * sin(uTime * 7.0 + vWorld.x * 3.0)) * uGlow;
   }
   if (kind == 14) color += vAlbedo * 0.35;
@@ -473,10 +545,18 @@ void main() {
     }
   }
   // Too bright keeps its hue: skin in full sun stays skin, it does not turn yellow.
+  if(vPiece>=246. && vPiece<=249.) {
+    float side=clamp(abs(dot(n,uViewDir)),0.,1.);
+    if(uFieldRig>0.){
+      float key=clamp(dot(n,normalize(vec3(-.45,.68,.61)))*.5+.5,0.,1.);
+      float pigment=vPiece==248.?.70:vPiece==249.?.84:.77;
+      color=mix(color,vAlbedo*(.64+.27*key+.13*side),pigment);
+    }else color=mix(color,vAlbedo*(.97+.20*side),.92);
+  }
   color /= max(1.0, max(color.r, max(color.g, color.b)) * 0.84);
   color = mix(color, vec3(1.4, 0.85, 0.7), uFlash);
   oColor = vec4(color / (1.0 + color * 0.18), vClass / 32.0);
-  oId = vec4(mod(uObject, 256.0) / 255.0, floor(uObject / 256.0) / 255.0, vPiece / 255.0, 1.0);
+  oId = vec4(mod(uObject, 256.0) / 255.0, floor(uObject / 256.0) / 255.0, vPiece / 255.0, uHeroInk>0.?uHeroInk/255.:1.);
 }`;
 
 export const GROUND_FS = `#version 300 es
@@ -837,7 +917,7 @@ layout(location=0) out vec4 oColor;
 layout(location=1) out vec4 oId;
 void main() {
   oColor = vec4(vColor.rgb, floor(vColor.a * 255.0 + 0.5) / 32.0);
-  oId = vec4(0.0, 0.0, 0.0, 1.0);
+  oId = vec4(0.0, 0.0, 251.0 / 255.0, 1.0);
 }`;
 
 export const SCREEN_VS = `#version 300 es
@@ -873,6 +953,7 @@ uniform float uTime, uWind, uMist;
 uniform bool uRelief;
 uniform float uNight;
 uniform vec3 uVoid, uMistColor;
+uniform bool uConversation;
 layout(location=0) out vec4 oFront;
 layout(location=1) out vec4 oBack;
 ${NOISE}
@@ -1406,6 +1487,18 @@ void main() {
   if (uBank.w > .0 && here.object < 1998 && here.depth < .999 && here.kind != 0 && here.kind != 9)
     regionalLight(here,anchor,front,back);
   vec2 centered = ((vec2(cell) + 0.5) * uCell - uOffset) / uView - 0.5;
+  // A woven, petrol-blue portrait field. One value per character cell;
+  // keep the exact same glyph atlas, pitch and ink pass as the rest of play.
+  if (uConversation && here.object != 2001) {
+    vec2 q = centered - vec2(.035,.075);
+    q.x *= uView.x/uView.y;
+    float glow = exp(-5.6*dot(q,q));
+    float grain = fract(sin(dot(vec2(cell),vec2(83.13,17.51)))*1564.37);
+    back = mix(vec3(.035,.048,.079),vec3(.103,.229,.252),glow);
+    front = back + vec3(.016,.028,.031)*grain;
+    kind = 8;
+    level = grain>.81 ? 3 : 1;
+  }
   float vignette = 1.0 - 0.9 * smoothstep(0.12, 0.62, dot(centered, centered) * 1.5);
   oFront = vec4(front * vignette, float(level) / 255.0);
   oBack = vec4(back * vignette, float(kind) / 255.0);
@@ -1415,16 +1508,429 @@ export const GLYPH_FS = `#version 300 es
 precision highp float;
 precision highp int;
 uniform sampler2D uFront, uBack, uAtlas;
+uniform sampler2D uFineId, uFineColor, uFineDepth;
+uniform bool uFine;
+uniform bool uPlayer;
+uniform bool uOrganic;
+uniform sampler2D uHeroAtlas, uOrganicAtlas;
+uniform vec2 uOrgFine, uOrgMid, uOrgGround;
+uniform vec3 uOrgY;
+uniform float uOrgTime, uOrgWind, uOrgWet;
+uniform vec2 uInkCell,uInkAnchor;
 uniform vec2 uCell, uOffset;
 uniform float uFade;
 out vec4 outColor;
+float orgHash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+float orgNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(orgHash(i), orgHash(i + vec2(1.0, 0.0)), f.x),
+             mix(orgHash(i + vec2(0.0, 1.0)), orgHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+int orgObj(vec4 id) {
+  return int(id.r * 255.0 + 0.5) + int(id.g * 255.0 + 0.5) * 256;
+}
+// Multi-scale staggered organic ASCII pass (Lumiere +). Breaks the single uniform 3x5 grid:
+//   Tier 2 (6x10): broad organic staggered ground (meadow, path, flowing water, flagstones)
+//   Tier 1 (5x8):  engraved staggered architecture (slates, masonry, timber) & lush canopies
+//   Tier 0 (4x6):  crisp micro-detail flowers, lanterns, crystals, metal, wildlife & monsters
+// Preserves all Pass-2 lighting, mist, sunbeams, lamp bloom, shadows and vignette.
+bool organicGlyph(vec2 p, out vec3 result) {
+  ivec2 fineLimit = textureSize(uFineColor, 0) - 1;
+  ivec2 probe = clamp(ivec2(p * 4.0 / uCell), ivec2(0), fineLimit);
+  vec4 idP = texelFetch(uFineId, probe, 0);
+  int objP = orgObj(idP);
+  vec4 colP = texelFetch(uFineColor, probe, 0);
+  int kindP = int(colP.a * 32.0 + 0.5);
+  if (objP == 0 && kindP == 0) return false;
+  // Let adaptive fine-ink human faces/hair/jewels keep their dedicated pass untouched.
+  if (uFine && idP.a > 0.5) {
+    int reg = int(idP.b * 255.0 + 0.5);
+    if (reg >= 246 && reg <= 249) return false;
+  }
+
+  // Dedicated multi-scale pure-ASCII particle pass (rain / \, embers ^ *, runes +, splashes ~)
+  if (objP == 0 && int(idP.b * 255.0 + 0.5) == 251) {
+    vec2 szP = uOrgFine;
+    vec2 worldPxP = p + uInkAnchor;
+    vec2 cellP = floor(worldPxP / szP);
+    vec2 uvP = fract(worldPxP / szP);
+    float s1 = orgHash(cellP);
+    float s2 = orgHash(cellP + vec2(17.3, 41.9));
+    float pulse = 0.5 + 0.5 * sin(uOrgTime * 6.5 * uOrgWind + s1 * 6.2831);
+    int pLvl = 3; // '*'
+    if (kindP == 11) {
+      if (uOrgWet > 0.12 && colP.b > colP.r * 1.12) {
+        pLvl = (sin(uOrgTime * 0.45 * uOrgWind + cellP.y * 0.05) >= -0.35) ? 6 : 7; // '/' or '\' rain streak
+      } else if (colP.r > colP.b * 1.35) {
+        pLvl = pulse > 0.62 ? 8 : pulse > 0.3 ? 2 : 1; // '~', '\'', '.' drifting autumn leaves
+      } else {
+        pLvl = s1 < 0.42 ? 3 : s1 < 0.74 ? 4 : 1; // '*', '+', '.' snow/dust
+      }
+    } else if (kindP == 9) {
+      pLvl = pulse > 0.68 ? 5 : pulse > 0.34 ? 3 : s2 > 0.5 ? 4 : 2; // '^', '*', '+', '\'' embers/fireflies/sparks
+    } else if (kindP == 14) {
+      pLvl = pulse > 0.6 ? 8 : s1 > 0.5 ? 4 : 3; // '~', '+', '*' water/crystal/heal sparkles
+    } else {
+      pLvl = s1 > 0.55 ? 8 : s1 > 0.25 ? 2 : 1; // '~', '\'', '.' smoke/earth grit
+    }
+    ivec2 frontLimP = textureSize(uFront, 0) - 1;
+    ivec2 cellAtmP = clamp(ivec2(floor(p / uCell)), ivec2(0), frontLimP);
+    vec3 bgP = texelFetch(uBack, cellAtmP, 0).rgb;
+    vec3 fgP = colP.rgb * (kindP == 9 ? 1.24 : 1.12);
+    float pkP = max(fgP.r, max(fgP.g, fgP.b));
+    if (pkP > 1.0) fgP /= pkP;
+    ivec2 pxP = min(ivec2(vec2(uvP.x, 1.0 - uvP.y) * szP), ivec2(szP) - 1);
+    ivec2 atlasP = ivec2(pLvl * int(szP.x) + pxP.x, int(uOrgY.x) + 9 * int(szP.y) + pxP.y);
+    float inkP = texelFetch(uOrganicAtlas, atlasP, 0).r;
+    result = mix(bgP, clamp(fgP, 0.0, 1.0), inkP);
+    return true;
+  }
+
+  // Choose optical character tier by depth/role
+  int tier = 1;
+  if (objP == 0 && kindP != 9 && kindP != 15 && kindP != 14) tier = 2;
+  else if (objP >= 1998 || kindP == 9 || kindP == 15 || kindP == 14 || kindP == 10) tier = 0;
+
+  vec2 sz = tier == 0 ? uOrgFine : tier == 1 ? uOrgMid : uOrgGround;
+  float bandY = tier == 0 ? uOrgY.x : tier == 1 ? uOrgY.y : uOrgY.z;
+
+  // Material ramp row (0..7)
+  int row = 7;
+  if (kindP == 1 || kindP == 16) row = 0;
+  else if (kindP == 2 || kindP == 11 || kindP == 12) row = 1;
+  else if (kindP == 3) row = 2;
+  else if (kindP == 4 || kindP == 17) row = 3;
+  else if (kindP == 5) row = 4;
+  else if (kindP == 6) row = 5;
+  else if (kindP == 7) row = 6;
+
+  // World-locked non-grid stagger per material so characters never read as flat spreadsheet columns
+  vec2 worldPx = p + uInkAnchor;
+  float rowIdx = floor(worldPx.y / sz.y);
+  float staggerFrac = 0.0;
+  if (tier == 2) {
+    if (kindP == 17 || kindP == 5) staggerFrac = 0.5 * mod(rowIdx, 2.0);
+    else if (kindP == 3) staggerFrac = sin(rowIdx * 1.37 + uOrgTime * 0.9 * uOrgWind) * 0.48;
+    else staggerFrac = fract(sin(rowIdx * 12.9898 + 4.1414) * 43758.5453) * 0.88;
+  } else if (tier == 1) {
+    if (kindP == 6) staggerFrac = 0.5 * mod(rowIdx, 2.0);
+    else if (kindP == 4) staggerFrac = 0.45 * mod(rowIdx, 2.0);
+    else if (kindP == 7) staggerFrac = fract(sin(rowIdx * 27.13 + 9.21) * 43758.5453) * 0.82;
+    else if (kindP == 5) staggerFrac = 0.25 * mod(rowIdx, 2.0);
+  } else if (kindP == 15) {
+    staggerFrac = fract(sin(rowIdx * 19.73 + 2.31) * 43758.5453) * 0.65;
+  }
+
+  vec2 shifted = vec2(worldPx.x + staggerFrac * sz.x, worldPx.y);
+  vec2 cellId = floor(shifted / sz);
+  vec2 uv = fract(shifted / sz);
+  vec2 centreScreen = (cellId + 0.5) * sz - vec2(staggerFrac * sz.x, 0.0) - uInkAnchor;
+
+  // 5-tap G-buffer analysis on this staggered cell: strict object isolation + directional contour gradient
+  const vec3 lumW = vec3(0.30, 0.56, 0.14);
+  ivec2 cProbe = clamp(ivec2(centreScreen * 4.0 / uCell), ivec2(0), fineLimit);
+  vec4 cId = texelFetch(uFineId, cProbe, 0);
+  int cObj = orgObj(cId);
+  float depth0 = texelFetch(uFineDepth, cObj == objP ? cProbe : probe, 0).r;
+  vec3 cellRgb = cObj == objP ? texelFetch(uFineColor, cProbe, 0).rgb : colP.rgb;
+  float weightSum = 1.0;
+
+  float qLum[4];
+  int outsideCount = 0;
+  int shoreCount = 0;
+  float maxDepthDrop = 0.0;
+  for (int i = 0; i < 4; i++) {
+    vec2 corner = vec2((i & 1) == 0 ? -0.34 : 0.34, (i >> 1) == 0 ? -0.34 : 0.34);
+    ivec2 sp = clamp(ivec2((centreScreen + corner * sz) * 4.0 / uCell), ivec2(0), fineLimit);
+    vec4 sId = texelFetch(uFineId, sp, 0);
+    int sObj = orgObj(sId);
+    float sDepth = texelFetch(uFineDepth, sp, 0).r;
+    float dDiff = sDepth - depth0;
+    if (dDiff > maxDepthDrop) maxDepthDrop = dDiff;
+    vec4 sCol = texelFetch(uFineColor, sp, 0);
+    if (kindP == 3 && (sObj != 0 || int(sCol.a * 32.0 + 0.5) != 3)) shoreCount++;
+    bool same = (sObj == objP) && (objP == 0 || abs(dDiff) < 0.0045);
+    if (same) {
+      vec3 sc = sCol.rgb;
+      cellRgb += sc;
+      weightSum += 1.0;
+      qLum[i] = dot(sc, lumW);
+    } else {
+      outsideCount++;
+      qLum[i] = 0.0;
+    }
+  }
+  cellRgb /= weightSum;
+
+  // Pass-2 atmosphere & lighting transfer (preserves lamp halos, sunbeams, mist, regional air, shadows, vignette)
+  ivec2 frontLimit = textureSize(uFront, 0) - 1;
+  ivec2 baseCell = clamp(ivec2(floor(p / uCell)), ivec2(0), frontLimit);
+  ivec2 centreCell = clamp(ivec2(floor(centreScreen / uCell)), ivec2(0), frontLimit);
+  ivec2 atmCell = (cObj == objP) ? centreCell : baseCell;
+  vec3 p2Front = texelFetch(uFront, atmCell, 0).rgb;
+  vec3 p2Back = texelFetch(uBack, atmCell, 0).rgb;
+
+  // Gentle local tonal nuance without blowing out Pass-2's carefully balanced exposure!
+  float cellL = dot(cellRgb, lumW);
+  vec3 microRatio = clamp((cellRgb + 0.04) / (colP.rgb + 0.04), 0.84, 1.16);
+  vec3 inkCol = p2Front * mix(vec3(1.0), microRatio, 0.35);
+  vec3 paperCol = p2Back * mix(vec3(1.0), microRatio, 0.30);
+
+  // Silhouette & depth-step gradient (q0=BL, q1=BR, q2=TL, q3=TR)
+  float gx = (qLum[1] + qLum[3]) - (qLum[0] + qLum[2]);
+  float gy = (qLum[2] + qLum[3]) - (qLum[0] + qLum[1]);
+
+  float seed = orgHash(cellId);
+  float other = orgHash(cellId + vec2(37.3, 19.7));
+  float inkLum = dot(inkCol, lumW);
+  int level = clamp(int(pow(max(inkLum, 0.001), 0.90) * 8.6 + (seed - 0.5) * 2.2 + 1.0), 1, 10);
+
+  // Sculptural directional contours ONLY on true clean outer silhouettes & sharp depth steps
+  bool silhouette = (objP > 0 && outsideCount == 2);
+  bool depthEdge = (tier == 1 && kindP != 7 && outsideCount >= 1 && maxDepthDrop > 0.0045);
+  if (silhouette || depthEdge) {
+    row = 8; // directional contour ramp: ' |/\\-_^\'.,+*'
+    float ax = abs(gx), ay = abs(gy);
+    if (ax > ay * 2.0) level = 1;
+    else if (ay > ax * 2.0) level = gy > 0.0 ? 4 : 5;
+    else level = (gx * gy < 0.0) ? 2 : 3;
+    inkCol *= 1.04;
+    paperCol *= 0.68;
+  } else if (tier == 2) {
+    if (kindP == 1 || kindP == 16) {
+      // Natural clumped meadow tufts gently swaying (no diagonal barcode streaks!)
+      float clump = orgNoise(cellId * vec2(0.18, 0.24) + 3.7);
+      float wind = sin(uOrgTime * 1.0 * uOrgWind - cellId.x * 0.09 + clump * 2.6);
+      if (clump < 0.42) {
+        level = seed < 0.52 ? 1 + int(other * 2.0) : 0;
+      } else if (seed < 0.55) {
+        level = 2 + int(other * 4.0);
+      } else {
+        level = wind > 0.45 ? 8 : wind < -0.45 ? 10 : 9;
+      }
+      paperCol *= 0.96;
+      inkCol *= 0.98;
+    } else if (kindP == 3) {
+      float wave = sin(cellId.x * 0.32 - uOrgTime * 1.2 * uOrgWind + cellId.y * 1.15);
+      float shimmer = sin(cellId.x * 0.74 + cellId.y * 1.85 - uOrgTime * 2.5 * uOrgWind + seed * 6.28);
+      if (shoreCount > 0) {
+        // Animated shoreline foam lapping gently against stone & grass banks
+        float lap = sin(uOrgTime * 2.0 * uOrgWind + cellId.x * 0.62 + cellId.y * 0.94);
+        row = 9;
+        level = lap > 0.35 ? 8 : lap > -0.2 ? 9 : 2;
+        inkCol = mix(inkCol, vec3(0.80, 0.90, 0.95), 0.38);
+        paperCol *= 0.94;
+      } else if (inkLum > 0.36 && shimmer > 0.42) {
+        // Flickering firelight, lantern & moonlight specular reflections on water
+        row = 9;
+        level = shimmer > 0.78 ? 3 : shimmer > 0.58 ? 9 : 8;
+        inkCol *= 1.12;
+        paperCol *= 0.92;
+      } else {
+        level = clamp(int(inkLum * 8.5 + wave * 2.0 + 1.5), 1, 10);
+        paperCol *= 0.94;
+        inkCol *= 1.06;
+      }
+    } else if (kindP == 17) {
+      // Flagstones: calm open stone centers with subtle etched joints & wet-rain shimmer
+      float wetGlint = uOrgWet > 0.14 ? sin(cellId.x * 0.8 + cellId.y * 1.4 - uOrgTime * 2.2 * uOrgWind + seed * 6.28) : -1.0;
+      if (uOrgWet > 0.14 && inkLum > 0.34 && wetGlint > 0.55) {
+        row = 9;
+        level = wetGlint > 0.8 ? 9 : 2;
+        inkCol = mix(inkCol, p2Front * 1.10, 0.45);
+        paperCol *= 0.92;
+      } else {
+        level = seed < 0.22 ? 3 + int(other * 3.0) : seed < 0.48 ? 1 : 0;
+        paperCol *= 0.96;
+        inkCol *= 1.02;
+      }
+    } else {
+      // Paths, dirt, sand, snow: airy stipple with natural breathing room
+      level = seed < 0.42 ? 1 + int(other * 4.0) : seed < 0.66 ? 1 : 0;
+      paperCol *= 0.96;
+      inkCol *= 1.00;
+    }
+  } else if (tier == 1) {
+    if (kindP == 7) {
+      // Lush organic leaf clusters: dappled dark shadows & rich sunlit leaves (never whiteout!)
+      level = clamp(int(pow(max(cellL, 0.001), 0.88) * 7.8 + (seed - 0.5) * 3.8 + 1.4), 1, 9);
+      paperCol *= 0.78;
+      inkCol *= 1.00;
+    } else if (kindP == 6) {
+      // Interlocking slate roof tiles: calm layered courses
+      level = clamp(int(inkLum * 7.8 + (seed - 0.5) * 2.2 + 1.8), 2, 9);
+      paperCol *= 0.86;
+      inkCol *= 1.02;
+    } else {
+      paperCol *= 0.88;
+      inkCol *= 1.02;
+    }
+  } else {
+    // Tier 0 fine accents, lanterns, flowers, metal, wildlife & monsters
+    if (kindP == 9) { level = clamp(level + 2, 4, 11); inkCol *= 1.08; }
+    paperCol *= 0.84;
+    inkCol *= 1.04;
+  }
+
+  // Hue-preserving peak cap: sunlit trees, tents & sails never wash out to solid white blocks!
+  float pk = max(inkCol.r, max(inkCol.g, inkCol.b));
+  if (pk > 0.96 && kindP != 9) inkCol *= 0.96 / pk;
+  inkCol = clamp(inkCol, 0.0, 1.0);
+  paperCol = clamp(paperCol, 0.0, 1.0);
+
+  ivec2 pxIn = min(ivec2(vec2(uv.x, 1.0 - uv.y) * sz), ivec2(sz) - 1);
+  ivec2 atlasPos = ivec2(level * int(sz.x) + pxIn.x, int(bandY) + row * int(sz.y) + pxIn.y);
+  float ink = texelFetch(uOrganicAtlas, atlasPos, 0).r;
+  result = mix(paperCol, inkCol, ink);
+  return true;
+}
+// A single foreground, background and printable character per player cell.
+// The geometry buffer is sampled to choose ink, never copied to the screen.
+bool playerLetter(vec2 p,out vec3 result){
+  vec2 pitch=uInkCell;
+  vec2 anchored=p+uInkAnchor;
+  vec2 grid=floor(anchored/pitch);
+  vec2 centre=((grid+.5)*pitch-uInkAnchor)*4./uCell;
+  ivec2 limit=textureSize(uFineId,0)-1;
+  ivec2 probe=clamp(ivec2(centre),ivec2(0),limit);
+  vec4 id=texelFetch(uFineId,probe,0);
+  int row=int(id.a*255.+.5)-1;
+  if(row<0||row>5)return false;
+  if((row==1||row==2)&&pitch.x>3.){
+    pitch=uCell.x>4.?vec2(4.,6.):vec2(3.,5.);
+    grid=floor(anchored/pitch);
+    centre=((grid+.5)*pitch-uInkAnchor)*4./uCell;
+    ivec2 fineProbe=clamp(ivec2(centre),ivec2(0),limit);
+    vec4 fineId=texelFetch(uFineId,fineProbe,0);
+    if(all(equal(fineId.rg,id.rg))&&fineId.a<.5){
+      probe=fineProbe;
+      id=fineId;
+      row=int(id.a*255.+.5)-1;
+    }
+  }
+  vec3 core=texelFetch(uFineColor,probe,0).rgb;
+  vec3 rgb=core;
+  vec3 shade=rgb,shine=rgb;
+  const vec3 lum=vec3(.30,.57,.13);
+  float n=1.;
+  vec2 slope=vec2(0.);
+  for(int i=0;i<4;i++){
+    vec2 corner=vec2((i&1)*2-1,(i>>1)*2-1);
+    ivec2 t=clamp(ivec2(centre+corner*.97*pitch/uCell),ivec2(0),limit);
+    vec4 other=texelFetch(uFineId,t,0);
+    if(any(notEqual(id.rga,other.rga)))continue;
+    vec3 tone=texelFetch(uFineColor,t,0).rgb;
+    float v=dot(tone,lum);
+    if(v<dot(shade,lum))shade=tone;
+    if(v>dot(shine,lum))shine=tone;
+    slope+=corner*v;
+    rgb+=tone;n+=1.;
+  }
+  rgb/=n;
+  float detail=smoothstep(.075,.27,dot(shine-shade,lum));
+  if(row==1){
+    rgb=mix(rgb,core,.34);
+    float brightEdge=step(.53,dot(shine,lum))*smoothstep(.14,.27,dot(shine-shade,lum));
+    rgb=mix(rgb,shade,(.46-.32*brightEdge)*detail);
+    // Keep a green iris and the small bright sclera from being averaged
+    // into the adjacent cheek. This is still a single ink per letter.
+    if(core.g>core.r*1.16&&core.g>.17)rgb=core*1.16;
+    if(core.b>.55&&core.g>.60)rgb=mix(rgb,core,.83);
+    else if(core.r>core.g*1.8&&core.g<.22)rgb=mix(rgb,core,.68);
+    rgb=clamp((rgb-.35)*1.22+.374,.024,.945);
+  }
+  float value=dot(rgb,lum);
+  rgb=max(vec3(0.),mix(vec3(value),rgb,1.025));
+  float variant=clamp((slope.x*.9+slope.y*.6)*5.,-1.35,1.35);
+  // The weave uses a repeating, world-locked offset, not random flicker.
+  float weave=(mod(grid.x+2.*grid.y,5.)-2.)*.31;
+  int level=clamp(int(2.55+10.*value+variant+weave),1,11);
+  if(row==2){
+    // Run the stroke along the lock, perpendicular to its light gradient.
+    level=clamp(int(3.9+9.*value+variant*1.35+weave),4,10);
+    if(abs(slope.x)>.038&&abs(slope.y)>.024)level=slope.x*slope.y<0.?2:3;
+    else if(abs(slope.x)>.075)level=4;
+  }
+  if(row==0&&abs(slope.y)>.17)level=4;
+  bool large=pitch.x>=5.&&pitch.y>=7.;
+  vec2 uv=fract(anchored/pitch);
+  vec2 size=large?vec2(6.,8.):min(pitch,vec2(4.,6.));
+  ivec2 pixel=ivec2(vec2(uv.x,1.-uv.y)*size);
+  ivec2 origin=ivec2(6*level,8*(row+(large?6:0)));
+  float ink=texelFetch(uHeroAtlas,origin+pixel,0).r;
+  float backing=row==1?.805:row==2?.71:row==4?.58:.645;
+  vec3 paper=rgb*backing;
+  float boost=row==1?1.22:row==2?1.34:row==4?1.43:1.315;
+  vec3 stroke=rgb*boost+vec3(.028,.023,.019);
+  stroke/=max(1.,max(stroke.r,max(stroke.g,stroke.b))*.997);
+  vec3 pigment=mix(paper,min(stroke,vec3(1.)),ink);
+  // Preserve the lamp and seam lighting of the underlying ASCII pass.
+  ivec2 cell=clamp(ivec2(centre/4.),ivec2(0),textureSize(uFront,0)-1);
+  vec3 ambient=mix(texelFetch(uBack,cell,0).rgb,texelFetch(uFront,cell,0).rgb,.48);
+  float gain=clamp((dot(ambient,lum)+.045)/(value+.045),.65,1.12);
+  result=pigment*mix(1.,gain,row==1?.08:.58);
+  return true;
+}
 void main() {
   vec2 p = gl_FragCoord.xy + uOffset;
+  vec3 printColor;
+  if(uPlayer&&playerLetter(p,printColor)){
+    outColor=vec4(printColor*uFade,1.);
+    return;
+  }
+  if(uOrganic&&organicGlyph(p,printColor)){
+    outColor=vec4(printColor*uFade,1.);
+    return;
+  }
   ivec2 cell = ivec2(floor(p / uCell));
   vec2 local = fract(p / uCell);
   vec4 front = texelFetch(uFront, cell, 0);
   vec4 back = texelFetch(uBack, cell, 0);
   vec2 glyphSize = uCell;
+  // Each terrain glyph has a 4x4 visibility grid. Reuse it for four smaller
+  // glyphs on the visible character only, never drawing over a nearer object.
+  if(uFine){
+    ivec2 base=cell*4+ivec2(floor(local*2.))*2;
+    ivec2 probe=base+ivec2(1);
+    vec4 fineID=texelFetch(uFineId,probe,0);
+    int region=fineID.a>.5?int(fineID.b*255.+.5):0;
+    // Cloth (246) keeps the full-size ASCII pass. For small details, never
+    // blend a sapphire with the surrounding collar or a lock with the cheek.
+    if(region==246){
+      // Preserve the full-size glyph and its contour while filling dark
+      // gaps in broad fabric with pigment from the visible surface.
+      vec3 dye=texelFetch(uFineColor,probe,0).rgb;
+      back.rgb=mix(back.rgb,dye*.78,.60);
+      front.rgb=mix(front.rgb,dye*1.26,.36);
+    }else if(region>=247 && region<=249){
+      vec3 rgb=vec3(0.),darkest=vec3(1.);float count=0.;
+      for(int y=0;y<2;y++)for(int x=0;x<2;x++){
+        ivec2 t=base+ivec2(x,y);
+        if(int(texelFetch(uFineId,t,0).b*255.+.5)==region){
+          vec3 sampleColor=texelFetch(uFineColor,t,0).rgb;
+          rgb+=sampleColor;
+          if(region==249 && sampleColor.g<darkest.g)darkest=sampleColor;
+          count+=1.;
+        }
+      }
+      rgb/=max(1.,count);
+      if(region==249){
+        float accent=smoothstep(.07,.22,rgb.g-darkest.g);
+        rgb=mix(rgb,darkest,.52*accent);
+      }
+      float value=dot(rgb,vec3(.30,.55,.15));
+      rgb=max(vec3(0.),mix(vec3(value),rgb,region==248?1.32:1.08));
+      local=fract(local*2.);
+      float ramp=region==247?5.:region==248?10.:8.;
+      front=vec4(rgb*(region==248?1.39:1.24),(4.+floor(7.*value))/255.);
+      back=vec4(rgb*(region==249?.84:region==247?.64:.70),ramp/255.);
+    }
+  }
   vec2 inside = min(floor(vec2(local.x, 1.0 - local.y) * glyphSize), glyphSize - 1.0);
   vec2 glyph = vec2(floor(front.a * 255.0 + 0.5), floor(back.a * 255.0 + 0.5));
   float ink = texelFetch(uAtlas, ivec2(glyph * glyphSize + inside), 0).a;

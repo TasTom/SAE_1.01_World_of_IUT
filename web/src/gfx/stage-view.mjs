@@ -9,6 +9,7 @@ import { hash, noise, raiseThing } from './world-scene.mjs';
 import { weave } from '../zone-builder.mjs';
 import { cellSize } from './game-view.mjs';
 import { drawFx, FX_LANDS, FX_SECONDS } from './spell-fx.mjs';
+import { CombatParticles, impactShake } from './combat-fx.mjs';
 import { attackPose, recoil, weaponBlow, weaponFx, fragments, focusAt } from './combat-motion.mjs';
 import { approach, defenceFx, defencePose, defenceTrack, receive } from './defence-motion.mjs';
 import { actionFx, actionPose, closingModel, endingPose } from './hero-actions.mjs';
@@ -16,6 +17,20 @@ import { creatureMotion, fallen, smooth } from './creature-motion.mjs';
 import { dragonFx, dragonMotion, keeperFx, keeperMotion, keeperPart } from './boss-motion.mjs';
 import { fieldPose, openChest, leverParts } from './field-motion.mjs';
 import { resident } from './ambient-life.mjs';
+import { portraitOf, portraitActors } from './expressive-busts.mjs';
+import { PortraitSlot } from './dialogue-art.mjs';
+
+export function speakerFrame(library,look){
+  const base=look?.parts?.[0];
+  if (look?.multiview) return {top:2.55,eyes:2.18,span:1.43,y:1.98};
+  if(!look?.npc||look.whole||base?.model!=='human'||typeof base.scale!=='number')return null;
+  const h=base.scale*library.rig.height;
+  const eyes=h*.887;
+  const top=Math.max(h*1.038,...look.parts.filter(p=>typeof p.scale==='number' && !p.far)
+    .map(p=>(library.get(p.model)?.meta.max[1]||0)*p.scale));
+  const span=Math.max(h*.524,(top-eyes)/.34);
+  return {top,eyes,span,y:top-.409*span};
+}
 
 const RECT = [-16, -12, 32, 20];
 const STRIKE_SECONDS = 0.5;
@@ -63,6 +78,8 @@ export class StageView {
     this.element.append(this.canvas);
     this.supported = supportsAscii3d();
     this.figures = {};
+    this.combatParticles = new CombatParticles();
+    this.dialogueArt=new PortraitSlot();
     this.time = 0;
     this.paused = true;
     this.night = true;
@@ -111,6 +128,33 @@ export class StageView {
         friend: cast.friend && { ...keep('friend'), look: cast.friend(this.library) },
       };
       this.crowd = cast.foes?.length || 1; this.aim = 'foe';
+      this.speaker=cast.conversation && cast.mode==='bust' ? speakerFrame(this.library,this.figures.foe?.look) : null;
+      const fine=!!(this.speaker && cast.speech && this.figures.foe?.look.multiview && this.library.get(cast.speech.id+'-head'));
+      // A full-body fitting uses a denser ASCII grid, not a dialogue bust.
+      const fitting=cast.mode==='bust'&&cast.plain&&this.figures.foe?.look.whole&&
+        this.figures.foe.look.parts[0]?.model.startsWith('hero-d:');
+      const dense=fine||!!fitting;
+      if(!!this.fine!==dense){this.fine=dense;this.#resize();}
+      if(this.speaker && cast.speech){
+        const {id,lines,emotion}=cast.speech;
+        const key=JSON.stringify([id,lines,emotion]);
+        if(this.speechKey!==key){
+          const parts=this.figures.foe.look.parts;
+          this.renderer.clearPortrait();
+          this.portrait=portraitOf(id,parts[0].palette,lines,emotion,parts.map(p=>p.model));
+          this.speechKey=key;
+          this.spokenAt=this.time;
+        }
+        Object.assign(this.speaker,{span:fine?(id==='orren'?2.14:2.26):2.62,eyes:2.07,y:fine?2:1.86});
+      }else{
+        this.speaker=null;
+        this.portrait=null;
+        this.speechKey=null;
+      }
+      if(this.dialogueArt.id!==this.portrait?.id){
+        this.canvas.style.visibility='';
+        this.dialogueArt.select(this.portrait?.id).then(()=>this.#wake());
+      }
       cast.foes?.forEach((one, index) => {
         const side = sideOf(index), old = before[side] || {};
         this.figures[side] = { ...old, look: one.look(this.library), rage: one.enraged ? old.rage ?? this.time : undefined,
@@ -247,7 +291,9 @@ export class StageView {
         if (!(side === 'hero' && (defence.guard || one.clip === 'drink')) && !figure.closing && !one.missed)
           this.effects.push({ ...one, at: start + n * 0.05, from: side, to: other });
         if (dealt > 0) {
-          this.impacts.push({ at: lands, side: other, weak: !!note?.startsWith('point faible'), physical: one.fx === 'slash' });
+          const isCrit = /crit|déborde|midi/i.test(note || '');
+          const isWeak = !!note?.startsWith('point faible');
+          this.impacts.push({ at: lands, side: other, weak: isWeak, crit: isCrit, heavy: isWeak || isCrit || ['burst', 'spikes', 'rain'].includes(one.fx), physical: one.fx === 'slash', element: one.element });
           if (!incoming) {
             this.figures[other].hurt = lands;
             this.figures[other].impact = side === 'hero' && weaponBlow(one) ? one.clip : null;
@@ -288,9 +334,18 @@ export class StageView {
   }
   // A number over someone's head, for a second.
   #say(side, text, { element, note, beside = 0 }, delay) {
-    const word = document.createElement('div'); word.className = `blow-number tone-${element || 'none'}${Number(side.slice(3)) % 2 ? ' odd' : ''}`; word.textContent = text; word.style.animationDelay = `${Math.max(0, delay)}s`; word.style.left = `${(this.#across(side) * 100 + beside).toFixed(1)}%`;
+    const flags = [];
+    if (text.startsWith('+')) flags.push('is-heal');
+    if (/crit|déborde|midi/i.test(note || '')) flags.push('is-crit');
+    if (note?.startsWith('point faible')) flags.push('is-weak');
+    else if (/résist|arrêté/i.test(note || '')) flags.push('is-resist');
+    const word = document.createElement('div');
+    word.className = `blow-number tone-${element || 'none'}${Number(side.slice(3)) % 2 ? ' odd' : ''}${flags.length ? ' ' + flags.join(' ') : ''}`;
+    word.textContent = text;
+    word.style.animationDelay = `${Math.max(0, delay)}s`;
+    word.style.left = `${(this.#across(side) * 100 + beside).toFixed(1)}%`;
     if (note) { const small = document.createElement('small'); small.textContent = note; word.append(small); }
-    this.element.append(word); setTimeout(() => word.remove(), 1500 + delay * 1000);
+    this.element.append(word); setTimeout(() => word.remove(), 1550 + delay * 1000);
   }
 
   strike(side, delay = 0) {
@@ -318,13 +373,16 @@ export class StageView {
   }
 
   #resize() {
-    const ratio = Math.min(2, globalThis.devicePixelRatio || 1);
+    const ratio = this.fine ? 2 : Math.min(2, globalThis.devicePixelRatio || 1);
     const width = this.element.clientWidth, height = this.element.clientHeight;
     if (!width || !height) return;
     this.ratio = ratio;
     this.canvas.width = Math.round(width * ratio);
     this.canvas.height = Math.round(height * ratio);
-    this.renderer?.setCell(...cellSize(ratio));
+    this.renderer?.setCell(...cellSize(this.fine?1:ratio));
+    if (!this.paused && this.renderer && this.library && this.figures.hero && this.canvas.width > 0 && this.canvas.height > 0) {
+      this.#frame(0);
+    }
     this.#wake();
   }
 
@@ -346,8 +404,16 @@ export class StageView {
     const { hero, foe } = this.figures;
     if (!this.statics || !foe && !hero) return;
     if (!this.element.clientWidth) return;
-    this.time += this.motion ? delta : 0;
+    const preHit = this.mode === 'duel' ? impactShake(this.impacts, this.time, this.motion) : null;
+    this.time += this.motion ? (preHit?.freeze ? delta * 0.22 : delta) : 0;
     this.fade = this.motion ? Math.min(1, (performance.now() - this.enteredAt) / 250) : 1;
+    const art=this.dialogueArt.active;
+    if(art&&this.portrait?.id===art.atlas.id){
+      art.draw(this.portrait,this.time-this.spokenAt,this.motion);
+      if(art.canvas.parentNode!==this.element)this.element.append(art.canvas);
+      this.canvas.style.visibility='hidden';
+      return;
+    }
     const duel = this.mode === 'duel';
     const actors = [], lights = [];
     const field = this.field;
@@ -366,6 +432,10 @@ export class StageView {
     const place = (figure, side, id) => {
       if (!figure) return;
       const { look } = figure;
+      if(this.portrait && side==='foe' && !duel){
+        actors.push(...portraitActors(this.library,this.portrait,this.time-this.spokenAt,this.motion));
+        return;
+      }
       const direction = side === 'hero' ? 1 : -1;
       const seat = duel ? this.seats[side] : { x: 0, z: 0 };
       const down = figure.fell === undefined ? -1 : this.time - figure.fell;
@@ -450,7 +520,8 @@ export class StageView {
           for (const bit of fx.parts) actors.push({ ...bit, id: id+300 });
           if (fx.light) lights.push(fx.light);
         }
-        actors.push({ ...part, ...(end || gesture || closing ? { model: closingModel(this.library, part.model, !!gesture, !!closing), traveller: false } : {}),
+        actors.push({ ...part,
+          ...(end || gesture || closing ? { model: closingModel(this.library, part.model, !!gesture, !!closing), traveller: false } : {}),
           id, x: x + dx, y: (part.y || 0) + hover + dy, z: z + dz, yaw: yaw + (part.yaw || 0),
           clip, clipTime, once, flash, radius: 8, rest: keeper?.human && keeper.clip ? keeper.rest : gesture?.rest ?? poseNow?.rest, fieldBlend: gesture?.fieldBlend, idleTime, turn: poseNow?.turn ?? part.turn,
           ...(speaking && !part.turn ? speaking.pose : {}) });
@@ -502,17 +573,29 @@ export class StageView {
     // headroom and foreground once, not a zoom on the last frame.
     const broad = duel && Object.values(this.figures).some(f => f?.look.bossKey && f.look.body);
     // Frame both fighters whatever the size of the panel.
-    const upp = duel
+    const portrait=this.speaker;
+    if(portrait) {
+      lights.length=0;
+      lights.push({x:-1.46,y:portrait.eyes+.67,z:1.85,color:[1.19,.85,.61],radius:4.45},
+        {x:1.26,y:portrait.eyes+.34,z:-.94,color:[.44,.92,1.22],radius:3.72},
+        {x:.74,y:portrait.eyes-.22,z:1.54,color:[.38,.38,.55],radius:3.66});
+    }
+    const upp = portrait ? Math.max(portrait.span/height,portrait.span*.83/width) : duel
       ? Math.max((span ? span.right - span.left : tallest * 0.85 * 2 + 4.5) / width, (tallest * (broad ? 1.51 : 1.3) + 0.6) / height)
       : Math.max((bustTall * (foe?.look.crest ? 1.42 : foe?.look.whole ? 1.3 : 0.95)) / height, foe?.look.whole ? ((foe.look.around || 0) * 2.15) / width : 0);
     // Several: the picture slides toward them, no further than it must.
     this.lookAt = (span ? Math.max(0, (span.left + span.right) / 2) : 0) + .081 * follow;
     this.upp = upp * (1 - .021 * push);
     for (const spot of this.element.querySelectorAll('.aim-spot')) { const side = spot.dataset.side, half = Math.max(0.5, (this.figures[side]?.look.tall || 2) * 0.32) / (width * upp); spot.style.left = `${((this.#across(side) - half) * 100).toFixed(1)}%`; spot.style.width = `${(half * 200).toFixed(1)}%`; }
+    const shake = duel && !portrait ? impactShake(this.impacts, this.time, this.motion) : { x: 0, y: 0, freeze: false };
+    if (duel && !portrait) {
+      this.combatParticles.step({ time: this.time, biome: this.biome, indoor: this.indoor, hall: this.hall, motion: this.motion, effects: this.effects, impacts: this.impacts, stand });
+    }
     this.renderer.draw({
-      camera: { x: this.lookAt, y: duel ? tallest * 0.62 : bustTall * (foe?.look.crest ? 0.62 : foe?.look.whole ? 0.55 : 0.7) + (foe?.look.hover || 0), z: 0, pitch: duel ? 0.3 : 0.14, unitsPerPixel: this.upp },
-      time: this.time, environment: environment(this.night, this.indoor, this.sunless || this.hall), statics: this.statics, actors, lights,
-      particles: null, hero: null, mist: this.night ? 0.22 : 0.1, wind: this.motion, night: this.night, moonX: 3, fade: this.fade,
+      camera: { x: this.lookAt + shake.x, y: (portrait ? portrait.y : duel ? tallest * 0.62 : bustTall * (foe?.look.crest ? 0.62 : foe?.look.whole ? 0.55 : 0.7) + (foe?.look.hover || 0)) + shake.y, z: 0, pitch: portrait ? .035 : duel ? 0.3 : 0.14, unitsPerPixel: this.upp },
+      time: this.time, environment: environment(this.night, this.indoor, this.sunless || this.hall), statics: portrait ? [] : this.statics, actors, lights,
+      conversation:!!portrait, organic:duel,
+      particles: duel && !portrait ? this.combatParticles.data() : null, hero: null, mist: this.night ? 0.22 : 0.1, wind: this.motion, night: this.night, moonX: 3, fade: this.fade,
     });
     if (this.ending?.done && this.time >= this.ending.at + 1.39) {
       const done = this.ending.done;
@@ -523,6 +606,7 @@ export class StageView {
 
   destroy() {
     this.destroyed = true;
+    this.dialogueArt.select(null);
     cancelAnimationFrame(this.frameRequest);
     this.observer?.disconnect();
     this.renderer?.destroy();

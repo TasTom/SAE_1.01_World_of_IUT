@@ -3,6 +3,9 @@
 import { CLS, RAMPS, RAMP_LENGTH, SHAPES, CUTS } from './materials.mjs';
 import * as glsl from './shaders.mjs';
 import { travellerPositions } from './hero-motion.mjs';
+import { fieldRegions } from './field-ink.mjs';
+import { heroFont,heroGrid,inkGroup } from './hero-ascii.mjs';
+import { buildOrganicAtlas } from './organic-atlas.mjs';
 import { bendPlant } from './vegetation.mjs';
 import { bindRegionalAir } from './regional-air.mjs';
 import { driftingLetter } from './atlas-realms.mjs';
@@ -241,6 +244,8 @@ export class AsciiRenderer {
     gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12);
     gl.bindVertexArray(null);
     this.atlas = gl.createTexture();
+    const font=heroFont();
+    this.heroAtlas=this.#texture(font.width,font.height,gl.R8,gl.RED,gl.UNSIGNED_BYTE,font.data,gl.NEAREST);
     this.programs.modelShadow.shadow = true;
     this.#buildAtlas();
   }
@@ -451,6 +456,30 @@ export class AsciiRenderer {
     } else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    this.#buildOrganicAtlas();
+  }
+
+  #buildOrganicAtlas() {
+    const gl = this.gl;
+    if (this.organicAtlas) gl.deleteTexture(this.organicAtlas);
+    const ratio = Math.max(1, this.cell[0] / 3);
+    const built = buildOrganicAtlas(ratio);
+    this.organicLayout = built;
+    this.organicAtlas = this.#texture(built.width, built.height, gl.R8, gl.RED, gl.UNSIGNED_BYTE, built.data, gl.NEAREST);
+  }
+
+  clearPortrait(){
+    // Expressions are cached for the current conversation, not for every
+    // character ever met. Only this stage owns its WebGL buffer handles.
+    for(const [key,mesh] of this.meshes){
+      if(!key.startsWith('conversation:'))continue;
+      this.gl.deleteBuffer(mesh.positions);
+      this.gl.deleteBuffer(mesh.colors);
+      this.gl.deleteVertexArray(mesh.vao);
+      this.meshes.delete(key);
+      this.library.models.delete(key);
+    }
+    this.bound=null;
   }
 
   #mesh(name, traveller) {
@@ -473,6 +502,23 @@ export class AsciiRenderer {
     gl.enableVertexAttribArray(2);
     gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 0, 0);
     mesh = { vao, positions, colors, meta: model.meta, bark: barkType(name.split(':')[0]) };
+    const regions=fieldRegions(name,model);
+    if(regions){
+      mesh.regions=gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER,mesh.regions);
+      gl.bufferData(gl.ARRAY_BUFFER,regions,gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(7);
+      gl.vertexAttribPointer(7,1,gl.UNSIGNED_BYTE,false,0,0);
+    }
+    if(model.morphs){
+      mesh.morphs=gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER,mesh.morphs);
+      gl.bufferData(gl.ARRAY_BUFFER,model.morphs,gl.STATIC_DRAW);
+      for(const slot of [5,6]){
+        gl.enableVertexAttribArray(slot);
+        gl.vertexAttribPointer(slot,4,gl.BYTE,false,8,(slot-5)*4);
+      }
+    }
     this.meshes.set(key, mesh);
     return mesh;
   }
@@ -569,6 +615,23 @@ export class AsciiRenderer {
       say('uStrideMix', frame - step);
     }
     gl.uniform3f(program.at('uPos'), item.x, item.y || 0, item.z);
+    if (item.face || said.face) {
+      if(item.face) gl.uniform4fv(program.at('uFace'),item.face);
+      else gl.uniform4f(program.at('uFace'),0,0,0,0);
+      if(item.gaze)gl.uniform4fv(program.at('uGaze'),item.gaze);
+      else gl.uniform4f(program.at('uGaze'),0,0,0,0);
+      gl.uniform1f(program.at('uLocks'),item.hair||0);
+      gl.uniform1f(program.at('uLayered'),item.layered?1:0);
+      gl.uniform1f(program.at('uOralGeometry'),item.oralGeometry?1:0);
+      gl.uniform2f(program.at('uMouthCenter'),item.mouthCenter?.[0]??.023,item.mouthCenter?.[1]??-.19);
+      said.face=!!item.face;
+    }
+    const build=item.build||null;
+    if(said.build!==build){
+      if(build)gl.uniform3fv(program.at('uBuild'),build);
+      else gl.uniform3f(program.at('uBuild'),0,0,0);
+      said.build=build;
+    }
     const scale = item.scale ?? 1;
     if (Array.isArray(scale)) gl.uniform3f(program.at('uScale'), scale[0], scale[1], scale[2]);
     else gl.uniform3f(program.at('uScale'), scale, scale, scale);
@@ -583,18 +646,21 @@ export class AsciiRenderer {
       gl.uniform3f(program.at('uBend'), bend?.[0] || 0, bend?.[1] || 0, bend?.[2] || 0);
     }
     say('uHeight', meta.max[1] - meta.min[1]); say('uClass', item.cls ?? -1);
+    say('uFieldRig',item.fieldRig?1:0);
     const human = meta.kind === 'human';
-    if (said.human !== human) { said.human = human; gl.uniform1i(program.at('uPaletted'), human ? 1 : 0); }
+    const dyeMode=human?(meta.painted?3:meta.source==='Pixal3D/Blender'?2:1):0;
+    if (said.dyeMode !== dyeMode) { said.dyeMode = dyeMode; gl.uniform1i(program.at('uPaletted'),dyeMode); }
     // A shadow has no colour.
     if (!program.shadow) {
       if (program === this.programs.model) {
+        say('uHeroInk',inkGroup(meta));
         say('uBark', mesh.bark);
         say('uGlass', item.glass ? 1 : 0);
       }
       const tint = item.tint || UNTINTED;
       gl.uniform4f(program.at('uTint'), tint[0], tint[1], tint[2], tint[3]);
       if (human) gl.uniform4fv(program.at('uPalette'), item.palette || NO_PALETTE);
-      say('uPlain', /^(rock|stone)/.test(item.model) ? 1 : 0); say('uObject', id); say('uPiece', piece);
+      say('uPlain', /^(rock|stone)/.test(item.model) ? 1 : 0); say('uObject', id); say('uPiece', item.fineInk ? -1 : piece);
       say('uFlash', item.flash || 0); say('uGlow', item.glow ?? 1); say('uRim', item.rim || 0);
     }
     gl.drawArrays(gl.TRIANGLES, 0, meta.vertices);
@@ -889,9 +955,9 @@ export class AsciiRenderer {
       gl.bufferData(gl.ARRAY_BUFFER, frame.particles, gl.DYNAMIC_DRAW);
       // Rain and motes are tested against the scene, but are not solid
       // occluders for the next pass's contact shadows or fog integration.
-      if (frame.lightPlus) gl.depthMask(false);
+      if (frame.lightPlus || frame.organic) gl.depthMask(false);
       gl.drawArrays(gl.POINTS, 0, frame.particles.length / 7);
-      if (frame.lightPlus) gl.depthMask(true);
+      if (frame.lightPlus || frame.organic) gl.depthMask(true);
     }
 
     // Pass 2: choose a glyph and two colours for every cell.
@@ -971,6 +1037,7 @@ export class AsciiRenderer {
     }
     gl.uniform1i(ascii.at('uLampCount'), lampCount);
     gl.uniform3fv(ascii.at('uVoid'), frame.environment.void);
+    gl.uniform1i(ascii.at('uConversation'),frame.conversation?1:0);
     gl.uniform3fv(ascii.at('uMistColor'), frame.environment.mist);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -979,7 +1046,26 @@ export class AsciiRenderer {
     gl.viewport(0, 0, width, height);
     const glyph = this.programs.glyph;
     gl.useProgram(glyph.program);
-    bind(glyph, { uFront: this.cells.front, uBack: this.cells.back, uAtlas: this.atlas });
+    bind(glyph, { uFront: this.cells.front, uBack: this.cells.back, uAtlas: this.atlas,
+      uFineId:this.gbuffer.id,uFineColor:this.gbuffer.color,uHeroAtlas:this.heroAtlas,
+      uFineDepth:this.gbuffer.depth,uOrganicAtlas:this.organicAtlas });
+    const [iw,ih]=heroGrid(cw,ch,upp);
+    const orgOn = Boolean((frame.lightPlus || frame.organic) && !frame.conversation && !relief && globalThis.document?.documentElement?.dataset?.ascii !== 'grid');
+    gl.uniform1i(glyph.at('uOrganic'), orgOn ? 1 : 0);
+    if (this.organicLayout) {
+      const { fine, mid, ground, offsets } = this.organicLayout;
+      gl.uniform2f(glyph.at('uOrgFine'), fine[0], fine[1]);
+      gl.uniform2f(glyph.at('uOrgMid'), mid[0], mid[1]);
+      gl.uniform2f(glyph.at('uOrgGround'), ground[0], ground[1]);
+      gl.uniform3f(glyph.at('uOrgY'), offsets[0], offsets[1], offsets[2]);
+    }
+    gl.uniform1f(glyph.at('uOrgTime'), time);
+    gl.uniform1f(glyph.at('uOrgWind'), frame.wind ? 1 : 0);
+    gl.uniform1f(glyph.at('uOrgWet'), wet);
+    gl.uniform2f(glyph.at('uInkCell'),iw,ih);
+    gl.uniform2f(glyph.at('uInkAnchor'),origin[0]*cw,origin[1]*ch);
+    gl.uniform1i(glyph.at('uPlayer'),actors.some(a=>a.traveller||this.library.get(a.model)?.meta.balanced)?1:0);
+    gl.uniform1i(glyph.at('uFine'),actors.some(a=>a.fineInk)?1:0);
     gl.uniform2f(glyph.at('uCell'), cw, ch);
     gl.uniform2f(glyph.at('uOffset'), offset[0], offset[1]);
     gl.uniform1f(glyph.at('uFade'), frame.fade ?? 1);
