@@ -33,36 +33,38 @@ export function drawFx(fx, element, t, from, to, hits = 1) {
 
   if (fx === 'bolt') {
     const k = span(t, 0.2, 0.46), x = x0 + (to.x - x0) * k, y = hand + (chest - hand) * k + HOVER(k) * 0.35;
-    if (t > 0.08 && k < 1) {
-      const grow = span(t, 0.08, 0.2);
-      add('crystal', x, y - 0.15, 0.2, 0.46 * grow, core);
-      add('block', x - way * 0.18, y, 0.18, [0.58 * grow, 0.16 * grow, 0.16 * grow], tone, { flat: true });
-      for (let i = 1; i < 8; i++) if (k > i * 0.045) bit(i, x - way * i * 0.25, y + (rnd(i) - 0.5) * 0.26, 0.1, 0.34 - i * 0.036, i < 3 ? core : tone);
-      glow(x, y, 1.05);
+    if (t > 0.06 && k < 1) {
+      const grow = span(t, 0.06, 0.2);
+      // Elemental casting charge ring at caster's hand before launch
+      if (t < 0.26) ringAt(x0, span(t, 0.04, 0.26), 0.72, core, 8, hand * 0.75);
+      add('crystal', x, y - 0.15, 0.2, 0.52 * grow, core);
+      add('block', x - way * 0.18, y, 0.18, [0.68 * grow, 0.18 * grow, 0.18 * grow], tone, { flat: true });
+      for (let i = 1; i < 10; i++) if (k > i * 0.04) bit(i, x - way * i * 0.22, y + (rnd(i) - 0.5) * 0.32, 0.12, 0.36 - i * 0.032, i < 4 ? core : tone);
+      glow(x, y, 1.18);
     }
-    burstAt(to.x, chest, span(t, 0.46, 0.85), 0.96, 14);
-    ringAt(to.x, span(t, 0.46, 0.88), 1.35, tone, 12);
-    if (t >= 0.46) glow(to.x, chest, 1.15 * (1 - span(t, 0.46, 0.9)));
+    burstAt(to.x, chest, span(t, 0.46, 0.88), 1.08, 16);
+    ringAt(to.x, span(t, 0.46, 0.90), 1.55, tone, 14);
+    if (t >= 0.46) glow(to.x, chest, 1.32 * (1 - span(t, 0.46, 0.92)));
   } else if (fx === 'slash') {
     const gap = Math.min(0.14, 0.42 / hits);
     for (let n = 0; n < hits; n++) { const k = span(t, 0.26 + n * gap, 0.5 + n * gap); if (k <= 0 || k >= 1) continue;
-      const turn = n % 2 ? -1 : 1, head = k * 1.5; for (let i = 0; i < 16; i++) { const u = i / 15; if (u > head || u < head - 0.78) continue; const a = -1.1 + u * 2.2; const r = to.tall * 0.42;
-        const hot = u > head - 0.22;
-        add('block', to.x - way * 1.05 + way * Math.cos(a) * r * 1.35, chest + turn * Math.sin(a) * r * 1.15 - 0.05, 0.75, [0.12 + 0.34 * HOVER(u), hot ? 0.2 : 0.15, 0.06], hot ? core : tone);
-        if (element && i % 4 === 0) bit(i, to.x + way * (Math.cos(a) * r * 0.5 - 0.2), chest + turn * Math.sin(a) * r, 0.8, 0.28 * (1 - k)); }
-      ringAt(to.x, span(k, 0.2, 0.98), 0.95, tone, 8, 0.05); }
-    glow(to.x, chest, HOVER(span(t, 0.24, 0.55 + (hits - 1) * gap)) * 0.9);
+      const turn = n % 2 ? -1 : 1, head = k * 1.5; for (let i = 0; i < 18; i++) { const u = i / 17; if (u > head || u < head - 0.82) continue; const a = -1.15 + u * 2.3; const r = to.tall * 0.45;
+        const hot = u > head - 0.26;
+        add('block', to.x - way * 1.05 + way * Math.cos(a) * r * 1.38, chest + turn * Math.sin(a) * r * 1.18 - 0.05, 0.75, [0.14 + 0.38 * HOVER(u), hot ? 0.24 : 0.16, 0.07], hot ? core : tone);
+        if (element && i % 3 === 0) bit(i, to.x + way * (Math.cos(a) * r * 0.52 - 0.18), chest + turn * Math.sin(a) * r, 0.82, 0.32 * (1 - k)); }
+      ringAt(to.x, span(k, 0.18, 0.98), 1.12, tone, 10, 0.05); }
+    glow(to.x, chest, HOVER(span(t, 0.22, 0.58 + (hits - 1) * gap)) * 1.08);
   } else if (fx === 'rain') {
-    for (let i = 0; i < 18; i++) { const k = span(t, 0.1 + rnd(i) * 0.28, 0.4 + rnd(i) * 0.34); if (k > 0 && k < 1) { const px = to.x + (rnd(i, 2) - 0.5) * 2.1 - way * (1 - k) * 1.1, py = to.tall * 1.55 * (1 - k) + 0.1, pz = (rnd(i, 3) - 0.5) * 1.2; bit(i, px, py, pz, 0.5, i % 3 === 0 ? core : tone); add('block', px, py + 0.24, pz, [0.09, 0.42, 0.09], core, { flat: true }); } }
-    burstAt(to.x, 0.52, span(t, 0.5, 0.95), 1.05, 14);
-    ringAt(to.x, span(t, 0.48, 0.96), 1.75, tone, 14);
-    glow(to.x, chest, HOVER(span(t, 0.2, 0.95)));
+    for (let i = 0; i < 24; i++) { const k = span(t, 0.08 + rnd(i) * 0.28, 0.38 + rnd(i) * 0.34); if (k > 0 && k < 1) { const px = to.x + (rnd(i, 2) - 0.5) * 2.3 - way * (1 - k) * 1.15, py = to.tall * 1.62 * (1 - k) + 0.1, pz = (rnd(i, 3) - 0.5) * 1.3; bit(i, px, py, pz, 0.52, i % 3 === 0 ? core : tone); add('block', px, py + 0.26, pz, [0.1, 0.48, 0.1], core, { flat: true }); } }
+    burstAt(to.x, 0.52, span(t, 0.48, 0.95), 1.18, 16);
+    ringAt(to.x, span(t, 0.46, 0.96), 1.92, tone, 16);
+    glow(to.x, chest, HOVER(span(t, 0.18, 0.95)) * 1.18);
   } else if (fx === 'burst') {
-    const k = span(t, 0.3, 0.95);
-    for (let i = 0; i < 28 && k > 0; i++) { const a = i * 2.4, d = 0.35 + rnd(i) * 1.38 * Math.min(1, k * 2), high = HOVER(clamp(k * 1.2 - rnd(i, 4) * 0.2)); bit(i, to.x + Math.cos(a) * d, k * to.tall * 1.12 * rnd(i, 2), Math.sin(a) * d * 0.6, 0.9 * high, i % 3 === 0 ? core : tone); }
-    burstAt(to.x, chest, span(t, 0.38, 0.8), 1.48, 16);
-    ringAt(to.x, span(t, 0.36, 0.92), 2.1, tone, 16);
-    glow(to.x, chest, 1.65 * HOVER(k));
+    const k = span(t, 0.28, 0.95);
+    for (let i = 0; i < 32 && k > 0; i++) { const a = i * 2.4, d = 0.32 + rnd(i) * 1.48 * Math.min(1, k * 2), high = HOVER(clamp(k * 1.2 - rnd(i, 4) * 0.2)); bit(i, to.x + Math.cos(a) * d, k * to.tall * 1.22 * rnd(i, 2), Math.sin(a) * d * 0.62, 0.96 * high, i % 3 === 0 ? core : tone); }
+    burstAt(to.x, chest, span(t, 0.36, 0.84), 1.62, 18);
+    ringAt(to.x, span(t, 0.34, 0.94), 2.3, core, 18);
+    glow(to.x, chest, 1.85 * HOVER(k));
   } else if (fx === 'gust') {
     const k = span(t, 0.2, 0.95); if (k > 0) for (let i = 0; i < 32; i++) { const u = i / 32, a = u * 14 + t * 16, r = (0.35 + u * 1.05) * Math.min(1, k * 3); add('block', to.x + Math.cos(a) * r, u * to.tall * 1.18, Math.sin(a) * r * 0.7, [0.46 * HOVER(k), 0.1, 0.1], i % 4 === 0 ? core : tone, { yaw: -a + 1.57 }); if (element === 'feu' && i % 3 === 0) add('flame', to.x + Math.cos(a) * r, u * to.tall, Math.sin(a) * r * 0.7, 0.36 * HOVER(k)); }
     ringAt(to.x, span(t, 0.24, 0.92), 1.55, core, 12);

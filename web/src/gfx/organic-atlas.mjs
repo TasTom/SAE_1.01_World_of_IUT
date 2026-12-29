@@ -8,7 +8,7 @@
 
 export const ORGANIC_COLS = 12;
 
-// 9 rows per scale band: 8 material texture ramps + 1 directional contour row.
+// 10 rows per scale band: 8 material texture ramps + 1 directional contour row + 1 particle/shimmer row.
 // Every ramp is ordered dark -> bright with purely symbolic/graphic ASCII marks.
 export const ORGANIC_RAMPS = Object.freeze([
   ' .,\'`":;/|\\^', // 0: grass & moss (blades, tufts, wind strokes)
@@ -20,6 +20,7 @@ export const ORGANIC_RAMPS = Object.freeze([
   ' .,\'"~:*%&#@', // 6: lush organic tree canopies & bushes
   ' .,:;-=+*#%@', // 7: fine accents, flowers, metal, lanterns, creatures
   ' |/\\-_^\'.,+*', // 8: directional edges & silhouette contours
+  ' .\'*+^/\\~=#@', // 9: dedicated ASCII particles (rain / \, embers ^ *, runes +, foam ~)
 ]);
 
 export const ORGANIC_ROWS = ORGANIC_RAMPS.length;
