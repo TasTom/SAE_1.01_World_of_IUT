@@ -74,6 +74,7 @@ Chaque région a son maître, le plus souvent l'artisan de l'atelier.
 | `agree` (D'accord) | ne frappe pas et fait comme vous : rend une part de vos coups, se garde si vous vous gardez, se soigne sinon | frapper peu (garde, soin ou petit coup) ou préparer un coup à deux tours |
 | `harden` (Il durcit) | ne frappe pas et durcit : un coup simple ne passe qu'au quart et revient dans le bras, une technique passe entière | frapper avec une technique, se garder ou se soigner |
 | `ajar` (Il ouvre une porte) | ne frappe pas : la porte battante lui rend 4 % de sa vie à chaque tour | se garder, pour la lui claquer au nez |
+| `brood` (Il ressasse) | ne frappe pas : son coup suivant porte en plus une part du coup que vous venez de donner | se garder (on s'excuse), ou frapper fort juste après |
 | `gather` puis `crush` (Élan, Écrasement) | un tour sans frapper, puis le triple | garder, ou infliger les dégâts annoncés |
 
 L'intention affichée dit toujours ce qui vient. `loose`, `dry` et `brace` en protègent
@@ -106,3 +107,9 @@ Avec des techniques bien jouées, un gardien tombe en 6 tours environ contre 9 s
 « Trouver la veine » (Maître Gaspard, tailleur de pierre, à Rien-de-Grave) est un coup de lame qui porte 70 % plus fort tant que l'adversaire a plus de 80 % de sa vie.
 
 « Claquer la porte » (Maître Roch, portier, à Courant-d'Air) est un coup de lame qui porte 80 % plus fort si vous étiez en garde au tour d'avant.
+
+« Repasser à la craie » (Maîtresse Ursule, calligraphe, à Craie-Vive) est un coup de lame qui porte 30 % plus fort à sa deuxième reprise dans le même combat, puis 60 % plus fort ensuite.
+
+« Couper la parole » (Maître Achille, avocat, à Entre-Nous) est un coup de lame qui porte 70 % plus fort quand l'adversaire ne prépare aucune attaque : il cherche ses mots, profitez-en.
+
+« Faire l'appel » (Maîtresse Euphrasie, institutrice, à Chez-Truc) est un coup de lame qui porte un quart plus fort pour chaque autre technique déjà employée dans le même combat, quatre au plus.

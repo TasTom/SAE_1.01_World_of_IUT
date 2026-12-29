@@ -17,6 +17,9 @@ Cinq places : arme, armure, deux anneaux, un talisman. Aucune n'est réservée �
 - Effet `insist` : quand le porteur refait le même genre de geste qu'au tour d'avant (coup simple, technique, pause), ses coups sont plus forts. C'est la panoplie du Pays où tout le monde est d'accord.
 - Effet `crack` : chaque coup qui porte retire en plus une petite part de ce qu'il reste à chaque adversaire touché, sans jamais l'achever. C'est la panoplie du Pays où rien ne casse.
 - Effet `brim` : tant que l'aura est au moins aux trois quarts pleine, les coups portent plus fort. C'est la panoplie du Pays grand ouvert.
+- Effet `learnt` : chaque garde vous reste ; les coups reçus baissent de 5 % jusqu'à la fin du combat, quatre fois au plus. C'est la panoplie du Pays où rien ne s'efface.
+- Effet `forewarned` : quand l'adversaire annonce un coup lourd, un élan ou un écrasement, vos coups portent un quart plus fort. C'est la panoplie du Pays où l'on ne ment plus.
+- Effet `aloud` : l'attaque « bout de la langue » ne vous prive jamais de vos techniques. C'est la panoplie du Pays où l'on n'appelle personne.
 
 ## Où on les trouve
 
@@ -65,3 +68,5 @@ mi-vie pour chaque gardien en Épreuve. L'expérience ne change jamais.
 - Le prix des gestes suit l'aura du voyageur sans ses bijoux (`stats().ember`).
 - La campagne doit rester faisable **sans aucun bijou**. En simulation, un joueur simple
   met 9 à 10 tours par gardien sans rien, 7 à 8 bien équipé.
+
+Les trois tenues de confrérie (`ordre.rendeur`, `ordre.gardeur`, `ordre.souffleur`) s'obtiennent au rang 5 et sont coupées au niveau du voyageur, comme celles des fêtes (`docs/ORDERS.md`).

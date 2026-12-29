@@ -119,7 +119,8 @@ Un test vérifie que l'histoire vaut exactement les huit niveaux.
 
 1. Écrire `web/src/regions/<id>.mjs` et le vérifier avec l'outil.
 2. L'ajouter à `web/src/regions/index.mjs`.
-3. Prendre le rang suivant (31 = après le niveau 175) et `since` = 10.
+3. Prendre le rang suivant et `since` = 10. Il n'en reste aucun sur la Terre sans nom : le rang 33 couvre les
+   niveaux 191 à 199, et le niveau maximal est 200.
 4. Lui donner sa place sur la carte du monde : voir [WORLD_MAP.md](WORLD_MAP.md).
 5. Lancer `node --test tests/*.test.mjs` ; adapter les nombres de lieux fixes.
 
@@ -148,7 +149,7 @@ corps dans `gfx/oddities.mjs`.
 sémaphores et bagages sont dans `gfx/railway.mjs`.
 
 Les souvenirs de la Terre sans nom ont leurs propres étagères dans la petite maison (`THIRD_ROW` puis `FOURTH_ROW`,
-dans `home.mjs`), huit places chacune : quatre sont libres sur la seconde.
+dans `home.mjs`), huit places chacune : une seule est libre sur la seconde.
 
 Le mobilier de chambre du Pays à voix basse (lit géant, mobile, veilleuses, tas d'oreillers, moulin emmitouflé) est
 dans `gfx/bedroom.mjs`. Les sols très pâles deviennent gris sous l'éclairage du jeu : préférer des teintes franches
@@ -189,6 +190,26 @@ Le Pays grand ouvert (`seuil.mjs`, mobilier dans `gfx/thresholds.mjs`) ajoute l'
 frappe pas et ouvre une porte derrière lui (`doorLook`, dans `gfx/actors.mjs`). Tant qu'elle bat, il reprend 4 % de
 sa vie à chaque tour ; en garde, vous la lui claquez au nez (8 % de sa vie, sans l'achever). Les donjons ajoutent les
 mécanismes dessinés `window`, `linen` et `latchdoor`.
+
+Le Pays où rien ne s'efface (`craie.mjs`, mobilier dans `gfx/chalk.mjs`) ajoute l'habitude `brood` : l'ennemi ne
+frappe pas, il ressasse le coup reçu et en rend une part avec son coup suivant (`battle.grudge`, au plus 18 % de la
+vie du joueur). En garde, vous vous excusez et il n'a rien à retenir. Tant qu'il n'a pas oublié, un tableau de
+comptes se dresse derrière lui (`tallyLook`, dans `gfx/actors.mjs`). Les donjons ajoutent les mécanismes dessinés
+`deskslate`, `chalkline`, `copybook`, `stainpatch`, `washboard` et `sluice`.
+
+Le Pays où l'on ne ment plus (`franc.mjs`, mobilier dans `gfx/frank.mjs`) ajoute l'habitude `candid` : l'ennemi vous
+dit la vérité, et le coup fait d'autant plus mal que vous allez mal (la moitié d'un coup simple à pleine vie, puis de
+plus en plus). Se soigner avant est la parade. Barrière en `mirrorwall`, passe en `crossing`. Les donjons ajoutent
+les mécanismes dessinés `doorcurtain`, `wallglass`, `birdcage`, `sugarbin`, `pillmold`, `turbine` et `sugarsieve`.
+
+Deux pièges rencontrés en l'écrivant : un libellé de quête déjà pris ailleurs fait échouer les tests, et un nom de
+drapeau de technique déjà utilisé par une autre (`again` servait à « Encore ») change les deux à la fois.
+
+Le Pays où l'on n'appelle personne (`appel.mjs`, mobilier dans `gfx/unnamed.mjs`) ajoute l'habitude `tip` :
+l'ennemi ne frappe pas, mais vous laisse un mot sur le bout de la langue, et sans garde aucune technique ne vient
+au tour suivant. Barrière en `sheetwall`, passe en `bridge`. Les donjons ajoutent les mécanismes dessinés
+`countershutter`, `stamppad`, `ledgerbook`, `inkpot`, `bellrope`, `louvre` et `clapper`. La dernière quête de
+récit donne un nom à la terre : le choix est lu par `thirdName` (`atlas.mjs`) pour l'atlas et le journal.
 
 ## Limites actuelles
 
@@ -268,5 +289,16 @@ L'acte du Registre (`src/act.mjs`) est rangé dans `TALES` sous la clé `act`, s
 - `passing: true` sur quelqu'un : il marche et ne se laisse pas aborder.
 - Une même personne peut figurer plusieurs fois dans un lieu, avec des `after` et `gone` qui s'excluent.
 - Vérifier les places libres : `tests/ordeal-noce.test.mjs` contrôle qu'elles sont accessibles et à deux pas de tout le reste.
-- Les trois quêtes de continent : `noces.mjs`, `confins.mjs`, `large.mjs`. Chacune a aussi ses trois fichiers dans `tales/`, `gfx/tales/` et `ordeals/`.
+- Les quatre grandes quêtes : `noces.mjs`, `confins.mjs`, `large.mjs`, puis `fete.mjs` (la Terre sans nom). Chacune a aussi ses trois fichiers dans `tales/`, `gfx/tales/` et `ordeals/`.
+- Une personne peut être une pièce d'une épreuve : `trial: '<quête>'` sur elle envoie la conversation à `rules.touch`, comme pour un objet.
+- L'objet d'un récit (`item.id`) doit être un nom neuf : sinon il remplace celui qui existe déjà.
 - Les îles n'ont pas de région : l'expérience des étapes de « La rue qui flotte » est écrite dans `large.mjs` (`LEVELS`, `pay`).
+
+### Une quête de confrérie
+
+Les quatre quêtes de l'auberge (`src/orders/tales-*.mjs`, voir `docs/ORDERS.md`) ajoutent quelques clés :
+
+- `order: { id, rank }` sur une étape : réservée à une maison, à partir d'un rang. `oneOf: ['<quête>', ...]` : une seule de ces quêtes suffit pour l'ouvrir.
+- `not: { ... }` dans `after` ou `gone` : la condition inverse (même forme).
+- `measured: true` sur une créature : elle a le niveau du voyageur, 12 au moins.
+- Sur une salle : `cabin: true` (sa propre taille), `cloths: [[r, v, b], [r, v, b]]` (couleurs du tapis).

@@ -71,6 +71,9 @@ sont des propositions à juger en jouant.
 | Le Pays où tout le monde est d'accord | Une ortie têtue (Cueillette) | Caillou contrariant (Mine) | 100 | Anneau de mauvaise foi |
 | Le Pays où rien ne casse | Un cerneau tombé d'une fente (Cueillette) | Caillou veiné (Mine) | 100 | Alliance fêlée |
 | Le Pays grand ouvert | Un gond rouillé dans l'herbe (Mine) | Clématite de porche (Cueillette) | 100 | Anneau du trousseau |
+| Le Pays où rien ne s'efface | Un bouquet qui n'a pas fané (Cueillette) | Une veine d'ardoise neuve (Mine) | 100 | Bague-trombone |
+| Le Pays où l'on ne ment plus | Une brassée de marguerites effeuillées (Cueillette) | Une veine de quartz clair (Mine) | 100 | Bague de parole |
+| Le Pays où l'on n'appelle personne | Un brin de myosotis (Cueillette) | Une pierre gravée à moitié (Mine) | 100 | Chevalière vierge |
 
 ## Les chefs-d'œuvre
 

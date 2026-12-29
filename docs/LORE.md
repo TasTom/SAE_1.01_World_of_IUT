@@ -52,6 +52,14 @@ ce document en donne le fil, donc **il raconte la fin**.
   est. » Avec elles, Honoré, Albertine, Philémon et Josse. La Rapporteuse est la vague qui a pris le village
   et qui veut rendre les cuillères. Ils posent leur rue sur la première plage de la Terre sans nom. Trois
   fins : « Quinze-Marches », « Ici », ou une craie à côté de la pancarte.
+- **Onze bougies de retard** (la Terre sans nom, après les quinze histoires, `web/src/fete.mjs`). La petite a
+  onze ans, elle s'appelle Violette depuis peu, et personne ne lui a jamais fêté un anniversaire. Elle veut
+  que les quinze pays viennent, à quatre heures. Chaque pays apporte ce qu'il peut : des chaises à peu près,
+  le premier pont d'un pays d'au revoir, onze noix, une ardoise où son nom reste. Deux bêtes s'en mêlent : le
+  Contretemps et l'Empêchement, qui garde une valise pleine de bonnes raisons de remettre ça. À table, elle
+  appelle ses quatorze invités par leur nom, chacun au cadeau qu'il a apporté. Une carte sans signature est
+  glissée sous le gâteau : « Il dit : on ne m'a pas invité. » Trois fins : lui garder une chaise, lui porter
+  sa part, ou ranger la carte avec les autres cadeaux.
 - **Les À-Peu-Près** (Terre sans nom, niveaux 79 à 87, `web/src/regions/mimic.mjs`). Cette terre n'avait
   jamais vu personne. Elle regarde, et elle recopie : les portes, les chiens, les gens. Un jour, Kovak est
   descendu d'une barque, a fait onze pas, et a dit « À bientôt » en repartant. Elle l'a cru, et a tout
@@ -133,6 +141,35 @@ ce document en donne le fil, donc **il raconte la fin**.
   vide, les couvercles sautent, les lettres se décachettent. Le billet qui disait oui n'est jamais parti. La porte
   bleue est grande ouverte et personne n'y a frappé : on ne frappe pas à une porte ouverte. À la fin elle ferme,
   Romane s'assoit derrière, et un soir on y frappe trois coups.
+- **Le Pays où rien ne s'efface** (Terre sans nom, niveaux 175 à 183, `web/src/regions/craie.mjs`).
+  Anatole a tenu l'école pendant trente ans. Depuis la mort de Lucette, l'hiver venu, il appelle sa fille Colombe
+  par le nom de sa mère. Colombe a demandé que plus rien ne s'efface. Depuis quatre ans les ardoises restent
+  écrites, les taches ne partent pas, la neige ne fond plus, les vexations non plus. Anatole n'oublie rien : il
+  apprend chaque matin que Lucette est morte, aussi fort que la première fois. À la fin il pleut, et il demande à
+  Colombe comment elle s'appelle. Elle le lui redit chaque matin.
+- **Le Pays où l'on ne ment plus** (Terre sans nom, niveaux 183 à 191, `web/src/regions/franc.mjs`).
+  Trois dimanches de suite, Armand le menuisier a dit à sa fille Clémence que sa mère allait bien. Rose est
+  morte. Clémence a demandé que plus personne ne lui mente. Depuis six ans nul ne peut mentir, ni affirmer ce
+  qu'il ne sait pas : personne ne peut plus lui dire que ça va aller. À la fin son père le lui dit, sans en
+  être sûr.
+- **Le Pays où l'on n'appelle personne** (Terre sans nom, niveaux 191 à 199, `web/src/regions/appel.mjs`).
+  Séraphine, lavandière, a eu une fille trop petite, une nuit de gel. Elle ne l'a pas nommée : un enfant sans
+  nom, rien ne sait le réclamer. Elle a demandé que rien ne vienne jamais l'appeler. Depuis onze ans rien
+  n'est venu, personne ne peut héler personne, et aucune chose n'a de nom, la terre comprise : c'est pourquoi
+  on dit « la Terre sans nom ». La petite n'a jamais été appelée à table. À la fin sa mère crie « Violette ! »,
+  la petite regarde derrière elle, et le joueur nomme la terre (Les Terres Appelées, La Terre d'À-Table ou
+  La Violette).
+
+## Les jours et les fêtes
+
+- Un jour que personne ne fête finit par ne pas avoir eu lieu. Kovak ramasse ceux dont personne ne veut. Madame
+  Quantième en sauve un par jour, avec le voyageur. Quand l'année est entière, Kovak cherche en vain un jour libre.
+- **La Veillée longue** : une bougie par absent, quarante et une à Clairval. La quarante-deuxième est allumée
+  depuis vingt ans par des enfants, pour « qui n'est pas encore arrivé ». C'était le voyageur.
+- **Le Grand Rendu** : on rend ce que l'on a emprunté. Kovak y a déposé un miroir, sans se montrer.
+- **La Nuit courte** : aucun enfant n'en a vu la fin. Le reflet, dans le seau, attend le matin lui aussi.
+- **La Soupe aux restes** : il y manque toujours quelqu'un. Un bol posé au puits revient vide.
+- Dans chaque fête, Kovak est à un pas de la table, et personne ne l'en chasse.
 
 ## Règles d'écriture
 
@@ -160,6 +197,7 @@ ce document en donne le fil, donc **il raconte la fin**.
 | La grande table du Carrefour | Perpétue, les cartons, puis ceux qui sont rentrés |
 | Ce que l'on oublie grandit : Kovak a pris le nom des bêtes, elles sont devenues énormes | Les 25 avis de recherche, puis les bêtes rentrées chez elles |
 | Les 24 soirs d'avant (`src/evenings.mjs`), derrière une glace dorée dans chaque salle de la Cour | ce que Kovak n'a pas pris, parce qu'on ne le lui avait pas donné |
+| L'Auberge des Quatre (`src/orders/`) | trois réponses à la question de Kovak : rendre, garder, laisser s'éteindre ; et un cuisinier parti chercher du sel, revenu depuis vingt ans sans oser frapper |
 | La petite maison (après la fin) | ce qui reste d'Alban et de Lou : la glace, le petit lit, et ce que le voyageur en fait |
 
 Accepter une offre donne un bonus permanent et rend Kovak 10 % plus fort par dette.

@@ -57,6 +57,11 @@ node tools/playtest/play-through.mjs plain
 d'arrêt (`fen`). `LOG=1` montre chaque combat important. `RHYTHM=1` compte, heure par heure,
 ce qui arrive de nouveau, et liste les plus longues attentes.
 
+Pour ne pas tout rejouer : `SAVE=partie.json AT=appel,act` garde l'état avant ces étapes, et
+`LOAD=partie-act.json` repart de là. Mesure du 26 décembre 2026 (tout le jeu, 436 quêtes sur
+436, niveau 200) : aucune défaite sur 2 236 combats, ni pour `wise` ni pour `novice`, en
+difficulté Voyage. L'automate accorde les épreuves au lieu de les jouer.
+
 | Mesure | Avant | Après |
 |---|---|---|
 | Niveau à l'entrée du niveau conseillé 28 / 52 / 71 | 35 / 62 / 80 | 32 / 56 / 75 |
@@ -64,6 +69,15 @@ ce qui arrive de nouveau, et liste les plus longues attentes.
 | Tours contre le gardien d'une salle de la Cour (prévoyant / simple, médiane selon la voie) | 4 à 6 / 6 à 13 | 6 à 7 / 9 à 15 avec le verre |
 | Tours contre Kovak, braseros allumés | 5 et plus | 8 à 9 / 9 à 15 |
 | Durée estimée | 19 h | 25 h, puis 22 h avec la grande table, puis 19 h (surtout un automate qui repasse moins souvent en ville), puis 17,8 à 19 h selon la voie |
+
+Mesure du 27 décembre 2026 : `STORY=1` joue l'histoire droit au but (ni coffres ni quêtes
+annexes), `STORY=2` l'histoire et ce qu'on croise, `MODE=epreuve` change la difficulté,
+`WAY=braisier` choisit une voie. En Voyage, pour le joueur réfléchi, la vie restante médiane
+aux gardiens de pays va d'environ 45 % (histoire) à 80 % (tout faire), et plus aucun combat
+n'est perdu à partir de l'histoire ordinaire. Détail dans `PROJECT_MEMORY.md`.
+
+Depuis le 27 décembre 2026, l'Épreuve monte encore à partir d'un adversaire de niveau 100
+(jusqu'au niveau 120 : vie ×1,15 et attaque ×1,2 en plus). Voyage et Conte ne changent pas.
 
 ### Sous verre
 
