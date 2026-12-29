@@ -5,7 +5,7 @@ import { journalCounts } from '../src/ui/journal-view.mjs';
 import { bagCounts, filterAndSortBag } from '../src/ui/bag-view.mjs';
 import { nextTabIndex } from '../src/ui/nav.mjs';
 import { LOGO_LINES, LOGO_WIDTH, LOGO_PALETTE } from '../src/ui/logo.mjs';
-import { composeBackdrop } from '../src/ui/title-backdrop.mjs';
+import { composeBackdrop, asciiFromSamples } from '../src/ui/title-backdrop.mjs';
 
 function memStorage(initial = {}) {
   const map = new Map(Object.entries(initial));
@@ -102,4 +102,18 @@ test('title backdrop produces printable ASCII landscape with parallax and animat
   const parallaxDiffs = a.chars.reduce((n, ch, i) => n + (ch !== shifted.chars[i] ? 1 : 0), 0);
   assert.ok(animDiffs > 40, `expected animated movement, got ${animDiffs}`);
   assert.ok(parallaxDiffs > 60, `expected parallax shift, got ${parallaxDiffs}`);
+
+  // Directional edge detection and transparent-cell culling in asciiFromSamples
+  const SX = 2, SY = 2, cols = 2, rows = 1;
+  const rgba = new Uint8ClampedArray(cols * SX * rows * SY * 4);
+  // Cell 0: transparent; Cell 1: dark left half, bright right half -> vertical edge '|'
+  for (let y = 0; y < SY; y++) {
+    const kR = (y * (cols * SX) + 3) * 4;
+    const kL = (y * (cols * SX) + 2) * 4;
+    rgba[kL] = 10; rgba[kL + 1] = 10; rgba[kL + 2] = 10; rgba[kL + 3] = 255;
+    rgba[kR] = 240; rgba[kR + 1] = 240; rgba[kR + 2] = 240; rgba[kR + 3] = 255;
+  }
+  const conv = asciiFromSamples(rgba, cols, rows, SX, SY, { edge: 0.14 });
+  assert.equal(conv.chars[0], ' ');
+  assert.equal(conv.chars[1], '|');
 });

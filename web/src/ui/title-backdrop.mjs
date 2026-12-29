@@ -1,1258 +1,1251 @@
-// Multi-scale parallax colored-ASCII landscape for the Kavok World title screen.
-// Uses 6 distinct ASCII font scales (6px sky -> 7.5px peaks -> 8.5/9px citadel -> 7.5..11px lake ->
-// 10.5px meadow/oak/animals -> 14.5px foreground framing & bokeh fireflies) with offscreen cached
-// static layers for silky animation and crisp aerial perspective.
-// Pure printable ASCII (0x20..0x7E), deterministic, zero external dependencies.
+// Kavok World title backdrop: a painted dawn valley converted to colored ASCII.
+//
+// Each depth layer is first painted as a small colour image (per-pixel shading for the
+// sky and the mountains, canvas paths for the citadel, the forest and the meadow), then
+// converted cell by cell into printable ASCII: average colour, coverage, a luminance ramp
+// and directional glyphs (/ \ | - _) where the cell holds an edge. Every layer uses its
+// own font size, from 6px for the distant sky to 16px for the foreground framing, which
+// gives aerial perspective. Converted layers are cached as glyph canvases and slid at
+// different speeds for parallax; water, stars, clouds, mist, fire, birds and animals are
+// drawn live. Only printable ASCII (0x20..0x7E) reaches the screen.
 
-const { sin, cos, floor, ceil, max, min, abs, round, hypot, PI } = Math;
-const FONT_FAMILY = '"Cascadia Mono", Consolas, "DejaVu Sans Mono", Menlo, monospace';
+const { sin, cos, floor, ceil, max, min, abs, round, hypot, exp, PI } = Math;
+const FONT = '"Cascadia Mono", "Cascadia Code", Consolas, "DejaVu Sans Mono", Menlo, monospace';
+const CHAR_W = 0.6;
+export const RAMP = " .'`,:;-~^\"!+=?icvxznuoaeYXZ*#%&8@";
+const SYMBOL_RAMP = " .'`,-:~;^\"!+=?*#%&$@";
+const WATER_RAMP = ' .,-~=+:*#%';
+const HORIZON = 0.645;
+const SUN = { u: 0.79, v: 0.415 };
+const MOON = { u: 0.505, v: 0.11 };
+const CASTLE_U = 0.68;
+const PEAK_BASE = 0.6;
+
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const lerp = (a, b, t) => a + (b - a) * t;
-const powPos = (v, e) => (v > 0 ? v ** e : 0);
 const smoothstep = (e0, e1, x) => {
-  const t = clamp((x - e0) / (e1 - e0 || 1), 0, 1);
+  const t = clamp((x - e0) / (e1 - e0 || 1e-6), 0, 1);
   return t * t * (3 - 2 * t);
+};
+const mixArr = (a, b, t) => {
+  const k = clamp(t, 0, 1);
+  return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 };
 const hash = n => {
   const x = sin(n * 127.1 + 311.7) * 43758.5453123;
   return x - floor(x);
 };
 const hash2 = (x, y) => hash(x * 1.37 + y * 13.73);
-const vnoise = (x, y) => {
+function vnoise(x, y) {
   const ix = floor(x), iy = floor(y);
   const fx = x - ix, fy = y - iy;
   const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
-  const a = hash2(ix, iy), b = hash2(ix + 1, iy);
-  const c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
+  const a = hash2(ix, iy), b = hash2(ix + 1, iy), c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
   return lerp(lerp(a, b, ux), lerp(c, d, ux), uy);
-};
-const fbm = (x, y) => vnoise(x, y) * 0.55 + vnoise(x * 2.03 + 11.4, y * 2.01 + 7.2) * 0.30 + vnoise(x * 4.1 + 23.1, y * 3.9 + 19.7) * 0.15;
+}
+const fbm = (x, y) => vnoise(x, y) * 0.55 + vnoise(x * 2.03 + 11.4, y * 2.01 + 7.2) * 0.3 + vnoise(x * 4.1 + 23.1, y * 3.9 + 19.7) * 0.15;
+function ridged1(u, seed = 7.7) {
+  let s = 0, a = 0.5, f = 1;
+  for (let o = 0; o < 4; o++) {
+    const n = 1 - abs(2 * vnoise(u * f, seed + o * 3.1) - 1);
+    s += a * n * n;
+    f *= 2.03;
+    a *= 0.5;
+  }
+  return s / 0.9375;
+}
+function ridged2(x, y) {
+  let s = 0, a = 0.5, f = 1;
+  for (let o = 0; o < 3; o++) {
+    const n = 1 - abs(2 * vnoise(x * f + o * 17.3, y * f + o * 5.9) - 1);
+    s += a * n * n;
+    f *= 2.07;
+    a *= 0.5;
+  }
+  return s / 0.875;
+}
+function rng32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const q8 = v => clamp(round(v), 0, 255) & 248;
+function colorStr(r, g, b, a = 1) {
+  return a >= 0.97 ? `rgb(${q8(r)},${q8(g)},${q8(b)})` : `rgba(${q8(r)},${q8(g)},${q8(b)},${(round(a * 16) / 16).toFixed(3)})`;
+}
 
-// Quantized RGB helper so Canvas batching merges tight color runs
-const rgb = (r, g, b, a = 1) => {
-  const qr = (clamp(round(r), 0, 255) & 248);
-  const qg = (clamp(round(g), 0, 255) & 248);
-  const qb = (clamp(round(b), 0, 255) & 248);
-  return a < 0.99 ? `rgba(${qr},${qg},${qb},${a.toFixed(2)})` : `rgb(${qr},${qg},${qb})`;
-};
-const mixArr = (c0, c1, t) => {
-  const k = clamp(t, 0, 1);
-  return [lerp(c0[0], c1[0], k), lerp(c0[1], c1[1], k), lerp(c0[2], c1[2], k)];
-};
-const mix = (c0, c1, t, a = 1) => {
-  const k = clamp(t, 0, 1);
-  return rgb(lerp(c0[0], c1[0], k), lerp(c0[1], c1[1], k), lerp(c0[2], c1[2], k), a);
-};
-const hexToArr = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-
-// 8-stop twilight-to-golden-dawn sky palette
 const SKY_STOPS = [
-  [0.00, [4, 8, 20]],
-  [0.18, [10, 16, 40]],
-  [0.36, [24, 24, 58]],
-  [0.54, [56, 36, 68]],
-  [0.70, [108, 52, 74]],
-  [0.83, [172, 86, 72]],
-  [0.93, [224, 136, 82]],
-  [1.00, [252, 188, 114]],
+  [0.0, [4, 7, 20]],
+  [0.2, [9, 15, 38]],
+  [0.4, [22, 24, 58]],
+  [0.58, [52, 36, 70]],
+  [0.74, [108, 54, 78]],
+  [0.86, [178, 92, 78]],
+  [0.95, [230, 142, 92]],
+  [1.0, [252, 190, 122]],
 ];
-function skyArr(u) {
-  const t = clamp(u, 0, 1);
+function skyArr(v) {
+  const t = clamp(v, 0, 1);
   for (let i = 1; i < SKY_STOPS.length; i++) {
-    const [u1, c1] = SKY_STOPS[i];
-    if (t <= u1) {
-      const [u0, c0] = SKY_STOPS[i - 1];
-      return mixArr(c0, c1, (t - u0) / (u1 - u0 || 1));
+    const [v1, c1] = SKY_STOPS[i];
+    if (t <= v1) {
+      const [v0, c0] = SKY_STOPS[i - 1];
+      return mixArr(c0, c1, (t - v0) / (v1 - v0));
     }
   }
-  return SKY_STOPS.at(-1)[1];
+  return SKY_STOPS.at(-1)[1].slice();
 }
-export function skyColor(u) {
-  const c = skyArr(u);
-  return rgb(c[0], c[1], c[2]);
+export function skyColor(v) {
+  const c = skyArr(v);
+  return colorStr(c[0], c[1], c[2]);
 }
 
-// Hero alpine skyline — asymmetrical Dolomites/Matterhorn spires framing the Golden Dawn Saddle (u=0.79)
+// ---------------------------------------------------------------------------
+// Pure per-pixel scene functions (shared by the browser renderer and Node tests)
+// ---------------------------------------------------------------------------
+
+export function skyPixel(x, y, W, H) {
+  const hy = H * HORIZON;
+  const v = y / hy;
+  let c = skyArr(v);
+  const sx = W * SUN.u, sy = H * SUN.v;
+  const dx = (x - sx) / H, dy = (y - sy) / H;
+  const d = hypot(dx, dy * 1.25);
+  c = mixArr(c, [255, 186, 118], min(0.93, exp(-d * 5.2) * 0.82 + exp(-d * 15) * 0.6));
+  if (d > 0.025) {
+    const ang = Math.atan2(dy, dx);
+    const ray = Math.pow(0.5 + 0.5 * sin(ang * 13 + sin(ang * 4.3) * 2.1), 5) * exp(-d * 2.5) * smoothstep(0.03, 0.1, d);
+    c = mixArr(c, [255, 214, 152], ray * 0.3);
+  }
+  if (d < 0.06) c = mixArr(c, [255, 249, 226], smoothstep(0.056, 0.03, d));
+  // Milky Way: a soft diagonal band with dark dust lanes.
+  const nu = x / W, nv = y / H;
+  const lx = 0.54, ly = 0.44, len = hypot(lx, ly);
+  const bd = abs((nu - 0.1) * ly - (nv + 0.02) * lx) / len;
+  if (bd < 0.18 && v < 0.88) {
+    const neb = exp(-((bd / 0.07) ** 2)) * (0.3 + 0.7 * fbm(x * 0.011, y * 0.019)) * (1 - v * 0.9);
+    const dust = smoothstep(0.52, 0.74, fbm(x * 0.024 + 9, y * 0.04 + 3)) * exp(-((bd / 0.032) ** 2));
+    c = mixArr(c, [150, 162, 226], neb * 0.34);
+    c = mixArr(c, [6, 8, 20], dust * 0.55);
+  }
+  // Waning crescent moon with craters and a cold halo.
+  const mx = W * MOON.u, my = H * MOON.v, mr = max(13, H * 0.034);
+  const md = hypot(x - mx, y - my) / mr;
+  if (md < 3.4) {
+    const inner = hypot(x - (mx + mr * 0.46), y - (my - mr * 0.2)) / (mr * 0.9);
+    const lit = smoothstep(1.02, 0.9, md) * smoothstep(0.94, 1.08, inner);
+    if (lit > 0) c = mixArr(c, mixArr([186, 172, 148], [255, 247, 226], 0.4 + fbm(x * 0.13, y * 0.13) * 0.65), lit);
+    else if (md < 1) c = mixArr(c, [30, 34, 62], 0.5);
+    c = mixArr(c, [188, 200, 246], exp(-max(0, md - 1) * 1.5) * 0.2 * (1 - lit));
+  }
+  return mixArr(c, [238, 150, 110], smoothstep(0.8, 1.0, v) * 0.3 * exp(-abs(x - sx) / (W * 0.5)));
+}
+
+function farTop(x, W, H) {
+  const u = x / W;
+  return H * (0.505 - 0.085 * ridged1(u * 4.6 + 1.3) - 0.03 * fbm(u * 12, 3.3) + 0.025 * exp(-(((u - SUN.u) / 0.05) ** 2)));
+}
+export function farPixel(x, y, W, H) {
+  const top = farTop(x, W, H);
+  if (y < top - 1) return null;
+  const hy = H * HORIZON;
+  const depth = clamp((y - top) / max(1, hy - top), 0, 1);
+  const r = ridged2(x * 0.016, y * 0.03);
+  const nearSun = exp(-(((x / W - SUN.u) / 0.17) ** 2));
+  let c = mixArr([64, 66, 112], [124, 108, 150], r * 0.75);
+  c = mixArr(c, [222, 152, 140], nearSun * 0.4 * (1 - depth * 0.3));
+  if (y - top < H * 0.022 * (0.35 + r)) c = mixArr(c, [206, 200, 230], 0.45 + nearSun * 0.35);
+  c = mixArr(c, [150, 112, 138], depth * 0.58);
+  return [c[0], c[1], c[2], clamp(y - top + 1, 0, 1)];
+}
+
 const PEAKS = [
-  { u: 0.08, h: 0.25, w: 0.17, ridgeSkew: -0.025, seed: 1.1 },
-  { u: 0.26, h: 0.30, w: 0.16, ridgeSkew: 0.032, seed: 2.3 },
-  { u: 0.40, h: 0.26, w: 0.14, ridgeSkew: 0.030, seed: 3.7 },
-  { u: 0.545, h: 0.40, w: 0.175, ridgeSkew: 0.048, seed: 5.2 }, // Grand West Cathedral Spire
-  { u: 0.655, h: 0.23, w: 0.105, ridgeSkew: 0.022, seed: 6.9 }, // Castle saddle crag
-  { u: 0.905, h: 0.38, w: 0.17, ridgeSkew: -0.046, seed: 8.4 }, // Grand East Sentinel Spire
-  { u: 1.03, h: 0.29, w: 0.15, ridgeSkew: -0.024, seed: 9.8 },
+  { u: 0.04, v: 0.31, hw: 0.14, sk: -0.03, s: 1.1 },
+  { u: 0.21, v: 0.25, hw: 0.13, sk: 0.04, s: 2.3 },
+  { u: 0.37, v: 0.31, hw: 0.11, sk: 0.03, s: 3.7 },
+  { u: 0.555, v: 0.15, hw: 0.15, sk: 0.05, s: 5.2 },
+  { u: 0.655, v: 0.37, hw: 0.075, sk: 0.02, s: 6.9 },
+  { u: 0.925, v: 0.17, hw: 0.15, sk: -0.05, s: 8.4 },
+  { u: 1.07, v: 0.27, hw: 0.12, sk: -0.03, s: 9.8 },
 ];
-const DISTANT_PEAKS = [
-  { u: 0.18, h: 0.21, w: 0.22, ridgeSkew: 0.02, seed: 12.1 },
-  { u: 0.46, h: 0.29, w: 0.22, ridgeSkew: 0.03, seed: 14.3 },
-  { u: 0.78, h: 0.16, w: 0.16, ridgeSkew: -0.01, seed: 16.7 },
-  { u: 0.97, h: 0.27, w: 0.20, ridgeSkew: -0.02, seed: 19.2 },
-];
+function peakOwner(x, W, H) {
+  const u = x / W;
+  let best = 2, owner = null;
+  for (const p of PEAKS) {
+    const t = abs(u - p.u) / p.hw;
+    if (t > 1.25) continue;
+    const jag = (vnoise(u * 38 + p.s * 7, p.s) - 0.5) * 0.045 + (vnoise(u * 110 + p.s, p.s * 2) - 0.5) * 0.016;
+    const v = p.v + (PEAK_BASE - p.v) * Math.pow(t, 0.95) + jag * min(1, t * 4);
+    if (v < best) { best = v; owner = p; }
+  }
+  return { top: best * H, p: owner };
+}
+export function peakPixel(x, y, W, H) {
+  const { top, p } = peakOwner(x, W, H);
+  if (!p || y < top - 1) return null;
+  const u = x / W;
+  const dv = max(0.002, y / H - p.v);
+  const w = p.hw * min(1.3, dv / (PEAK_BASE - p.v));
+  const across = clamp((u - (p.u + p.sk * dv)) / max(0.004, w), -1.4, 1.4);
+  const sgn = across < 0 ? -1 : 1;
+  const R = (xx, yy) => ridged2(xx * 0.028 + yy * 0.011 * sgn, yy * 0.05);
+  const r0 = R(x, y), gx = (R(x + 2, y) - r0) / 2, gy = (R(x, y + 2) - r0) / 2;
+  let nx = sgn * 0.85 * (0.35 + 0.65 * min(1, abs(across) * 2.5)) - gx * 9;
+  let ny = -0.38 - gy * 9;
+  let nz = 1;
+  const nl = hypot(nx, ny, nz);
+  nx /= nl; ny /= nl; nz /= nl;
+  const sx = W * SUN.u, sy = H * SUN.v;
+  let lx = (sx - x) / H, ly = (sy - y) / H, lz = 0.22;
+  const ll = hypot(lx, ly, lz);
+  lx /= ll; ly /= ll; lz /= ll;
+  const dSun = max(0, nx * lx + ny * ly + nz * lz);
+  const sunProx = exp(-hypot((x - sx) / H, (y - sy) / H) * 2.2);
+  const sunLit = Math.pow(dSun, 1.4) * (0.42 + 0.95 * sunProx);
+  const dMoon = max(0, nx * -0.45 + ny * -0.62 + nz * 0.64);
+  const below = (y - top) / H;
+  const snowLine = 0.05 + 0.1 * fbm(x * 0.012, 5.1) + max(0, -ny) * 0.05;
+  const snow = clamp(smoothstep(snowLine + 0.03, snowLine - 0.01, below) + smoothstep(0.6, 0.8, r0) * smoothstep(0.34, 0.12, below) * 0.85, 0, 1);
+  const rockBase = mixArr([18, 22, 42], [70, 82, 128], dMoon * 0.9);
+  const rock = [rockBase[0] + 224 * sunLit, rockBase[1] + 128 * sunLit, rockBase[2] + 90 * sunLit];
+  const snowBase = mixArr([58, 74, 126], [178, 194, 240], dMoon);
+  const snowC = [snowBase[0] + 240 * sunLit, snowBase[1] + 176 * sunLit, snowBase[2] + 130 * sunLit];
+  let c = mixArr(rock, snowC, snow);
+  const grain = 0.84 + 0.3 * fbm(x * 0.09, y * 0.09);
+  c = [c[0] * grain, c[1] * grain, c[2] * grain];
+  c = mixArr(c, [255, 228, 184], smoothstep(3, 0, y - top) * (0.3 + 0.7 * sunProx) * (dSun > 0.05 ? 0.8 : 0.3));
+  c = mixArr(c, mixArr([94, 82, 124], [228, 152, 118], sunProx * 1.4), smoothstep(H * 0.42, H * 0.62, y) * 0.62);
+  return [c[0], c[1], c[2], clamp(y - top + 1, 0, 1)];
+}
 
-// Twinkling stars, billowing cumulus clouds, V-flock cranes, particles
-const STARS = Array.from({ length: 260 }, (_, i) => ({
+// ---------------------------------------------------------------------------
+// Image -> ASCII conversion
+// ---------------------------------------------------------------------------
+
+/**
+ * Converts an RGBA sample buffer (cols*SX by rows*SY) into ASCII cells.
+ * Returns parallel arrays: chars (one printable character each), fg and bg colour strings.
+ */
+export function asciiFromSamples(data, cols, rows, SX, SY, opt = {}) {
+  const ramp = opt.ramp || RAMP;
+  const last = ramp.length - 1;
+  const minA = opt.minAlpha ?? 0.08;
+  const edgeK = opt.edges === false ? Infinity : (opt.edge ?? 0.14);
+  const gamma = opt.gamma ?? 0.9, gain = opt.gain ?? 1.08;
+  const fgK = opt.fg ?? 1.3, lift = opt.lift ?? 14;
+  const bgK = opt.bg ?? 0.5, bgA = opt.bgAlpha ?? 1;
+  const out = opt.out || { chars: new Array(cols * rows), fg: new Array(cols * rows), bg: new Array(cols * rows) };
+  const { chars, fg, bg } = out;
+  const sw = cols * SX;
+  const hl = SX >> 1, ht = SY >> 1;
+  const nSide = hl * SY, nTop = ht * SX;
+  for (let cy = 0; cy < rows; cy++) {
+    for (let cx = 0; cx < cols; cx++) {
+      let sr = 0, sg = 0, sb = 0, sa = 0, lL = 0, lR = 0, lT = 0, lB = 0;
+      for (let j = 0; j < SY; j++) {
+        let k = ((cy * SY + j) * sw + cx * SX) * 4;
+        for (let i = 0; i < SX; i++, k += 4) {
+          const a = data[k + 3] / 255;
+          if (!a) continue;
+          const r = data[k] * a, g = data[k + 1] * a, b = data[k + 2] * a;
+          sr += r; sg += g; sb += b; sa += a;
+          const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+          if (i < hl) lL += lum; else if (i >= SX - hl) lR += lum;
+          if (j < ht) lT += lum; else if (j >= SY - ht) lB += lum;
+        }
+      }
+      const idx = cy * cols + cx;
+      const cov = sa / (SX * SY);
+      if (cov < minA) { chars[idx] = ' '; fg[idx] = ''; bg[idx] = ''; continue; }
+      const r = sr / sa, g = sg / sa, b = sb / sa;
+      const L = clamp(Math.pow((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255, gamma) * gain, 0, 1);
+      const gx = (lR - lL) / nSide, gy = (lB - lT) / nTop;
+      let ch;
+      if (hypot(gx, gy) > edgeK) {
+        const ax = abs(gx), ay = abs(gy);
+        ch = ay > ax * 2.4 ? (gy > 0 ? '-' : '_') : ax > ay * 2.4 ? '|' : gx * gy > 0 ? '/' : '\\';
+      } else ch = ramp[min(last, round(L * last))];
+      chars[idx] = ch;
+      fg[idx] = ch === ' ' ? '' : colorStr(r * fgK + lift, g * fgK + lift, b * fgK + lift, cov);
+      bg[idx] = bgK > 0 ? colorStr(r * bgK, g * bgK, b * bgK, cov * bgA) : '';
+    }
+  }
+  return out;
+}
+
+function drawAscii(ctx, asc, cols, rows, cw, ch, fs, weight, ox, oy) {
+  for (let r = 0; r < rows; r++) {
+    const y = oy + r * ch;
+    let start = 0, cur = asc.bg[r * cols];
+    for (let c = 1; c <= cols; c++) {
+      const nb = c < cols ? asc.bg[r * cols + c] : null;
+      if (nb !== cur) {
+        if (cur) {
+          ctx.fillStyle = cur;
+          const pad = cur.charCodeAt(3) === 97 ? 0 : 0.5; // no overlap for translucent runs
+          ctx.fillRect(ox + start * cw, y, (c - start) * cw + pad, ch + pad);
+        }
+        cur = nb;
+        start = c;
+      }
+    }
+  }
+  ctx.font = `${weight} ${fs}px ${FONT}`;
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'center';
+  const buckets = new Map();
+  const n = cols * rows;
+  for (let k = 0; k < n; k++) {
+    const col = asc.fg[k];
+    if (!col || asc.chars[k] === ' ') continue;
+    let list = buckets.get(col);
+    if (!list) { list = []; buckets.set(col, list); }
+    list.push(k);
+  }
+  const dy = fs * 0.04;
+  for (const [col, list] of buckets) {
+    ctx.fillStyle = col;
+    for (const k of list) {
+      const r = (k / cols) | 0, c = k - r * cols;
+      ctx.fillText(asc.chars[k], ox + (c + 0.5) * cw, oy + r * ch + dy);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Pure grid composer used by tests and non-canvas callers
+// ---------------------------------------------------------------------------
+
+const STARS = Array.from({ length: 300 }, (_, i) => ({
   u: hash(i * 1.37 + 3.1),
-  v: hash(i * 2.19 + 9.4) * 0.42,
+  v: hash(i * 2.19 + 9.4) * 0.4,
   phase: hash(i * 3.71) * 6.28,
   speed: 0.7 + hash(i * 4.13) * 1.9,
-  tier: i % 18 === 0 ? 3 : i % 6 === 0 ? 2 : 1,
-  tint: i % 9 === 0 ? [182, 214, 255] : i % 7 === 0 ? [255, 224, 170] : [242, 246, 255],
+  tier: i % 17 === 0 ? 3 : i % 5 === 0 ? 2 : 1,
+  tint: i % 9 === 0 ? [184, 214, 255] : i % 7 === 0 ? [255, 226, 172] : [244, 246, 255],
 }));
+
+function sceneAbove(x, y, W, H, px, py) {
+  let c = skyPixel(x + px * 4, y + py * 2, W, H);
+  const f = farPixel(x + px * 10, y + py * 4, W, H);
+  if (f) c = mixArr(c, f, f[3]);
+  const p = peakPixel(x + px * 16, y + py * 6, W, H);
+  if (p) c = mixArr(c, p, p[3]);
+  return c;
+}
+
+export function composeBackdrop(cols, rows, t = 0, pointerX = 0, pointerY = 0) {
+  const SX = 2, SY = 2, W = cols * 6, H = rows * 10;
+  const px = clamp(pointerX, -1, 1), py = clamp(pointerY, -1, 1);
+  const sw = cols * SX, sh = rows * SY;
+  const data = new Uint8ClampedArray(sw * sh * 4);
+  const hy = H * HORIZON;
+  for (let j = 0; j < sh; j++) {
+    const y = (j + 0.5) * H / sh;
+    for (let i = 0; i < sw; i++) {
+      const x = (i + 0.5) * W / sw;
+      let c;
+      if (y < hy) c = sceneAbove(x, y, W, H, px, py);
+      else {
+        const d = y - hy;
+        const xs = x + sin(y * 0.35 + t * 2.2) * (2 + d * 0.08);
+        const m = sceneAbove(xs, max(0, hy - 1 - d / 0.62), W, H, px, py);
+        c = [m[0] * 0.58 + 4, m[1] * 0.58 + 12, m[2] * 0.58 + 26];
+      }
+      const k = (j * sw + i) * 4;
+      data[k] = c[0]; data[k + 1] = c[1]; data[k + 2] = c[2]; data[k + 3] = 255;
+    }
+  }
+  const asc = asciiFromSamples(data, cols, rows, SX, SY, { edge: 0.18 });
+  for (const s of STARS) {
+    const pulse = 0.5 + 0.5 * sin(t * s.speed + s.phase);
+    const x = round(s.u * (cols - 1) - px * 0.6), y = round(s.v * rows * 0.9 + py * 0.3);
+    if (x < 0 || x >= cols || y < 0 || y >= rows) continue;
+    const k = y * cols + x;
+    if (asc.chars[k] !== ' ' && asc.chars[k] !== '.' && asc.chars[k] !== "'") continue;
+    if (pulse > 0.55) { asc.chars[k] = s.tier === 3 ? '*' : s.tier === 2 ? '+' : '.'; asc.fg[k] = colorStr(s.tint[0], s.tint[1], s.tint[2]); }
+  }
+  return { cols, rows, chars: asc.chars, colors: asc.fg, bgs: asc.bg };
+}
+
+// ---------------------------------------------------------------------------
+// Browser painters (canvas paths, world coordinates)
+// ---------------------------------------------------------------------------
+
+function midTop(x, W, H) {
+  const u = x / W;
+  const lift = Math.pow(max(0, 1 - abs(u - CASTLE_U) / 0.075), 1.5) * 0.072;
+  return H * (0.6 - 0.02 * sin(u * 7.1 + 0.9) - 0.016 * abs(sin(u * 15.3)) - 0.022 * (fbm(u * 18, 4.1) - 0.5) - lift);
+}
+function foreTop(x, W, H) {
+  const u = x / W;
+  return H * (0.8 - 0.022 * sin(u * 6.2 + 0.5) - 0.011 * cos(u * 11.4 - 0.8) - 0.016 * (fbm(u * 15, 2.7) - 0.5));
+}
+const rgbS = c => `rgb(${round(c[0])},${round(c[1])},${round(c[2])})`;
+
+function smallPine(ctx, x, y, h, litRight, haze) {
+  const dark = mixArr([12, 32, 32], [70, 74, 104], haze);
+  const lit = mixArr(litRight ? [64, 96, 76] : [52, 84, 78], [120, 104, 128], haze);
+  ctx.fillStyle = rgbS(mixArr([40, 28, 22], [70, 70, 96], haze));
+  ctx.fillRect(x - h * 0.03, y - h * 0.16, h * 0.06, h * 0.18);
+  for (let k = 0; k < 3; k++) {
+    const bot = y - h * (0.12 + k * 0.25), top = bot - h * (0.42 - k * 0.04), w = h * 0.3 * (1 - k * 0.24);
+    ctx.fillStyle = rgbS(dark);
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x - w, bot); ctx.lineTo(x + w, bot); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = rgbS(lit);
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + (litRight ? w : -w), bot); ctx.lineTo(x, bot); ctx.closePath(); ctx.fill();
+  }
+}
+
+function paintMid(ctx, W, H, pad) {
+  const rnd = rng32(7331);
+  const s = H / 800 * 0.86;
+  const cx = W * CASTLE_U, sunX = W * SUN.u, bottom = H * 0.7;
+  let g = ctx.createLinearGradient(0, H * 0.5, 0, bottom);
+  g.addColorStop(0, 'rgb(36,64,64)');
+  g.addColorStop(1, 'rgb(10,22,26)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(-pad, bottom);
+  for (let x = -pad; x <= W + pad; x += 2) ctx.lineTo(x, midTop(x, W, H));
+  ctx.lineTo(W + pad, bottom);
+  ctx.closePath();
+  ctx.fill();
+
+  // Forest rows, far rows hazier.
+  for (let row = 0; row < 5; row++) {
+    for (let x = -pad + rnd() * 8; x < W + pad;) {
+      x += (4 + rnd() * 6) * s * (1 + row * 0.18);
+      if (abs(x - cx) < (110 - row * 6) * s) continue;
+      const y = midTop(x, W, H) + row * H * 0.01 + rnd() * H * 0.005 + 2;
+      smallPine(ctx, x, y, (10 + rnd() * 14) * s * (1 + row * 0.2), x < sunX, max(0, 0.38 - row * 0.09));
+    }
+  }
+
+  const T = H * 0.535;
+  // Viaduct across the gorge to the west (raised slightly above the valley mist so arches read clearly).
+  const xa = cx - 252 * s, xb = cx - 92 * s, deckY = T - 4 * s;
+  const stoneGrad = (x0, x1) => {
+    const gr = ctx.createLinearGradient(x0, 0, x1, 0);
+    gr.addColorStop(0, 'rgb(40,44,72)');
+    gr.addColorStop(0.55, 'rgb(84,82,108)');
+    gr.addColorStop(1, 'rgb(196,146,124)');
+    return gr;
+  };
+  for (let pxp = xa; pxp <= xb; pxp += 32 * s) {
+    const ground = midTop(pxp, W, H) + 10 * s;
+    ctx.fillStyle = stoneGrad(pxp, pxp + 8 * s);
+    ctx.fillRect(pxp, deckY + 6 * s, 8 * s, ground - deckY);
+    if (pxp + 32 * s <= xb + 1) {
+      const l = pxp + 8 * s, r = pxp + 32 * s;
+      ctx.beginPath();
+      ctx.moveTo(l, deckY + 6 * s); ctx.lineTo(r, deckY + 6 * s); ctx.lineTo(r, deckY + 22 * s);
+      ctx.quadraticCurveTo((l + r) / 2, deckY + 5 * s, l, deckY + 22 * s);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  ctx.fillStyle = stoneGrad(xa, xb);
+  ctx.fillRect(xa, deckY, xb - xa, 7 * s);
+  ctx.fillStyle = 'rgba(255,222,170,0.9)';
+  ctx.fillRect(xa, deckY - 1 * s, xb - xa, 1.2 * s);
+  for (let xx = xa; xx < xb; xx += 6 * s) ctx.fillRect(xx, deckY - 3.5 * s, 3 * s, 2.5 * s);
+
+  // Rock crag carrying the citadel.
+  const crag = [
+    [cx - 122 * s, midTop(cx - 122 * s, W, H) + 8], [cx - 98 * s, T + 18 * s], [cx - 82 * s, T + 5 * s], [cx - 62 * s, T],
+    [cx + 66 * s, T], [cx + 86 * s, T + 7 * s], [cx + 106 * s, T + 22 * s], [cx + 132 * s, midTop(cx + 132 * s, W, H) + 8],
+    [cx + 132 * s, bottom], [cx - 122 * s, bottom],
+  ];
+  g = ctx.createLinearGradient(cx - 122 * s, 0, cx + 132 * s, 0);
+  g.addColorStop(0, 'rgb(28,32,52)');
+  g.addColorStop(0.5, 'rgb(70,68,88)');
+  g.addColorStop(1, 'rgb(176,124,108)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  crag.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+  ctx.fill();
+  for (let i = 0; i < 70; i++) {
+    const x = cx + (rnd() - 0.45) * 230 * s, y = T + 6 * s + rnd() * (bottom - T);
+    ctx.fillStyle = rnd() > 0.5 ? 'rgba(12,14,26,0.55)' : 'rgba(230,180,150,0.35)';
+    ctx.fillRect(x, y, (4 + rnd() * 10) * s, 1.1 * s);
+  }
+
+  const body = (x0, y0, w, h) => {
+    const gr = ctx.createLinearGradient(x0, 0, x0 + w, 0);
+    gr.addColorStop(0, 'rgb(34,40,70)');
+    gr.addColorStop(0.5, 'rgb(70,72,102)');
+    gr.addColorStop(0.82, 'rgb(152,114,110)');
+    gr.addColorStop(1, 'rgb(232,166,124)');
+    ctx.fillStyle = gr;
+    ctx.fillRect(x0, y0, w, h);
+    ctx.fillStyle = 'rgba(12,14,30,0.4)';
+    for (let yy = y0 + 7 * s; yy < y0 + h; yy += 7 * s) ctx.fillRect(x0, yy, w, 0.9 * s);
+    return gr;
+  };
+  const crenels = (x0, y, w) => {
+    ctx.fillStyle = body(x0, y - 1, w, 1.2);
+    for (let xx = x0; xx < x0 + w - 2 * s; xx += 6 * s) ctx.fillRect(xx, y - 5 * s, 3.4 * s, 5 * s);
+  };
+  const roof = (xc, yb, w, h) => {
+    const gr = ctx.createLinearGradient(xc - w / 2, 0, xc + w / 2, 0);
+    gr.addColorStop(0, 'rgb(28,34,64)');
+    gr.addColorStop(0.55, 'rgb(60,60,98)');
+    gr.addColorStop(1, 'rgb(190,110,98)');
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.moveTo(xc - w / 2, yb); ctx.lineTo(xc, yb - h); ctx.lineTo(xc + w / 2, yb); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,208,150,0.95)';
+    ctx.lineWidth = 1.4 * s;
+    ctx.beginPath(); ctx.moveTo(xc, yb - h); ctx.lineTo(xc + w / 2, yb); ctx.stroke();
+    ctx.fillStyle = 'rgba(8,10,22,0.6)';
+    ctx.fillRect(xc - w / 2 + 2 * s, yb, w - 4 * s, 2.4 * s);
+    ctx.fillStyle = 'rgb(242,204,146)';
+    ctx.fillRect(xc - 0.7 * s, yb - h - 6 * s, 1.4 * s, 6 * s);
+  };
+  const win = (x, y, w = 3, h = 6) => {
+    const gl = ctx.createRadialGradient(x, y, 0, x, y, 10 * s);
+    gl.addColorStop(0, 'rgba(255,186,90,0.55)');
+    gl.addColorStop(1, 'rgba(255,150,60,0)');
+    ctx.fillStyle = gl;
+    ctx.fillRect(x - 10 * s, y - 10 * s, 20 * s, 20 * s);
+    ctx.fillStyle = 'rgb(255,218,136)';
+    ctx.fillRect(x - (w * s) / 2, y - (h * s) / 2, w * s, h * s);
+  };
+
+  body(cx - 96 * s, T - 86 * s, 26 * s, 86 * s); roof(cx - 83 * s, T - 86 * s, 36 * s, 48 * s);
+  body(cx + 70 * s, T - 80 * s, 26 * s, 80 * s); roof(cx + 83 * s, T - 80 * s, 36 * s, 46 * s);
+  body(cx - 72 * s, T - 46 * s, 144 * s, 46 * s); crenels(cx - 72 * s, T - 46 * s, 144 * s);
+  body(cx - 54 * s, T - 118 * s, 20 * s, 118 * s); roof(cx - 44 * s, T - 118 * s, 28 * s, 42 * s);
+  body(cx + 30 * s, T - 108 * s, 20 * s, 108 * s); roof(cx + 40 * s, T - 108 * s, 28 * s, 40 * s);
+  body(cx - 22 * s, T - 156 * s, 44 * s, 156 * s);
+  body(cx - 26 * s, T - 162 * s, 52 * s, 7 * s); crenels(cx - 26 * s, T - 162 * s, 52 * s);
+  body(cx + 16 * s, T - 184 * s, 10 * s, 24 * s); roof(cx + 21 * s, T - 184 * s, 15 * s, 18 * s);
+  body(cx - 62 * s, T - 26 * s, 124 * s, 26 * s); crenels(cx - 62 * s, T - 26 * s, 124 * s);
+  // Gate with warm hearth light.
+  ctx.fillStyle = 'rgb(16,12,14)';
+  ctx.beginPath(); ctx.moveTo(cx - 9 * s, T); ctx.lineTo(cx - 9 * s, T - 13 * s); ctx.quadraticCurveTo(cx, T - 24 * s, cx + 9 * s, T - 13 * s); ctx.lineTo(cx + 9 * s, T); ctx.closePath(); ctx.fill();
+  g = ctx.createLinearGradient(0, T - 18 * s, 0, T);
+  g.addColorStop(0, 'rgba(255,170,80,0.15)');
+  g.addColorStop(1, 'rgba(255,190,100,0.9)');
+  ctx.fillStyle = g;
+  ctx.fillRect(cx - 6 * s, T - 15 * s, 12 * s, 15 * s);
+  [[cx - 9, T / s - 132], [cx + 9, T / s - 132], [cx, T / s - 104], [cx - 9, T / s - 74], [cx + 9, T / s - 74], [cx - 44, T / s - 96], [cx + 40, T / s - 88], [cx - 44, T / s - 62], [cx - 83, T / s - 60], [cx + 83, T / s - 56], [cx - 40, T / s - 34], [cx + 40, T / s - 34]]
+    .forEach(([x, y], i) => win(i < 9 ? (x === cx ? cx : cx + (x - cx) * s) : cx + (x - cx) * s, y * s, i === 2 ? 4 : 3, i === 2 ? 8 : 6));
+
+  // Valley haze pooling at the foot of the hills.
+  ctx.globalCompositeOperation = 'source-atop';
+  g = ctx.createLinearGradient(0, H * 0.56, 0, H * 0.648);
+  g.addColorStop(0, 'rgba(170,122,132,0)');
+  g.addColorStop(1, 'rgba(176,126,134,0.62)');
+  ctx.fillStyle = g;
+  ctx.fillRect(-pad, H * 0.56, W + 2 * pad, H * 0.1);
+  ctx.globalCompositeOperation = 'source-over';
+  return { beaconX: cx, beaconY: T - 164 * s, bannerL: [cx - 83 * s, T - 140 * s], bannerR: [cx + 83 * s, T - 132 * s], s };
+}
+
+function paintOak(ctx, x, yb, s, rnd) {
+  const th = 150 * s, lean = -14 * s;
+  const bark = ctx.createLinearGradient(x - 18 * s, 0, x + 18 * s, 0);
+  bark.addColorStop(0, 'rgb(176,124,78)');
+  bark.addColorStop(0.28, 'rgb(76,54,36)');
+  bark.addColorStop(1, 'rgb(20,15,12)');
+  ctx.fillStyle = bark;
+  ctx.beginPath();
+  ctx.moveTo(x - 22 * s, yb + 4 * s);
+  ctx.quadraticCurveTo(x - 10 * s, yb - th * 0.5, x + lean - 7 * s, yb - th);
+  ctx.lineTo(x + lean + 7 * s, yb - th);
+  ctx.quadraticCurveTo(x + 12 * s, yb - th * 0.45, x + 24 * s, yb + 4 * s);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(12,8,6,0.55)';
+  ctx.lineWidth = 1.2 * s;
+  for (let i = 0; i < 6; i++) {
+    const ox = (i - 2.5) * 5 * s;
+    ctx.beginPath(); ctx.moveTo(x + ox, yb); ctx.quadraticCurveTo(x + ox * 0.6, yb - th * 0.5, x + lean + ox * 0.3, yb - th + 6 * s); ctx.stroke();
+  }
+  const tips = [];
+  const branch = (bx, by, ang, len, w, depth) => {
+    const ex = bx + cos(ang) * len, ey = by + sin(ang) * len;
+    ctx.strokeStyle = bark;
+    ctx.lineWidth = w;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo((bx + ex) / 2 + (rnd() - 0.5) * len * 0.3, (by + ey) / 2, ex, ey); ctx.stroke();
+    if (depth === 0) { tips.push([ex, ey]); return; }
+    branch(ex, ey, ang - 0.32 - rnd() * 0.32, len * 0.74, w * 0.66, depth - 1);
+    branch(ex, ey, ang + 0.28 + rnd() * 0.3, len * 0.7, w * 0.64, depth - 1);
+    if (rnd() < 0.45) branch(ex, ey, ang + (rnd() - 0.5) * 0.3, len * 0.6, w * 0.5, depth - 1);
+  };
+  const tx = x + lean, ty = yb - th;
+  branch(tx, ty, -PI / 2 - 0.55, 58 * s, 11 * s, 4);
+  branch(tx, ty, -PI / 2 + 0.5, 52 * s, 10 * s, 4);
+  branch(tx - 2 * s, ty + 24 * s, -PI / 2 - 1.15, 72 * s, 9 * s, 3);
+  branch(tx + 2 * s, ty + 30 * s, -PI / 2 + 1.05, 50 * s, 7 * s, 3);
+  const blobs = [];
+  for (const [bx, by] of tips) {
+    const n = 3 + floor(rnd() * 3);
+    for (let i = 0; i < n; i++) blobs.push([bx + (rnd() - 0.5) * 30 * s, by + (rnd() - 0.6) * 22 * s, (9 + rnd() * 12) * s]);
+  }
+  for (let i = 0; i < 26; i++) blobs.push([tx + (rnd() - 0.5) * 150 * s, ty - 40 * s + (rnd() - 0.5) * 70 * s, (14 + rnd() * 12) * s]);
+  // Backlit rim: gold copies shifted toward the sun, then the dark masses on top.
+  ctx.fillStyle = 'rgb(246,204,118)';
+  for (const [bx, by, r] of blobs) { ctx.beginPath(); ctx.arc(bx - 3 * s, by - 1.5 * s, r, 0, PI * 2); ctx.fill(); }
+  for (const [bx, by, r] of blobs) {
+    const gr = ctx.createRadialGradient(bx - r * 0.4, by - r * 0.45, r * 0.05, bx, by, r * 1.05);
+    gr.addColorStop(0, 'rgb(104,138,64)');
+    gr.addColorStop(0.45, 'rgb(40,74,42)');
+    gr.addColorStop(1, 'rgb(12,28,20)');
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(bx, by, r, 0, PI * 2); ctx.fill();
+  }
+  for (let i = 0; i < 260; i++) {
+    const [bx, by, r] = blobs[floor(rnd() * blobs.length)];
+    const a = rnd() * PI * 2, d = rnd() * r;
+    const lx = bx + cos(a) * d, ly = by + sin(a) * d;
+    const sunward = clamp((tx + 30 * s - lx) / (120 * s), 0, 1);
+    ctx.fillStyle = sunward > 0.4 ? 'rgba(178,198,96,0.9)' : 'rgba(70,108,56,0.8)';
+    ctx.fillRect(lx, ly, 2 * s, 1.6 * s);
+  }
+}
+
+function bigPine(ctx, x, yb, h, sunSide, s, rnd) {
+  ctx.fillStyle = 'rgb(48,34,24)';
+  ctx.fillRect(x - 3 * s, yb - h * 0.2, 6 * s, h * 0.22);
+  const tiers = [];
+  for (let k = 0; k < 9; k++) {
+    const f = k / 9;
+    const bot = yb - h * 0.13 - f * h * 0.78, top = bot - h * 0.2, w = h * 0.33 * (1 - f * 0.86) + 3 * s;
+    tiers.push([bot, top, w, (rnd() - 0.5) * 4 * s]);
+  }
+  for (const pass of [0, 1]) {
+    for (const [bot, top, w, j] of tiers) {
+      const ox = pass ? 0 : sunSide * 2.6 * s;
+      if (pass) {
+        const gr = ctx.createLinearGradient(x - w, 0, x + w, 0);
+        gr.addColorStop(sunSide > 0 ? 0 : 1, 'rgb(10,26,20)');
+        gr.addColorStop(sunSide > 0 ? 1 : 0, 'rgb(40,74,48)');
+        ctx.fillStyle = gr;
+      } else ctx.fillStyle = 'rgb(236,192,112)';
+      ctx.beginPath();
+      ctx.moveTo(x + ox, top);
+      ctx.quadraticCurveTo(x + ox - w * 0.45, bot - h * 0.06, x + ox - w + j, bot + 3 * s);
+      ctx.lineTo(x + ox - w * 0.35, bot - 1 * s);
+      ctx.lineTo(x + ox, bot + 2 * s);
+      ctx.lineTo(x + ox + w * 0.35, bot - 1 * s);
+      ctx.lineTo(x + ox + w - j, bot + 3 * s);
+      ctx.quadraticCurveTo(x + ox + w * 0.45, bot - h * 0.06, x + ox, top);
+      ctx.fill();
+    }
+  }
+}
+
+function paintFore(ctx, W, H, pad) {
+  const rnd = rng32(9001);
+  const s = H / 800;
+  const sunX = W * SUN.u;
+  let g = ctx.createLinearGradient(0, H * 0.76, 0, H);
+  g.addColorStop(0, 'rgb(44,82,46)');
+  g.addColorStop(0.3, 'rgb(20,46,28)');
+  g.addColorStop(1, 'rgb(6,14,10)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(-pad, H + 2);
+  for (let x = -pad; x <= W + pad; x += 2) ctx.lineTo(x, foreTop(x, W, H));
+  ctx.lineTo(W + pad, H + 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(240,200,122,0.9)';
+  ctx.lineWidth = 1.6 * s;
+  ctx.beginPath();
+  for (let x = -pad; x <= W + pad; x += 2) (x === -pad ? ctx.moveTo(x, foreTop(x, W, H)) : ctx.lineTo(x, foreTop(x, W, H)));
+  ctx.stroke();
+
+  // Path toward the camp.
+  const fireX = W * 0.495;
+  const fireY = foreTop(fireX, W, H) + 50 * s;
+  ctx.fillStyle = 'rgb(104,92,76)';
+  ctx.beginPath();
+  ctx.moveTo(fireX + 6 * s, fireY + 8 * s);
+  ctx.quadraticCurveTo(fireX + 30 * s, H * 0.92, fireX - 10 * s, H + 2);
+  ctx.lineTo(fireX + 100 * s, H + 2);
+  ctx.quadraticCurveTo(fireX + 50 * s, H * 0.92, fireX + 22 * s, fireY + 8 * s);
+  ctx.closePath();
+  ctx.fill();
+
+  for (let i = 0; i < 3800; i++) {
+    const x = -pad + rnd() * (W + 2 * pad);
+    const top = foreTop(x, W, H);
+    const y = top + Math.pow(rnd(), 1.5) * (H - top);
+    const depth = (y - top) / (H - top);
+    const len = (4 + rnd() * 9) * s * (1 + depth * 1.8);
+    const lean = (rnd() - 0.5) * len * 0.8;
+    const sunNear = exp(-abs(x - sunX) / (W * 0.22)) * (1 - depth);
+    let c = mixArr([26, 62, 34], [118, 168, 80], (1 - depth) * 0.75 * rnd() + 0.08);
+    c = mixArr(c, [236, 196, 110], sunNear * 0.45 * rnd());
+    ctx.strokeStyle = rgbS(c);
+    ctx.lineWidth = (0.7 + depth * 1.3) * s;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + lean, y - len); ctx.stroke();
+  }
+  const petals = [[232, 92, 86], [250, 246, 232], [255, 216, 96], [190, 150, 240]];
+  for (let i = 0; i < 300; i++) {
+    const x = -pad + rnd() * (W + 2 * pad);
+    const top = foreTop(x, W, H);
+    const y = top + 4 * s + Math.pow(rnd(), 1.8) * (H - top) * 0.6;
+    ctx.fillStyle = rgbS(petals[floor(rnd() * petals.length)]);
+    ctx.beginPath(); ctx.arc(x, y, (1.2 + (y - top) / (H - top) * 2) * s, 0, PI * 2); ctx.fill();
+  }
+
+  // Campfire ring.
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * PI * 2;
+    ctx.fillStyle = i % 2 ? 'rgb(120,116,110)' : 'rgb(86,82,80)';
+    ctx.beginPath(); ctx.ellipse(fireX + cos(a) * 15 * s, fireY + sin(a) * 5 * s, 4.5 * s, 3 * s, 0, 0, PI * 2); ctx.fill();
+  }
+  ctx.strokeStyle = 'rgb(70,44,28)';
+  ctx.lineWidth = 3 * s;
+  ctx.beginPath(); ctx.moveTo(fireX - 10 * s, fireY + 2 * s); ctx.lineTo(fireX + 9 * s, fireY - 3 * s); ctx.moveTo(fireX - 8 * s, fireY - 3 * s); ctx.lineTo(fireX + 10 * s, fireY + 2 * s); ctx.stroke();
+  ctx.globalCompositeOperation = 'lighter';
+  g = ctx.createRadialGradient(fireX, fireY - 4 * s, 2, fireX, fireY - 4 * s, 110 * s);
+  g.addColorStop(0, 'rgba(255,160,70,0.55)');
+  g.addColorStop(0.4, 'rgba(200,90,30,0.2)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(fireX - 120 * s, fireY - 120 * s, 240 * s, 240 * s);
+  ctx.globalCompositeOperation = 'source-over';
+
+  // Mossy boulder for the fox, rim-lit from the sun side.
+  const rockX = W * 0.742, rockY = foreTop(rockX, W, H) + 30 * s;
+  const rockPts = [[-46, 6], [-40, -10], [-24, -22], [2, -27], [26, -20], [42, -6], [48, 8]].map(([a, b]) => [rockX + a * s, rockY + b * s]);
+  const drawRock = (ox, fill) => {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    rockPts.forEach(([a, b], i) => (i ? ctx.lineTo(a + ox, b) : ctx.moveTo(a + ox, b)));
+    ctx.closePath();
+    ctx.fill();
+  };
+  drawRock(3 * s, 'rgb(236,196,124)');
+  g = ctx.createLinearGradient(0, rockY - 27 * s, 0, rockY + 8 * s);
+  g.addColorStop(0, 'rgb(96,132,74)');
+  g.addColorStop(0.3, 'rgb(84,92,96)');
+  g.addColorStop(1, 'rgb(24,28,30)');
+  drawRock(0, g);
+
+  bigPine(ctx, W * 0.405, foreTop(W * 0.405, W, H) + 24 * s, 170 * s, 1, s, rnd);
+  bigPine(ctx, W * 0.99, foreTop(W * 0.99, W, H) + 30 * s, 160 * s, -1, s, rnd);
+  paintOak(ctx, W * 0.905, foreTop(W * 0.905, W, H) + 52 * s, s, rnd);
+  return { fireX, fireY, rockX, rockY: rockY - 27 * s };
+}
+
+function paintFrame(ctx, W, H, pad) {
+  const rnd = rng32(4242);
+  const s = H / 800;
+  const sunX = W * SUN.u;
+  const blade = (x, h, lean, w) => {
+    const sunSide = x < sunX ? 1 : -1;
+    for (const pass of [0, 1]) {
+      const ox = pass ? 0 : sunSide * 1.8 * s;
+      ctx.fillStyle = pass ? 'rgb(8,20,13)' : 'rgb(120,150,76)';
+      ctx.beginPath();
+      ctx.moveTo(x - w + ox, H + 4);
+      ctx.quadraticCurveTo(x + lean * 0.3 + ox, H - h * 0.6, x + lean + ox, H - h);
+      ctx.quadraticCurveTo(x + lean * 0.35 + w * 0.6 + ox, H - h * 0.5, x + w + ox, H + 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+  };
+  for (let i = 0; i < 46; i++) blade(W * (0.66 + rnd() * 0.36), (40 + rnd() * 120) * s, (rnd() - 0.4) * 60 * s, (3 + rnd() * 4) * s);
+  for (let i = 0; i < 26; i++) blade(-pad + rnd() * (W * 0.34 + pad), (30 + rnd() * 90) * s, (rnd() - 0.6) * 50 * s, (3 + rnd() * 4) * s);
+}
+
+function paintCloud(ctx, w, h, warm, seed) {
+  const rnd = rng32(seed);
+  const n = 8 + floor(rnd() * 4);
+  for (let i = 0; i < n; i++) {
+    const f = i / (n - 1), arch = 1 - (2 * f - 1) ** 2;
+    const px = w * (0.12 + 0.76 * f) + (rnd() - 0.5) * w * 0.05;
+    const py = h * (0.66 - arch * 0.3) + (rnd() - 0.5) * h * 0.08;
+    const r = h * (0.22 + 0.2 * arch) * (0.8 + rnd() * 0.4);
+    const gr = ctx.createRadialGradient(px, py - r * 0.35, r * 0.1, px, py, r);
+    gr.addColorStop(0, 'rgba(160,140,180,0.95)');
+    gr.addColorStop(0.7, 'rgba(96,86,132,0.9)');
+    gr.addColorStop(1, 'rgba(70,64,108,0)');
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(px, py, r, 0, PI * 2); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-atop';
+  let g = ctx.createLinearGradient(0, h * 0.35, 0, h * 0.85);
+  g.addColorStop(0, 'rgba(255,170,120,0)');
+  g.addColorStop(1, `rgba(255,176,124,${0.92 * warm})`);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  g = ctx.createLinearGradient(0, 0, 0, h * 0.4);
+  g.addColorStop(0, 'rgba(206,206,244,0.22)');
+  g.addColorStop(1, 'rgba(206,206,244,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = 'destination-in';
+  g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, 'rgba(0,0,0,1)');
+  g.addColorStop(0.72, 'rgba(0,0,0,1)');
+  g.addColorStop(0.94, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+// ---------------------------------------------------------------------------
+// Layer building (browser)
+// ---------------------------------------------------------------------------
+
+function cellOf(fs) { return { cw: fs * CHAR_W, ch: fs }; }
+
+function renderAscii(asc, cols, rows, cw, ch, fs, weight, dpr) {
+  const w = cols * cw, h = rows * ch;
+  const canvas = document.createElement('canvas');
+  canvas.width = max(1, ceil(w * dpr));
+  canvas.height = max(1, ceil(h * dpr));
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawAscii(ctx, asc, cols, rows, cw, ch, fs, weight, 0, 0);
+  return { canvas, w, h };
+}
+
+function pixelLayer(fn, width, height, pad, fs, opts, weight, dpr, SX = 3, SY = 4) {
+  const { cw, ch } = cellOf(fs);
+  const cols = ceil(width / cw), rows = ceil(height / ch);
+  const sw = cols * SX, sh = rows * SY;
+  const img = new ImageData(sw, sh);
+  const d = img.data;
+  for (let j = 0; j < sh; j++) {
+    const y = (j + 0.5) * ch / SY;
+    for (let i = 0; i < sw; i++) {
+      const c = fn((i + 0.5) * cw / SX - pad, y);
+      if (!c) continue;
+      const k = (j * sw + i) * 4;
+      d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = (c[3] ?? 1) * 255;
+    }
+  }
+  const sample = document.createElement('canvas');
+  sample.width = sw; sample.height = sh;
+  sample.getContext('2d').putImageData(img, 0, 0);
+  const asc = asciiFromSamples(d, cols, rows, SX, SY, opts);
+  return { ...renderAscii(asc, cols, rows, cw, ch, fs, weight, dpr), sample, cols, rows, cw, ch, pad };
+}
+
+function paintLayer(painter, width, height, pad, fs, opts, weight, dpr, SX = 3, SY = 4) {
+  const { cw, ch } = cellOf(fs);
+  const cols = ceil(width / cw), rows = ceil(height / ch);
+  const sample = document.createElement('canvas');
+  sample.width = cols * SX; sample.height = rows * SY;
+  const ctx = sample.getContext('2d', { willReadFrequently: true });
+  ctx.setTransform(SX / cw, 0, 0, SY / ch, pad * SX / cw, 0);
+  const info = painter(ctx);
+  const data = ctx.getImageData(0, 0, sample.width, sample.height).data;
+  const asc = asciiFromSamples(data, cols, rows, SX, SY, opts);
+  return { ...renderAscii(asc, cols, rows, cw, ch, fs, weight, dpr), sample, cols, rows, cw, ch, pad, info };
+}
+
 const CLOUDS = [
-  { u0: 0.61, v: 0.165, rx: 0.088, ry: 0.042, puffs: 6, speed: 0.0020, layer: 0, warm: 0.62 },
-  { u0: 0.87, v: 0.205, rx: 0.092, ry: 0.046, puffs: 6, speed: 0.0025, layer: 0, warm: 0.90 },
-  { u0: 0.25, v: 0.265, rx: 0.115, ry: 0.044, puffs: 7, speed: 0.0038, layer: 1, warm: 0.46 },
-  { u0: 0.56, v: 0.285, rx: 0.080, ry: 0.036, puffs: 5, speed: 0.0046, layer: 1, warm: 0.84 },
-  { u0: 0.95, v: 0.295, rx: 0.092, ry: 0.040, puffs: 6, speed: 0.0042, layer: 1, warm: 0.96 },
-  { u0: 0.74, v: 0.105, rx: 0.068, ry: 0.020, puffs: 5, speed: 0.0016, layer: 0, warm: 0.36 },
+  { u0: 0.6, v: 0.15, w: 0.17, h: 0.07, speed: 0.0021, warm: 0.55, seed: 11 },
+  { u0: 0.86, v: 0.2, w: 0.2, h: 0.085, speed: 0.0026, warm: 0.9, seed: 23 },
+  { u0: 0.24, v: 0.25, w: 0.22, h: 0.075, speed: 0.0038, warm: 0.42, seed: 37 },
+  { u0: 0.55, v: 0.27, w: 0.15, h: 0.06, speed: 0.0046, warm: 0.85, seed: 41 },
+  { u0: 0.97, v: 0.29, w: 0.18, h: 0.07, speed: 0.0042, warm: 1, seed: 53 },
+  { u0: 0.73, v: 0.09, w: 0.12, h: 0.035, speed: 0.0016, warm: 0.3, seed: 67 },
 ];
-const CRANES = Array.from({ length: 11 }, (_, i) => {
-  const rank = i === 0 ? 0 : ceil(i / 2);
-  const side = i === 0 ? 0 : (i % 2 === 0 ? 1 : -1);
-  return { rank, side, phase: i * 0.58 };
-});
-const FIREFLIES = Array.from({ length: 56 }, (_, i) => ({
-  u0: 0.34 + hash(i * 7.13) * 0.64,
-  v0: 0.66 + hash(i * 3.91) * 0.32,
+const WATER_BANDS = [
+  { f0: 0, f1: 0.28, fs: 6.5, amp: 1 },
+  { f0: 0.28, f1: 0.6, fs: 8, amp: 2 },
+  { f0: 0.6, f1: 1, fs: 10, amp: 3.2 },
+];
+const CRANES = Array.from({ length: 11 }, (_, i) => ({ rank: i ? ceil(i / 2) : 0, side: i ? (i % 2 ? -1 : 1) : 0, phase: i * 0.58 }));
+const FIREFLIES = Array.from({ length: 60 }, (_, i) => ({
+  u0: 0.36 + hash(i * 7.13) * 0.62,
+  v0: 0.68 + hash(i * 3.91) * 0.3,
   speed: 0.007 + hash(i * 2.57) * 0.015,
   sway: 0.009 + hash(i * 6.07) * 0.019,
   phase: hash(i * 8.43) * 6.28,
-  scale: i % 5 === 0 ? 14.5 : i % 2 === 0 ? 10.5 : 7.5,
+  size: i % 6 === 0 ? 16 : i % 2 ? 11 : 7.5,
   warm: i % 4 === 0,
 }));
-const MOTES = Array.from({ length: 64 }, (_, i) => ({
-  u0: 0.52 + hash(i * 5.29) * 0.45,
-  v0: 0.18 + hash(i * 6.41) * 0.44,
-  speed: 0.004 + hash(i * 1.91) * 0.009,
-  phase: hash(i * 4.77) * 6.28,
-  big: i % 7 === 0,
-}));
 
-// --- HIGH-RESOLUTION PURE PRINTABLE ASCII ART ASSETS ---
-const CASTLE_CITADEL = [
-  '                 _|_|_|_                 ',
-  '                /#######\\                ',
-  '               /##/===\\##\\               ',
-  '              | [|     |] |              ',
-  '        /^\\   |  | [:] |  |   /^\\        ',
-  '       /###\\  |  [=====]  |  /###\\       ',
-  '      /#####\\_|  |  |  |  |_/#####\\      ',
-  '     [_|_|_|]###|_______|###[_|_|_|]     ',
-  '     |:::::|==|:::[^^]:::|==|:::::|      ',
-  '     | [:] |  |   [::]   |  | [:] |      ',
-  '     |:::::|__|::::::::::|__|:::::|      ',
-  '   ._|::::::||::::::::::::||::::::|_.    ',
-  '  [_|_|_|_|_|_|_|_|_|_|_|_|_|_|_|_|_|]   ',
-  '   |###|::|###|::|####|::|###|::|###|    ',
-  '   |::[:]:|:::|==|::::|==|:::|:[:]::|    ',
-  '   |######|:::|  .====.  |:::|######|    ',
-  '   |::::::|:::| /||||||\\ |:::|::::::|    ',
-  '  /|######|:::|_|######|_|:::|######|\\   ',
-  ' //|::::::|###|#|::::::|#|###|::::::|\\\\  ',
-  '///|######|:::|#|######|#|:::|######|\\\\\\ ',
-];
-const VIADUCT_ARCHES = [
-  '_______________________________',
-  '  ____   ____   ____   ____    ',
-  ' /    \\ /    \\ /    \\ /    \\   ',
-  '|      |      |      |      |  ',
-  '|      |      |      |      |  ',
-  '|      |      |      |      |  ',
-];
 const STAG_UP = [
-  '           \\_\\  \\|/  /_/ ',
-  '            \\_\\__|__/_/  ',
-  '             \\__\\|/__/   ',
-  '               /`o\'`\\    ',
-  '             ./##`---\'>  ',
-  '    .-------\'######/     ',
-  '  ~(################)    ',
-  '    `\\####/-----\\###/    ',
-  '      ||\\\\       //||    ',
-  '      || \\\\     // ||    ',
+  '        \\_\\  \\|/  /_/ ',
+  '         \\_\\__|__/_/  ',
+  '          \\__\\|/__/   ',
+  '            /`o\'`\\    ',
+  '          ./##`---\'>  ',
+  ' .-------\'######/     ',
+  '~(################)   ',
+  ' `\\####/-----\\###/    ',
+  '   ||\\\\       //||    ',
+  '   || \\\\     // ||    ',
 ];
 const STAG_GRAZE = [
-  '             \\_\\ / _/    ',
-  '              \\_\\|/_/    ',
-  '    .-------.\'###o___>   ',
-  '  ~(################)/   ',
-  '    `\\####/-----\\###/    ',
-  '      ||\\\\       //||    ',
-  '      || \\\\     // ||    ',
+  '          \\_\\ / _/    ',
+  '           \\_\\|/_/    ',
+  ' .-------.\'###o___>   ',
+  '~(################)/  ',
+  ' `\\####/-----\\###/    ',
+  '   ||\\\\       //||    ',
+  '   || \\\\     // ||    ',
 ];
-const FOX_REST = [
-  '   /\\_/\\           ',
-  '  /     \\     .~~~*',
-  ' <=o   ` \\  ./####*',
-  '   `---\'##\\_/#####/',
-  '      |##########/ ',
-  '      |##/---\\##|  ',
-  '      //\\\\   //\\\\  ',
+const FOX = [
+  ['   /\\_/\\           ', '  /     \\     .~~~*', ' <=o   ` \\  ./####*', '   `---\'##\\_/#####/', '      |##########/ ', '      |##/---\\##|  ', '      //\\\\   //\\\\  '],
+  ['   /\\_/\\           ', '  /     \\    .~~~* ', ' <=o   ` \\ ./####* ', '   `---\'##\\_/####/ ', '      |##########/ ', '      |##/---\\##|  ', '      //\\\\   //\\\\  '],
 ];
-const FOX_FLICK = [
-  '   /\\_/\\           ',
-  '  /     \\    .~~~* ',
-  ' <=o   ` \\ ./####* ',
-  '   `---\'##\\_/####/ ',
-  '      |##########/ ',
-  '      |##/---\\##|  ',
-  '      //\\\\   //\\\\  ',
+const RABBIT = ['   (\\(\\    ', '   (  \\`-. ', '   (   o  >', '  *(######)', '   `==`\'==`'];
+const EAGLE = [
+  ['\\                 /', ' `\\.           ./\' ', '    `\\_ .-. _/\'    ', '        `v\'        '],
+  ['                   ', '---.__       __.---', '      `-._.-`      ', '        `v\'        '],
+  ['     .--.-.--.     ', '   /\'   `v\'   `\\   ', ' /\'             `\\ ', '/                 \\'],
 ];
-const RABBIT_ART = [
-  '   (\\(\\    ',
-  '   (  \\`-. ',
-  '   (   o  >',
-  '  *(######)',
-  '   `==`\'==`',
-];
-const EAGLE_UP = [
-  '\\                 /',
-  ' `\\.           ./\' ',
-  '    `\\_ .-. _/\'    ',
-  '        `v\'        ',
-];
-const EAGLE_MID = [
-  '                   ',
-  '---.__       __.---',
-  '      `-._.-`      ',
-  '        `v\'        ',
-];
-const EAGLE_DN = [
-  '     .--.-.--.     ',
-  '   /\'   `v\'   `\\   ',
-  ' /\'             `\\ ',
-  '/                 \\',
-];
-const SKIFF_ART = [
-  '  [|]====[|]====[|]===. ',
-  '   :      :      :    ) ',
-  '                  *  /  ',
-  '                __|_/|  ',
-  '              \\__===__/ ',
-];
-const FERN_RIGHT = [
-  '        \\  |  / ',
-  '      --\\`\\|/\'--',
-  '     ---\\\\\\|///-',
-  '      ---\\\\|//--',
-  '       --\\\\|/-- ',
-  '         \\\\|//  ',
-  '          \\|/   ',
-  '           |    ',
-];
+const SKIFF = ['  [|]====[|]====[|]===. ', '   :      :      :    ) ', '                  *  /  ', '                __|_/|  ', '              \\__===__/ '];
+const FLAME = [[' ( ', ')^(', '(@)'], [' ) ', '(^)', '(*)'], ['  (', '(^)', '(@)']];
 
-function peakSample(u, list, base = 0.57) {
-  let best = base, ridgeX = 0, bestP = null;
-  for (const p of list) {
-    const du = u - p.u;
-    if (abs(du) > p.w) continue;
-    const norm = abs(du) / p.w;
-    const jag = (vnoise(u * 28 + p.seed, p.seed * 3.1) - 0.5) * 0.036
-      + (vnoise(u * 74 + p.seed * 2, p.seed) - 0.5) * 0.015;
-    const profile = (1 - norm ** 1.15) * p.h + jag * (1 - norm * 0.45);
-    const y = base - max(0, profile);
-    if (y < best) {
-      best = y;
-      bestP = p;
-      ridgeX = du;
-    }
-  }
-  return { y: best, peak: bestP, du: ridgeX };
-}
-
-function foreHeightAt(u) {
-  return 0.785
-    - sin(u * 6.2 + 0.5) * 0.022
-    - cos(u * 11.4 - 0.8) * 0.011
-    - (fbm(u * 15, 2.7) - 0.5) * 0.016;
-}
-function midHeightAt(u, baseU, castleU) {
-  const baseRidge = 0.618
-    - sin(u * 6.4 + 0.9) * 0.025
-    - abs(sin(u * 13.2 - 0.5)) * 0.019
-    - (fbm(u * 20, 4.1) - 0.5) * 0.022;
-  const cragDist = abs(baseU - castleU);
-  const cragLift = max(0, 1 - cragDist / 0.095) ** 1.65 * 0.068;
-  return baseRidge - cragLift;
-}
-
-// Color-bucketed fast glyph drawer onto any Canvas 2D context
-function createGlyphBatch() {
+function glyphBatch() {
   const map = new Map();
   return {
     add(col, x, y, ch) {
-      let arr = map.get(col);
-      if (!arr) { arr = []; map.set(col, arr); }
-      arr.push(x, y, ch);
+      let list = map.get(col);
+      if (!list) { list = []; map.set(col, list); }
+      list.push(x, y, ch);
     },
-    flush(ctx, fontSize, align = 'center') {
-      ctx.font = `bold ${fontSize}px ${FONT_FAMILY}`;
+    flush(ctx, fs, weight = 'bold') {
+      ctx.font = `${weight} ${fs}px ${FONT}`;
       ctx.textBaseline = 'top';
-      ctx.textAlign = align;
+      ctx.textAlign = 'center';
       for (const [col, list] of map) {
         ctx.fillStyle = col;
-        for (let i = 0; i < list.length; i += 3) {
-          ctx.fillText(list[i + 2], list[i], list[i + 1]);
-        }
+        for (let i = 0; i < list.length; i += 3) ctx.fillText(list[i + 2], list[i], list[i + 1]);
       }
       map.clear();
     },
   };
 }
-
-function drawSprite(ctx, batch, x0, y0, cw, chH, lines, colorFn, bgFn) {
+function sprite(ctx, batch, x0, y0, cw, ch, lines, colorFn, bgFn) {
   for (let dy = 0; dy < lines.length; dy++) {
-    const line = lines[dy];
-    const py = y0 + dy * chH;
-    for (let dx = 0; dx < line.length; dx++) {
-      const ch = line[dx];
-      if (ch === ' ') continue;
-      const px = x0 + dx * cw;
-      if (bgFn) {
-        const bg = bgFn(dx, dy, ch, line);
-        if (bg) { ctx.fillStyle = bg; ctx.fillRect(px, py, cw + 0.6, chH + 0.6); }
-      }
-      batch.add(typeof colorFn === 'function' ? colorFn(dx, dy, ch, line) : colorFn, px + cw * 0.5, py, ch);
+    for (let dx = 0; dx < lines[dy].length; dx++) {
+      const c = lines[dy][dx];
+      if (c === ' ') continue;
+      const x = x0 + dx * cw, y = y0 + dy * ch;
+      const bg = bgFn && bgFn(dx, dy, c);
+      if (bg) { ctx.fillStyle = bg; ctx.fillRect(x, y, cw + 0.5, ch + 0.5); }
+      batch.add(colorFn(dx, dy, c), x + cw / 2, y, c);
     }
   }
 }
 
-function drawSpruce(ctx, batch, tx, baseY, hCells, cw, chH, swayPx, darkCol, midCol, litCol, trunkCol = '#3b291e', mistAmt = 0) {
-  const trunkH = max(1, floor(hCells * 0.19));
-  for (let dy = 0; dy < trunkH; dy++) {
-    batch.add(mistAmt ? mix(hexToArr(trunkCol), [42, 54, 72], mistAmt) : trunkCol, tx, baseY - dy * chH, dy === 0 ? '|' : ':');
-  }
-  const tiers = max(3, floor(hCells * 0.42));
-  for (let dy = trunkH; dy <= hCells; dy++) {
-    const u = (dy - trunkH) / max(1, hCells - trunkH);
-    const tierWave = abs(sin(u * tiers * PI));
-    const maxW = max(0, floor((1 - u) * hCells * 0.36 + tierWave * (1 - u * 0.65) * 1.45));
-    const sx = tx + swayPx * u * u;
-    if (u > 0.94 || maxW === 0) {
-      batch.add(mix(litCol, [242, 224, 168], 0.35 * (1 - mistAmt)), sx, baseY - dy * chH, '^');
-      continue;
-    }
-    for (let dx = -maxW; dx <= maxW; dx++) {
-      const edge = abs(dx) === maxW;
-      const droop = abs(dx) > 1 && dy > trunkH && tierWave > 0.68 ? 1 : 0;
-      const sun = clamp((dx / max(1, maxW)) * 0.5 + 0.5, 0, 1);
-      const shade = sun * 0.72 + u * 0.28;
-      let ch;
-      if (dx === 0 && dy % 3 === 0 && u < 0.75) ch = '|';
-      else if (edge) ch = dx < 0 ? (droop ? '/' : ',') : (droop ? '\\' : '.');
-      else {
-        const n = hash2(round(tx) + dx * 3, dy);
-        ch = n > 0.70 ? '#' : n > 0.44 ? '%' : n > 0.22 ? '^' : '*';
-      }
-      let col = mixArr(darkCol, midCol, shade * 1.2);
-      if (sun > 0.68 && edge) col = mixArr(col, litCol, 0.75);
-      else if (sun > 0.58) col = mixArr(col, litCol, 0.38);
-      if (mistAmt) col = mixArr(col, [48, 66, 82], mistAmt);
-      const py = baseY - dy * chH + (droop && edge ? chH * 0.6 : 0);
-      if (!mistAmt) {
-        ctx.fillStyle = rgb(col[0] * 0.26, col[1] * 0.30, col[2] * 0.24, 0.9);
-        ctx.fillRect(sx + (dx - 0.5) * cw, py, cw + 0.5, chH + 0.5);
-      }
-      batch.add(rgb(col[0], col[1], col[2]), sx + dx * cw, py, ch);
-    }
-  }
-}
-
-// --- MULTI-SCALE OFFSCREEN LAYER BUILDERS ---
-function makeOffscreen(w, h, dpr) {
-  const c = document.createElement('canvas');
-  c.width = max(1, round(w * dpr));
-  c.height = max(1, round(h * dpr));
-  const ctx = c.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return { canvas: c, ctx, w, h };
-}
-
-// Layer 0: Ultra-fine 6.5px Sky, Milky Way nebula/dust, sculpted crescent moon, radiant dawn sun & god-rays
-function buildSkyLayer(worldW, worldH, padX, dpr) {
-  const lw = worldW + padX * 2;
-  const layer = makeOffscreen(lw, worldH, dpr);
-  const { ctx } = layer;
-  const horizonY = worldH * 0.58;
-  const sunU = 0.79;
-  const sunX = padX + worldW * sunU;
-  const sunY = worldH * 0.37;
-  const moonX = padX + worldW * 0.475;
-  const moonY = worldH * 0.105;
-
-  // Smooth vertical gradient + warm dawn radial atmosphere
-  const grad = ctx.createLinearGradient(0, 0, 0, horizonY);
-  for (const [stop, c] of SKY_STOPS) grad.addColorStop(stop, rgb(c[0], c[1], c[2]));
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, lw, horizonY + 12);
-  ctx.fillStyle = 'rgb(8,16,24)';
-  ctx.fillRect(0, horizonY + 12, lw, worldH - horizonY);
-
-  const sunGlow = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, worldW * 0.28);
-  sunGlow.addColorStop(0.0, 'rgba(255,222,148,0.62)');
-  sunGlow.addColorStop(0.32, 'rgba(244,148,84,0.34)');
-  sunGlow.addColorStop(0.7, 'rgba(138,68,78,0.08)');
-  sunGlow.addColorStop(1.0, 'rgba(0,0,0,0)');
-  ctx.fillStyle = sunGlow;
-  ctx.fillRect(0, 0, lw, horizonY + 40);
-
-  // Subtle Milky Way soft diagonal haze band
-  ctx.save();
-  ctx.translate(padX + worldW * 0.38, worldH * 0.16);
-  ctx.rotate(0.58);
-  const nebGrad = ctx.createRadialGradient(0, 0, 10, 0, 0, worldW * 0.24);
-  nebGrad.addColorStop(0, 'rgba(110,126,188,0.20)');
-  nebGrad.addColorStop(0.6, 'rgba(84,92,148,0.07)');
-  nebGrad.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.scale(1.8, 0.45);
-  ctx.fillStyle = nebGrad;
-  ctx.beginPath(); ctx.arc(0, 0, worldW * 0.24, 0, PI * 2); ctx.fill();
-  ctx.restore();
-
-  // Ultra-fine 6.5px micro-ASCII stars, Milky Way dust, sculpted crescent moon, radiant sun & god-rays
-  const cw = 3.9, chH = 6.5;
-  const cols = ceil(lw / cw), rows = ceil(horizonY / chH);
-  const batch = createGlyphBatch();
-  const moonR = max(24, worldW * 0.025);
-  const sunR = max(36, worldW * 0.036);
-
-  for (let y = 0; y < rows; y++) {
-    const py = y * chH;
-    const v = py / horizonY;
-    for (let x = 0; x < cols; x++) {
-      const px = x * cw;
-      const u = (px - padX) / worldW;
-
-      // Delicate Milky Way micro-dust
-      if (v < 0.65) {
-        const band = abs((u - 0.31) - v * 0.56);
-        if (band < 0.15) {
-          const n = hash2(x * 1.9, y * 4.3);
-          if (n > 0.945 - (1 - band / 0.15) * 0.07) {
-            batch.add(mix([112, 128, 188], [228, 232, 255], v * 0.7 + n * 0.3), px, py, n > 0.975 ? ':' : '.');
-          }
-        }
-      }
-
-      // High-res sculpted crescent moon (razor-smooth lit arc + craters + feather halo)
-      const mdOut = hypot(px - moonX, py - moonY) / moonR;
-      if (mdOut < 1.55) {
-        const mdIn = hypot(px - (moonX + moonR * 0.44), py - (moonY - moonR * 0.06)) / (moonR * 0.86);
-        if (mdOut <= 1.0 && mdIn >= 0.96) {
-          const edge = mdOut > 0.87 || mdIn < 1.06;
-          const crater = fbm(px * 0.14, py * 0.14);
-          const ch = edge ? ((px < moonX - moonR * 0.4) ? '(' : (py < moonY - moonR * 0.35) ? '\'' : (py > moonY + moonR * 0.35) ? '.' : ',')
-            : crater > 0.62 ? '@' : crater > 0.40 ? '#' : '*';
-          batch.add(edge ? '#fffce8' : crater > 0.5 ? '#f8ecc8' : '#dccba2', px, py, ch);
-        } else if (mdOut > 1.0 && mdIn > 0.75 && hash2(x * 2, y * 3) > 0.78) {
-          batch.add(mix([24, 30, 58], [242, 228, 186], (1.55 - mdOut) * 1.15), px, py, '.');
-        }
-        continue;
-      }
-
-      // Dazzling dawn sun orb & wide sweeping diagonal crepuscular god-rays
-      const sd = hypot(px - sunX, py - sunY) / sunR;
-      if (sd < 0.55) batch.add('#fffde8', px, py, '@');
-      else if (sd < 0.88) batch.add('#ffe894', px, py, (x + y) % 2 ? '#' : '*');
-      else if (sd < 1.32) batch.add('#ffc268', px, py, (x + y) % 2 ? '*' : ':');
-      else if (sd < 4.8) {
-        const ang = Math.atan2(py - sunY, px - sunX);
-        const ray = powPos(sin(ang * 9 + 0.4), 5);
-        if (ray > 0.38 && (x + y) % 2 === 0) {
-          batch.add(mix([146, 76, 68], [255, 224, 146], clamp((1 - sd / 4.8) * 1.3 * ray, 0, 1)), px, py, sd < 2.2 ? ':' : '.');
-        } else if (sd < 2.1 && hash2(x, y) > 0.62) {
-          batch.add('#e28856', px, py, '.');
-        }
-      }
-    }
-  }
-  batch.flush(ctx, 6.5);
-  return layer;
-}
-
-// Layer 1: Fine 7.5px jagged snow-capped alpine spires (two overlapping atmospheric ranges!)
-function buildFarPeaksLayer(worldW, worldH, padX, dpr) {
-  const lw = worldW + padX * 2;
-  const layer = makeOffscreen(lw, worldH, dpr);
-  const { ctx } = layer;
-  const cw = 4.5, chH = 7.5;
-  const cols = ceil(lw / cw), rows = ceil((worldH * 0.68) / chH);
-  const horizonY = worldH * 0.57;
-  const sunU = 0.79;
-  const batch = createGlyphBatch();
-
-  // Back hazy mountain range
-  for (let x = 0; x < cols; x++) {
-    const px = x * cw;
-    const u = (px - padX) / worldW;
-    const s = peakSample(u, DISTANT_PEAKS, 0.565);
-    const topY = s.y * worldH;
-    for (let y = max(0, floor(topY / chH)); y < rows; y++) {
-      const py = y * chH;
-      const depth = clamp((py - topY) / (worldH * 0.16), 0, 1);
-      const bg = mixArr([44, 46, 78], [76, 58, 78], depth * 0.55);
-      const col = mixArr([102, 102, 144], [142, 108, 124], depth * 0.6);
-      ctx.fillStyle = rgb(bg[0], bg[1], bg[2]);
-      ctx.fillRect(px, py, cw + 0.5, chH + 0.5);
-      const ch = py - topY < chH ? '^' : (x + y * 2) % 3 === 0 ? ':' : (x + y) % 2 ? ',' : '.';
-      batch.add(rgb(col[0], col[1], col[2]), px + cw * 0.5, py, ch);
-    }
-  }
-
-  // Hero snow-capped jagged alpine cathedral spires
-  for (let x = 0; x < cols; x++) {
-    const px = x * cw;
-    const u = (px - padX) / worldW;
-    const s = peakSample(u, PEAKS, 0.575);
-    const slope = peakSample(u + 0.004, PEAKS, 0.575).y - peakSample(u - 0.004, PEAKS, 0.575).y;
-    const topY = s.y * worldH;
-    const peakCenterU = s.peak ? s.peak.u : u;
-    const skew = s.peak ? s.peak.ridgeSkew : 0;
-    const peakTopY = s.peak ? (0.575 - s.peak.h) * worldH : topY;
-    const nearSun = clamp(1 - abs(u - sunU) / 0.26, 0, 1);
-
-    for (let y = max(0, floor(topY / chH)); y < rows; y++) {
-      const py = y * chH;
-      const below = py - topY;
-      const hr = clamp((py - peakTopY) / (worldH * 0.34), 0, 1);
-      const spineU = peakCenterU + sin((py - peakTopY) * 0.032) * 0.009 + skew * hr;
-      const faceRight = u > spineU;
-      const sunlit = faceRight ? (u < sunU + 0.06 ? 1 : 0.72) : (u > sunU ? 0.55 : 0.0);
-      const tex = fbm(u * 52, py * 0.048);
-      const snowLine = 0.25 + (tex - 0.5) * 0.25 + (faceRight ? 0.07 : 0);
-      const isSnow = hr < snowLine || below < chH * (1.2 + tex * 2.2);
-      const mistFade = smoothstep(horizonY - worldH * 0.14, horizonY + worldH * 0.04, py);
-
-      let bg, col, ch;
-      if (below < chH) {
-        ch = slope < -0.002 ? '/' : slope > 0.002 ? '\\' : '^';
-        bg = sunlit > 0.5 ? [124, 92, 106] : [36, 48, 76];
-        col = sunlit > 0.5 ? [255, 238, 198] : [192, 214, 244];
-      } else if (isSnow) {
-        bg = sunlit > 0.5 ? mixArr([122, 94, 110], [182, 128, 104], nearSun * 0.75) : [48, 64, 102];
-        col = sunlit > 0.5 ? mixArr([238, 234, 244], [255, 238, 192], 0.45 + nearSun * 0.5) : mixArr([142, 172, 214], [226, 238, 252], 1 - hr * 1.4);
-        ch = tex > 0.68 ? '#' : tex > 0.46 ? '*' : tex > 0.26 ? '%' : ':';
-      } else {
-        const couloir = sin((u - spineU) * 155 + py * (faceRight ? -0.055 : 0.055));
-        const crag = couloir > 0.56;
-        bg = sunlit > 0.5 ? mixArr([72, 54, 72], [38, 36, 52], hr) : mixArr([26, 38, 64], [14, 24, 38], hr);
-        col = sunlit > 0.5 ? mixArr([182, 124, 104], [82, 66, 86], hr) : mixArr([86, 106, 144], [40, 54, 80], hr);
-        ch = crag ? (faceRight ? '\\' : '/') : tex > 0.68 ? '#' : tex > 0.48 ? '%' : tex > 0.28 ? ':' : ';';
-      }
-      if (mistFade > 0) {
-        const haze = mixArr([54, 52, 84], [206, 138, 108], nearSun * 0.66);
-        bg = mixArr(bg, haze, mistFade * 0.58);
-        col = mixArr(col, haze, mistFade * 0.46);
-      }
-      ctx.fillStyle = rgb(bg[0], bg[1], bg[2]);
-      ctx.fillRect(px, py, cw + 0.5, chH + 0.5);
-      batch.add(rgb(col[0], col[1], col[2]), px + cw * 0.5, py, ch);
-    }
-  }
-  batch.flush(ctx, 7.5);
-  return layer;
-}
-
-// Layer 2: Crisp 8.5px midground forested hills, drooping spruce ridge & 9px Castle Citadel + 4-arch Viaduct!
-function buildMidCitadelLayer(worldW, worldH, padX, dpr) {
-  const lw = worldW + padX * 2;
-  const layer = makeOffscreen(lw, worldH, dpr);
-  const { ctx } = layer;
-  const castleU = 0.675;
-  const cw = 5.1, chH = 8.8;
-  const cols = ceil(lw / cw), rows = ceil((worldH * 0.68) / chH);
-  const batch = createGlyphBatch();
-  const ridgePxY = new Float32Array(cols);
-
-  for (let x = 0; x < cols; x++) {
-    const px = x * cw;
-    const baseU = (px - padX) / worldW;
-    const topNorm = midHeightAt(baseU, baseU, castleU);
-    const topY = topNorm * worldH;
-    ridgePxY[x] = topY;
-    const cragLift = max(0, 1 - abs(baseU - castleU) / 0.095);
-    for (let y = max(0, floor(topY / chH)); y < rows; y++) {
-      const py = y * chH;
-      const d = clamp((py - topY) / (worldH * 0.14), 0, 1);
-      const isCrag = cragLift > 0.25 && d < 0.72;
-      const bg = isCrag ? mixArr([42, 44, 58], [18, 24, 34], d) : mixArr([18, 40, 40], [10, 22, 26], d);
-      const col = isCrag ? mixArr([112, 104, 120], [48, 54, 68], d) : mixArr([52, 96, 78], [22, 44, 40], d);
-      ctx.fillStyle = rgb(bg[0], bg[1], bg[2]);
-      ctx.fillRect(px, py, cw + 0.5, chH + 0.5);
-      const ch = py - topY < chH ? (x % 2 ? '^' : '~') : isCrag ? ((x + y * 2) % 3 ? '#' : '/') : ((x + y * 3) % 4 ? '%' : ':');
-      batch.add(rgb(col[0], col[1], col[2]), px + cw * 0.5, py, ch);
-    }
-  }
-  // Fine micro-spruce ridge treeline
-  for (let i = 0; i < 64; i++) {
-    const u = i * 0.017 + hash(i * 4.3) * 0.012;
-    const tx = padX + u * worldW;
-    if (abs(u - castleU) < 0.088) continue;
-    const idx = clamp(round(tx / cw), 0, cols - 1);
-    drawSpruce(ctx, batch, tx, ridgePxY[idx] + chH * 0.6, 3 + (i % 5), cw, chH, 0, [16, 40, 38], [32, 70, 58], [94, 138, 96], '#2a201a', 0.34);
-  }
-  batch.flush(ctx, 8.5);
-
-  // Grand Cliffside Castle Citadel of Clairval + 4-arch soaring stone viaduct (razor-crisp 9px!)
-  const ccw = 5.4, cch = 9.4;
-  const cBatch = createGlyphBatch();
-  const castleX = padX + castleU * worldW;
-  const castleIdx = clamp(round(castleX / cw), 0, cols - 1);
-  const castleBaseY = ridgePxY[castleIdx] + 18;
-  const castleTopY = castleBaseY - CASTLE_CITADEL.length * cch;
-
-  // Solid buttressed granite cliff foundation beneath the Citadel (eliminates any floating gap!)
-  const cliffTopY = castleBaseY - cch * 0.3;
-  const cliffBotY = min(worldH * 0.66, castleBaseY + 72);
-  for (let pyC = cliffTopY; pyC < cliffBotY; pyC += chH) {
-    const tC = clamp((pyC - cliffTopY) / max(1, cliffBotY - cliffTopY), 0, 1);
-    const halfW = (20.5 + tC * 9.5) * ccw;
-    for (let pxC = castleX - halfW; pxC <= castleX + halfW; pxC += cw) {
-      const edge = abs(pxC - castleX) > halfW - cw * 1.4;
-      const rightLit = pxC > castleX + halfW * 0.35;
-      const bg = rightLit ? mixArr([62, 52, 62], [24, 28, 38], tC) : mixArr([36, 40, 56], [14, 22, 30], tC);
-      ctx.fillStyle = rgb(bg[0], bg[1], bg[2]);
-      ctx.fillRect(pxC - cw * 0.5, pyC, cw + 0.6, chH + 0.6);
-      const col = edge ? (rightLit ? '#d4a684' : '#7884a2') : rightLit ? '#8a7276' : '#505a74';
-      const n = hash2(round(pxC / cw), round(pyC / chH));
-      cBatch.add(col, pxC, pyC, edge ? (pxC < castleX ? '/' : '\\') : n > 0.62 ? '#' : n > 0.32 ? ':' : '/');
-    }
-  }
-  // Slender viaduct stone piers descending cleanly down into the valley mist/forest
-  const viaductBaseY = castleBaseY - 9.5 * cch;
-  for (const pierCol of [0, 7, 14, 21, 28]) {
-    const pxP = castleX - 50 * ccw + pierCol * ccw;
-    for (let pyP = viaductBaseY + 6 * cch; pyP < min(worldH * 0.65, castleBaseY + 46); pyP += cch) {
-      ctx.fillStyle = 'rgb(20,24,38)';
-      ctx.fillRect(pxP, pyP, ccw + 0.6, cch + 0.6);
-      cBatch.add('#646278', pxP + ccw * 0.5, pyP, '|');
-    }
-  }
-  // 4-arch stone viaduct spanning left across misty gorge
-  drawSprite(ctx, cBatch, castleX - 50 * ccw, viaductBaseY, ccw, cch, VIADUCT_ARCHES,
-    (dx, dy) => (dy === 0 ? '#ccc2d6' : '#827e96'), () => 'rgb(20,24,38)');
-  // Ruined west watch-pillar anchoring the viaduct down to the valley slope
-  drawSprite(ctx, cBatch, castleX - 53 * ccw, castleBaseY - 12 * cch, ccw, cch,
-    ['[_|_]', '|:::|', '|###|', '|:::|', '|###|', '|:::|', '|###|', '|:::|', '|###|', '|:::|'],
-    (dx, dy) => (dy === 0 ? '#dcd2c6' : '#767488'), () => 'rgb(22,26,40)');
-
-  // Citadel masonry with moonlight west rim, dawn gold east rim & glowing amber windows
-  drawSprite(ctx, cBatch, castleX - 20 * ccw, castleTopY, ccw, cch, CASTLE_CITADEL, (dx, dy, ch) => {
-    if (dy === 4 && dx === 20 && ch === ':') return '#ffe896';
-    if (dy === 9 && (dx === 7 || dx === 20 || dx === 33) && ch === ':') return '#ffe896';
-    if (dy === 14 && (dx === 7 || dx === 33) && ch === ':') return '#ffc66e';
-    if (dy === 16 && dx >= 17 && dx <= 23) return '#f2a44c'; // warm portcullis hearth!
-    if (dy <= 1) return '#f4cc9a';
-    if (dy <= 6 && ch === '#') return dx > 20 ? '#a46b64' : '#585272';
-    if (dx <= 6) return '#b0bed8'; // moonlit west stone edge
-    if (dx >= 34) return '#f6ca90'; // golden dawn east edge
-    const rightLit = dx > 22 ? 0.65 : dx < 12 ? 0.0 : 0.28;
-    const beaconWash = max(0, 1 - dy / 11) * (1 - abs(dx - 20) / 18) * 0.52;
-    const col = mixArr([88, 92, 120], [242, 190, 136], clamp(rightLit * 0.58 + beaconWash, 0, 1));
-    return rgb(col[0], col[1], col[2]);
-  }, (dx, dy, ch) => {
-    if ((dy === 9 && (dx === 7 || dx === 20 || dx === 33)) && ch === ':') return 'rgb(138,68,26)';
-    if (dy === 16 && dx >= 17 && dx <= 23) return 'rgb(80,40,20)';
-    return 'rgb(24,26,42)';
-  });
-  cBatch.flush(ctx, 9.2);
-
-  return { ...layer, castleU, castleBaseY, castleTopY, ccw, cch };
-}
-
-// Monumental ancient oak painted with 10px foliage core + 12.5px sunlit outer leaf highlights!
-function drawHeroOakMulti(ctx, tx, baseY, scale, sway) {
-  const cw = 6.0 * scale, chH = 10.2 * scale;
-  const trunkH = round(16 * scale);
-  const coreBatch = createGlyphBatch();
-  const rimBatch = createGlyphBatch();
-
-  // Flaring gnarled roots gripping the cliff edge
-  const roots = [[-8, 1, '\\'], [-7, 1, '_'], [-6, 0, '/'], [-5, 0, '/'], [-4, 0, '|'], [-3, 0, ':'], [2, 0, ':'], [3, 0, '|'], [4, 0, '\\'], [5, 1, '\\'], [6, 1, '_'], [7, 1, '_']];
-  for (const [rx, ry, rc] of roots) {
-    ctx.fillStyle = 'rgba(16,16,14,0.92)';
-    ctx.fillRect(tx + (rx - 0.5) * cw, baseY + ry * chH, cw + 0.6, chH + 0.6);
-    coreBatch.add(rx < 0 ? '#9c7450' : '#6c4e36', tx + rx * cw, baseY + ry * chH, rc);
-  }
-  for (let dy = -1; dy < trunkH; dy++) {
-    const flare = dy < 5 ? (5 - dy) * 0.65 : 0;
-    const lean = sin(dy * 0.22) * 5 - dy * 0.55;
-    const half = max(2, round(2.2 * scale + flare));
-    for (let dx = -half; dx <= half; dx++) {
-      const edge = abs(dx) === half;
-      const ch = edge ? (dx < 0 ? '(' : ')') : (dx + dy) % 3 === 0 ? '|' : (dx * 2 + dy) % 4 === 0 ? ':' : '#';
-      const litFromLeft = clamp((-dx + half) / (half * 2), 0, 1);
-      const col = litFromLeft > 0.72 ? [158, 114, 76] : litFromLeft > 0.36 ? [90, 64, 44] : [38, 28, 20];
-      const py = baseY - dy * chH;
-      ctx.fillStyle = 'rgb(20,16,14)';
-      ctx.fillRect(tx + lean + (dx - 0.5) * cw, py, cw + 0.6, chH + 0.6);
-      coreBatch.add(rgb(col[0], col[1], col[2]), tx + lean + dx * cw, py, ch);
-    }
-  }
-  // Sweeping gnarled boughs reaching left across the dawn sky
-  for (let i = 0; i < round(15 * scale); i++) {
-    const bx = tx - 8 - i * cw;
-    const by = baseY - (trunkH - 2) * chH - (i * 0.55 + sin(i * 0.35)) * chH;
-    ctx.fillStyle = 'rgb(22,20,18)'; ctx.fillRect(bx - cw * 0.5, by, cw + 0.6, chH + 0.6);
-    coreBatch.add('#926a46', bx, by, i % 3 === 0 ? '=' : '/');
-    coreBatch.add('#3c2b1e', bx, by + chH * 0.85, '_');
-  }
-  // Multi-lobe organic foliage clusters (dense 10px core + bold 12.5px sunlit outer rim!)
-  const lobes = [
-    { ox: -15, oy: -4, rx: 7.4, ry: 3.8 },
-    { ox: -9, oy: -9, rx: 8.6, ry: 4.5 },
-    { ox: -1, oy: -13, rx: 9.8, ry: 5.2 },
-    { ox: 7, oy: -10, rx: 8.2, ry: 4.4 },
-    { ox: 12, oy: -4, rx: 7.2, ry: 3.8 },
-    { ox: -3, oy: -5, rx: 8.6, ry: 4.3 },
-    { ox: 4, oy: -3, rx: 7.4, ry: 3.6 },
-    { ox: -18, oy: -1, rx: 5.8, ry: 3.1 },
-    { ox: -9, oy: -14, rx: 6.4, ry: 3.4 },
-  ];
-  const minX = floor(-25 * scale), maxX = ceil(19 * scale);
-  const minY = floor(-20 * scale), maxY = ceil(4 * scale);
-  const canopyBaseY = baseY - trunkH * chH;
-  for (let ly = minY; ly <= maxY; ly++) {
-    for (let lx = minX; lx <= maxX; lx++) {
-      let best = 99;
-      for (const l of lobes) {
-        const d = hypot((lx - (l.ox + sway)) / l.rx, (ly - l.oy) / l.ry);
-        if (d < best) best = d;
-      }
-      const n = fbm((tx + lx * cw) * 0.032, (canopyBaseY + ly * chH) * 0.035);
-      const eff = best + (n - 0.5) * 0.52;
-      if (eff > 1.04) continue;
-      const litFromLeft = clamp((6 - lx) / 24, 0, 1);
-      const rim = eff > 0.78 ? 1 : 0;
-      const topRim = clamp(-ly / 15, 0, 0.45);
-      const light = clamp(litFromLeft * 0.66 + rim * 0.30 + topRim * 0.34 + (n - 0.42) * 0.28, 0, 1);
-      const px = tx + lx * cw, py = canopyBaseY + ly * chH;
-      const ch = rim ? (n > 0.56 ? '"' : n > 0.34 ? '~' : '\'')
-        : eff < 0.42 ? (n > 0.52 ? '@' : '#')
-          : n > 0.64 ? '&' : n > 0.42 ? '%' : n > 0.22 ? '*' : '#';
-      let col, bg;
-      if (light > 0.80) {
-        col = mixArr([152, 198, 90], [252, 222, 130], (light - 0.80) / 0.20);
-        bg = eff < 0.74 ? rgb(34, 58, 30, 0.92) : null;
-      } else if (light > 0.48) {
-        col = mixArr([46, 98, 54], [142, 186, 90], (light - 0.48) / 0.32);
-        bg = eff < 0.80 ? rgb(18, 42, 26, 0.94) : null;
-      } else {
-        col = mixArr([16, 38, 26], [46, 98, 54], light / 0.48);
-        bg = eff < 0.84 ? rgb(10, 24, 18, 0.96) : null;
-      }
-      if (bg) { ctx.fillStyle = bg; ctx.fillRect(px - cw * 0.5, py, cw + 0.6, chH + 0.6); }
-      if (rim && light > 0.74 && hash2(lx * 3, ly * 5) > 0.55) {
-        rimBatch.add(rgb(col[0], col[1], col[2]), px, py - 1, n > 0.5 ? '*' : '"');
-      } else {
-        coreBatch.add(rgb(col[0], col[1], col[2]), px, py, ch);
-      }
-    }
-  }
-  // Swaying hanging moss tendrils
-  for (let i = 0; i < 8; i++) {
-    const mx = tx - (7 + i * 2.2) * cw + sway * 2.5;
-    const my = canopyBaseY - (1 + (i % 3)) * chH;
-    const len = 2 + (i % 3);
-    for (let dy = 0; dy < len; dy++) {
-      coreBatch.add(mix([58, 98, 58], [156, 186, 102], 1 - dy / len), mx + (dy === len - 1 ? sway * 2.2 : 0), my + dy * chH, dy % 2 ? ':' : ';');
-    }
-  }
-  coreBatch.flush(ctx, round(10.2 * scale));
-  rimBatch.flush(ctx, round(12.8 * scale));
-}
-
-// --- LIVE MULTI-SCALE RENDERER ---
 export function createTitleBackdrop({ motion = () => true } = {}) {
   const canvas = document.createElement('canvas');
   canvas.className = 'title-backdrop';
   canvas.setAttribute('aria-hidden', 'true');
   const ctx = canvas.getContext('2d');
-
-  let viewW = 1280, viewH = 800, worldW = 1280, cropX = 0, dpr = 1;
-  let padX = 56;
-  let skyCache, peaksCache, midCache, reflectionSrc;
-  let raf = 0, alive = true, lastTime = 0, start = 0;
+  let viewW = 1280, viewH = 800, W = 1280, H = 800, cropX = 0, dpr = 1, pad = 120;
+  let L = null;
+  let raf = 0, alive = true, lastTime = 0, start = 0, resizeTimer = 0;
   let pointerX = 0, pointerY = 0, targetX = 0, targetY = 0;
 
-  const rebuildCaches = () => {
+  const build = () => {
     viewW = window.innerWidth || 1280;
     viewH = window.innerHeight || 800;
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = min(2, window.devicePixelRatio || 1);
     canvas.width = round(viewW * dpr);
     canvas.height = round(viewH * dpr);
     canvas.style.width = viewW + 'px';
     canvas.style.height = viewH + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const narrow = viewW < 700;
+    W = narrow ? max(940, round(viewW * 2.4)) : viewW;
+    H = viewH;
+    cropX = narrow ? clamp(round(W * CASTLE_U - viewW * 0.55), 0, W - viewW) : 0;
+    pad = 120;
+    const width = W + pad * 2;
+    const hy = H * HORIZON;
 
-    // Narrow portrait mobile viewports render panoramic width and frame cleanly around peaks/castle/moon
-    const isNarrow = viewW < 700;
-    worldW = isNarrow ? max(920, round(viewW * 2.2)) : viewW;
-    cropX = isNarrow ? round((worldW - viewW) * 0.56) : 0;
-    padX = 64;
+    const sky = pixelLayer((x, y) => skyPixel(x, y, W, H), width, hy + 6, pad, 6, { edges: false, bg: 0.82, fg: 1.18, lift: 18, gamma: 0.82, gain: 1.25 }, '400', dpr);
+    const far = pixelLayer((x, y) => farPixel(x, y, W, H), width, H * 0.66, pad, 6.5, { edge: 0.16, bg: 0.55 }, '400', dpr);
+    const peaks = pixelLayer((x, y) => peakPixel(x, y, W, H), width, H * 0.66, pad, 7.5, { edge: 0.12, bg: 0.5, gain: 1.12 }, '500', dpr);
+    const mid = paintLayer(c => paintMid(c, W, H, pad), width, H * 0.7, pad, 8, { edge: 0.14, bg: 0.46, gain: 1.15 }, '600', dpr);
+    const fore = paintLayer(c => paintFore(c, W, H, pad), width, H, pad, 11, { ramp: SYMBOL_RAMP, edge: 0.13, bg: 0.42, gain: 1.15 }, '700', dpr);
+    const frame = paintLayer(c => paintFrame(c, W, H, pad), width, H, pad, 16, { ramp: SYMBOL_RAMP, edge: 0.1, bg: 0.34, minAlpha: 0.12 }, '700', dpr);
+    const mistFn = (cy, hgt, warm) => (x, y) => {
+      const prof = exp(-(((y - cy) / (hgt * 0.32)) ** 2));
+      const a = prof * smoothstep(0.34, 0.72, fbm(x * 0.006, y * 0.05 + cy)) * 0.85;
+      if (a < 0.02) return null;
+      const near = exp(-(((x / W - SUN.u) / 0.2) ** 2));
+      const c = mixArr([128, 118, 158], [248, 188, 140], near * warm);
+      return [c[0], c[1], c[2], a];
+    };
+    const mistA = pixelLayer(mistFn(H * 0.04, H * 0.08, 0.85), width, H * 0.08, pad, 7, { ramp: SYMBOL_RAMP, edges: false, bg: 0.5, bgAlpha: 0.7, minAlpha: 0.05 }, '400', dpr);
+    const mistB = pixelLayer(mistFn(H * 0.035, H * 0.07, 0.6), width, H * 0.07, pad, 7.5, { ramp: SYMBOL_RAMP, edges: false, bg: 0.5, bgAlpha: 0.65, minAlpha: 0.05 }, '400', dpr);
+    const clouds = CLOUDS.map(c => {
+      const cwPx = c.w * W, chPx = c.h * H;
+      return { ...c, layer: paintLayer(x => paintCloud(x, cwPx, chPx, c.warm, c.seed), cwPx, chPx, 0, 7, { ramp: SYMBOL_RAMP, edges: false, bg: 0.55, bgAlpha: 0.85, minAlpha: 0.06, gain: 1.15 }, '500', dpr) };
+    });
 
-    skyCache = buildSkyLayer(worldW, viewH, padX, dpr);
-    peaksCache = buildFarPeaksLayer(worldW, viewH, padX, dpr);
-    midCache = buildMidCitadelLayer(worldW, viewH, padX, dpr);
+    // Mirror source for the lake: everything above the horizon, painted (not yet ASCII).
+    const above = document.createElement('canvas');
+    above.width = ceil(width);
+    above.height = ceil(hy);
+    const actx = above.getContext('2d');
+    for (const layer of [sky, far, peaks, mid]) actx.drawImage(layer.sample, 0, 0, layer.cols * layer.cw, layer.rows * layer.ch);
+    const lakeH = H * (0.84 - HORIZON);
+    const water = WATER_BANDS.map((b, bi) => {
+      const { cw, ch } = cellOf(b.fs);
+      const y0 = hy + b.f0 * lakeH;
+      const cols = ceil(width / cw), rows = max(1, ceil(((b.f1 - b.f0) * lakeH) / ch));
+      const bw = cols * 2, bh = rows * 2;
+      const buf = document.createElement('canvas');
+      buf.width = bw; buf.height = bh;
+      const bctx = buf.getContext('2d', { willReadFrequently: true });
+      for (let j = 0; j < bh; j++) {
+        const yw = y0 + (j + 0.5) * ch / 2;
+        const ys = clamp(hy - 1 - (yw - hy) / 0.62, 0, hy - 1);
+        bctx.drawImage(above, 0, ys, above.width, 1, 0, j, bw, 1);
+      }
+      const n = cols * rows;
+      return { ...b, bi, cw, ch, y0, cols, rows, bw, data: bctx.getImageData(0, 0, bw, bh).data, out: { chars: new Array(n), fg: new Array(n), bg: new Array(n) } };
+    });
+    const stars = STARS.map(s => {
+      const x = s.u * W, y = s.v * hy;
+      const c = skyPixel(x, y, W, H);
+      const lum = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+      const moonD = hypot(x - W * MOON.u, y - H * MOON.v) / max(13, H * 0.034);
+      return { ...s, x, y, vis: moonD < 1.6 ? 0 : 1 - smoothstep(0.12, 0.34, lum) };
+    }).filter(s => s.vis > 0.05);
+    L = { sky, far, peaks, mid, fore, frame, mistA, mistB, clouds, water, stars };
+  };
 
-    // Pre-composite static reflection source (sky + peaks + citadel) for crisp blazing lake reflections!
-    reflectionSrc = makeOffscreen(worldW + padX * 2, viewH, 1);
-    const rctx = reflectionSrc.ctx;
-    rctx.drawImage(skyCache.canvas, 0, 0, skyCache.w, skyCache.h);
-    rctx.drawImage(peaksCache.canvas, 0, 0, peaksCache.w, peaksCache.h);
-    rctx.drawImage(midCache.canvas, 0, 0, midCache.w, midCache.h);
+  const blit = (layer, ox, oy) => {
+    const x = round((ox - layer.pad) * dpr) / dpr, y = round(oy * dpr) / dpr;
+    ctx.drawImage(layer.canvas, x, y, layer.w, layer.h);
+  };
+
+  const drawWater = (band, t, ox, oy) => {
+    const { cols, rows, bw, data, out } = band;
+    const sunX = W * SUN.u, beaconX = W * CASTLE_U;
+    const step = floor(t * 7);
+    const xStart = max(0, floor((cropX - ox + pad - 40) / band.cw)), xEnd = min(cols, ceil((cropX - ox + pad + viewW + 40) / band.cw));
+    for (let r = 0; r < rows; r++) {
+      const depth = (band.f0 + (r + 0.5) / rows * (band.f1 - band.f0));
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        if (c < xStart || c >= xEnd) { out.chars[idx] = ' '; out.fg[idx] = ''; out.bg[idx] = ''; continue; }
+        let sr = 0, sg = 0, sb = 0;
+        for (let j = 0; j < 2; j++) {
+          const sj = r * 2 + j;
+          const off = round(sin(sj * 0.83 + t * 2.1 + band.bi) * band.amp + sin(sj * 0.31 - t * 1.3 + c * 0.05) * band.amp * 0.8);
+          for (let i = 0; i < 2; i++) {
+            const k = (sj * bw + clamp(c * 2 + i + off, 0, bw - 1)) * 4;
+            sr += data[k]; sg += data[k + 1]; sb += data[k + 2];
+          }
+        }
+        let cr = sr / 4 * 0.58 + 4, cg = sg / 4 * 0.6 + 12, cb = sb / 4 * 0.62 + 26;
+        const xw = (c + 0.5) * band.cw - pad;
+        const sd = abs(xw - sunX) / (W * (0.022 + depth * 0.05));
+        if (sd < 1) {
+          const sp = hash2(c * 1.7, r * 3.1 + step);
+          if (sp > 0.38 + sd * 0.45) { const k = (1 - sd) * 0.9; cr = lerp(cr, 255, k); cg = lerp(cg, 228, k); cb = lerp(cb, 156, k); }
+        }
+        const bd = abs(xw - beaconX) / (W * (0.008 + depth * 0.016));
+        if (bd < 1 && hash2(c * 2.3, r * 1.9 + step) > 0.45 + bd * 0.4) { const k = (1 - bd) * 0.75; cr = lerp(cr, 255, k); cg = lerp(cg, 172, k); cb = lerp(cb, 86, k); }
+        const Lm = clamp(Math.pow((0.2126 * cr + 0.7152 * cg + 0.0722 * cb) / 255, 0.85) * 1.2, 0, 1);
+        const ch = WATER_RAMP[min(WATER_RAMP.length - 1, round(Lm * (WATER_RAMP.length - 1)))];
+        out.chars[idx] = ch;
+        out.fg[idx] = ch === ' ' ? '' : colorStr(cr * 1.3 + 12, cg * 1.3 + 12, cb * 1.3 + 12);
+        out.bg[idx] = colorStr(cr * 0.6, cg * 0.6, cb * 0.6);
+      }
+    }
+    drawAscii(ctx, out, cols, rows, band.cw, band.ch, band.fs, '500', ox - pad, band.y0 + oy);
   };
 
   const paint = (t) => {
-    const H = viewH;
-    const W = worldW;
-    const drift = sin(t * 0.055) * 14;
-    const px = clamp(pointerX, -1, 1);
-    const py = clamp(pointerY, -1, 1);
-
+    if (!L) return;
+    const px = clamp(pointerX, -1, 1), py = clamp(pointerY, -1, 1);
+    const drift = sin(t * 0.05) * 10;
     ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, viewW, viewH);
     ctx.translate(-cropX, 0);
+    const off = k => -px * k - drift * k / 40;
 
-    // 1. Cached ultra-fine 6.5px Sky, Milky Way, Crescent Moon & Radiant Dawn Sun
-    const skyOx = -padX - px * 6 - drift * 0.25;
-    ctx.drawImage(skyCache.canvas, skyOx, -py * 3, skyCache.w, skyCache.h);
-
-    // Live twinkling stars + occasional shooting star (6.5px!)
-    const starBatch = createGlyphBatch();
-    for (const s of STARS) {
+    blit(L.sky, off(4), -py * 2);
+    const sb = glyphBatch();
+    for (const s of L.stars) {
       const pulse = 0.5 + 0.5 * sin(t * s.speed + s.phase);
-      if (pulse < 0.28) continue;
-      const sx = ((s.u * W - drift * 0.35 - px * 8) % W + W) % W;
-      const sy = s.v * H - py * 3;
-      const fade = 1 - smoothstep(0.28, 0.42, s.v);
-      if (fade < 0.2) continue;
-      const ch = s.tier === 3 ? (pulse > 0.7 ? '*' : '+') : s.tier === 2 ? '+' : '.';
-      starBatch.add(rgb(s.tint[0], s.tint[1], s.tint[2], pulse * fade), sx, sy, ch);
+      if (pulse < 0.3) continue;
+      const a = pulse * s.vis;
+      sb.add(colorStr(s.tint[0], s.tint[1], s.tint[2], a), s.x + off(4), s.y - py * 2, s.tier === 3 ? (pulse > 0.75 ? '*' : '+') : s.tier === 2 ? '+' : '.');
     }
-    const shootCycle = t % 11.0;
-    if (shootCycle < 1.35) {
-      const p = shootCycle / 1.35;
-      const hx = W * (0.40 + p * 0.24), hy = H * (0.04 + p * 0.14);
-      for (let i = 0; i < 12; i++) {
-        const a = (1 - i / 12) * sin(p * PI);
-        if (a > 0.08) starBatch.add(rgb(255, 246, 206, a), hx - i * 8, hy - i * 4.5, i === 0 ? '*' : i < 4 ? '=' : '-');
+    const shoot = t % 13;
+    if (shoot < 1.3) {
+      const p = shoot / 1.3;
+      for (let i = 0; i < 14; i++) {
+        const a = (1 - i / 14) * sin(p * PI);
+        if (a > 0.06) sb.add(colorStr(255, 246, 210, a), W * (0.36 + p * 0.22) - i * 7, H * (0.03 + p * 0.12) - i * 3.8, i === 0 ? '*' : i < 5 ? '=' : '-');
       }
     }
-    starBatch.flush(ctx, 7.0);
+    sb.flush(ctx, 6.5, '400');
 
-    // 2. Live volumetric painterly drifting cumulus clouds (7px — zero letter-soup, clear of moon!)
-    const cloudBatch = createGlyphBatch();
-    const sunX = W * 0.79 - px * 6;
-    for (const c of CLOUDS) {
-      const shift = c.layer === 0 ? 0.45 : 1.0;
-      const cx = ((c.u0 + t * c.speed) % 1.38 - 0.19) * W - px * 18 * shift;
-      const cy = c.v * H - py * 5 * shift;
-      const rx = c.rx * W, ry = max(18, c.ry * H);
-      const cw = 4.5, chH = 7.2;
-      for (let pyC = floor((cy - ry * 1.45) / chH) * chH; pyC <= cy + ry * 1.15; pyC += chH) {
-        if (pyC < 0 || pyC > H * 0.54) continue;
-        for (let pxC = floor((cx - rx * 1.25) / cw) * cw; pxC <= cx + rx * 1.25; pxC += cw) {
-          let dMin = 99;
-          for (let i = 0; i < c.puffs; i++) {
-            const fu = (i / max(1, c.puffs - 1) - 0.5) * 1.35;
-            const arch = 1 - fu * fu * 1.25;
-            const puffX = cx + fu * rx;
-            const puffY = cy - arch * ry * 0.58 + sin(i * 2.3 + c.u0 * 10) * ry * 0.18;
-            const d = hypot((pxC - puffX) / (rx * (0.34 + 0.14 * arch)), (pyC - puffY) / (ry * (0.58 + 0.34 * arch)));
-            if (d < dMin) dMin = d;
-          }
-          const n = fbm(pxC * 0.038 + c.u0 * 17, pyC * 0.048 + c.v * 9);
-          const density = 1.04 - (dMin + (n - 0.5) * 0.48);
-          if (density <= 0.06) continue;
-          const botNorm = clamp((pyC - (cy - ry)) / (ry * 2.0), 0, 1);
-          const sunSide = clamp(1 - abs(pxC - sunX) / (W * 0.44), 0, 1);
-          const glow = clamp((botNorm * 0.72 + sunSide * 0.46) * c.warm, 0, 1);
-          const coolTop = c.layer ? [66, 62, 102] : [48, 50, 86];
-          const midRose = c.layer ? [158, 114, 134] : [120, 92, 126];
-          const warmRim = [254, 190, 120];
-          const col = glow > 0.5 ? mixArr(midRose, warmRim, (glow - 0.5) / 0.5) : mixArr(coolTop, midRose, glow / 0.5);
-          ctx.fillStyle = rgb(col[0], col[1], col[2], density * 0.34);
-          ctx.fillRect(pxC - cw * 0.5, pyC, cw + 0.5, chH + 0.5);
-          const ch = density < 0.24 ? '.' : density < 0.44 ? (botNorm > 0.65 ? '_' : '~') : density < 0.68 ? ':' : (n > 0.5 ? '*' : '#');
-          cloudBatch.add(rgb(col[0], col[1], col[2], clamp(density * 1.15, 0.25, 0.96)), pxC, pyC, ch);
-        }
+    const cloudBack = L.clouds.filter(c => c.v < 0.2), cloudFront = L.clouds.filter(c => c.v >= 0.2);
+    const drawClouds = list => {
+      for (const c of list) {
+        const span = W + c.layer.w + 2 * pad;
+        const x = ((c.u0 * W + t * c.speed * W + pad) % span + span) % span - c.layer.w - pad + off(c.v < 0.2 ? 6 : 9);
+        blit(c.layer, x, c.v * H - c.layer.h * 0.5 - py * 3);
       }
-    }
-    cloudBatch.flush(ctx, 7.2);
+    };
+    drawClouds(cloudBack);
+    blit(L.far, off(10), -py * 4);
+    drawClouds(cloudFront);
+    blit(L.peaks, off(16), -py * 6);
+    blit(L.mistA, off(20) + sin(t * 0.11) * 40, H * 0.5 - py * 7);
 
-    // 3. Cached fine 7.5px snow-capped alpine spires
-    const peakOx = -padX - px * 16 - drift * 0.7;
-    ctx.drawImage(peaksCache.canvas, peakOx, -py * 7, peaksCache.w, peaksCache.h);
-
-    // 4. Rolling valley mist (8px) + Crane V-flock (7.5px) + Articulated Hero Eagle (8.8px)
-    const mistBatch = createGlyphBatch();
-    for (let pxM = 0; pxM < W; pxM += 8) {
-      const u = pxM / W;
-      const nearSun = clamp(1 - abs(u - 0.79) / 0.28, 0, 1);
-      const my = H * 0.545 + sin(pxM * 0.014 + t * 0.35) * 14 + sin(pxM * 0.032 - t * 0.22) * 7 - py * 6;
-      for (let dy = -1; dy <= 2; dy++) {
-        const m = fbm(pxM * 0.015 + t * 0.12, dy * 0.6 + 3.1);
-        if (m < 0.42 + abs(dy) * 0.08) continue;
-        mistBatch.add(mix([118, 114, 148], [244, 186, 134], nearSun * 0.78, 0.72), pxM, my + dy * 8, dy === 0 ? '~' : m > 0.62 ? '=' : '-');
-      }
-    }
-    const flockLeadU = ((0.38 + t * 0.011) % 1.24 - 0.12);
-    const flockLeadV = 0.245 + sin(t * 0.45) * 0.01;
+    const bb = glyphBatch();
+    const lead = ((0.36 + t * 0.011) % 1.3) - 0.15;
     for (const c of CRANES) {
-      const bx = (flockLeadU - c.rank * 0.016) * W - px * 16;
-      const by = (flockLeadV + c.side * c.rank * 0.011 + sin(t * 1.2 + c.phase) * 0.005) * H - py * 5;
+      const bx = (lead - c.rank * 0.014) * W + off(18);
+      const by = (0.24 + c.side * c.rank * 0.011 + sin(t * 1.2 + c.phase) * 0.004) * H - py * 5;
       const flap = sin(t * 4.4 + c.phase);
-      mistBatch.add(flap > 0 ? '#f8d8aa' : '#dca682', bx, by, flap > 0.3 ? '^' : flap < -0.3 ? 'v' : '~');
-      mistBatch.add('#c69276', bx - 5, by + (flap > 0 ? 1 : 0), '-');
-      mistBatch.add('#c69276', bx + 5, by + (flap > 0 ? 1 : 0), '-');
+      bb.add('rgb(40,30,44)', bx, by, flap > 0.3 ? 'v' : flap < -0.3 ? '^' : '-');
+      bb.add('rgb(40,30,44)', bx - 4.5, by - (flap > 0 ? 1.5 : 0), flap > 0 ? '\\' : '-');
+      bb.add('rgb(40,30,44)', bx + 4.5, by - (flap > 0 ? 1.5 : 0), flap > 0 ? '/' : '-');
     }
-    mistBatch.flush(ctx, 8.0);
+    bb.flush(ctx, 7.5);
+    const ef = sin(t * 2.5);
+    const eArt = EAGLE[ef > 0.35 ? 0 : ef < -0.35 ? 2 : 1];
+    const eb = glyphBatch();
+    sprite(ctx, eb, W * (0.62 + sin(t * 0.16) * 0.08) + off(22) - 50, H * (0.3 + cos(t * 0.22) * 0.02) - py * 7, 5.4, 9, eArt, (dx, dy, c) => (c === 'v' ? 'rgb(255,222,170)' : 'rgb(36,26,36)'));
+    eb.flush(ctx, 9);
 
-    const eagleBatch = createGlyphBatch();
-    const eagleX = W * (0.62 + sin(t * 0.16) * 0.09) - px * 22;
-    const eagleY = H * (0.28 + cos(t * 0.22) * 0.024) - py * 7;
-    const eFlap = sin(t * 2.5);
-    const eArt = eFlap > 0.35 ? EAGLE_UP : eFlap < -0.35 ? EAGLE_DN : EAGLE_MID;
-    drawSprite(ctx, eagleBatch, eagleX - 48, eagleY - 16, 5.2, 8.8, eArt, (dx, dy, ch) => (ch === 'v' ? '#ffe0a8' : '#322230'));
-    eagleBatch.flush(ctx, 8.8);
-
-    // 5. Cached crisp 8.5/9.2px Midground Ridges + Castle Citadel + 4-arch Viaduct!
-    const midOx = -padX - px * 28 - drift * 1.4;
-    ctx.drawImage(midCache.canvas, midOx, -py * 10, midCache.w, midCache.h);
-
-    // Live castle animation: fluttering crimson/gold banners, blazing keep beacon & curling smoke!
-    const castleX = midOx + padX + midCache.castleU * W;
-    const castleTopY = midCache.castleTopY - py * 10;
-    const ccw = midCache.ccw, cch = midCache.cch;
-    const fxBatch = createGlyphBatch();
-    const bStr = sin(t * 4.5) > 0.2 ? '~=~>' : sin(t * 4.5) < -0.2 ? '=~~>' : '==~>';
-    for (let i = 0; i < bStr.length; i++) {
-      fxBatch.add('#ea6c56', castleX - 11 * ccw + i * ccw, castleTopY + 3.2 * cch, bStr[i]);
-      fxBatch.add('#f4c868', castleX + 11 * ccw + i * ccw, castleTopY + 3.2 * cch, bStr[i]);
+    const midOx = off(26), midOy = -py * 9;
+    blit(L.mid, midOx, midOy);
+    const info = L.mid.info, s = info.s;
+    const fx = glyphBatch();
+    const wave = sin(t * 4.5);
+    const flag = wave > 0.3 ? '~=~>' : wave < -0.3 ? '=~~>' : '==~>';
+    for (const [[bx, by], col] of [[info.bannerL, 'rgb(236,110,88)'], [info.bannerR, 'rgb(246,202,104)']]) {
+      fx.add('rgb(230,222,210)', bx + midOx, by + midOy, '|');
+      for (let i = 0; i < flag.length; i++) fx.add(col, bx + midOx + (i + 1) * 4.8, by + midOy + 1, flag[i]);
     }
-    fxBatch.add('#e8e0d4', castleX - 12 * ccw, castleTopY + 3.2 * cch, '|');
-    fxBatch.add('#e8e0d4', castleX + 10 * ccw, castleTopY + 3.2 * cch, '|');
-    const bx = castleX, by = castleTopY - cch * 0.9;
-    const halo = ctx.createRadialGradient(bx, by, 2, bx, by, 44);
-    halo.addColorStop(0, 'rgba(255,212,110,0.65)');
-    halo.addColorStop(0.5, 'rgba(255,134,46,0.22)');
-    halo.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = halo; ctx.fillRect(bx - 48, by - 48, 96, 96);
-    const flick = sin(t * 8.2) > 0.25 ? '@' : sin(t * 5.7) > -0.25 ? '*' : '^';
-    fxBatch.add('#ff9836', bx, by - cch, '^');
-    fxBatch.add('#fffbe0', bx, by, flick);
-    fxBatch.add('#ff8c30', bx - ccw, by, '(');
-    fxBatch.add('#ff8c30', bx + ccw, by, ')');
-    for (let i = 1; i <= 10; i++) {
-      const sx = bx + sin(t * 1.1 + i * 0.72) * (4 + i * 2.5) + i * 4.5;
-      const sy = by - cch - i * 8.5;
-      fxBatch.add(mix([234, 174, 118], [96, 86, 124], i / 10, 0.85), sx, sy, i < 3 ? ')' : i % 2 ? '~' : '.');
+    const bx = info.beaconX + midOx, by = info.beaconY + midOy;
+    const halo = ctx.createRadialGradient(bx, by, 1, bx, by, 46 * s + sin(t * 9) * 3);
+    halo.addColorStop(0, 'rgba(255,214,120,0.7)');
+    halo.addColorStop(0.45, 'rgba(255,130,46,0.22)');
+    halo.addColorStop(1, 'rgba(255,100,40,0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(bx - 60, by - 60, 120, 120);
+    const fl = FLAME[floor(t * 9) % 3];
+    sprite(ctx, fx, bx - 7.2, by - 26, 4.8, 8.5, fl, (dx, dy, c) => (dy === 2 ? 'rgb(255,250,214)' : dy === 1 ? 'rgb(255,184,74)' : 'rgb(255,128,48)'));
+    for (let i = 1; i <= 12; i++) {
+      const sx = bx + sin(t * 1.1 + i * 0.7) * (3 + i * 2.2) + i * 4.2;
+      fx.add(colorStr(lerp(236, 92, i / 12), lerp(178, 84, i / 12), lerp(120, 122, i / 12), 0.85 - i * 0.05), sx, by - 26 - i * 8, i < 4 ? ')' : i % 2 ? '~' : '.');
     }
-    fxBatch.flush(ctx, 9.5);
+    fx.flush(ctx, 8.5);
+    blit(L.mistB, off(30) - sin(t * 0.09) * 50, H * 0.575 - py * 10);
 
-    // 6. TRUE MIRROR-REFLECTED ALPINE LAKE (perspective foreshortening: 7.5px far -> 9.5px mid -> 11px near!)
-    const lakeTop = floor(H * 0.635 - py * 10);
-    const lakeBot = floor(H * 0.795 - py * 10);
-    const lakeH = max(1, lakeBot - lakeTop);
-
-    // Draw dark reflective base + vertically flipped scanline-rippled mirror of peaks, sun & castle!
-    ctx.fillStyle = 'rgb(10,22,36)';
-    ctx.fillRect(0, lakeTop, W, lakeH + 8);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, lakeTop, W, lakeH);
-    ctx.clip();
-    const stripH = 3;
-    for (let dy = 0; dy < lakeH; dy += stripH) {
-      const u = dy / lakeH;
-      const waveDx = sin(dy * 0.19 + t * 2.5) * (1.2 + u * 6.5) + sin(dy * 0.07 - t * 1.6) * 2.2;
-      const srcY = clamp(lakeTop - 2 - dy * 1.48, 0, H - 1);
-      ctx.globalAlpha = 0.44 * (1 - u * 0.38);
-      ctx.drawImage(reflectionSrc.canvas, padX + px * 20, srcY, W, stripH * 1.48, waveDx, lakeTop + dy, W, stripH + 0.5);
-    }
-    ctx.restore();
-    // Deep teal-indigo atmospheric tint over reflection
-    const wGrad = ctx.createLinearGradient(0, lakeTop, 0, lakeBot);
-    wGrad.addColorStop(0, 'rgba(12,26,44,0.34)');
-    wGrad.addColorStop(1, 'rgba(6,16,28,0.68)');
-    ctx.fillStyle = wGrad;
-    ctx.fillRect(0, lakeTop, W, lakeH);
-
-    // Perspective multi-scale ASCII lake ripples (3 distinct sizes: 7.5px / 9.5px / 11px!)
-    const lakeBands = [
-      { u0: 0.0, u1: 0.34, fs: 7.5, cw: 6.2, ch: 7.5 },
-      { u0: 0.34, u1: 0.68, fs: 9.2, cw: 7.8, ch: 9.2 },
-      { u0: 0.68, u1: 1.0, fs: 11.2, cw: 9.6, ch: 11.2 },
-    ];
-    for (const band of lakeBands) {
-      const lb = createGlyphBatch();
-      const yStart = lakeTop + band.u0 * lakeH, yEnd = lakeTop + band.u1 * lakeH;
-      for (let pyL = yStart; pyL < yEnd; pyL += band.ch) {
-        const u = (pyL - lakeTop) / lakeH;
-        for (let pxL = 0; pxL < W; pxL += band.cw) {
-          const sunStreak = max(0, 1 - abs(pxL - sunX) / (36 + u * 110));
-          const beaconStreak = max(0, 1 - abs(pxL - bx) / (16 + u * 34));
-          const wave = sin(pxL * 0.045 + pyL * 0.18 + t * 2.5);
-          if (sunStreak > 0.18 && wave > -0.2) {
-            lb.add(mix([228, 162, 88], [255, 240, 168], sunStreak, 0.88), pxL, pyL, wave > 0.42 ? '=' : '~');
-          } else if (beaconStreak > 0.25 && wave > 0.05) {
-            lb.add(rgb(255, 174, 86, beaconStreak * 0.88), pxL, pyL, '~');
-          } else if (wave > 0.25) {
-            lb.add(rgb(88, 142, 176, 0.46), pxL, pyL, wave > 0.62 ? '-' : '.');
-          }
-        }
-      }
-      lb.flush(ctx, band.fs);
-    }
-
-    // Concentric expanding fish/drop ripples + North-shore drooping spruces + pier & bobbing lantern skiff
-    const shoreBatch = createGlyphBatch();
-    for (let i = 0; i < 48; i++) {
-      const u = ((i * 0.023 + hash(i * 6.9) * 0.013) - drift * 0.001 + 2) % 1.16 - 0.08;
-      const tx = u * W - px * 36;
-      drawSpruce(ctx, shoreBatch, tx, lakeTop + 3, 4 + (i % 5), 5.0, 8.2, sin(t * 0.9 + i) * 2.0, [16, 40, 36], [38, 80, 62], [122, 154, 96], '#2d221b', 0.15);
-    }
+    const lakeOx = off(30), lakeOy = -py * 10;
+    for (const band of L.water) drawWater(band, t, lakeOx, lakeOy);
+    const kb = glyphBatch();
+    const boatX = W * 0.535 + lakeOx, boatY = H * HORIZON + H * 0.03 + sin(t * 1.8) * 2.5 + lakeOy;
+    sprite(ctx, kb, boatX - 70, boatY - 14, 5.8, 9.6, SKIFF, (dx, dy, c) => (c === '*' ? 'rgb(255,248,184)' : dy <= 1 ? 'rgb(150,108,74)' : 'rgb(206,146,92)'), (dx, dy) => (dy >= 3 ? 'rgba(14,18,26,0.7)' : null));
     for (let i = 0; i < 3; i++) {
-      const p = ((t * 0.32 + i * 0.37) % 1);
-      const rx0 = W * (0.50 + i * 0.14) - px * 38;
-      const ry0 = lakeTop + 18 + i * 24;
-      const rad = p * 38;
-      if (p < 0.85 && ry0 < lakeBot - 6) {
-        shoreBatch.add(rgb(186, 224, 244, 1 - p), rx0 - rad, ry0, '(');
-        shoreBatch.add(rgb(186, 224, 244, 1 - p), rx0 + rad, ry0, ')');
-      }
+      const p = (t * 0.3 + i * 0.37) % 1;
+      const rx = W * (0.47 + i * 0.13) + lakeOx, ry = H * HORIZON + H * (0.03 + i * 0.035) + lakeOy;
+      if (p < 0.85) { kb.add(colorStr(186, 224, 244, 1 - p), rx - p * 36, ry, '('); kb.add(colorStr(186, 224, 244, 1 - p), rx + p * 36, ry, ')'); }
     }
-    shoreBatch.flush(ctx, 8.4);
+    kb.flush(ctx, 9.6);
 
-    const boatBatch = createGlyphBatch();
-    const boatX = W * 0.525 - px * 42;
-    const boatY = lakeTop + 20 + sin(t * 1.8) * 3.5;
-    drawSprite(ctx, boatBatch, boatX - 66, boatY - 12, 5.8, 9.6, SKIFF_ART, (dx, dy, ch) => {
-      if (ch === '*') return '#fff8b8';
-      if (dy <= 1) return '#906848';
-      return '#c88c58';
-    }, (dx, dy) => (dy >= 3 ? 'rgba(18,22,30,0.75)' : null));
-    const bGlow = ctx.createRadialGradient(boatX + 36, boatY + 6, 2, boatX + 36, boatY + 6, 28);
-    bGlow.addColorStop(0, 'rgba(255,212,110,0.45)');
-    bGlow.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = bGlow; ctx.fillRect(boatX + 6, boatY - 24, 62, 62);
-    boatBatch.add('#ffc46e', boatX + 36, boatY + 34, '~');
-    boatBatch.flush(ctx, 9.6);
-
-    // 7. LUSH 10.5px FOREGROUND MEADOW, CAMPFIRE, BOULDERS, HERO OAK & UNMISTAKABLE ANIMALS!
-    const foreCw = 6.2, foreCh = 10.6;
-    const foreOffPx = drift * 2.4 + px * 58;
-    const foreYAt = screenX => foreHeightAt((screenX + foreOffPx) / W) * H - py * 14;
-    const mGrad = ctx.createLinearGradient(0, H * 0.76, 0, H);
-    mGrad.addColorStop(0, 'rgb(18,44,26)');
-    mGrad.addColorStop(0.55, 'rgb(10,24,16)');
-    mGrad.addColorStop(1, 'rgb(5,12,9)');
-    ctx.fillStyle = mGrad;
-    ctx.beginPath();
-    ctx.moveTo(0, H);
-    for (let x = 0; x <= W; x += 10) ctx.lineTo(x, foreYAt(x));
-    ctx.lineTo(W, H);
-    ctx.closePath();
-    ctx.fill();
-
-    const meadowBatch = createGlyphBatch();
-    for (let pxG = 0; pxG < W; pxG += foreCw) {
-      const topY = foreYAt(pxG);
-      const u = (pxG + foreOffPx) / W;
-      for (let pyG = topY; pyG < H; pyG += foreCh) {
-        const depth = clamp((pyG - topY) / (H * 0.24), 0, 1);
-        const sway = sin(pxG * 0.025 - t * 2.2 + pyG * 0.02);
-        const n = fbm(u * 26, pyG * 0.042);
-        let ch, col;
-        if (pyG - topY < foreCh) {
-          ch = sway > 0.3 ? '/' : sway < -0.3 ? '\\' : '"';
-          col = mixArr([74, 138, 68], [176, 206, 108], sway * 0.45 + 0.5);
-        } else if (pyG - topY < foreCh * 2) {
-          ch = sway > 0.25 ? '/' : '|';
-          col = mixArr([48, 100, 52], [128, 174, 88], n);
-        } else {
-          ch = n > 0.68 ? 'W' : n > 0.50 ? ';' : ',';
-          col = mixArr([36, 78, 44], [14, 30, 20], depth);
-        }
-        const fSeed = hash2(floor(u * 220), floor(pyG / foreCh));
-        if (depth < 0.48 && fSeed > 0.945) {
-          if (fSeed > 0.985) { ch = '*'; col = [255, 226, 112]; }
-          else if (fSeed > 0.968) { ch = '+'; col = [250, 246, 234]; }
-          else { ch = 'o'; col = [234, 108, 100]; }
-        }
-        const pathCenter = W * 0.52 + sin(depth * 2.6) * 52 - px * 58;
-        if (abs(pxG - pathCenter) < 22 + depth * 36 && n > 0.36) {
-          ch = n > 0.66 ? '=' : n > 0.52 ? '-' : n > 0.42 ? ':' : '.';
-          col = mixArr([112, 102, 88], [58, 54, 52], depth);
-        }
-        meadowBatch.add(rgb(col[0], col[1], col[2]), pxG, pyG, ch);
-      }
+    const foreOx = off(48), foreOy = -py * 14;
+    blit(L.fore, foreOx, foreOy);
+    const fi = L.fore.info;
+    const fX = fi.fireX + foreOx, fY = fi.fireY + foreOy;
+    const glow = ctx.createRadialGradient(fX, fY - 8, 2, fX, fY - 8, 70 + sin(t * 9) * 6);
+    glow.addColorStop(0, 'rgba(255,190,90,0.42)');
+    glow.addColorStop(1, 'rgba(255,120,40,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(fX - 80, fY - 88, 160, 160);
+    const ab = glyphBatch();
+    sprite(ctx, ab, fX - 10, fY - 30, 6.6, 11, FLAME[floor(t * 10) % 3], (dx, dy) => (dy === 2 ? 'rgb(255,250,214)' : dy === 1 ? 'rgb(255,178,70)' : 'rgb(255,122,44)'));
+    for (let i = 0; i < 7; i++) {
+      const ep = (t * 0.7 + i * 0.15) % 1;
+      ab.add(colorStr(255, lerp(226, 96, ep), lerp(128, 40, ep), 1 - ep * 0.8), fX + sin(t * 3.1 + i * 2) * 12, fY - 30 - ep * 70, ep > 0.6 ? '.' : '*');
     }
-    meadowBatch.flush(ctx, 10.6);
+    const stagX = W * (0.6 + sin(t * 0.07) * 0.012) + foreOx;
+    const stagY = foreTop(W * 0.6, W, H) + foreOy + 4;
+    const headUp = sin(t * 0.4) > -0.35;
+    const stag = headUp ? STAG_UP : STAG_GRAZE;
+    sprite(ctx, ab, stagX - 70, stagY - stag.length * 11, 6.6, 11, stag, (dx, dy, c) => {
+      if ((headUp && dy <= 2) || (!headUp && dy <= 1)) return 'rgb(255,232,180)';
+      if (c === 'o') return 'rgb(255,250,230)';
+      if (c === '~' || c === '.' || c === '\'' || c === '`') return 'rgb(255,214,140)';
+      return dx > 12 ? 'rgb(214,160,104)' : 'rgb(150,108,72)';
+    }, (dx, dy) => ((headUp ? dy >= 4 : dy >= 2) ? 'rgba(14,20,18,0.74)' : null));
+    const fox = FOX[sin(t * 2.2) > 0.3 ? 1 : 0];
+    sprite(ctx, ab, fi.rockX + foreOx - 62, fi.rockY + foreOy - fox.length * 11 + 6, 6.6, 11, fox, (dx, dy, c) => {
+      if (c === '*' || (dy <= 2 && dx >= 13)) return 'rgb(255,248,236)';
+      if (c === 'o') return 'rgb(24,16,14)';
+      if (dy === 6) return 'rgb(110,70,44)';
+      return dx < 8 ? 'rgb(244,140,64)' : 'rgb(222,110,46)';
+    }, (dx, dy) => (dy >= 2 ? 'rgba(24,18,16,0.76)' : null));
+    const rabX = W * (0.44 + (sin(t * 0.28) * 0.5 + 0.5) * 0.02) + foreOx;
+    const hop = Math.pow(max(0, sin(t * 3.8)), 4) * 14;
+    sprite(ctx, ab, rabX - 32, foreTop(W * 0.45, W, H) + 56 + foreOy - hop - RABBIT.length * 11, 6.6, 11, RABBIT, (dx, dy, c) => (c === '*' ? 'rgb(255,252,242)' : c === 'o' ? 'rgb(28,20,18)' : dx > 6 ? 'rgb(255,222,168)' : dy <= 1 ? 'rgb(244,232,210)' : 'rgb(226,214,188)'), (dx, dy) => (dy >= 2 ? 'rgba(20,28,20,0.74)' : null));
+    ab.flush(ctx, 11);
 
-    // Cozy traveler's campfire with tripod kettle + warm flickering radial light!
-    const fireX = W * 0.495 - px * 58;
-    const fireY = foreYAt(fireX) + 52;
-    const fGlow = ctx.createRadialGradient(fireX, fireY - 6, 4, fireX, fireY - 6, 86 + sin(t * 9) * 8);
-    fGlow.addColorStop(0, 'rgba(255,192,84,0.46)');
-    fGlow.addColorStop(0.45, 'rgba(214,96,34,0.18)');
-    fGlow.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = fGlow; ctx.fillRect(fireX - 96, fireY - 102, 192, 192);
-    const campBatch = createGlyphBatch();
-    drawSprite(ctx, campBatch, fireX - 24, fireY - 38, 6.2, 10.4, [
-      '   ~  . ',
-      '  /|\\ ^ ',
-      ' / o \\@ ',
-      '/(===)\\ ',
-      '(o=o=o) ',
-    ], (dx, dy, ch) => {
-      if (ch === '@' || ch === '*') return '#fff8c4';
-      if (ch === '^') return '#ff9c38';
-      if (ch === 'o' && dy === 2) return '#4e4c52';
-      if (dy === 4) return '#78726a';
-      if (ch === '~' || ch === '.') return '#e8d8b8';
-      return '#98663e';
-    });
-    for (let i = 0; i < 6; i++) {
-      const ep = (t * 0.72 + i * 0.17) % 1;
-      campBatch.add(mix([255, 228, 134], [218, 92, 40], ep), fireX + 12 + sin(t * 3.1 + i * 2) * 14, fireY - 22 - ep * 64, ep > 0.6 ? '.' : '*');
-    }
-    campBatch.flush(ctx, 10.8);
+    blit(L.frame, off(80), -py * 22);
 
-    // Mossy granite boulder shelf for the alert perched red fox
-    const rockX = W * 0.742 - px * 58;
-    const rockBaseY = foreYAt(rockX) + 38;
-    const propBatch = createGlyphBatch();
-    drawSprite(ctx, propBatch, rockX - 58, rockBaseY - 26, 6.2, 10.4, [
-      '    .----------.    ',
-      '  ./############\\.  ',
-      ' (###%#%%#%#%%###)  ',
-      '/###::#######::###\\ ',
-      '`===\'========= `===\' ',
-    ], (dx, dy, ch) => (dy === 0 && dx % 2 === 0 ? '#84b070' : dy <= 1 ? '#96a096' : dy === 4 ? '#3a4442' : ch === ':' ? '#4a5656' : '#6c7876'),
-      () => 'rgb(20,24,26)');
-
-    // Monumental ancient sprawling oak lifted into the dawn sky + flanking tiered spruces!
-    const oakScale = clamp(H / 790, 0.78, 1.15);
-    const oakX = W * 0.905 - px * 64;
-    drawHeroOakMulti(ctx, oakX, foreYAt(oakX) + 56, oakScale, sin(t * 0.95) * 0.7);
-    drawSpruce(ctx, propBatch, W * 0.405 - px * 60, foreYAt(W * 0.405) + 22, round(15 * oakScale), 6.0, 10.2, sin(t * 1.05 + 2.3) * 3, [14, 42, 32], [38, 86, 56], [122, 166, 88]);
-    drawSpruce(ctx, propBatch, W * 0.985 - px * 60, foreYAt(W * 0.985) + 34, round(14 * oakScale), 6.0, 10.2, sin(t * 1.1 + 1.4) * 3, [14, 42, 32], [42, 94, 58], [138, 182, 94]);
-    propBatch.flush(ctx, 10.4);
-
-    // --- UNMISTAKABLE HERO ANIMALS (10.8px, solid dark ambient backing so silhouettes POP!) ---
-    const animalBatch = createGlyphBatch();
-    // 1. Majestic Royal Antlered Stag silhouetted cleanly over the reflective alpine lake
-    const stagX = W * (0.605 + sin(t * 0.09) * 0.016) - px * 58;
-    const stagBaseY = foreYAt(stagX) + 2;
-    const headUp = sin(t * 0.42) > -0.35;
-    const stagArt = headUp ? STAG_UP : STAG_GRAZE;
-    drawSprite(ctx, animalBatch, stagX - 68, stagBaseY - (stagArt.length - 1) * 10.8, 6.2, 10.8, stagArt, (dx, dy, ch) => {
-      if (dy <= 2 && headUp) return '#fff6d2';
-      if (dy <= 1 && !headUp) return '#fff6d2';
-      if (ch === 'o') return '#fffce8';
-      if (ch === '>') return '#3a2a1e';
-      if (ch === '~' || ch === '_' || ch === '.') return '#fbe4aa';
-      if (dy >= stagArt.length - 2) return '#d8b480';
-      return ch === '#' ? '#c49662' : '#e6c692';
-    }, (dx, dy) => (dy >= 4 ? 'rgb(18,24,20)' : undefined));
-
-    // 2. Alert Red Fox perched on the mossy boulder shelf, tail swaying
-    const foxLines = sin(t * 2.2) > 0.3 ? FOX_FLICK : FOX_REST;
-    drawSprite(ctx, animalBatch, rockX - 54, rockBaseY - 22 - (foxLines.length - 1) * 10.6, 6.2, 10.6, foxLines, (dx, dy, ch) => {
-      if (ch === '*' || (dy <= 1 && dx >= 14)) return '#fffaf0';
-      if (ch === 'o') return '#1c1412';
-      if (dy === 0 && dx <= 7) return '#c05022';
-      if (dy === 2 && dx <= 6) return '#f29446';
-      if (dy === 6) return '#6e442c';
-      return '#e47230';
-    }, (dx, dy) => (dy >= 2 && dy <= 6 ? 'rgb(26,20,18)' : undefined));
-
-    // 3. Cute Fluffy Meadow Rabbit hopping near wildflowers & campfire
-    const rabX = W * (0.436 + (sin(t * 0.28) * 0.5 + 0.5) * 0.020) - px * 58;
-    const hop = powPos(sin(t * 3.8), 4) * 14;
-    const rabBaseY = foreYAt(rabX) + 52 - hop;
-    drawSprite(ctx, animalBatch, rabX - 30, rabBaseY - (RABBIT_ART.length - 1) * 10.5, 6.2, 10.5, RABBIT_ART, (dx, dy, ch) => {
-      if (ch === '*') return '#fffcf2';
-      if (ch === 'o') return '#1c1614';
-      return dy <= 1 ? '#f4e8d2' : '#e2d6bc';
-    }, (dx, dy) => (dy >= 2 ? 'rgb(22,30,22)' : undefined));
-    animalBatch.flush(ctx, 10.8);
-
-    // 8. BOLD MACRO FOREGROUND FRAMING (14.5px — 2.2× larger than the 6.5px sky for CINEMATIC DEPTH!)
-    const macroBatch = createGlyphBatch();
-    const swayBig = sin(t * 1.9);
-    // Sweeping fern fronds & tall reeds along bottom edge & lower-right corner (kept clear of title text!)
-    for (let i = 0; i < 15; i++) {
-      const rx = W * (0.42 + i * 0.041 + hash(i * 3.1) * 0.015) - px * 86;
-      if (rx > W * 0.56 && rx < W * 0.66) continue;
-      const ry = H - 8 - (i % 3) * 12;
-      const lean = sin(t * 1.8 + i * 0.7) * 5;
-      macroBatch.add(rgb(42, 82, 48, 0.9), rx + lean, ry - 26, i % 3 === 0 ? 'I' : '/');
-      macroBatch.add(rgb(26, 54, 34, 0.95), rx + lean * 0.5, ry - 13, '|');
-      macroBatch.add(rgb(18, 40, 26, 0.96), rx, ry, '|');
-    }
-    drawSprite(ctx, macroBatch, W - 118 - px * 92 + swayBig * 3, H - 108, 8.6, 14.5, FERN_RIGHT,
-      (dx, dy) => (dy <= 2 ? '#6da058' : dy <= 4 ? '#2f5e36' : '#163020'));
-    drawSprite(ctx, macroBatch, W * 0.44 - px * 92 - swayBig * 2.5, H - 96, 8.4, 14.0, FERN_RIGHT,
-      (dx, dy) => (dy <= 2 ? '#58864c' : '#1b3b25'));
-    macroBatch.flush(ctx, 14.5);
-
-    // Multi-scale atmospheric particles (7.5px sunbeam motes, 10.5px sparks, 14.5px foreground bokeh fireflies!)
-    const pSmall = createGlyphBatch();
-    const pMed = createGlyphBatch();
-    const pBig = createGlyphBatch();
-    for (const m of MOTES) {
-      const mx = ((m.u0 + t * m.speed * 0.5) % 0.46 + 0.53) * W - px * 16;
-      const my = (m.v0 + sin(t * 0.5 + m.phase) * 0.015) * H - py * 4;
-      if (sin(t * 1.6 + m.phase) > 0.32) pSmall.add('#ffe2a8', mx, my, m.big ? '*' : '.');
-    }
+    const p1 = glyphBatch(), p2 = glyphBatch(), p3 = glyphBatch();
     for (const f of FIREFLIES) {
-      const fy = (f.v0 - ((t * f.speed + f.phase * 0.04) % 0.36)) * H;
-      const fx = (f.u0 + sin(t * 1.1 + f.phase) * f.sway) * W - px * (f.scale * 4.5);
-      const glow = 0.5 + 0.5 * sin(t * 2.8 + f.phase * 2.0);
-      if (glow < 0.34) continue;
-      const col = f.warm ? rgb(255, 168, 78, glow) : rgb(246, 244, 144, glow);
-      const ch = glow > 0.78 ? '*' : '.';
-      if (f.scale > 12) {
-        const bg = ctx.createRadialGradient(fx, fy + 7, 1, fx, fy + 7, 14);
-        bg.addColorStop(0, f.warm ? 'rgba(255,168,78,0.28)' : 'rgba(246,244,144,0.28)');
-        bg.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = bg; ctx.fillRect(fx - 14, fy - 7, 28, 28);
-        pBig.add(col, fx, fy, ch);
-      } else if (f.scale > 9) pMed.add(col, fx, fy, ch);
-      else pSmall.add(col, fx, fy, ch);
+      const glowA = 0.5 + 0.5 * sin(t * 2.8 + f.phase * 2);
+      if (glowA < 0.34) continue;
+      const x = (f.u0 + sin(t * 1.1 + f.phase) * f.sway) * W + off(f.size * 4);
+      const y = (f.v0 - ((t * f.speed + f.phase * 0.04) % 0.36)) * H - py * f.size;
+      const col = f.warm ? colorStr(255, 170, 80, glowA) : colorStr(246, 244, 146, glowA);
+      const ch = glowA > 0.78 ? '*' : '.';
+      if (f.size > 12) {
+        const g = ctx.createRadialGradient(x, y + 8, 1, x, y + 8, 16);
+        g.addColorStop(0, f.warm ? 'rgba(255,170,80,0.3)' : 'rgba(246,244,146,0.3)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x - 16, y - 8, 32, 32);
+        p3.add(col, x, y, ch);
+      } else (f.size > 9 ? p2 : p1).add(col, x, y, ch);
     }
-    pSmall.flush(ctx, 7.5);
-    pMed.flush(ctx, 10.5);
-    pBig.flush(ctx, 14.5);
-
+    p1.flush(ctx, 7.5);
+    p2.flush(ctx, 11);
+    p3.flush(ctx, 16);
     ctx.restore();
   };
 
   const onResize = () => {
-    rebuildCaches();
-    paint(12.4);
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (alive) { build(); paint(lastT); } }, 160);
   };
   const onMove = e => {
-    const w = window.innerWidth || 1, h = window.innerHeight || 1;
-    targetX = (e.clientX / w - 0.5) * 2;
-    targetY = (e.clientY / h - 0.5) * 2;
+    targetX = (e.clientX / (window.innerWidth || 1) - 0.5) * 2;
+    targetY = (e.clientY / (window.innerHeight || 1) - 0.5) * 2;
   };
-  const tick = (now) => {
+  let lastT = 12.4;
+  const tick = now => {
     if (!alive) return;
     if (!start) start = now;
     if (now - lastTime >= 33) {
       lastTime = now;
-      pointerX += (targetX - pointerX) * 0.08;
-      pointerY += (targetY - pointerY) * 0.08;
-      paint(motion() ? 12.4 + (now - start) / 1000 : 12.4);
+      pointerX += (targetX - pointerX) * 0.07;
+      pointerY += (targetY - pointerY) * 0.07;
+      lastT = motion() ? 12.4 + (now - start) / 1000 : 12.4;
+      paint(lastT);
     }
     if (motion()) raf = requestAnimationFrame(tick);
   };
 
-  rebuildCaches();
-  paint(12.4);
+  build();
+  paint(lastT);
   window.addEventListener('resize', onResize);
   window.addEventListener('pointermove', onMove, { passive: true });
   if (motion()) raf = requestAnimationFrame(tick);
@@ -1262,46 +1255,9 @@ export function createTitleBackdrop({ motion = () => true } = {}) {
     destroy() {
       alive = false;
       cancelAnimationFrame(raf);
+      clearTimeout(resizeTimer);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onMove);
     },
   };
-}
-
-// Pure deterministic ASCII grid composer (used by Node unit tests & non-canvas callers)
-export function composeBackdrop(cols, rows, t = 0, pointerX = 0, pointerY = 0) {
-  const total = cols * rows;
-  const chars = new Array(total).fill(' ');
-  const colors = new Array(total).fill('');
-  const bgs = new Array(total).fill('');
-  const px = clamp(pointerX, -1, 1);
-  const py = clamp(pointerY, -1, 1);
-  const drift = sin(t * 0.055) * 0.012;
-  const put = (x, y, ch, col, bg) => {
-    const ix = round(x), iy = round(y);
-    if (ix < 0 || ix >= cols || iy < 0 || iy >= rows) return;
-    const k = iy * cols + ix;
-    chars[k] = ch; colors[k] = col;
-    if (bg) bgs[k] = bg;
-  };
-  for (let y = 0; y < rows; y++) {
-    const bg = y < rows * 0.6 ? skyColor(y / max(1, rows * 0.6)) : 'rgb(10,18,24)';
-    for (let x = 0; x < cols; x++) bgs[y * cols + x] = bg;
-  }
-  for (let x = 0; x < cols; x++) {
-    const u = x / max(1, cols - 1) + drift + px * 0.02;
-    const top = clamp(round((peakSample(u, PEAKS, 0.575).y + py * 0.015) * rows), 2, rows - 4);
-    for (let y = top; y < rows; y++) put(x, y, y === top ? '^' : y < top + 3 ? '*' : '#', y < top + 3 ? '#e8eef8' : '#586890', 'rgb(28,38,62)');
-  }
-  for (const c of CLOUDS) {
-    const cx = ((c.u0 + t * c.speed) % 1.3 - 0.15) * cols - px * 2.5;
-    const cy = c.v * rows - py * 0.6;
-    for (let dx = -4; dx <= 4; dx++) put(cx + dx, cy, dx % 2 ? '~' : '-', '#c8a8c0');
-  }
-  for (const f of FIREFLIES) {
-    const fx = (f.u0 + sin(t * 1.1 + f.phase) * f.sway) * cols - px * 6;
-    const fy = (f.v0 - ((t * f.speed + f.phase * 0.04) % 0.36)) * rows;
-    put(fx, fy, '*', f.warm ? '#ffa44e' : '#f4f08e');
-  }
-  return { cols, rows, chars, colors, bgs };
 }
