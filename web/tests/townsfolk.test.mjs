@@ -6,16 +6,18 @@ import { townQuestFor } from '../src/town-quests.mjs';
 import { encode, decode } from '../src/save.mjs';
 import { ALL_PLACEMENTS } from '../src/prop-placement.mjs';
 import { TOWNSFOLK } from '../src/townsfolk.mjs';
+import { ZONE_REGIONS } from '../src/regions/index.mjs';
 
 const towns = Object.keys(TOWNSFOLK);
 const residents = towns.flatMap(id => WORLD[id].folk.map(person => ({ town: id, person })));
 
-test('every town keeps two named residents, every hamlet three, outside the historical entity list', () => {
-  assert.equal(towns.length, 48);
-  assert.equal(residents.length, 112);
+test('Clairval keeps nine named residents, regional towns two and hamlets three, outside the historical entity list', () => {
+  const hamlets=ZONE_REGIONS.filter(r=>r.hamlet).length;
+  assert.equal(towns.length, 1+ZONE_REGIONS.length+hamlets);
+  assert.equal(residents.length, 9+2*ZONE_REGIONS.length+3*hamlets);
   for (const id of towns) {
     const area = WORLD[id];
-    assert.equal(area.folk.length, area.hamlet ? 3 : 2, 'Residents in ' + id);
+    assert.equal(area.folk.length, id==='village' ? 9 : area.hamlet ? 3 : 2, 'Residents in ' + id);
     for (const person of area.folk) {
       assert.equal(person.type, 'townsfolk', id);
       assert.equal(person.glyph, person.name[0], 'Map glyph: ' + person.id);

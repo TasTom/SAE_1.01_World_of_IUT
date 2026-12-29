@@ -1,0 +1,106 @@
+// The second dungeon of le Pays où l'on n'appelle personne: a bell tower whose bells were never
+// christened. One answers the sacristan's three questions (`riddle`), crosses the boards that creak
+// (`creaks`), sets the three bell ropes (`flip`) and opens the louvres the way the ringer did
+// (`toggle`). In the founder's cell lies the book where she left a place for one name.
+const question = (id, at, name, options, answer, text, done) => ({ id, kind: 'riddle', skin: 'phrase', at, name, tint: [0.94, 0.88, 0.98], options, answer, text,
+  done: [done], wrong: ["Le tronc des aumônes toussote : \"Non.\" Et la question recommence depuis le début."] });
+const rope = (id, flips, at, name) => ({ id, kind: 'flip', flips, skin: 'bellrope', at, name, tint: [0.96, 0.86, 0.6],
+  text: ["Vous tirez la corde. Là-haut, les voisines bougent avec elle, par politesse."],
+  off: ["Vous la laissez remonter. Les voisines la suivent à regret."] });
+const louvre = (id, at, name) => ({ id, kind: 'toggle', skin: 'louvre', at, name, tint: [0.72, 0.84, 0.98],
+  text: ["Vous ouvrez l'abat-son. Le vent entre et cherche quelque chose à faire sonner."],
+  off: ["Vous le refermez. Le vent s'en va, vexé."] });
+
+export default {
+  part: 'lair2',
+  name: "Le Clocher sans baptême", subtitle: "Des cloches, et pas un nom dessus", walls: 'rock', floor: 'plank',
+  door: [206, 54], size: [110, 96], out: [97, 90], entry: [97, 86], exit: [69, 60],
+  sign: { name: "Un clocher aux abat-sons fermés", text: ["\"LES CLOCHES SE FONT BAPTISER AVANT DE SONNER.\"", "La date du prochain baptême est effacée."] },
+  tone: { wall: [164, 148, 160], rock: [118, 106, 118], paving: [214, 208, 214], wood: [146, 108, 82] }, light: [2.2, 2.0, 2.2],
+  rooms: [
+    { name: "Le Porche du clocher", shape: [88, 78, 18, 14], floor: 'cloth3' },
+    { name: "La Sacristie", shape: [56, 74, 26, 18], floor: 'paving' },
+    { name: "Le Plancher qui parle", shape: [20, 74, 28, 18], floor: 'plank' },
+    { name: "La Salle des cordes", shape: { round: [22, 50, 16, 12], even: true }, floor: 'cloth4' },
+    { name: "La Chambre du sonneur", shape: [4, 10, 30, 26], floor: 'moss' },
+    { name: "La Chambre des cloches", shape: [42, 10, 30, 18], floor: 'paving' },
+    { name: "La Cellule de la fondeuse", shape: [78, 8, 26, 20], floor: 'cloth1' },
+    { name: "Le Sommet de la tour", shape: { round: [70, 50, 22, 14], even: true }, floor: 'cloth2' },
+  ],
+  halls: [[80, 80, 10, 6], [46, 80, 12, 6], [20, 60, 6, 16], [14, 34, 6, 14], [32, 16, 12, 6], [70, 14, 10, 6], [88, 26, 6, 18], [84, 40, 10, 6]],
+  floors: [{ color: 'cloth3', at: [[60, 78, 18, 10]] }, { color: 'cloth2', at: [{ round: [22, 50, 9, 6], even: true }] }, { color: 'cloth3', at: [{ round: [70, 50, 12, 7], even: true }] }],
+  columns: [[104, 80], [90, 80], [80, 76], [58, 76], [46, 76], [22, 76], [70, 12], [44, 12], [101, 11], [81, 11], [84, 46], [56, 46], [84, 56], [56, 56]],
+  creaks: {
+    limit: 9, says: ["Une planche crie, une autre lui répond, et tout le plancher vous renvoie au dernier tapis."],
+    at: [{ box: [20, 74, 28, 18] }],
+    rugs: [{ color: 'cloth1', at: [[40, 80, 8, 6], [32, 84, 5, 4], [26, 76, 5, 4], [20, 82, 5, 5], [20, 74, 8, 3]] }],
+  },
+  monuments: [
+    { model: 'criersdrum', wide: 2.2, tall: 2.2, even: true, at: [[104, 91], [91, 91], [60, 90], [45, 90], [31, 10], [101, 26]] },
+    { model: 'washline', blocks: [3, 1], wide: 3.4, tall: 2.4, even: true, at: [[78, 90], [26, 90], [54, 26], [86, 8]] },
+    { model: 'blankpost', wide: 2.6, tall: 2.8, even: true, at: [[73, 74], [8, 34], [51, 10], [65, 26], [91, 8], [83, 58]] },
+    { model: 'blankbell', wide: 2.4, tall: 3, even: true, at: [[8, 12], [58, 12]] },
+  ],
+  torches: [[105, 79], [89, 79], [80, 75], [57, 75], [46, 75], [21, 75], [32, 52], [12, 50], [32, 11], [5, 34], [33, 34], [70, 11], [43, 11], [70, 26], [43, 26], [102, 9], [79, 9], [102, 26], [79, 26], [88, 50], [52, 50], [70, 37], [70, 63]],
+
+  devices: [
+    question('questionun', [62, 76], "Le tronc des aumônes", ["\"Très bien, merci.\"", "\"Elle ne sonne pas.\"", "\"En silence, mais fort.\""], 1,
+      ["Une petite voix sort du tronc : \"Comment sonne une cloche qu'on n'a pas baptisée ?\""], "\"Elle ne sonne pas.\" Le tronc acquiesce, ce qui fait un bruit de pièces."),
+    question('questiondeux', [69, 76], "La burette du sacristain", ["\"À ranger les gens.\"", "\"À faire se retourner quelqu'un.\"", "\"À remplir un formulaire.\""], 1,
+      ["La burette se penche : \"À quoi sert un prénom ?\""], "\"À faire se retourner quelqu'un.\" La burette reste penchée un moment."),
+    question('questiontrois', [76, 76], "Le lutrin qui bredouille", ["\"On l'écrit et on l'oublie.\"", "\"On le garde au chaud.\"", "\"On en choisit un autre.\""], 1,
+      ["Le lutrin demande : \"Un nom choisi qu'on ne peut pas dire, qu'en fait-on ?\""], "\"On le garde au chaud.\" Le lutrin se tait, content d'avoir entendu la réponse."),
+    rope('cordegauche', ['cordemilieu'], [10, 50], "La corde de gauche"),
+    rope('cordemilieu', ['cordegauche', 'cordedroite'], [22, 42], "La corde du milieu"),
+    rope('cordedroite', ['cordemilieu'], [34, 50], "La corde de droite"),
+    louvre('abatnord', [10, 18], "L'abat-son du nord"),
+    louvre('abatsud', [18, 14], "L'abat-son du sud"),
+    louvre('abatest', [26, 30], "L'abat-son de l'est"),
+    { id: 'battant', skin: 'clapper', weakens: true, at: [86, 52], name: "Un battant décroché", tint: [0.82, 0.78, 0.7], text: ["Vous posez le battant de travers dans la cage, hors d'atteinte. Il n'y a plus rien pour frapper la grande cloche de l'intérieur.", "Au sommet, quelque chose se sent soudain très creux."] },
+  ],
+  gates: [
+    { id: 'porte-plancher', box: [50, 80, 1, 6], skin: 'softdoor', name: "La porte du Plancher", when: { done: ['questionun', 'questiondeux', 'questiontrois'] }, text: ["\"LE SACRISTAIN NE LAISSE PASSER QUE CEUX QUI RÉPONDENT.\"", "Trois choses dans la sacristie ont une question à poser."] },
+    { id: 'porte-sonneur', box: [14, 38, 6, 1], skin: 'thread', name: "Un treillis de ficelles", when: { set: { cordegauche: false, cordemilieu: true, cordedroite: false } }, text: ["Des cordelettes tendues en travers barrent l'escalier.", "Elles se relâchent quand les trois cordes sont bien réglées."] },
+    { id: 'porte-cloches', box: [36, 16, 1, 6], skin: 'softdoor', name: "La porte des cloches", when: { set: { abatnord: false, abatsud: true, abatest: true } }, text: ["\"ON SONNE PORTES OUVERTES, MAIS PAS TOUTES.\"", "Trois abat-sons attendent, dans la Chambre du sonneur."] },
+    { id: 'porte-cellule', box: [74, 14, 1, 6], skin: 'softdoor', name: "La porte de la fondeuse", when: { slain: ['warden'] }, text: ["\"ATELIER. Ne parlez pas fort.\"", "Le Bedeau muet tient la porte et ne veut pas la lâcher."] },
+    { id: 'porte-sommet', box: [88, 34, 6, 1], skin: 'softdoor', name: "La porte du Sommet", text: ["Une porte basse, fermée à clef, d'où descend un bourdonnement qui cherche.", "La clef a glissé entre deux planches, quelque part."] },
+  ],
+  key: { name: "Clef du sommet", text: "Une clef longue, froide comme le bronze." },
+  foes: [[94, 82, 0], [66, 86, 1], [32, 86, 0, 1], [42, 78, 1, 1], [28, 54, 2, 1], [16, 54, 3, 1], [26, 14, 0, 1], [12, 26, 1, 1], [62, 22, 2, 1], [50, 16, 3, 1], [88, 22, 3, 1], [98, 16, 2, 1], [82, 54, 1, 1], [58, 44, 0, 1]],
+  warden: { name: "Le Bedeau muet", at: [58, 18], pattern: ['attack', 'heavy', 'tip', 'attack', 'sunder'], look: { body: 'bellman', tall: 2.9, tint: '#5c5470', glow: '#e8e0ff', light: [1.6, 1.5, 1.9], emitter: 'spark' },
+    bestiary: ["Un grand homme maigre pendu à sa corde, la bouche ouverte sur un son qui ne vient pas.", "Il frappe lourd au deuxième temps, vous embrouille au troisième et brise la garde au cinquième.", "Une cloche minuscule tinte au bout de son bonnet"] },
+  boss: { name: "La Cloche jamais baptisée", at: [70, 46], art: 'colossus', pattern: ['attack', 'tip', 'attack', 'heavy', 'gather', 'crush'], rage: ['tip', 'attack', 'heavy', 'gather', 'crush', 'attack'],
+    look: { body: 'namelessbell', great: true, tall: 4.6, tint: '#9c8458', glow: '#fff0c8', light: [2.2, 1.8, 1.2], emitter: 'spark' },
+    bestiary: ["Une cloche haute comme une maison, sans un mot gravé. Elle a attendu son nom onze ans, et elle n'attend plus très poliment.", "Elle vous embrouille au deuxième temps : gardez, ou frappez simplement. Elle frappe lourd au quatrième et prend son élan au cinquième : percez-la.", "\"Dong... Dong...\""],
+    fall: ["Elle s'incline, lentement, et se pose sur le plancher sans faire un bruit.", "Sur son flanc, une place vide, lisse et claire, attend toujours."] },
+  prize: { slot: 'armor', name: "Chasuble du sonneur", text: "Trente ans de cordes ont usé les manches. Les coups y résonnent, puis s'éteignent.", trait: { hp: 0.1, kindle: 0.02 } },
+  chests: [
+    { id: 'coffre-clef', key: true, at: [24, 78], name: "Un interstice du plancher", loot: { elixir: 1 }, gold: 240 },
+    { id: 'coffre-cierges', at: [100, 24], name: "Un panier de cierges", loot: { elixir: 1 }, material: 3, gold: 254 },
+    { id: 'coffre-aubes', at: [6, 34], name: "Un coffre d'aubes blanches", loot: { tonic: 3 }, gold: 218 },
+  ],
+  keepsakes: [{ id: 'ruban', at: [30, 12], name: "Un ruban de baptême", text: ["Un ruban blanc, jamais noué, roulé dans du papier de soie.", "Une petite main a dessiné dessus un bonhomme avec de très longs bras."] }],
+  camps: [{ id: 'feu-porche', at: [102, 82], name: "Une chaufferette sous le porche", text: "Elle tient chaud aux pieds de ceux qui attendent un baptême." }, { id: 'feu-cloches', at: [46, 24], name: "Le réchaud de la fondeuse", text: "Une louche de métal y refroidit depuis onze ans." }],
+  signs: [
+    { id: 'note-cordes', at: [8, 48], name: "Le mot du sonneur", text: ["\"Seule la corde du MILIEU reste tirée.\"", "\"Les deux autres remontent, sinon tout se prend les pieds.\""] },
+    { id: 'note-abats', at: [8, 30], name: "Une ardoise au clou", text: ["\"Le vent du NORD reste dehors. SUD et EST grands ouverts.\"", "Un trait barre tout ce qui a été écrit avant."] },
+    { id: 'note-sacristie', at: [79, 90], name: "Le cahier du sacristain", text: ["\"On répond sans réfléchir longtemps.\"", "\"Qui réfléchit trop au prénom se trompe.\""] },
+    { id: 'livre', at: [92, 12], name: "Le livre des cloches", text: ["Un gros livre de fonderie. Chaque cloche a sa page, son poids, son métal et son nom.", "La dernière page : \"Pour toi, petite\", puis un espace, et la date d'une nuit de gel.", "La fondeuse avait gravé le moule, laissé la place, et attendu."] },
+  ],
+  quest: {
+    place: 'hamlet', giver: 'folk2', name: "Le ruban de Manon",
+    offer: ["Manon montre son col, où un nom est brodé à petits points.", "\"Maman avait un ruban pour mon baptême. Elle l'a laissé au clocher, le temps que les cloches soient prêtes.\"", "\"Elles sont jamais prêtes. Moi je voudrais mon ruban.\""],
+    reminder: "Le Clocher sans baptême s'ouvre aux Prés à Personne. Le ruban est dans la Chambre du sonneur.",
+    needs: [{ take: 'ruban', label: "Ruban de Manon retrouvé" }],
+    complete: ["Manon déroule le ruban et regarde le bonhomme aux longs bras.", "\"C'est moi quand j'étais petite, dit-elle. Je voulais attraper les gens.\"", "Elle le noue à son poignet toute seule, avec les dents."],
+    after: "Manon agite son ruban quand elle veut qu'on la remarque. Ça marche presque à chaque fois.",
+  },
+  steps: [
+    { until: { opened: 'porte-plancher' }, text: "Répondre aux trois questions, dans la Sacristie." },
+    { until: { opened: 'porte-sonneur' }, text: "Traverser le plancher de tapis en tapis, puis régler les trois cordes." },
+    { until: { opened: 'porte-cloches' }, text: "Régler les trois abat-sons, dans la Chambre du sonneur." },
+    { until: { slain: ['warden'] }, text: "Passer le Bedeau muet, parmi les cloches." },
+    { until: { opened: 'porte-sommet' }, text: "Lire le livre à la Cellule, puis ouvrir le Sommet avec sa clef." },
+    { until: { slain: ['boss'] }, text: "Faire sonner la Cloche jamais baptisée." },
+  ],
+};

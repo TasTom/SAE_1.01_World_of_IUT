@@ -9,6 +9,8 @@ import { rumorFor } from '../src/rumors.mjs';
 import { encode, decode } from '../src/save.mjs';
 import { SCENES } from '../src/saga.mjs';
 import { ACT_AFTER, ACT_QUESTS, actOpen, actObjective } from '../src/act.mjs';
+import { HOUSE_BY_ID, RANKS } from '../src/orders/orders.mjs';
+import { join } from '../src/orders/rules.mjs';
 
 const everywhere = Object.values(WORLD).flatMap(area => [...area.entities, ...(area.folk || []), ...(area.crew || [])].map(e => [e.id, { area: area.id, e }]));
 const PLACE = new Map(everywhere);
@@ -88,10 +90,13 @@ function play(game, quest, value) {
 
 for (const [id, { name, steps, road }] of Object.entries(TALES)) {
   test(`${name}: told in order, saved at every step, and each ending is remembered`, () => {
-    assert.deepEqual(steps.map(quest => quest.tale), steps.map((_, i) => i + 1)); assert.ok(steps.length >= 4);
+    assert.deepEqual(steps.map(quest => quest.tale), steps.map((_, i) => i + 1)); assert.ok(steps.length >= (steps[0].oneOf ? 3 : 4)); // What follows another tale may be shorter.
     let game = start();
     // The act of the Registry waits for the end of the great story.
     if (steps[0].over) { assert.equal(townQuestFor(steps[0].giver, game), null); game.defeated.push('sentinel', 'kovak'); game.saga.ending = 'give'; game.saga.seen.push(...SCENES.map(scene => scene.id)); game.flags.ending = game.flags.metMira = true; game.bag.ember = 1; }
+    // A house of the inn tells its own to those who belong to it, rank after rank; the last tale waits for any of the three.
+    if (HOUSE_BY_ID[id]) { game.almanac.date = 20261230; join(game, id); game.orders.esteem[id] = RANKS.at(-1); }
+    if (steps[0].oneOf) for (const one of TALES[steps[0].oneOf[0].split('.')[0]].steps) { game.townQuests.accepted.push(one.id); game.townQuests.completed.push(one.id); if (one.options) game.townQuests.choices[one.id] = right(one).value; }
     // What the first step waits for outside the tale: a favour that earns the confidence.
     for (const id of steps[0].requires || []) { game.townQuests.accepted.push(id); game.townQuests.completed.push(id); }
     for (const [i, quest] of steps.slice(0, -1).entries()) {

@@ -6,6 +6,7 @@
 // holds, and a condition only reads what the save already keeps (devices touched,
 // creatures beaten, keys in the bag).
 import { regionBand, sizeFoe, keeperCasts, xpShare, tierOf, isGreat } from './region-balance.mjs';
+import { feasting } from './almanac/calendar.mjs';
 import { raiseMonuments } from './zone-builder.mjs';
 
 function hash(x, y, salt = 0) {
@@ -27,7 +28,9 @@ export function holds(when, game) {
     && (!when.asked || !!game.townQuests?.accepted.includes(when.asked))
     && (!when.trying || game.townQuests?.trial?.quest === when.trying)
     && (when.finished || []).every(id => game.townQuests?.completed.includes(id))
-    && (!when.over || !!game.saga?.ending);
+    && (!when.feast || feasting(game, when.feast))
+    && (!when.over || !!game.saga?.ending)
+    && (!when.not || !holds(when.not, game));
 }
 
 // Whether something of a lair is there at all, given what has been done so far.

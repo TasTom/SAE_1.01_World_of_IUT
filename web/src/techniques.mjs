@@ -139,9 +139,17 @@ export const TECHNIQUES = [
     lesson: 'Maître Roch ouvre la porte de sa guérite, vous fait entrer, et attend. "Restez derrière. Ne bougez pas. Voilà. Maintenant, d\'un seul coup, avec tout ce que vous avez retenu."',
     text: 'Coup qui vaut huit dixièmes de plus si vous étiez en garde au tour d\'avant.' },
 
-  { id: 'repasser', name: 'Repasser à la craie', school: 'blade', learn: { master: ['in-craie-hamlet-logis', 4000] }, share: 0.1, rest: 3, blade: 1.15, again: 0.3,
+  { id: 'repasser', name: 'Repasser à la craie', school: 'blade', learn: { master: ['in-craie-hamlet-logis', 4000] }, share: 0.1, rest: 3, blade: 1.15, redo: 0.3,
     lesson: 'Maîtresse Ursule vous met une craie entre les doigts et guide votre poignet. "Le même geste. Encore. Ne le changez pas, appuyez seulement un peu plus."',
     text: 'Chaque fois que vous le refaites dans le même combat, il appuie trois dixièmes de plus, deux fois au plus.' },
+
+  { id: 'couper', name: 'Couper la parole', school: 'blade', learn: { master: ['in-franc-hamlet-logis', 4000] }, share: 0.1, rest: 4, blade: 1.1, quiet: 1.7,
+    lesson: 'Maître Achille vous fait raconter votre enfance et vous arrête au deuxième mot. Vingt fois. "Vous voyez ? Vous étiez sans défense. Personne ne garde sa garde en parlant."',
+    text: 'Coup qui vaut sept dixièmes de plus quand l\'adversaire ne prépare aucune attaque.' },
+
+  { id: 'faireappel', name: 'Faire l\'appel', school: 'blade', learn: { master: ['in-appel-hamlet-logis', 4000] }, share: 0.1, rest: 4, blade: 1.05, heard: 0.25,
+    lesson: 'Maîtresse Euphrasie tape de la règle sur le pupitre. "Présent !" Vous répondez présent. Elle tape encore. Vingt fois. "Maintenant, vous les comptez tous, avant de frapper."',
+    text: 'Coup qui vaut un quart de plus pour chaque autre technique déjà jouée dans ce combat (quatre au plus).' },
 
   { id: 'avide', name: 'Braise avide', school: 'ember', learn: { foe: 'sentinel' }, share: 0.12, rest: 4, ember: 1, drinks: 0.4,
     text: 'Une flamme qui a faim : une part des dégâts vous revient en vie.' },

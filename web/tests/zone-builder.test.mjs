@@ -23,7 +23,7 @@ test('every region file builds the same zone each time', () => {
     assert.equal(zone.large, true);
     assert.deepEqual(again.blocked, zone.blocked, id);
     // What the quest of a continent adds comes after, from outside the region.
-    assert.deepEqual(again.entities, zone.entities.filter(e => !/^(noce|confins)\./.test(e.id)), id);
+    assert.deepEqual(again.entities, zone.entities.filter(e => !/^(noce|confins|rendre|garder|souffle)\./.test(e.id)), id);
     for (const gone of ['shrine', 'crypt', 'keep']) assert.equal(WORLD[id + '.' + gone], undefined);
     const way = WORLD[id + '.town'].entities.find(e => e.id === id + '.out');
     assert.ok(walkable(zone.id, way.tx, way.ty), 'The town leads to open ground: ' + id);
@@ -102,7 +102,7 @@ test('every barrier shuts its keeper away and opens with the right answer', () =
 
 test('the first dungeon of a great region opens the road to its second half', () => {
   const great = ZONE_REGIONS.filter(region => region.zone.passes);
-  assert.deepEqual(great.map(region => region.story.id), ['quilt', 'ink', 'feast', 'mimic', 'lune', 'cache', 'quai', 'murmure', 'rebours', 'housse', 'savoir', 'bravo', 'accord', 'coque', 'seuil', 'craie']);
+  assert.deepEqual(great.map(region => region.story.id), ['quilt', 'ink', 'feast', 'mimic', 'lune', 'cache', 'quai', 'murmure', 'rebours', 'housse', 'savoir', 'bravo', 'accord', 'coque', 'seuil', 'craie', 'franc', 'appel']);
   for (const { story } of great) {
     const id = story.id, zone = WORLD[id + '.wild'], pass = zone.entities.filter(e => e.pass);
     const near = (cells, e) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => cells.has((e.x + dx) + ',' + (e.y + dy)));

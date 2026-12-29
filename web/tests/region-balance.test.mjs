@@ -54,7 +54,7 @@ test('the story alone keeps the pace, and doing everything gives about two level
 
 test('the ten great regions take eight levels each, from 55 to 135', () => {
   const great = ALL_REGIONS.filter(region => isGreat(region.rank));
-  assert.deepEqual(great.map(region => [region.id, regionBand(region.rank).from, regionBand(region.rank).to]), [['quilt', 55, 63], ['ink', 63, 71], ['feast', 71, 79], ['mimic', 79, 87], ['lune', 87, 95], ['cache', 95, 103], ['quai', 103, 111], ['murmure', 111, 119], ['rebours', 119, 127], ['housse', 127, 135], ['savoir', 135, 143], ['bravo', 143, 151], ['accord', 151, 159], ['coque', 159, 167], ['seuil', 167, 175], ['craie', 175, 183]]);
+  assert.deepEqual(great.map(region => [region.id, regionBand(region.rank).from, regionBand(region.rank).to]), [['quilt', 55, 63], ['ink', 63, 71], ['feast', 71, 79], ['mimic', 79, 87], ['lune', 87, 95], ['cache', 95, 103], ['quai', 103, 111], ['murmure', 111, 119], ['rebours', 119, 127], ['housse', 127, 135], ['savoir', 135, 143], ['bravo', 143, 151], ['accord', 151, 159], ['coque', 159, 167], ['seuil', 167, 175], ['craie', 175, 183], ['franc', 183, 191], ['appel', 191, 199]]);
   for (const { id, rank } of great) {
     const band = regionBand(rank), levels = [0, 1, 2, 3].map(i => foeLevel(rank, i));
     assert.ok(levels.every((level, i) => level >= band.from && level < band.to && (!i || level > levels[i - 1])), id);

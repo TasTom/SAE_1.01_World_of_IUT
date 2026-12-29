@@ -20,7 +20,7 @@ export const MASSES = {
   // `blankFrom` and south of `blankBelow`.
   far: { origin: [160, 16], rough: 11, blankFrom: 240, blankBelow: 50, coast: [[134, 34], [142, 15], [160, 6], [190, 4], [214, 12], [232, 28], [246, 12], [268, 2], [292, 8], [306, 30], [286, 44], [274, 56], [290, 70], [308, 82], [304, 106], [284, 122], [264, 112], [252, 94], [236, 104], [226, 122], [206, 128], [190, 114], [176, 122], [160, 110], [144, 116], [134, 100], [138, 84], [130, 70], [135, 58], [128, 46]],
     rivers: [{ wide: 0.7, points: [[170, 26], [170, 50], [174, 70], [178, 94], [179, 118]] }] },
-  third: { origin: [0, 0], rough: 12, blankFrom: -Infinity, coast: [[238, 192], [256, 182], [276, 190], [292, 204], [306, 192], [300, 176], [322, 166], [346, 172], [358, 188], [376, 182], [388, 166], [412, 170], [430, 188], [420, 204], [440, 218], [450, 240], [430, 256], [408, 262], [390, 266], [372, 262], [364, 254], [360, 256], [334, 264], [314, 250], [292, 244], [276, 258], [252, 254], [236, 260], [212, 262], [198, 255], [186, 263], [166, 265], [150, 258], [138, 265], [122, 267], [108, 261], [103, 248], [110, 236], [127, 231], [141, 238], [150, 233], [157, 235], [175, 231], [192, 237], [204, 226], [222, 224], [244, 232], [262, 222], [240, 210]] },
+  third: { origin: [0, 0], rough: 12, blankFrom: -Infinity, coast: [[238, 192], [256, 182], [276, 190], [292, 204], [306, 192], [300, 176], [322, 166], [346, 172], [358, 188], [376, 182], [388, 166], [412, 170], [430, 188], [420, 204], [440, 218], [450, 240], [430, 256], [408, 262], [390, 266], [372, 262], [364, 254], [360, 256], [334, 264], [314, 250], [292, 244], [276, 258], [252, 254], [236, 260], [212, 262], [198, 255], [186, 263], [166, 265], [150, 258], [138, 265], [122, 267], [108, 261], [97, 265], [82, 267], [68, 263], [54, 266], [38, 262], [28, 250], [30, 238], [42, 230], [57, 234], [66, 244], [78, 247], [95, 248], [110, 240], [127, 231], [141, 238], [150, 233], [157, 235], [175, 231], [192, 237], [204, 226], [222, 224], [244, 232], [262, 222], [240, 210]] },
 };
 // Islands: ground says what they are made of, name is written on the sea beside them.
 const isle = (at, ground, blobs, more = {}) => ({ origin: at, ground, blobs, rough: 3.5, beach: 3, ...more });
@@ -34,14 +34,14 @@ export const ISLES = {
   ice: isle([104, 28], 'ice', [[0, 0, 11, 7], [17, -6, 6, 5], [-17, 4, 7, 5], [28, 4, 4, 3.4], [-28, -5, 4, 3.4], [6, 14, 4, 3]], { name: 'Les Dents de givre', about: 'Des montagnes de glace qui ne dérivent jamais. Quelque chose les tient par en dessous.', bare: true, beach: 1, rough: 3 }),
   // The pass: stepping stones between two continents.
   pass1: isle([178, 98], 'skerry', [[0, 0, 5, 4]], { rough: 2 }), pass2: isle([202, 84], 'skerry', [[0, 0, 5.5, 4]], { rough: 2 }), pass3: isle([229, 77], 'skerry', [[0, 0, 5, 4]], { rough: 2 }), pass4: isle([256, 76], 'skerry', [[0, 0, 5.5, 4.4]], { rough: 2 }), pass5: isle([279, 82], 'skerry', [[0, 0, 4.6, 3.6]], { rough: 2 }),
-  palms1: isle([16, 112], 'palms', [[0, 0, 5, 4]]), palms2: isle([20, 178], 'palms', [[0, 0, 6, 4], [8, 5, 3, 2.4]]), palms3: isle([268, 160], 'palms', [[0, 0, 6, 4]]), palms4: isle([186, 162], 'palms', [[0, 0, 5, 4], [-7, 5, 3, 2.4]]), palms5: isle([462, 226], 'palms', [[0, 0, 6, 5]]), palms6: isle([272, 26], 'palms', [[0, 0, 5, 4]]), palms7: isle([92, 258], 'palms', [[0, 0, 4, 3]]),
+  palms1: isle([16, 112], 'palms', [[0, 0, 5, 4]]), palms2: isle([20, 178], 'palms', [[0, 0, 6, 4], [8, 5, 3, 2.4]]), palms3: isle([268, 160], 'palms', [[0, 0, 6, 4]]), palms4: isle([186, 162], 'palms', [[0, 0, 5, 4], [-7, 5, 3, 2.4]]), palms5: isle([462, 226], 'palms', [[0, 0, 6, 5]]), palms6: isle([272, 26], 'palms', [[0, 0, 5, 4]]), palms7: isle([13, 265], 'palms', [[0, 0, 4, 3]]),
 };
 // Written on the map itself.
 export const LETTERS = [
   { at: [96, 47], text: 'Les Vieilles Terres', kind: 'continent' }, { at: [370, 12], text: 'Les Confins', kind: 'continent', of: 'outlands', unknown: 'Terres inconnues' }, { at: [344, 212], text: 'Terre sans nom', kind: 'continent' },
-  { at: [38, 36], text: 'Océan du Couchant', kind: 'sea' }, { at: [170, 30], text: 'Mer de givre', kind: 'sea' }, { at: [214, 180], text: 'Mer des feux noyés', kind: 'sea' }, { at: [66, 250], text: 'Mer du Sud', kind: 'sea' }, { at: [334, 156], text: 'Le Grand Bras', kind: 'sea' },
+  { at: [38, 36], text: 'Océan du Couchant', kind: 'sea' }, { at: [170, 30], text: 'Mer de givre', kind: 'sea' }, { at: [214, 180], text: 'Mer des feux noyés', kind: 'sea' }, { at: [23, 228], text: 'Mer du Sud', kind: 'sea' }, { at: [334, 156], text: 'Le Grand Bras', kind: 'sea' },
 ];
-const SHIPS = [[24, 142], [160, 184], [214, 60], [300, 158], [82, 240], [268, 104]], SERPENT = [44, 248], COMPASS = [34, 212];
+const SHIPS = [[24, 142], [160, 184], [214, 60], [300, 158], [18, 222], [268, 104]], SERPENT = [14, 250], COMPASS = [34, 212];
 
 // Josse, Philémon, Honoré, then Pélagie, Colline, Albertine: where they are after a night there.
 const DOOR_COLOURS = [[72, 78, 104], [66, 170, 96], [244, 206, 64], [70, 124, 224], [178, 104, 226], [222, 66, 58]];
@@ -79,6 +79,8 @@ export const LANDS = {
   accord: { mass: 'third', at: [268, 240], pull: 1.05, reach: [21, 20], lair: [258, 231], lair2: [281, 250], hamlet: [280, 234], roof: '#c4624c', wall: '#f6e2c4' },
   coque: { mass: 'third', at: [218, 244], pull: 1.05, reach: [20, 17], lair: [207, 251], lair2: [228, 233], hamlet: [230, 250], roof: '#d8a43c', wall: '#faf2de' },
   seuil: { mass: 'third', at: [170, 247], pull: 1.05, reach: [19, 15], lair: [160, 241], lair2: [181, 256], hamlet: [182, 241], roof: '#4a78b8', wall: '#faf4e4' },
+  franc: { mass: 'third', at: [83, 253], pull: 1.05, reach: [19, 11], lair: [94, 249], lair2: [70, 257], hamlet: [72, 248], roof: '#c84442', wall: '#fbf8ee' },
+  appel: { mass: 'third', at: [48, 247], pull: 1.05, reach: [18, 13], lair: [60, 240], lair2: [38, 256], hamlet: [37, 239], roof: '#9678bc', wall: '#f8f4ec' },
   craie: { mass: 'third', at: [126, 248], pull: 1.05, reach: [19, 15], lair: [136, 240], lair2: [113, 255], hamlet: [115, 240], roof: '#4a646c', wall: '#f4f0e4' },
 };
 export const STOPS = {
@@ -93,7 +95,7 @@ export const ROADS = [
   ['crossroads', 'dunes'], ['crossroads', 'ash'], ['crossroads', 'veil'], ['crossroads', 'moor'], ['moor', 'outlands', 'pass1', 'pass2', 'pass3', 'pass4', 'pass5'],
   ['outlands', 'gold'], ['outlands', 'bone'], ['outlands', 'spore'], ['outlands', 'rust'], ['outlands', 'reef'], ['outlands', 'hour'],
   ['hour', 'quilt'], ['hour', 'ink'], ['quilt', 'feast'],
-  ['large', 'mimic'], ['mimic', 'lune'], ['lune', 'cache'], ['cache', 'quai'], ['quai', 'murmure'], ['murmure', 'rebours'], ['rebours', 'housse'], ['housse', 'savoir'], ['savoir', 'bravo'], ['bravo', 'accord'], ['accord', 'coque'], ['coque', 'seuil'], ['seuil', 'craie'],
+  ['large', 'mimic'], ['mimic', 'lune'], ['lune', 'cache'], ['cache', 'quai'], ['quai', 'murmure'], ['murmure', 'rebours'], ['rebours', 'housse'], ['housse', 'savoir'], ['savoir', 'bravo'], ['bravo', 'accord'], ['accord', 'coque'], ['coque', 'seuil'], ['seuil', 'craie'], ['craie', 'franc'], ['franc', 'appel'],
 ];
 const placeIn = id => LANDS[id] || STOPS[id] || SHORES[id];
 const placed = (id, point) => { const [ox, oy] = MASSES[placeIn(id).mass].origin; return [point[0] + ox, point[1] + oy]; };
@@ -432,6 +434,28 @@ const GROUND = {
     if (x > 5 && y < 2 && ((Math.floor(px / 2) + Math.floor(py / 2)) & 1) && noise(u / 3, v / 3, 495) > 0.4) { paint(0.8, 206 + d - 7, 200 + d - 7, 190 + d - 7, ROCK); return; }
     if (Math.abs(Math.sin((u + v * 0.6) / 2.6)) < 0.13 && noise(u / 6, v / 6, 496) > 0.45) { paint(0.7, 240, 236, 224, ROCK); return; }
     const [r, g, b] = noise(u / 5, v / 5, 497) > 0.55 ? [176, 180, 112] : [128, 166, 108];
+    paint(0.9, r + d - 7, g + d - 7, b + d - 7, GRASS);
+  },
+  franc(px, py) {
+    // White gravel paths with no bend that matters, red orchards, a paved market, a glassy hill.
+    const x = px - LANDS.franc.at[0], y = py - LANDS.franc.at[1];
+    const u = x + fbm(x / 12, y / 12, 501) * 2.4, v = y + fbm(x / 11, y / 11, 500) * 2.4, d = noise(x / 1.5, y / 1.5, 502) * 14;
+    if (x < -8 && y > -2 && noise(u / 2.2, v / 2.2, 503) > 0.46) { paint(3.2, 190 + d - 7, 222 + d - 7, 246 + d - 7, ROCK); return; }
+    if (x > 6 && ((Math.floor(px / 2) + Math.floor(py / 2)) & 1) && noise(u / 3, v / 3, 504) > 0.42) { paint(0.8, 220 + d - 7, 214 + d - 7, 204 + d - 7, ROCK); return; }
+    if (Math.abs(y + Math.sin(u / 9) * 1.2 - 1) < 0.55 || Math.abs(x + 3 + Math.sin(v / 7)) < 0.5) { paint(0.7, 244, 238, 220, ROCK); return; }
+    if (noise(u / 1.7, v / 1.7, 505) > 0.74) { paint(1.5, 206 + d - 7, 82 + d - 7, 66 + d - 7, GRASS); return; }
+    const [r, g, b] = noise(u / 5, v / 5, 506) > 0.55 ? [168, 196, 108] : [118, 170, 110];
+    paint(0.9, r + d - 7, g + d - 7, b + d - 7, GRASS);
+  },
+  appel(px, py) {
+    // Lilac fields with nothing growing by name, bare paths that stop, white sheets put out to dry.
+    const x = px - LANDS.appel.at[0], y = py - LANDS.appel.at[1];
+    const u = x + fbm(x / 12, y / 12, 511) * 2.6, v = y + fbm(x / 11, y / 11, 510) * 2.6, d = noise(x / 1.5, y / 1.5, 512) * 14;
+    if (x > 6 && y > 2 && noise(u / 2.4, v / 2.4, 513) > 0.5) { paint(2.8, 150 + d - 7, 132 + d - 7, 192 + d - 7, ROCK); return; }
+    if ((Math.floor(px / 3) % 2 === 0) && Math.abs((py % 4) - 2) < 0.6 && noise(u / 4, v / 4, 514) > 0.62) { paint(1.2, 250, 248, 252, ROCK); return; }
+    if (Math.abs(y + Math.sin(u / 6) * 2.2) < 0.55 && noise(u / 3, v / 3, 515) > 0.34) { paint(0.7, 232, 220, 200, ROCK); return; }
+    if (noise(u / 1.7, v / 1.7, 516) > 0.76) { paint(1.4, 214 + d - 7, 190 + d - 7, 236 + d - 7, GRASS); return; }
+    const [r, g, b] = noise(u / 5, v / 5, 517) > 0.55 ? [150, 172, 150] : [116, 154, 132];
     paint(0.9, r + d - 7, g + d - 7, b + d - 7, GRASS);
   },
   // --- The islands, around their own middle.
@@ -807,6 +831,33 @@ export function drawWorldMap({ state, lit = () => false, lair = () => null, scal
     brush(ox + 122, oy + 258, 0.5, at => set(at, Math.max(height[at], 3.6), red, ROCK));
     for (let k = 0; k < 4; k++) raise(ox + 127 + k * 1.3, oy + 236.5, 1.2, 0.6, 2.6, [red, chalk, [86, 134, 210], [240, 190, 70]][k], stone, { peak: 0, windows: 0 });
     lamps.push([ox + 111, oy + 238.8, 8, 0.5]);
+  });
+  // A great cheval glass turned to the road, a market stall, a balance, and a white house.
+  landmark('franc', (ox, oy) => {
+    const gold = [246, 198, 86], glass = [196, 232, 255], white = [250, 248, 240], red = [204, 66, 60], oak = [150, 104, 68], stone = [230, 224, 212], glow = [255, 214, 110];
+    brush(ox + 75, oy + 251, 2.6, at => set(at, Math.max(height[at], 4), stone, ROCK));
+    for (const s of [-1, 1]) raise(ox + 75 + s * 2.4, oy + 250, 0.6, 0.6, 5.6, oak, gold, { peak: 0.4, windows: 0 });
+    for (let k = -1; k <= 1; k++) raise(ox + 75 + k * 1.1, oy + 250, 1.1, 0.5, k ? 6 : 7.4, glass, gold, { peak: 0.2, windows: 0 });
+    lamps.push([ox + 75, oy + 251.6, 8, 0.5]);
+    raise(ox + 89, oy + 254, 3.6, 2.4, 2.6, white, red, { peak: 1.6, windows: 0.9, glass: glow });
+    for (let k = 0; k < 4; k++) raise(ox + 80 + k * 1.2, oy + 256, 1.1, 0.8, 2.2, oak, k % 2 ? white : red, { peak: 0.5, windows: 0 });
+    raise(ox + 99, oy + 254, 0.5, 0.5, 4.8, gold, gold, { peak: 0.2, windows: 0 });
+    for (let k = -2; k <= 2; k++) brush(ox + 99 + k * 0.9, oy + 253.4, 0.45, at => set(at, Math.max(height[at], 5.4), gold, ROCK));
+    for (const s of [-1, 1]) brush(ox + 99 + s * 2, oy + 254.2, 0.9, at => set(at, Math.max(height[at], 3.4), glow, ROCK));
+  });
+  // A great bell with nothing cast on it, a town hall with closed shutters, washing on its lines.
+  landmark('appel', (ox, oy) => {
+    const gold = [236, 196, 104], white = [250, 248, 252], lilac = [150, 126, 190], oak = [132, 98, 72], stone = [224, 218, 230], glow = [255, 222, 140];
+    brush(ox + 41, oy + 246, 2.6, at => set(at, Math.max(height[at], 4), stone, ROCK));
+    for (const s of [-1, 1]) raise(ox + 41 + s * 2.6, oy + 245, 0.6, 0.6, 6.4, oak, oak, { peak: 0.3, windows: 0 });
+    raise(ox + 41, oy + 245, 5.6, 0.6, 7, oak, oak, { peak: 0.2, windows: 0 });
+    raise(ox + 41, oy + 246, 3, 2, 4.6, gold, gold, { peak: 1.4, windows: 0 });
+    brush(ox + 41, oy + 247.4, 1.9, at => set(at, Math.max(height[at], 2.6), gold, ROCK));
+    lamps.push([ox + 41, oy + 248, 8, 0.5]);
+    raise(ox + 53, oy + 250, 5, 2.6, 3.4, white, lilac, { peak: 1.8, windows: 0.9, glass: lilac });
+    raise(ox + 53, oy + 249, 1.2, 1.2, 6.4, white, lilac, { peak: 1.4, windows: 0 });
+    for (const s of [-1, 1]) raise(ox + 48 + s * 4, oy + 238, 0.5, 0.5, 3.6, oak, oak, { peak: 0.2, windows: 0 });
+    for (let k = -3; k <= 3; k++) brush(ox + 48 + k * 1.15, oy + 238.6, 0.55, at => set(at, Math.max(height[at], k % 2 ? 3.6 : 3.1), k % 2 ? white : glow, ROCK));
   });
   // The great door on the coast with light behind it, three lone doors, a house, washing on a line.
   landmark('seuil', (ox, oy) => {

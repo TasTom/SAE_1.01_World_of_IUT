@@ -47,6 +47,8 @@ const PACT_LIST = [
   ['coque.keep.foe', 'Basile, qui tremblait pour son fils', 'Que plus rien ne se casse chez nous.', 'Kovak avait demandé ce que voulait dire "chez nous". Le père a montré la fenêtre. Kovak a pris la fenêtre très au sérieux.'],
   ['seuil.keep.foe', 'Romane, qui avait dit pas cette année', 'Qu\'aucune porte ne reste fermée chez moi.', 'Kovak avait demandé jusqu\'où allait "chez moi". Elle a regardé la route par où sa fille était partie. Kovak a regardé aussi, très loin.'],
   ['craie.keep.foe', 'Colombe, qui voulait qu\'il n\'oublie plus', 'Que plus rien ne s\'efface.', 'Kovak avait demandé : rien ? Elle a répondu : rien du tout. Il a regardé longtemps le mot posé sur la table, puis la jeune fille, et il a dit d\'accord à voix très basse.'],
+  ['appel.keep.foe', 'Violette, qu\'on n\'avait jamais appelée', 'Que rien ne vienne jamais l\'appeler.', 'Kovak avait demandé : rien ? Elle a répondu : rien, ni personne. Il a pensé qu\'un jour on voudrait l\'appeler à table, et il n\'a pas su comment le dire. Elle vit, et plus rien n\'a de nom, onze ans, jusqu\'à la terre où elle est née.'],
+  ['franc.keep.foe', 'Clémence, à qui l\'on avait dit dimanche', 'Que plus personne ne me mente.', 'Kovak avait demandé : personne ? Elle a répondu : personne, plus jamais. Il a pensé à tous ceux qui mentent par tendresse, et il n\'a pas osé le lui dire : il n\'avait plus le droit non plus.'],
   ['rebours.keep.foe', 'Gaston, boulanger', 'Reprenez tout.', 'Kovak a demandé deux fois quel mot. Il n\'aime pas le travail à peu près. On lui a dit "tout" : il a pris beaucoup de soin à tout.'],
 ];
 export const PACTS = PACT_LIST.map(([foe, who, wanted, price], i) => ({ id: 'pact-' + (i + 1), foe, who, wanted, price }));

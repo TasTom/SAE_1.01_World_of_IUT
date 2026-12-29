@@ -3,6 +3,9 @@
 import { ITEMS } from './world.mjs';
 import { traitLines } from './gear.mjs';
 import { SET_OF } from './sets.mjs';
+import { given } from './almanac/calendar.mjs';
+import { tally } from './almanac/rules.mjs';
+import { tallyOrder } from './orders/rules.mjs';
 import { TRADES, TRADE_BY_ID, TRADE_MAX, MAKERS, COUNTRY_BY_ID, WORTH, ORDER_COST, BATCH, tradeLevel, tradeState, lessonOf, topAt, pickOf, orderPay, orderText, batchOf, madeAt, madeFor, lacking, PIECES, isResting } from './trades.mjs';
 
 const names = cost => Object.entries(cost).map(([item, count]) => `${count} ${ITEMS[item].name}`).join(', ');
@@ -10,7 +13,7 @@ const spend = (game, cost) => { for (const [item, count] of Object.entries(cost)
 
 // The hand learns. Returns what there is to say about it, or an empty text.
 export function practice(game, id, kind, rank, log) {
-  const before = tradeLevel(game, id), gain = lessonOf(game.trades.xp[id], WORTH[kind](rank), rank);
+  const before = tradeLevel(game, id), gain = lessonOf(game.trades.xp[id], Math.round(WORTH[kind](rank) * (1 + given(game, 'craft'))), rank);
   if (gain <= 0) return '';
   game.trades.xp[id] += gain;
   const level = tradeLevel(game, id), trade = TRADE_BY_ID[id];
@@ -24,8 +27,8 @@ export function tradeInteract(game, e, { log, add }) {
   if (isResting(game, e.id)) return false;
   const trade = TRADE_BY_ID[e.trade], level = tradeLevel(game, e.trade);
   if (level < e.need) { log(game, `${e.name} : il faudrait ${trade.name} ${e.need}. Vous en êtes à ${level}.`); return false; }
-  const count = pickOf(level, e.fine), { rank } = COUNTRY_BY_ID[e.land];
-  add(game, e.item, count); game.trades.picked[e.id] = game.steps;
+  const count = pickOf(level, e.fine) + given(game, 'pick'), { rank } = COUNTRY_BY_ID[e.land];
+  add(game, e.item, count); game.trades.picked[e.id] = game.steps; tally(game, 'picks'); tallyOrder(game, 'pick');
   const told = practice(game, e.trade, e.fine ? 'fine' : 'common', rank, log);
   // A new level has just been said, on a line of its own.
   log(game, `+${count} ${ITEMS[e.item].name}.${told && !/niveau/.test(told) ? ' ' + told : ''}`);

@@ -20,7 +20,7 @@ export const thirdKnown = (game, id) => {
 // The place of the map where the game is being played, and the exact spot of the traveller.
 export function whereabouts(game) {
   const inner = /^in-([a-z]+)-/.exec(game.area)?.[1], [head, part] = (inner || game.area).split('.');
-  const id = /^rift-/.test(game.area) ? game.campaign.expedition.region : VALOMBRE.includes(head) || head === 'act' || head === 'noce' ? 'valombre' : head === 'confins' ? 'outlands' : head;
+  const id = /^rift-/.test(game.area) ? game.campaign.expedition.region : VALOMBRE.includes(head) || head === 'act' || head === 'noce' || head === 'ordre' ? 'valombre' : head === 'confins' ? 'outlands' : head === 'fete' ? 'appel' : head;
   if (head === 'isle' || head === 'court') { const isle = head === 'isle' ? part : 'cursed'; return { id: isle, at: ISLES[isle].origin }; }
   if (STOPS[id] || SHORES[id]) return { id, at: spotOf(id) };
   if (!LANDS[id]) return null;
@@ -54,6 +54,8 @@ export function knowledge(game) {
   return { state, lit, lair };
 }
 /** The beach bears the name that was painted on its sign. */
+// The land past the first beach gets the name the traveller gives it, at the very end of its story.
+export const thirdName = game => ({ called: 'Les Terres Appelées', supper: 'La Terre d\'À-Table', violet: 'La Violette' })[game.townQuests.choices['appel.turn']] || 'Terre sans nom';
 export const shoreName = game => ({ marches: 'Quinze-Marches', ici: 'Ici' })[game.townQuests.choices['large.tale10']] || WORLD['large.greve'].name;
 // The refuges of a place, the first one being the usual.
 export const refugesOf = id => [refugeOf(id), ...(WORLD[id + '.hamlet'] ? [id + '.hamlet'] : [])].filter(Boolean);

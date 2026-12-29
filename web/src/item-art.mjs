@@ -2555,6 +2555,173 @@ draw('craie.fine', 'grey', { '/': 'white' }, r`
   /_____/ /
   |_____|/
 `);
+// The country where nobody lies: a word wrapped in cotton, a letter gone white, a balance needle.
+draw('franc.material', 'white', { '#': 'gold' }, r`
+     .~~~.
+   (~ ### ~)
+     '~~~'
+      ' '
+`);
+draw('franc.relic', 'white', { ',': 'gold' }, r`
+   _______
+  |\     /|
+  | \___/ |
+  | ,,,   |
+  |_______|
+`);
+draw('franc.weapon', 'white', { o: 'gold', '=': 'gold' }, r`
+         /|
+        //
+       //
+    ==//
+     o
+`);
+draw('franc.armor', 'red', { v: 'white', o: 'gold' }, r`
+     _    _
+    / \vv/ \
+    |  \/  |
+    |o    o|
+    |______|
+`);
+draw('franc.lair.prize', 'wood', { '=': 'gold' }, r`
+     [=====]
+     [=====]
+       ||
+       ||
+       ()
+`);
+draw('franc.lair.key', 'grey', { '=': 'gold' }, r`
+     [=]
+      |
+      |
+      |--
+      |-
+`);
+draw('franc.lair2.key', 'copper', { '~': 'white' }, r`
+     <~>
+      !
+      !
+      !=
+      !=
+`);
+draw('franc.lair2.prize', 'white', { '#': 'red', ':': 'gold' }, r`
+   _:__:_
+  /| :: |\
+ /_|####|_\
+   | :: |
+   /____\
+`);
+draw('promesse', 'gold', { '*': 'white' }, r`
+       *
+     _/ \_
+    /     \
+    \     /
+     \___/
+`);
+draw('dragee', 'white', { '~': 'red' }, r`
+      _~~_
+     /    \
+    |  ~~  |
+     \____/
+`);
+draw('poche', 'grey', { '/': 'white', o: 'gold' }, r`
+      .--.
+     / // \
+     \ /  /
+      '--'
+       oo
+`);
+draw('franc.fine', 'white', { '.': 'blue' }, r`
+     /\
+    /..\
+  /\|. |/\
+ /..\  /..\
+ \__/__\__/
+`);
+// The country where nobody can call anybody: a syllable come loose, a birth bracelet with no name,
+// the crier's hand bell and his coat with a blank tag.
+draw('appel.material', 'white', { '~': 'violet' }, r`
+      ~ la
+    mi ~ ~
+     ~ do ~
+      ~ ~
+`);
+draw('appel.relic', 'white', { o: 'gold', '=': 'pink' }, r`
+     o o o
+   o       o
+  [  ====  ]
+   o       o
+     o o o
+`);
+draw('appel.weapon', 'gold', { '|': 'wood', o: 'white' }, r`
+       |
+      _|_
+     /   \
+    /_____\
+       o
+`);
+draw('appel.armor', 'violet', { '#': 'white', ':': 'gold' }, r`
+    _    _
+   / \__/ \
+  /| ##:  |\
+   |    : |
+   |______|
+`);
+draw('appel.lair.prize', 'copper', { o: 'red', '=': 'gold' }, r`
+      ____
+     / oo \
+     \____/
+       ==
+       ==
+`);
+draw('appel.lair.key', 'red', { '=': 'gold' }, r`
+     (==)
+      ||
+      ||=
+      ||
+`);
+draw('appel.lair2.key', 'copper', { '*': 'white' }, r`
+     <*>
+      |
+      |
+      |=
+      |=
+`);
+draw('appel.lair2.prize', 'violet', { '#': 'gold', ':': 'white' }, r`
+  __:__:__
+ / | ## | \
+/__|:##:|__\
+   |####|
+   /____\
+`);
+draw('chevaliere', 'gold', { '#': 'white' }, r`
+      ___
+     /###\
+    |\___/|
+    \     /
+     \___/
+`);
+draw('hochet', 'white', { o: 'gold', '~': 'pink' }, r`
+      .oo.
+     ( oo )
+      '..'
+       ||
+       ~~
+`);
+draw('medaillon', 'gold', { '.': 'blue' }, r`
+       ()
+     .--.
+    / .. \
+    \ .. /
+     '--'
+`);
+draw('appel.fine', 'grey', { v: 'white', '.': 'violet' }, r`
+     ____
+   /  v   \
+  |  v v . |
+   \  .   /
+     \__/
+`);
 // --- Le Ciel par terre
 draw('lune.material', 'gold', { '.': 'amber', '*': 'white' }, r`
      /\
@@ -2680,6 +2847,65 @@ draw('oeuvre.fiole', 'ice', { '~': 'violet', '.': 'white', '#': 'wood', 'v': 'da
    / ~~~ \
    \  v  /
     \ v /
+`);
+
+// --- Sewn for the four feasts
+draw('feste.veillee', 'white', { "'": 'gold', '|': 'red', 'i': 'orange' }, r`
+   __'_'__
+  /( i i )\
+ / |  :  | \
+ | |  :  | |
+   |__:__|
+    ~~ ~~
+`);
+draw('feste.rendu', 'green', { 'o': 'gold', 'u': 'blue', '*': 'red' }, r`
+   \\   //
+  [u]\ /[o]
+  [o] | [u]
+  [u] | [o]*
+  '---^---'
+`);
+draw('feste.nuitcourte', 'blue', { '*': 'white', '=': 'violet', '~': 'orange' }, r`
+  __\   /__
+ / * '-' * \
+ \_| *   |_/
+   |=====|
+   |~~~~~|
+   '~~~~~'
+`);
+draw('feste.soupe', 'white', { '@': 'orange', 'o': 'wood', '|': 'copper' }, r`
+    (___)
+    | . |
+  --|---|--
+  | @   o  |
+  |  [_]|  |
+  \________/
+`);
+
+// --- The three houses of the inn
+draw('ordre.rendeur', 'blue', { '=': 'wood', '#': 'copper', 'w': 'white', 'o': 'gold' }, r`
+  __\_//__
+ / ==  w  \
+/| == w | \
+ |__==__|_|
+ | [##o#]
+ '--[##]
+`);
+draw('ordre.gardeur', 'gold', { '_': 'white', 'u': 'wood', '=': 'white', 'i': 'red' }, r`
+   (___)
+   |ii |
+ --|[=]|--
+ |[=][=][=]
+ | u u u |
+ \_______/
+`);
+draw('ordre.souffleur', 'violet', { '=': 'blue', '(': 'white', 'i': 'white', '.': 'white' }, r`
+    /^\   .
+  _/ _ \_ (
+ /  |=|  \i
+|   |=|   |
+|   |=|   |
+ '-._ _.-'
 `);
 
 for (const { item, drawing } of TALE_PIECES) draw(item.id, drawing.base, drawing.tint, drawing.raw);

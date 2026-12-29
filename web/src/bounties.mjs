@@ -5,6 +5,8 @@ import { WORLD, ITEMS } from './world.mjs';
 import { REGION_BY_ID, ALL_REGIONS } from './campaign-content.mjs';
 import { regionBand } from './region-balance.mjs';
 import { xpToNext } from './progression.mjs';
+import { given } from './almanac/calendar.mjs';
+import { earn, ESTEEM } from './orders/rules.mjs';
 
 export const BOARD = 3, KINDS = ['hunt', 'pack', 'delve', 'supply'];
 export const newBounties = () => ({ board: 0, total: 0, offers: [] });
@@ -15,7 +17,7 @@ const NAMES = ['Grisou', 'Marcaille', 'Orbe', 'Tenaille', 'Vesper', 'Brume', 'Ca
 const ASKS = ['Il a mangé l\'enseigne de l\'auberge. L\'enseigne.', 'Le facteur ne passe plus. Les factures non plus, mais enfin.', 'On a promis aux petits que quelqu\'un s\'en occupait.', 'Un voisin dit qu\'il est gentil. Le voisin a un pansement.', 'Rien d\'urgent. Hier non plus, ce n\'était pas urgent.', 'On paie d\'avance le respect, et l\'or après.'];
 
 // Where work may be found: places already walked, the nearest in level first.
-function grounds(game) {
+export function grounds(game) {
   const known = ALL_REGIONS.filter(region => game.visited.includes(region.id + '.wild')).sort((a, b) => Math.abs(regionBand(a.rank).from - game.player.level) - Math.abs(regionBand(b.rank).from - game.player.level));
   return known.slice(0, 4);
 }
@@ -36,8 +38,11 @@ const PACK = 4, SUPPLY = 6;
 export const countOf = kind => ({ hunt: 1, pack: PACK, delve: 1, supply: SUPPLY })[kind];
 export const payOf = ({ kind, level }) => ({ xp: Math.round(xpToNext(level) * { hunt: 0.14, pack: 0.12, delve: 0.16, supply: 0.07 }[kind]), gold: Math.round((20 + level * 5) * { hunt: 1.3, pack: 1.1, delve: 1.4, supply: 1.2 }[kind]) });
 
+// Some days, a word given is worth a little more.
+const payToday = (game, offer) => { const { xp, gold } = payOf(offer), more = 1 + given(game, 'pay'); return { xp: Math.round(xp * more), gold: Math.round(gold * more) }; };
+
 export function bountyLines(game, slot) {
-  const { board, offers } = game.bounties, offer = offers[slot], region = REGION_BY_ID[offer.region], pay = payOf(offer);
+  const { board, offers } = game.bounties, offer = offers[slot], region = REGION_BY_ID[offer.region], pay = payToday(game, offer);
   const [title, text] = {
     hunt: ['Avis de chasse : ' + nameOf(board, slot), 'Une bête à nom, niveau ' + Math.min(200, offer.level + 2) + ', dans : ' + region.name + '.'],
     pack: ['Une meute de trop', PACK + ' créatures à chasser dans : ' + region.name + '. Elles se tiennent à l\'écart des autres.'],
@@ -95,11 +100,11 @@ export function settleBounties(game, { add, gainXp, log }) {
   return told;
 }
 export function payBounty(game, slot, { add, gainXp, log }) {
-  const offer = game.bounties.offers[slot], pay = payOf(offer), title = bountyLines(game, slot).title;
+  const offer = game.bounties.offers[slot], pay = payToday(game, offer), title = bountyLines(game, slot).title;
   if (offer.kind === 'supply') game.bag[offer.region + '.material'] -= SUPPLY;
   offer.state = 'done'; game.bounties.total++; game.player.gold += pay.gold;
   log(game, `Contrat rempli : ${title}. +${spaced(pay.xp)} expérience, +${spaced(pay.gold)} or.`);
-  gainXp(game, pay.xp, true);
+  gainXp(game, pay.xp, true); earn(game, ESTEEM.contract, log);
   if (game.bounties.offers.every(o => o.state === 'done')) {
     add(game, 'elixir', 2); add(game, offer.region + '.material', 2);
     log(game, `Tableau complet : +2 ${ITEMS.elixir.name}, +2 ${ITEMS[offer.region + '.material'].name}. Un nouveau tableau vous attend à l'auberge.`);

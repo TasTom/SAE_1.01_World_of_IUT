@@ -52,9 +52,9 @@ function legacyEnvelope(state) {
   return JSON.stringify({ ...payload, checksum: (hash >>> 0).toString(16).padStart(8, '0') });
 }
 
-test('132 fixed places and 47 dungeons form one connected world, with reachable authored interactions', () => {
+test('142 fixed places and 51 dungeons form one connected world, with reachable authored interactions', () => {
   const fixed = Object.values(WORLD).filter(a => !a.generated && !a.interior && !a.overseas);
-  assert.equal(fixed.length, 132); assert.equal(fixed.filter(a => a.lair).length, 47); assert.equal(REGIONS.length, 8); assert.equal(Object.keys(QUESTS).length, 93);
+  assert.equal(fixed.length, 142); assert.equal(fixed.filter(a => a.lair).length, 51); assert.equal(REGIONS.length, 8); assert.equal(Object.keys(QUESTS).length, 99);
   const reached = new Set(['village']), queue = ['village'];
   for (let i = 0; i < queue.length; i++) {
     const area = WORLD[queue[i]];
@@ -63,7 +63,8 @@ test('132 fixed places and 47 dungeons form one connected world, with reachable 
       if ((e.type === 'portal' || e.type === 'door') && !reached.has(e.to)) { reached.add(e.to); queue.push(e.to); }
     }
   }
-  assert.equal(reached.size, 66, 'Every authored place is connected, including gated routes');
+  // The inn of the crossroads counts for five: its yard and its four rooms.
+  assert.equal(reached.size, 71, 'Every authored place is connected, including gated routes');
   // A dungeon may be crossed by mirrors only: tests/lairs.test.mjs walks it.
   for (const a of fixed.filter(place => !place.lair)) {
     const portal = [...a.entities, ...(a.doors ?? [])].find(e => e.type === 'portal' || e.type === 'door');

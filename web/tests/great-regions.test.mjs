@@ -10,8 +10,8 @@ import { knowledge } from '../src/atlas.mjs';
 import { ZONE_REGIONS } from '../src/regions/index.mjs';
 import { encode, decode } from '../src/save.mjs';
 
-const GREAT = ['quilt', 'ink', 'feast', 'mimic', 'lune', 'cache', 'quai', 'murmure', 'rebours', 'housse', 'savoir', 'bravo', 'accord', 'coque', 'seuil', 'craie'];
-const OWN = ['bind', 'erase', 'gather', 'copy', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess', 'concede', 'agree', 'harden', 'ajar', 'brood'];
+const GREAT = ['quilt', 'ink', 'feast', 'mimic', 'lune', 'cache', 'quai', 'murmure', 'rebours', 'housse', 'savoir', 'bravo', 'accord', 'coque', 'seuil', 'craie', 'franc', 'appel'];
+const OWN = ['bind', 'erase', 'gather', 'copy', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess', 'concede', 'agree', 'harden', 'ajar', 'brood', 'candid', 'tip'];
 // Before the keeper of a region, at the very turn when it does `plan`.
 function facing(region, plan, change = () => {}, expected = plan) {
   const enemyId = region + '.boss', foe = ENEMIES[enemyId], game = createGame(); closeDialog(game);
@@ -500,4 +500,50 @@ test('gone over in chalk: the same technique presses harder each time, twice at 
     assert.ok(combatAction(game, 'tech:repasser', { roll: 1 }) !== false); return hp - game.ui.hp; };
   assert.ok(dealt(1) > dealt(0) * 1.2 && dealt(2) > dealt(1) * 1.1, [dealt(0), dealt(1), dealt(2)].join());
   assert.equal(dealt(5), dealt(2));
+  // It takes nothing back from the blow before: that is what Encore does, and Encore does not ramp.
+  const after = (id, change) => { const game = facing('craie', 'attack', g => { g.techniques.bought.push(id); g.techniques.ready = [id]; g.ui.touched = true; change(g); }), hp = game.ui.hp; combatAction(game, 'tech:' + id, { roll: 1 }); return hp - game.ui.hp; };
+  assert.equal(after('repasser', g => { g.ui.given = 500; }), after('repasser', () => {}));
+  assert.equal(after('encore', g => { g.ui.played = { encore: 2 }; }), after('encore', () => {}));
+});
+
+test('a truth said to your face hurts all the more when you are in a bad way', () => {
+  const taken = share => { const game = facing('franc', 'candid', g => { g.ui.touched = true; }); game.player.hp = Math.round(stats(game).maxHp * share); const life = game.player.hp;
+    assert.match(intent(game), /VÉRITÉ/); combatAction(game, 'attack', { roll: 1 }); return life - game.player.hp; };
+  assert.ok(taken(0.6) > taken(1) * 1.4, [taken(1), taken(0.6)].join());
+});
+
+test('whoever is forewarned strikes harder while the foe winds up', () => {
+  const dealt = plan => { const game = facing('franc', plan, g => { for (const id of ['franc.lair.prize', 'franc.lair2.prize', 'promesse', 'dragee']) g.bag[id] = 1;
+    Object.assign(g.player, { weapon: 'franc.lair.prize', armor: 'franc.lair2.prize' }); g.worn.rings = ['promesse']; g.worn.charm = 'dragee'; g.ui.touched = true; g.ui.struck = true; }), hp = game.ui.hp;
+    combatAction(game, 'attack', { roll: 1 }); return hp - game.ui.hp; };
+  assert.ok(dealt('heavy') > dealt('attack') * 1.15, [dealt('attack'), dealt('heavy')].join());
+});
+
+test('cutting somebody off works best while they are still looking for their words', () => {
+  const dealt = plan => { const game = facing('franc', plan, g => { g.techniques.bought.push('couper'); g.techniques.ready = ['couper']; g.ui.touched = true; }), hp = game.ui.hp;
+    assert.ok(combatAction(game, 'tech:couper', { roll: 1 }) !== false); return hp - game.ui.hp; };
+  assert.ok(dealt('gather') > dealt('attack') * 1.4, [dealt('attack'), dealt('gather')].join());
+});
+
+test('a word on the tip of the tongue: whoever guards keeps it, whoever does not finds no technique', () => {
+  const after = (choice, change = () => {}) => { const game = facing('appel', 'tip', g => { g.ui.touched = true; change(g); });
+    assert.match(intent(game), /BOUT DE LA LANGUE/); combatAction(game, choice, { roll: 1 }); game.player.mana = stats(game).maxMana; return game; };
+  const lost = after('attack');
+  assert.equal(techniqueState(lost, 'entaille').blocked, 'le nom ne vous revient pas');
+  assert.match(intent(lost), /LE NOM VOUS ÉCHAPPE/);
+  assert.equal(techniqueState(after('guard'), 'entaille').blocked, '');
+  // Found again the turn after, and the whole set of the country never loses it.
+  combatAction(lost, 'guard', { roll: 1 }); assert.equal(techniqueState(lost, 'entaille').blocked, '');
+  const named = after('attack', g => { for (const id of ['appel.lair.prize', 'appel.lair2.prize', 'chevaliere', 'hochet']) g.bag[id] = 1;
+    Object.assign(g.player, { weapon: 'appel.lair.prize', armor: 'appel.lair2.prize' }); g.worn.rings = ['chevaliere']; g.worn.charm = 'hochet'; });
+  assert.equal(techniqueState(named, 'entaille').blocked, '');
+});
+
+test('the roll call presses harder the more different things were called before it', () => {
+  const dealt = played => { const game = facing('appel', 'attack', g => { g.techniques.bought.push('faireappel'); g.techniques.ready = ['faireappel']; g.ui.touched = true; g.ui.played = played; }), hp = game.ui.hp;
+    assert.ok(combatAction(game, 'tech:faireappel', { roll: 1 }) !== false); return hp - game.ui.hp; };
+  const none = dealt({}), two = dealt({ entaille: 1, ardente: 3 }), four = dealt({ entaille: 1, ardente: 1, parade: 1, encore: 1 });
+  assert.ok(two > none * 1.3 && four > two * 1.2, [none, two, four].join());
+  assert.equal(dealt({ entaille: 1, ardente: 1, parade: 1, encore: 1, couper: 1, repasser: 1 }), four);
+  assert.equal(dealt({ faireappel: 4 }), none, 'Calling one name over and over calls nobody');
 });

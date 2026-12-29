@@ -175,7 +175,7 @@ export function generateFloor(api, expedition, depth, region) {
   // three-floor run always shows three different events.
   const event = delveEvent(region.id, depth, expedition.seed);
   const eventRoom = rooms[1 + ((expedition.seed + depth) % (rooms.length - 2))];
-  const glyphs = { altar: '&', peddler: 'P', trap: '^', echo: '?' };
+  const glyphs = { altar: '&', peddler: 'P', trap: '^', echo: '?', shrine: '&', coffer: '$', brazier: '^', oracle: '?' };
   entity(a, 'rift-' + depth + '.' + event.kind, eventRoom.x + 2, eventRoom.y + 2, 'delve-' + event.kind,
     glyphs[event.kind], event.name, {
       text: event.text, region: region.id, material: region.id + '.material',
@@ -193,7 +193,7 @@ export function generateFloor(api, expedition, depth, region) {
 // seed moves text and positions, never these names, so the save validator can
 // know every id a dungeon may produce.
 export const DELVE_ONE_TIME_IDS = new Set(
-  [1, 2, 3].flatMap(depth => ['cache', 'altar', 'trap', 'echo'].map(slot => 'rift-' + depth + '.' + slot)));
+  [1, 2, 3].flatMap(depth => ['cache', 'altar', 'trap', 'echo', 'shrine', 'coffer', 'brazier', 'oracle'].map(slot => 'rift-' + depth + '.' + slot)));
 
 export function reachable(area, x, y) {
   const queue = [[x, y]], seen = new Set([x + ',' + y]);

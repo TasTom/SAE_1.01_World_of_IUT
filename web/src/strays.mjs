@@ -394,6 +394,42 @@ const LIST = [
     ways: ['L\'aider à manger', 'Lui lire les affiches à haute voix', 'Lui retirer l\'affiche de la bouche'], right: 2, yes: 'Vous tirez doucement. Elle résiste, par métier. Puis elle lâche, et vous regarde avec une reconnaissance infinie : quelqu\'un vient de la mettre en congé.',
     calm: ['Elle rapetisse à chaque hoquet, et il en sort des confettis.', 'Virgulette, dites-vous. Elle rote une date de 1er mai, et remue l\'oreille.'],
     home: ['Virgulette dort dans la sacoche de Célestin.', '"Je n\'ose pas lui donner le courrier", dit Célestin. "Elle le regarde beaucoup. Mais elle ne le mange pas. Elle a compris que ça comptait."'] }],
+  ['comedie', 'franc.wild', [225, 98], 184, ['franc.town', 1], 'Comédie', 'Le chien qui faisait le mort', { body: 'dog', tint: '#b8a890', glow: '#ffd0a0' }, ['attack', 'candid', 'attack', 'heavy', 'attack'], { regen: 0.006 }, {
+    lost: ['"PERDU. Un chien. Il faisait le mort pour avoir des caresses, et il le faisait très bien."', '"Plus personne ne joue la comédie. Il ne sait plus quoi faire de ses quatre pattes."'],
+    meet: ['Un chien haut comme une grange se couche sur le flanc, ferme les yeux, et reste là, les côtes battant comme des soufflets.', 'Il ouvre un œil, voit que vous n\'y avez pas cru, et se relève, très abattu.'],
+    ways: ['Lui dire qu\'il joue mal', 'Le gratter en lui disant qu\'il respire', 'Appeler au secours'], right: 1, yes: 'Vous vous agenouillez. "Tu respires très fort", dites-vous en grattant, "et tu es très beau, couché." Tout est vrai. Il n\'en demandait pas davantage.',
+    calm: ['Il rapetisse sans bouger, toujours sur le flanc.', 'Comédie, dites-vous. La queue frappe deux fois. Il est censé être mort.'],
+    home: ['Comédie fait le mort en travers de l\'atelier d\'Armand.', '"Je lui dis qu\'il respire", dit Armand. "Il remue la queue. Avec lui, au moins, cela ne fait de peine à personne."'] }],
+  ['fanfare', 'franc.wild', [77, 108], 189, ['franc.hamlet', 0], 'Fanfare', 'La poule qui chantait sans avoir pondu', { body: 'hen', tint: '#e8b070', glow: '#fff0a0' }, ['gather', 'crush', 'attack', 'candid', 'attack'], { thorns: 0.05 }, {
+    lost: ['"PERDU. Une poule rousse. Elle chantait très fort après chaque œuf, et aussi sans œuf, pour le plaisir."', '"Elle n\'arrive plus à chanter à vide. Elle est partie chercher quelque chose à annoncer."'],
+    meet: ['Une poule rousse haute comme un clocher gonfle la poitrine, ouvre le bec, regarde sous elle, et se tait.', 'Elle recommence. Rien. Elle a l\'air d\'avoir un cri coincé depuis six ans.'],
+    ways: ['Lui glisser un œuf dessous', 'Chanter à sa place', 'Lui montrer une chose vraie à annoncer'], right: 2, yes: 'Vous lui montrez le soleil. Elle regarde. Il est bel et bien levé. Elle ouvre le bec et l\'annonce à tout le pays, pendant un quart d\'heure.',
+    calm: ['Elle rapetisse en chantant, chaque cri un peu plus petit.', 'Fanfare, dites-vous. Elle annonce que c\'est elle.'],
+    home: ['Fanfare annonce chaque matin, chez Perline, que le lait est arrivé.', '"Elle ne le dit que quand il est là", dit Perline. "C\'est reposant."'] }],
+  ['cachotte', 'franc.wild', [205, 150], 186, ['franc.hamlet', 1], 'Cachotte', 'La chatte qui volait sans le dire', { body: 'cat', tint: '#5c5470', glow: '#c8ff90' }, ['attack', 'attack', 'candid', 'gather', 'crush'], { brace: 0.08 }, {
+    lost: ['"PERDU. Une chatte grise. Elle chipait les saucisses sans que personne le sache, et c\'était tout son art."', '"Maintenant elle miaule avant. Elle s\'est vexée et elle est partie."'],
+    meet: ['Une chatte grise haute comme une grange s\'approche d\'un garde-manger à pas de loup, s\'arrête, et annonce à pleine voix ce qu\'elle va faire.', 'Elle vous regarde, furieuse contre sa propre bouche.'],
+    ways: ['Tourner le dos', 'Lui offrir la saucisse', 'La gronder'], right: 0, yes: 'Vous tournez le dos. "Je vais prendre la saucisse", dit-elle d\'une voix malheureuse. "J\'ai entendu", répondez-vous, "et je ne regarde pas." Elle la vole enfin dans les règles.',
+    calm: ['Elle rapetisse en mâchant, très contente de son forfait.', 'Cachotte, dites-vous. Elle répond qu\'elle a faim. Elle a toujours faim.'],
+    home: ['Cachotte vit chez Nestor, derrière la cloche.', '"Elle prévient avant de prendre mon pain", dit Nestor. "Je regarde le plafond. Nous sommes très bien."'] }],
+  ['medor', 'appel.wild', [14, 100], 192, ['appel.town', 1], 'Médor', 'Le chien qu\'on ne savait plus rappeler', { body: 'dog', tint: '#c89868', glow: '#ffe0a8' }, ['attack', 'tip', 'attack', 'heavy', 'attack'], { regen: 0.006 }, {
+    lost: ['"PERDU. Un chien. Il revenait toujours quand on l\'appelait. C\'est son seul défaut."', '"Depuis onze ans, il attend au bout du pré. Il est devenu très grand à force d\'attendre."'],
+    meet: ['Un chien haut comme une grange est assis au bord du chemin, les oreilles dressées, tourné vers le bourg.', 'Il vous regarde, puis le bourg, puis vous. Il n\'a rien entendu depuis très longtemps.'],
+    ways: ['Lui crier "Au pied !"', 'Vous asseoir à côté de lui', 'Lui jeter un bâton'], right: 1, yes: 'Vous vous asseyez. Vous ne dites rien du tout. Au bout d\'un moment, il se penche, puis pose la tête sur vos genoux, tant qu\'elle y tient.',
+    calm: ['Il rapetisse sans bouger, la tête toujours sur vos genoux.', 'Médor, dites-vous tout bas. La queue balaie le chemin.'],
+    home: ['Médor dort sur le paillasson de la lavandière.', '"Je ne peux pas l\'appeler", dit Séraphine. "Je tape sur la gamelle. Il a compris tout de suite."'] }],
+  ['noiraude', 'appel.wild', [162, 108], 197, ['appel.hamlet', 0], 'Noiraude', 'La vache qui ne rentrait plus à l\'heure', { body: 'cow', tint: '#6c5c7c', glow: '#ffd0e8' }, ['gather', 'crush', 'attack', 'tip', 'attack'], { thorns: 0.05 }, {
+    lost: ['"PERDU. Une vache noire. Elle rentrait à la traite dès qu\'on disait son nom."', '"Maintenant elle reste au pré, et elle beugle pour savoir à quelle heure on est."'],
+    meet: ['Une vache noire haute comme un clocher mâche en regardant le soleil, l\'air très inquiet de ne pas savoir l\'heure.', 'Elle vous voit, s\'arrête de mâcher, et attend que vous disiez quelque chose.'],
+    ways: ['Imiter une cloche', 'Regarder le soleil avec elle', 'La tirer par la queue'], right: 0, yes: 'Vous faites "dong" de la voix la plus grave que vous avez. Elle redresse la tête, tout de suite, et se met en route vers l\'étable comme si de rien n\'était.',
+    calm: ['Elle rapetisse en marchant, au pas de la traite.', 'Noiraude, dites-vous. Elle ne s\'arrête pas : on le lui dit en route.'],
+    home: ['Noiraude vit derrière la crémerie de Louison.', '"Je sonne une louche contre le pot", dit Louison. "Elle arrive. C\'est mon premier appel réussi depuis longtemps."'] }],
+  ['jacquot', 'appel.wild', [32, 149], 194, ['appel.hamlet', 1], 'Jacquot', 'La pie qui ramassait les prénoms', { body: 'magpie', tint: '#40506c', glow: '#a8ffe0' }, ['attack', 'attack', 'tip', 'gather', 'crush'], { brace: 0.08 }, {
+    lost: ['"PERDU. Une pie bavarde. Elle répétait les prénoms de tout le monde, du matin au soir."', '"Quand ils se sont envolés, elle les a suivis. Elle doit en avoir plein son nid."'],
+    meet: ['Une pie haute comme une maison est assise sur un tas de papiers blancs, qu\'elle retourne un par un, sans trouver.', 'Elle ouvre le bec pour crier quelque chose et il n\'en sort que "Euh".'],
+    ways: ['Lui voler un papier', 'Lui chanter la comptine', 'Lui dire le vôtre à l\'oreille'], right: 2, yes: 'Vous vous penchez et vous lui dites votre prénom, tout bas. Elle le répète, une fois, doucement, puis le garde au chaud. Elle en a un, à présent.',
+    calm: ['Elle rapetisse en répétant votre prénom entre ses plumes.', 'Jacquot, dites-vous. Elle penche la tête, comme pour dire : c\'est toi ou c\'est moi ?'],
+    home: ['Jacquot vit dans le grenier d\'Hilaire.', '"Elle dit ton prénom dès que tu entres", dit Hilaire. "Ça surprend. Ça fait du bien."'] }],
 ];
 
 const spare = level => Math.max(1, Math.round(tierAt(level)));

@@ -19,8 +19,8 @@ export const TRAVELER_APPEARANCES = Object.freeze([
   {
     id: 'traveler',
     name: 'Voyageur',
-    tagline: 'Capuche et cape de route',
-    description: 'La silhouette historique : capuche fermée, cape bleu pétrole et agrafe de cuivre.',
+    tagline: 'Cape de route et broche solaire',
+    description: 'Tunique ivoire, cape bleu pétrole et bandoulière de cuir. La capuche se choisit dans Coiffure.',
   },
   {
     id: 'scout',

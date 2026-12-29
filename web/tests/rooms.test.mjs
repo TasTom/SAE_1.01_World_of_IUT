@@ -36,19 +36,19 @@ test('every obstacle is a wall or a piece of furniture, and every room is lit', 
   for (const area of rooms) {
     const { covered, walls, lights } = seen.get(area.id);
     area.blocked.forEach((row, y) => row.forEach((stop, x) => { if (stop) assert.ok(covered.has(key(x, y)), `${area.id} ${x},${y}`); else assert.ok(!walls.has(key(x, y))); }));
-    assert.ok(lights.length >= 6, area.id);
+    assert.ok(lights.length + (area.lightPoints || []).length >= 6, area.id);
   }
 });
 
 // The cells one can reach from the door: the walled heart of a furnace is not one.
 function reached(area) {
-  const stack = [[32, 23]], cells = new Set([key(32, 23)]);
+  const door = area.cabin ? [16, 17] : [32, 23], stack = [door], cells = new Set([key(...door)]);
   while (stack.length) { const [x, y] = stack.pop(); for (const [i, j] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (area.blocked[j]?.[i] === false && !cells.has(key(i, j))) { cells.add(key(i, j)); stack.push([i, j]); } }
   return cells;
 }
 
 test('nothing that stands is put where one walks', () => {
-  for (const area of rooms) { const free = reached(area); assert.ok(free.size > 600, area.id); for (const thing of seen.get(area.id).placed) {
+  for (const area of rooms) { const free = reached(area); assert.ok(free.size > (area.cabin ? 300 : 600), area.id); for (const thing of seen.get(area.id).placed) {
     const high = thing.y + (Array.isArray(thing.scale) ? thing.scale[1] : thing.scale);
     if (high < 0.3 || thing.y > 1.3) continue;
     const x = Math.floor(thing.x), y = Math.floor(thing.z); if (!free.has(key(x, y))) continue;

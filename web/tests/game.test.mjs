@@ -61,7 +61,7 @@ test('all art and map tiles are printable ASCII; entities and destinations are v
   const ids = new Set();
   // The house has its own size and its own test.
   for (const area of Object.values(WORLD).filter(place => !place.home)) {
-    const [width, height] = area.large ? [area.width, area.height] : [WIDTH, HEIGHT];
+    const [width, height] = area.large ? [area.width, area.height] : area.cabin ? [32, 20] : [WIDTH, HEIGHT];
     assert.equal(area.tiles.length, height);
     for (const row of area.tiles) { assert.equal(row.length, width); assert.match(row.join(''), /^[ -~]+$/); }
     for (const e of area.entities) {
@@ -300,6 +300,13 @@ test('invalid, truncated, tampered and future saves are rejected without changin
     assert.throws(() => validateState(data));
   }
   assert.equal(game.player.gold, 12);
+});
+
+test('a very long journey still saves and loads', () => {
+  // Every land walked through runs past a hundred thousand characters.
+  const text = encode(createGame());
+  assert.ok(decode(text + ' '.repeat(400000)).game);
+  assert.throws(() => decode(text + ' '.repeat(1100000)), /volumineux/);
 });
 
 test('manual and auto slots remain independent, with recovery from a valid backup', () => {

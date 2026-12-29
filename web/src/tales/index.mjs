@@ -13,5 +13,7 @@ import act from './act.mjs';
 import noce from './noce.mjs';
 import large from './large.mjs';
 import confins from './confins.mjs';
+import fete from './fete.mjs';
+import ordre from './ordre.mjs';
 
-export const TALE_PIECES = [ash, veil, moor, gold, bone, spore, rust, reef, hour, act, noce, large, confins].filter(Boolean);
+export const TALE_PIECES = [ash, veil, moor, gold, bone, spore, rust, reef, hour, act, noce, large, confins, fete, ...ordre].filter(Boolean);

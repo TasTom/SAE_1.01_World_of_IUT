@@ -71,7 +71,7 @@ test('crossing the real forest portal leaves detailed Clairval and returning res
 
 test('every authored and generated map compiles to printable, colored detail without mutation',()=>{
   // The house is younger than this painter, and smaller than its sheet.
-  for(const area of Object.values(WORLD).filter(place=>!place.home)){
+  for(const area of Object.values(WORLD).filter(place=>!place.home&&!place.cabin)){
     const before=JSON.stringify({blocked:area.blocked,entities:area.entities});
     const scene=buildDetailedScene(area);
     assert.equal(scene.width,WIDTH*SCALE_X,area.id);assert.equal(scene.height,HEIGHT*SCALE_Y,area.id);

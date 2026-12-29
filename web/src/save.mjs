@@ -1,5 +1,6 @@
 import { createGame, stats } from './engine.mjs';
 import { WORLD, ITEMS, ALL_ENTITIES, walkable } from './world.mjs';
+import { besideFixture } from './clairval-districts.mjs';
 import { MAX_LEVEL, xpToNext } from './progression.mjs';
 import { FROM_VILLAGE, FROM_ABBEY, ABBEY_ENTRY } from './valombre-zone.mjs';
 import { newCampaign, REGIONS, ALL_REGIONS, REGION_BY_ID, QUESTS, DISCOVERIES } from './campaign-content.mjs';
@@ -23,6 +24,8 @@ import { WONDER_IDS } from './wonders.mjs';
 import { ORDEALS } from './ordeals/index.mjs';
 import { validateStrays } from './strays.mjs';
 import { validateTrades } from './trades.mjs';
+import { validateAlmanac } from './almanac/rules.mjs';
+import { validateOrders } from './orders/rules.mjs';
 import { HINT_IDS } from './hints.mjs';
 import { COURT_RANK_MAX } from './court.mjs';
 
@@ -78,7 +81,7 @@ function validateCampaign(raw) {
     requireValue((Object.hasOwn(REGION_BY_ID, key) || key === 'finale') && integer(value, 0, 1), 'Décision narrative invalide.');
     choices[key] = value;
   }
-  const cp = raw.checkpoint;
+  const cp = record(raw.checkpoint) ? besideFixture(WORLD[raw.checkpoint.area],raw.checkpoint) : raw.checkpoint;
   // A large zone or the prelude ridge holds fires of its own far from any town.
   requireValue(record(cp) && Object.hasOwn(WORLD, cp.area) && (WORLD[cp.area].safe || WORLD[cp.area].large || cp.area === 'prelude') && walkable(cp.area, cp.x, cp.y), 'Point de repos invalide.');
   const e = raw.expedition;
@@ -148,6 +151,7 @@ export function validateState(raw) {
   // The abbey was one screen too: the traveller comes back at its door.
   if (raw.area === 'abbey' && !(raw.atlas >= 3)) raw = { ...raw, ...ABBEY_ENTRY };
   raw = leaveScreens(raw, campaign.discoveries);
+  raw = besideFixture(WORLD[raw.area],raw);
   // A dungeon door may now stand where the traveller stopped: step beside it.
   if (!(raw.atlas >= 8) && /\.wild$/.test(raw.area) && Number.isFinite(raw.x) && Number.isFinite(raw.y)) raw = { ...raw, ...besideDoor(raw) };
   // The little house gains a shelf now and then: whoever stood there is back at the door.
@@ -228,6 +232,8 @@ export function validateState(raw) {
   game.table = validateTable(raw.table, game, requireValue);
   game.strays = validateStrays(raw.strays, requireValue);
   game.trades = validateTrades(raw.trades, raw.steps, requireValue);
+  game.almanac = validateAlmanac(raw.almanac, raw.steps, requireValue);
+  game.orders = validateOrders(raw.orders, requireValue);
   // Someone already on the road does not need the first lessons.
   requireValue(raw.wonders === undefined || idList(raw.wonders, WONDER_IDS), 'Merveilles invalides.');
   game.wonders = [...(raw.wonders || [])];
@@ -264,8 +270,11 @@ export function encode(game, now = new Date()) {
   return JSON.stringify({ ...payload, checksum: checksum(JSON.stringify(payload)) });
 }
 
+// A journey through every land runs past a hundred thousand characters.
+export const SAVE_LIMIT = 1000000;
+
 export function decode(text) {
-  requireValue(typeof text === 'string' && text.length <= 100000, 'Fichier de sauvegarde trop volumineux.');
+  requireValue(typeof text === 'string' && text.length <= SAVE_LIMIT, 'Fichier de sauvegarde trop volumineux.');
   let data;
   try { data = JSON.parse(text); } catch { throw new Error('Fichier JSON illisible ou incomplet.'); }
   requireValue(record(data) && data.format === 'valombre-ascii', 'Ce fichier n\'est pas une sauvegarde de Kavok World.');

@@ -39,6 +39,8 @@ const AFTER = {
   coque: { title: 'Crac', text: 'Plus loin, la brume tient encore le reste du pays. {town} garde des quêtes et des profondeurs.' },
   seuil: { title: 'On frappe', text: 'Plus loin, la brume tient encore le reste du pays. {town} garde des quêtes et des profondeurs.' },
   craie: { title: 'Une page propre', text: 'Plus loin, la brume tient encore le reste du pays. {town} garde des quêtes et des profondeurs.' },
+  franc: { title: 'Ça va aller', text: 'Plus loin, la brume tient encore le reste du pays. {town} garde des quêtes et des profondeurs.' },
+  appel: { title: 'Appeler à table', text: 'La brume est levée partout. {town} garde des quêtes et des profondeurs, et tout le pays répond maintenant quand on l\'appelle.' },
   murmure: { title: 'Il fait jour', text: 'À l\'est de la Chambre, un chemin repart. Il a l\'air de rentrer chez lui. {town} garde des quêtes et des profondeurs.' },
 };
 // What the story of a region asks next, told to a traveller who stands in it.

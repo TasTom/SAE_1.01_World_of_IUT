@@ -9,7 +9,9 @@ import { ACT_BESTIARY } from './act.mjs';
 import { PRELUDE_BESTIARY } from './prelude.mjs';
 import { NOCE_BESTIARY } from './noces.mjs';
 import { LARGE_BESTIARY } from './large.mjs';
+import { FETE_BESTIARY } from './fete.mjs';
 import { CONFINS_BESTIARY } from './confins.mjs';
+import { ORDER_BESTIARY } from './orders/bestiary.mjs';
 
 // A read-only codex for the combat encounters. Fixed kills are permanent through
 // game.defeated; delve kills are marked for the current expedition without a save change.
@@ -138,7 +140,7 @@ export const BESTIARY = (() => {
   page('court.foe', 'Les reflets', 'Creature', COURT_BESTIARY.foe); page('court.warden', 'Le Conservateur', 'Gardien', COURT_BESTIARY.warden);
   HALLS.forEach((hall, i) => page(`court.h${i + 1}.boss`, hall.boss, 'Boss', [hall.words + ' ' + COURT_BESTIARY.boss[0], COURT_BESTIARY.boss[1], COURT_BESTIARY.boss[2]]));
   page('kovak', 'Kovak', 'Boss', COURT_BESTIARY.kovak);
-  entries.push(...PRELUDE_BESTIARY, ACT_BESTIARY, ...NOCE_BESTIARY, ...LARGE_BESTIARY, ...CONFINS_BESTIARY);
+  entries.push(...PRELUDE_BESTIARY, ACT_BESTIARY, ...NOCE_BESTIARY, ...LARGE_BESTIARY, ...CONFINS_BESTIARY, ...FETE_BESTIARY, ...ORDER_BESTIARY);
   entries.push({ id: 'bete', name: 'Les bêtes perdues', region: 'Un peu partout', kind: 'Creature', text: 'Kovak a pris leur nom à la maison. Ce que l\'on oublie grandit, et n\'en est pas plus heureux.',
     tactic: 'Chacune a sa manière, et chacune a un avis de recherche en ville. Il dit comment elle aime qu\'on l\'aborde.', weak: 'Son nom' });
   return Object.fromEntries(entries.map(entry => [entry.id, entry]));

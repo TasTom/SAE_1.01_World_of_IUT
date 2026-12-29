@@ -212,6 +212,8 @@ const FIRES = {
   coque: ['Le bois ne veut pas se fendre. Vous finissez par brûler la bûche entière, qui prend son temps.', 'Quand elle craque enfin, au milieu, tout le monde se lève pour regarder. On applaudit. Quelqu\'un demande qu\'elle recommence.'],
   seuil: ['La porte du poêle ne tient pas. Vous la coincez avec une cuiller, puis avec le pied, puis vous renoncez.', 'Le feu en profite pour se montrer en entier. La soupe prend deux fois plus de temps, et tout le monde a eu chaud devant.'],
   craie: ['La marmite garde le goût de toutes les soupes depuis quatre ans.', 'La vôtre sent le chou, le poireau, la courge et, très loin, le jour de Noël. Tout le monde en reprend pour savoir ce que c\'est.'],
+  appel: ['Vous appelez pour dire que c\'est prêt. Personne ne vient : personne n\'a entendu son nom.', 'Vous allez les chercher, l\'un après l\'autre, par la manche. La soupe est tiède, et tout le monde la finit.'],
+  franc: ['Vous demandez si le feu va prendre. Personne ne veut se prononcer.', 'Il prend. Quelqu\'un dit que la soupe sera bonne, et se reprend : il l\'espère. Vous la mangez jusqu\'au fond, et personne n\'a à mentir.'],
   rebours: ['Vous lui tournez le dos. Il prend aussitôt, vexé.', 'On s\'assied autour à l\'envers, les pieds vers le feu et le nez vers la nuit. Quelqu\'un fait griller une tranche, qui redevient du pain frais. Personne ne se plaint.'],
   murmure: ['Vous soufflez dessus sans souffler. Il prend quand même.', 'On s\'assied autour en chaussettes. Quelqu\'un raconte une histoire drôle, avec les mains. On rit par les épaules. Puis une bûche craque, et tout le monde la regarde sévèrement.'],
 };

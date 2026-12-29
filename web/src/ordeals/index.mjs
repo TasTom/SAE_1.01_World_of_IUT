@@ -13,5 +13,6 @@ import act from './act.mjs';
 import noce from './noce.mjs';
 import large from './large.mjs';
 import confins from './confins.mjs';
+import fete from './fete.mjs';
 
-export const ORDEALS = Object.fromEntries([ash, veil, moor, gold, bone, spore, rust, reef, hour, act, noce, large, confins].filter(Boolean).map(one => [one.quest, one]));
+export const ORDEALS = Object.fromEntries([ash, veil, moor, gold, bone, spore, rust, reef, hour, act, noce, large, confins, fete].filter(Boolean).map(one => [one.quest, one]));

@@ -2,6 +2,7 @@
 // things grow. What happens in the game: trades-play.mjs. Notes: docs/TRADES.md.
 import { ALL_REGIONS, REGION_BY_ID } from './campaign-content.mjs';
 import { priceAt, regionBand } from './region-balance.mjs';
+import { given } from './almanac/calendar.mjs';
 
 export const TRADE_MAX = 100;
 export const TRADES = [
@@ -75,6 +76,8 @@ const LANDS = {
   coque: ['cueillette', 'Un cerneau tombé d\'une fente', fine('mine', 'Une pierre avec une veine blanche', 'Caillou veiné', 'Une ligne claire en fait le tour. Un tailleur dirait qu\'il n\'attend qu\'un petit coup au bon endroit. Personne ne veut le donner.')],
   seuil: ['mine', 'Un gond rouillé dans l\'herbe', fine('cueillette', 'Une clématite sur un montant', 'Clématite de porche', 'Elle s\'enroulait autour d\'une porte qui fermait. Elle continue autour d\'une porte qui ne ferme plus, et ne voit pas la différence.')],
   craie: ['cueillette', 'Un bouquet qui n\'a pas fané', fine('mine', 'Une veine d\'ardoise neuve', 'Ardoise jamais écrite', 'Tirée de sous la colline. Personne n\'a encore rien dit dessus, et cela se sent.')],
+  franc: ['cueillette', 'Une brassée de marguerites effeuillées', fine('mine', 'Une veine de quartz clair', 'Quartz sans défaut', 'Rien à cacher : on voit la main au travers. Les bijoutiers du pays le montent tel quel, et le précisent.')],
+  appel: ['cueillette', 'Un brin de myosotis', fine('mine', 'Une pierre gravée à moitié', 'Caillou à prénom', 'On devine un début de lettre. Les graveurs du pays la laissent comme ça, au cas où.')],
   rebours: ['mine', 'Croûte de sel revenue', fine('cueillette', 'Un épi qui remonte en graine', 'Blé d\'avant-hier', 'Il a déjà été moissonné, moulu, pétri et mangé. Il est revenu. On n\'ose pas recommencer tout de suite.')],
 };
 export const COUNTRIES = [{ id: 'valombre', name: 'Valombre', town: 'Clairval', rank: 0, wild: 'forest', material: 'moonleaf' },
@@ -93,7 +96,7 @@ export const orderPay = (game, land) => Math.round(priceAt(12, Math.min(game.pla
 
 // One jewel of each country's set can be made where it comes from.
 const JEWELS = { fen: 'etain', peaks: 'battant', coast: 'medaille', dunes: 'verrier', frost: 'bourgeon', wild: 'alveole', ash: 'parjure', veil: 'souffleur', moor: 'bouillotte', gold: 'gerbe', bone: 'osselet', spore: 'filtre',
-  rust: 'feuille', reef: 'coquillage', hour: 'remontoir', quilt: 'de', ink: 'buvard', feast: 'rond', mimic: 'empreinte', lune: 'planete', cache: 'tringle', quai: 'rondelle', murmure: 'sansbille', rebours: 'alliancepate', housse: 'ecrin', savoir: 'loupe', bravo: 'dernier', accord: 'entetement', coque: 'felure', seuil: 'trousseau', craie: 'trombone' };
+  rust: 'feuille', reef: 'coquillage', hour: 'remontoir', quilt: 'de', ink: 'buvard', feast: 'rond', mimic: 'empreinte', lune: 'planete', cache: 'tringle', quai: 'rondelle', murmure: 'sansbille', rebours: 'alliancepate', housse: 'ecrin', savoir: 'loupe', bravo: 'dernier', accord: 'entetement', coque: 'felure', seuil: 'trousseau', craie: 'trombone', franc: 'promesse', appel: 'chevaliere' };
 export const PIECES = Object.fromEntries(Object.entries(JEWELS).map(([region, item]) => [item, { item, trade: 'bijou', region, need: needAt(REGION_BY_ID[region].rank), rank: REGION_BY_ID[region].rank,
   cost: { [region + '.material']: 5, [region + '.fine']: 3 }, gold: 60 + 45 * REGION_BY_ID[region].rank }]));
 // A round of elixirs from the finest plant or stone of the country.
@@ -107,7 +110,7 @@ export const MASTER_NEED = 90, MASTER_GOLD = 6000, MASTER_RANK = 20;
 const master = (item, trade, region, lands) => ({ item, trade, region, need: MASTER_NEED, rank: 18, master: true, gold: MASTER_GOLD, cost: Object.fromEntries(lands.map(id => [id + '.fine', 3])) });
 export const MASTERPIECES = [
   master('oeuvre.lame', 'forge', 'peaks', ['valombre', 'peaks', 'gold', 'rust', 'quai', 'hour', 'savoir', 'bravo', 'accord']),
-  master('oeuvre.habit', 'couture', 'quilt', ['quilt', 'coast', 'moor', 'bone', 'ink', 'mimic', 'rebours', 'seuil', 'craie']),
+  master('oeuvre.habit', 'couture', 'quilt', ['quilt', 'coast', 'moor', 'bone', 'ink', 'mimic', 'rebours', 'seuil', 'craie', 'franc', 'appel']),
   master('oeuvre.anneau', 'bijou', 'veil', ['fen', 'wild', 'cache', 'veil', 'reef', 'dunes', 'housse']),
   master('oeuvre.fiole', 'alchimie', 'spore', ['frost', 'spore', 'feast', 'ash', 'lune', 'murmure', 'coque']),
 ];
@@ -124,7 +127,7 @@ export const COMMON_SPOTS = 8, FINE_SPOTS = 6;
 // The hero's own steps are the clock: what was gathered is back after a long walk.
 export const REGROWTH = 1500;
 export const CROPS = {};
-export const isResting = (game, id) => Object.hasOwn(game.trades.picked, id) && game.steps - game.trades.picked[id] < REGROWTH;
+export const isResting = (game, id) => Object.hasOwn(game.trades.picked, id) && game.steps - game.trades.picked[id] < REGROWTH / (given(game, 'grow') || 1);
 const BARE = new Set(['path', 'wood', 'slate']);
 const chance = seed => { let n = seed; return () => { n = Math.imul(n ^ n >>> 15, 2246822519) + 0x9e3779b9 | 0; const t = Math.imul(n ^ n >>> 13, 3266489917); return ((t ^ t >>> 16) >>> 0) / 4294967296; }; };
 

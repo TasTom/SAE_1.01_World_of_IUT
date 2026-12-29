@@ -1,0 +1,6 @@
+// The three creatures of the long quests of the houses (places.mjs), as the book of beasts tells them.
+export const ORDER_BESTIARY = [
+  { id: 'rendre.reclamation', name: 'La Réclamation', region: 'Les Brumes', kind: 'Creature', text: `Tout ce qu'on a réclamé aux Rendeurs, et qu'ils n'ont pas su rendre : une dent, une jeunesse, un été. Elle a raison. C'est bien ce qui la rend pénible.`, tactic: `Elle est toujours à votre mesure. Au bout de sept tours, elle est arrivée en bas de la page. Gardez quand elle prend son élan.`, weak: 'Terre' },
+  { id: 'garder.capharnaum', name: 'Le Capharnaüm', region: 'Les Monts', kind: 'Creature', text: `Vingt ans de choses que Philibert n'a pas eu le temps de ranger. Il cherche une place. Il en prend beaucoup, faute de savoir laquelle.`, tactic: `Il est toujours à votre mesure. Laissez-le tout sortir, sept tours durant : une fois vide, il se calme, et il range.`, weak: 'Air' },
+  { id: 'souffle.veilleuse', name: 'La Veilleuse', region: 'La côte', kind: 'Creature', text: `Les lampes qu'on laisse pour quelqu'un qui rentre tard, et que personne n'a eu le cœur d'éteindre. Elle demande si vous avez froid.`, tactic: `Elle est toujours à votre mesure. On ne la souffle pas : on reste jusqu'au jour, au bout de sept tours.`, weak: 'Eau' },
+];

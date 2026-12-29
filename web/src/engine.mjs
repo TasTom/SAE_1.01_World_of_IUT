@@ -42,6 +42,12 @@ import { packOf, packed, calledBy, COVER, TEND, PAY, PACK_WOUND, LEADING } from 
 import { newTrades, isResting, COUNTRY_BY_ID, MASTER_FINE, ORDER_COST, madeFor, orderPay, tradeLevel, tradeOfKind } from './trades.mjs';
 import { benchChoice, practice, tradeInteract, tradeChoose, canPick, canOrder } from './trades-play.mjs';
 import { strayInteract, strayChoose, calmStray, befriend } from './strays-play.mjs';
+import { newAlmanac, almanacTraits, tally } from './almanac/rules.mjs';
+import { given } from './almanac/calendar.mjs';
+import { almanacInteract, almanacChoose, almanacOptions } from './almanac/play.mjs';
+import { newOrders, tallyOrder, settleOrders, questPay, earn, ESTEEM } from './orders/rules.mjs';
+import { orderInteract, orderChoose, orderOptions, orderTalk, orderTraits } from './orders/play.mjs';
+import { atMeasure, bannersOf } from './orders/places.mjs';
 import { DEFAULT_TRAVELER_APPEARANCE, TRAVELER_APPEARANCE_IDS, travelerAppearance } from './traveler-appearance.mjs';
 import { de } from './words.mjs';
 export { questStatus, completedRegions, fastTravel } from './campaign.mjs';
@@ -62,7 +68,7 @@ export function createGame() {
     defeated: [], looted: [], visited: ['village'], ui: null,
     appearance: DEFAULT_TRAVELER_APPEARANCE,
     campaign: newCampaign(),
-    saga: newSaga(), deeds: [], bounties: newBounties(), reserve: newReserve(), home: newHome(), table: newTable(), strays: newStrays(), trades: newTrades(), wonders: [], hints: [],
+    saga: newSaga(), deeds: [], bounties: newBounties(), reserve: newReserve(), home: newHome(), table: newTable(), strays: newStrays(), trades: newTrades(), almanac: newAlmanac(), orders: newOrders(), wonders: [], hints: [],
     log: ['Vous arrivez à Clairval. Le feu crépite encore.', 'Mira vous attend près du puits.'],
   };
 }
@@ -77,7 +83,7 @@ export function perks(game) {
   if (!game.worn) return sum;
   const worn = wornItems(game);
   // What is worn and what it makes together, what was signed, and what people call the traveller.
-  for (const trait of [...worn.map(id => ITEMS[id].trait || {}), ...setTraits(worn), ...pactGifts(game), ...titleTraits(game), ...reserveGifts(game), ...homeTraits(game), ...tableTraits(game), ...strayTraits(game), ...pathTraits(game)]) for (const [key, value] of Object.entries(trait)) sum[key] = (sum[key] || 0) + value;
+  for (const trait of [...worn.map(id => ITEMS[id].trait || {}), ...setTraits(worn), ...pactGifts(game), ...titleTraits(game), ...reserveGifts(game), ...homeTraits(game), ...tableTraits(game), ...strayTraits(game), ...pathTraits(game), ...almanacTraits(game), ...orderTraits(game)]) for (const [key, value] of Object.entries(trait)) sum[key] = (sum[key] || 0) + value;
   return sum;
 }
 // A rare arm keeps the best strength a workshop gave it.
@@ -99,7 +105,7 @@ export function entities(game) {
   const state = area.generated ? game.campaign.expedition : game;
   // Interior doors and street residents live beside the historical entity list,
   // so the recorded positions, quests and rewards of existing saves stay identical.
-  const hunted = area.region ? bountyEntities(game, area.id) : [];
+  const hunted = [...(area.region ? bountyEntities(game, area.id) : []), ...bannersOf(area.id)];
   const all = area.doors?.length || area.folk?.length || area.crew || hunted.length
     ? [...area.entities, ...(area.doors || []), ...(area.folk || []), ...(area.crew || []).filter(e => !e.opens || game.campaign[e.opens]), ...hunted]
     : area.entities;
@@ -109,7 +115,8 @@ export function entities(game) {
     || ((!area.home || e.type === 'door' || inHouse(e, game)) && present(e, game) && !calledAway(e, game) && !(e.type === 'crop' && isResting(game, e.id)) && !(e.stray && !strayPresent(e, game)) && !(e.type === 'sitter' && backHome(game, e.guest)) && !(e.type === 'laststool' && !game.saga.ending) && !state.defeated.includes(e.id) && !state.looted.includes(e.id)));
   const trial = trialIn(game);
   if (trial?.rules.entities) return trial.rules.entities(trial.state, there, trialContext(game));
-  return led ? there.map(e => (e.id === led.quest.lead.who ? { ...e, x: led.lead.x, y: led.lead.y, walks: true } : e)) : there;
+  const known = there.some(e => e.measured) ? there.map(e => (e.measured ? atMeasure(e, game) : e)) : there;
+  return led ? known.map(e => (e.id === led.quest.lead.who ? { ...e, x: led.lead.x, y: led.lead.y, walks: true } : e)) : known;
 }
 export function nearby(game) {
   const distance = e => Math.abs(e.x - game.x) + Math.abs(e.y - game.y);
@@ -374,7 +381,7 @@ export function interact(game) {
 }
 
 function activate(game, e) {
-  const handled = preludeInteract(game, e, campaignApi) ?? tradeInteract(game, e, campaignApi) ?? strayInteract(game, e, campaignApi) ?? eveningInteract(game, e, campaignApi) ?? tableInteract(game, e, campaignApi) ?? homeInteract(game, e, campaignApi) ?? reserveInteract(game, e, campaignApi) ?? campaignInteract(game, e, campaignApi) ?? sagaInteract(game, e, campaignApi);
+  const handled = preludeInteract(game, e, campaignApi) ?? almanacInteract(game, e, campaignApi) ?? orderInteract(game, e, campaignApi) ?? tradeInteract(game, e, campaignApi) ?? strayInteract(game, e, campaignApi) ?? eveningInteract(game, e, campaignApi) ?? tableInteract(game, e, campaignApi) ?? homeInteract(game, e, campaignApi) ?? reserveInteract(game, e, campaignApi) ?? campaignInteract(game, e, campaignApi) ?? sagaInteract(game, e, campaignApi);
   if (handled !== null) return handled;
   switch (e.type) {
     case 'portal':
@@ -565,6 +572,38 @@ function activate(game, e) {
       ], 'elder');
       return true;
     }
+    case 'delve-shrine':
+      open(game, 'dialog', e.name, [...e.text,
+        'Vous pouvez boire pour restaurer toute votre aura, ou offrir un peu de sang pour distiller une fiole de soin.',
+      ], 'fire', [
+        { label: 'Boire à la source (aura complète, +14 XP)', action: 'delve', mode: 'shrine-drink', id: e.id },
+        { label: 'Offrir 20 % des PV (+1 fiole de soin, +22 XP)', action: 'delve', mode: 'shrine-blood', id: e.id },
+      ]);
+      return true;
+    case 'delve-coffer':
+      open(game, 'dialog', e.name, [...e.text,
+        'Un sceau protège le loquet : le forcer blesse, tandis qu\'un peu d\'aura le dissipe sans risque.',
+      ], 'chest', [
+        { label: 'Forcer le sceau (or + matériau, subit un choc)', action: 'delve', mode: 'coffer-force', id: e.id, material: e.material },
+        { label: 'Dissiper le sceau (3 aura · or + matériau, sûr)', action: 'delve', mode: 'coffer-unseal', id: e.id, material: e.material },
+      ]);
+      return true;
+    case 'delve-brazier':
+      open(game, 'dialog', e.name, [...e.text,
+        'Les braises raniment vos forces gratuitement, ou offrent un répit complet et un tonique pour quelques pièces.',
+      ], 'fire', [
+        { label: 'Se réchauffer (+45 % PV, +10 XP)', action: 'delve', mode: 'brazier-warm', id: e.id },
+        { label: 'Raviver pour ' + priceAt(8, game.player.level) + ' or (PV & aura complets + 1 tonique)', action: 'delve', mode: 'brazier-stoke', id: e.id },
+      ]);
+      return true;
+    case 'delve-oracle':
+      open(game, 'dialog', e.name, [...e.text,
+        'La pierre répond volontiers à l\'attention, et récompense d\'un éclat rare ceux qui laissent une offrande.',
+      ], 'elder', [
+        { label: 'Étudier les repères (+35 % aura, +20 XP)', action: 'delve', mode: 'oracle-read', id: e.id },
+        { label: 'Glisser ' + priceAt(6, game.player.level) + ' or (+1 matériau régional, +26 XP)', action: 'delve', mode: 'oracle-coin', id: e.id, material: e.material },
+      ]);
+      return true;
     case 'door':
       if (e.gate === 'eight-fires' && completedRegions(game).length < REGIONS.length) {
         log(game, 'La pierre reste froide. Les huit feux doivent brûler avant qu\'elle ne s\'ouvre.');
@@ -597,6 +636,9 @@ function activate(game, e) {
       open(game, 'dialog', e.name, e.text, 'elder');
       return true;
     case 'townsfolk': {
+      // While a trial is played, a person can be one of its pieces.
+      const played = e.trial ? trialIn(game) : null;
+      if (played && played.quest.id === e.trial) { const said = played.rules.touch(played.state, e.id, trialContext(game)); if (said) return trialSays(game, played, said, e.name, e.id) || true; }
       const lines = [...e.text, ...recalled(game, e.recall)], choices = [];
       // A carrier quest can end with this resident: their answer is written,
       // recorded once, and the giver still has to be told.
@@ -619,6 +661,8 @@ function activate(game, e) {
         lines.push(deal.ask); choices.push({ label: `Proposer ${quest.swap.things[heldFor(game, quest)]}`, action: 'town-quest', mode: 'swap', quest: quest.id, person: e.id });
       }
       lines.push(...echoOf(game, e.id));
+      // A house of the inn: what its people make of the traveller.
+      const house = orderTalk(game, e); lines.push(...house.lines); choices.push(...house.choices);
       const quest = townQuestFor(e.id, game);
       const rumor = rumorFor(game, game.area);
       if (rumor) lines.push(rumor);
@@ -658,7 +702,7 @@ function activate(game, e) {
         ...e.text,
         'Vos PV et votre aura sont restaurés. Cette auberge est votre dernier feu de repos.',
         ...lessonLines(game),
-      ], e.art || 'bard', [...boardOptions(game), ...lessonChoices(game), ...prepareChoices(game)]);
+      ], e.art || 'bard', [...orderOptions(game), ...almanacOptions(game), ...boardOptions(game), ...lessonChoices(game), ...prepareChoices(game)]);
       return true;
     }
     case 'keeper': {
@@ -716,7 +760,7 @@ function temper(game, { item, region, rank }) {
 export function choose(game, index) {
   const option = game.ui?.choices?.[index];
   if (!option) return false;
-  const handled = tradeChoose(game, option, campaignApi) ?? strayChoose(game, option, campaignApi) ?? tableChoose(game, option, campaignApi) ?? homeChoose(game, option, campaignApi) ?? reserveChoose(game, option, campaignApi) ?? campaignChoose(game, option, campaignApi) ?? sagaChoose(game, option, campaignApi);
+  const handled = almanacChoose(game, option, campaignApi) ?? orderChoose(game, option, campaignApi) ?? tradeChoose(game, option, campaignApi) ?? strayChoose(game, option, campaignApi) ?? tableChoose(game, option, campaignApi) ?? homeChoose(game, option, campaignApi) ?? reserveChoose(game, option, campaignApi) ?? campaignChoose(game, option, campaignApi) ?? sagaChoose(game, option, campaignApi);
   // A gift given back may leave more life than the traveller can hold.
   if (handled === 'settle') { settle(game); return true; }
   if (handled !== null) return handled;
@@ -802,6 +846,78 @@ function delveChoose(game, option) {
     return finish(['L\'aura suit les rainures et trouve le ressort.', 'Le mécanisme cède sans bruit. +8 expérience.'],
       'Dalle ancienne neutralisée avec l\'aura.');
   }
+  if (option.mode === 'shrine-drink') {
+    const s = stats(game);
+    game.player.mana = s.maxMana; gainXp(game, 14, true);
+    return finish(['Une fraîcheur claire parcourt vos épaules : votre aura est entièrement restaurée.', '+14 expérience.'],
+      'Sanctuaire d\'aura : aura restaurée.');
+  }
+  if (option.mode === 'shrine-blood') {
+    const s = stats(game);
+    const cost = Math.max(1, Math.min(Math.round(s.maxHp * 0.2), game.player.hp - 1));
+    game.player.hp -= cost;
+    game.bag.elixir = (game.bag.elixir || 0) + 1;
+    gainXp(game, 22, true);
+    return finish(['Vous payez ' + cost + ' PV à la vasque : une fiole de soin se condense aussitôt.', '+1 ' + ITEMS.elixir.name + ', +22 expérience.'],
+      'Sanctuaire d\'aura : +1 fiole de soin.');
+  }
+  if (option.mode === 'coffer-force') {
+    const s = stats(game);
+    const shock = Math.max(1, Math.min(Math.round(s.maxHp * 0.15), game.player.hp - 1));
+    const gold = 18 + game.player.level * 3;
+    game.player.hp -= shock;
+    game.player.gold += gold;
+    if (option.material && ITEMS[option.material]) game.bag[option.material] = (game.bag[option.material] || 0) + 1;
+    gainXp(game, 12, true);
+    return finish(['Le sceau claque en vous coûtant ' + shock + ' PV, mais le couvercle saute !', '+' + gold + ' or' + (option.material && ITEMS[option.material] ? ', +1 ' + ITEMS[option.material].name : '') + ', +12 expérience.'],
+      'Coffre scellé forcé : +' + gold + ' or.');
+  }
+  if (option.mode === 'coffer-unseal') {
+    if (game.player.mana < 3) { game.ui.text = ['Il vous faut au moins 3 points d\'aura pour dissiper ce sceau.']; return false; }
+    const gold = 18 + game.player.level * 3;
+    game.player.mana -= 3;
+    game.player.gold += gold;
+    if (option.material && ITEMS[option.material]) game.bag[option.material] = (game.bag[option.material] || 0) + 1;
+    gainXp(game, 14, true);
+    return finish(['Votre aura dénoue le sceau sans une étincelle.', '+' + gold + ' or' + (option.material && ITEMS[option.material] ? ', +1 ' + ITEMS[option.material].name : '') + ', +14 expérience.'],
+      'Coffre scellé ouvert proprement : +' + gold + ' or.');
+  }
+  if (option.mode === 'brazier-warm') {
+    const s = stats(game);
+    const heal = Math.max(1, Math.round(s.maxHp * 0.45));
+    game.player.hp = Math.min(s.maxHp, game.player.hp + heal);
+    gainXp(game, 10, true);
+    return finish(['La chaleur du brasero dénoue la fatigue : +' + heal + ' PV.', '+10 expérience.'],
+      'Brasero de fortune : +' + heal + ' PV.');
+  }
+  if (option.mode === 'brazier-stoke') {
+    const price = priceAt(8, game.player.level);
+    if (game.player.gold < price) { game.ui.text = ['Il vous manque de l\'or pour raviver ce brasero.']; return false; }
+    const s = stats(game);
+    game.player.gold -= price;
+    game.player.hp = s.maxHp; game.player.mana = s.maxMana;
+    game.bag.tonic = (game.bag.tonic || 0) + 1;
+    gainXp(game, 18, true);
+    return finish(['La flamme monte haut : vie et aura restaurées, et vous récupérez 1 ' + ITEMS.tonic.name + '.', '+18 expérience.'],
+      'Brasero de fortune ravivé : PV, aura et 1 tonique.');
+  }
+  if (option.mode === 'oracle-read') {
+    const s = stats(game);
+    const restore = Math.max(1, Math.round(s.maxMana * 0.35));
+    game.player.mana = Math.min(s.maxMana, game.player.mana + restore);
+    gainXp(game, 20, true);
+    return finish(['Les repères gravés éclaircissent la suite de l\'étage : +' + restore + ' aura.', '+20 expérience.'],
+      'Stèle d\'oracle étudiée : +20 expérience.');
+  }
+  if (option.mode === 'oracle-coin') {
+    const price = priceAt(6, game.player.level);
+    if (game.player.gold < price) { game.ui.text = ['Il vous manque de l\'or pour cette offrande.']; return false; }
+    game.player.gold -= price;
+    if (option.material && ITEMS[option.material]) game.bag[option.material] = (game.bag[option.material] || 0) + 1;
+    gainXp(game, 26, true);
+    return finish(['La niche s\'ouvre sur un éclat précieux : +1 ' + (ITEMS[option.material]?.name || 'matériau') + '.', '+26 expérience.'],
+      'Stèle d\'oracle : matériau rare obtenu.');
+  }
   return false;
 }
 
@@ -842,7 +958,7 @@ function townQuestChoose(game, option) {
     }
     game.ui.text = [quest.name, ...(quest.lair ? [LAIR_ADVICE[quest.lair]] : []), ...(quest.needs.length
       ? quest.needs.map(need => '[ ] ' + need.label)
-      : [quest.prompt].flat()), quest.options && !quest.needs.length ? 'Reparlez-moi quand vous aurez choisi.' : 'Revenez me voir quand ce sera fait.'];
+      : [quest.prompt || []].flat()), quest.options && !quest.needs.length ? 'Reparlez-moi quand vous aurez choisi.' : 'Revenez me voir quand ce sera fait.'];
     game.ui.choices = [];
     return true;
   }
@@ -916,16 +1032,19 @@ function townQuestChoose(game, option) {
 
 function completeTownQuest(game, quest, reward, lines) {
   game.townQuests.completed.push(quest.id);
+  // The houses of the inn take anyone, at any level: they pay by what one is.
+  const measure = quest.order && questPay(game, { reward }); if (measure) reward = { ...reward, gold: measure.gold };
   game.player.gold += reward.gold || 0;
   if (reward.item) add(game, reward.item, reward.count || 1);
   // An errand in a far town is worth a share of that region's levels.
   const region = REGION_BY_ID[WORLD[quest.town]?.region];
-  const xp = reward.xp && region ? xpShare(region.rank, quest.share || 'errand') : reward.xp;
+  const xp = measure ? measure.xp : reward.xp && region ? xpShare(region.rank, quest.share || 'errand') : reward.xp;
   const learned = xp ? gainXp(game, xp) : 0;
   const gains = [];
   if (reward.gold) gains.push('+' + reward.gold + ' or');
   if (learned) gains.push('+' + learned + ' expérience');
   if (reward.item) gains.push('+' + (reward.count || 1) + ' ' + ITEMS[reward.item].name);
+  if (quest.order?.id) earn(game, ESTEEM.quest, log);
   const page = pageGiven(quest);
   game.ui.kind = 'dialog';
   game.ui.text = ['Quête accomplie : ' + quest.name, ...lines, ...(gains.length ? [gains.join(' / ')] : []), ...(TRINKETS[reward.item] ? findLines(game, reward.item) : []), ...(page ? [...page.found, `Page du Registre : "${page.name}". Elle se lit avec [K], onglet Registre.`] : [])];
@@ -1126,10 +1245,10 @@ function keeperService(game, option) {
 // Between two actions: what has just been reached is counted, paid and told.
 export function takeStock(game) {
   if (game.ui?.kind === 'combat') return { paid: [], fresh: [], title: null };
-  const paid = settleBounties(game, campaignApi), { fresh, title } = claimDeeds(game);
+  const paid = settleBounties(game, campaignApi), houses = settleOrders(game, campaignApi), { fresh, title } = claimDeeds(game);
   for (const deed of fresh) log(game, `Exploit : ${deed.name}. Renom +${deed.renown}.`);
   if (title) log(game, `On vous appelle désormais : ${title.name}.`);
-  return { paid, fresh, title };
+  return { paid, houses, fresh, title };
 }
 // Lets the story speak if its moment has come. The interface calls it once a talk is over.
 // A companion may be called or sent home at any time, except in the middle of a fight.
@@ -1230,8 +1349,11 @@ function gainXp(game, amount, whole = false) {
 export function combatEnemy(game) {
   const battle = game.ui;
   if (battle?.kind !== 'combat') return null;
-  return harden(toughen(packed(indebted(enemyFor(battle.enemyId, battle.scale || 0, battle.affix || null, battle.level || 1, battle.weak || 0, battle.minor || null), battle.debt || 0), battle.part, battle.role, battle.minor?.level || battle.level, battle.soft), battle.way), game.difficulty);
+  return harden(toughen(packed(indebted(enemyFor(battle.enemyId, battle.scale || 0, battle.affix || null, battle.level || 1, battle.weak || 0, battle.minor || null), battle.debt || 0), battle.part, battle.role, battle.minor?.level || battle.level, battle.soft), battle.way), game.difficulty, foeLevelOf(battle.enemyId, battle.level, battle.minor));
 }
+
+// The level a foe stands at, whether it carries its own or only that of its kind.
+const foeLevelOf = (id, level, minor) => minor?.level || (level > 1 ? level : ENEMIES[id]?.tier || 1);
 
 // --- Several at once ---------------------------------------------------------------
 // The one being aimed at lives in the fight itself, exactly as when it is alone; the
@@ -1387,7 +1509,7 @@ function beginCombat(game, entity) {
     // In a lair, whatever its file says troubles the keeper.
     : ENEMIES[entity.enemy].soften ? areaFor(game).entities.filter(e => e.weakens && game.looted.includes(e.id)).length + (troubled ? 1 : 0) : 0;
   const way = wayOf(game);
-  const enemy = harden(toughen(indebted(enemyFor(entity.enemy, entity.scale || 0, entity.elite || null, entity.level || 1, weak, entity.minor || null), entity.id === 'kovak' ? game.saga.pacts.length : 0), way), game.difficulty);
+  const enemy = harden(toughen(indebted(enemyFor(entity.enemy, entity.scale || 0, entity.elite || null, entity.level || 1, weak, entity.minor || null), entity.id === 'kovak' ? game.saga.pacts.length : 0), way), game.difficulty, foeLevelOf(entity.enemy, entity.level, entity.minor));
   game.ui = { kind: 'combat', entityId: entity.id, enemyId: entity.enemy, affix: entity.elite || null, hp: enemy.hp, turn: 1, began: game.player.hp / stats(game).maxHp, rest: {},
     title: enemy.name, art: enemy.art, scale: entity.scale || 0, level: entity.level || 1, weak, debt: entity.id === 'kovak' ? game.saga.pacts.length : 0, minor: entity.minor || null, enraged: false, burn: 0, bleed: 0, poison: 0, sunder: 0,
     ...(way ? { way, gauge: 0, lastAct: null } : {}), spores: 0, weaken: 0, chill: 0, wall: perks(game).wall || 0, struck: false, poised: false, spared: false, might: 0, aim: 0, sight: 0,
@@ -1437,7 +1559,7 @@ export function intent(game) {
   const carried = game.ui.cases ? ` Vous portez ${game.ui.cases > 1 ? game.ui.cases + ' bagages' : 'un bagage'} : vos coups perdent ${Math.round(game.ui.cases * WEIGHT * 100)} %. En garde, vous rendez tout.` : '';
   const taken = next === 'rewind' ? undone(game) : null;
   const flying = game.ui.thrown?.turn === game.ui.turn ? ` Votre lancer revient ce tour-ci : sans technique, vous le rattrapez (${game.ui.thrown.damage} dégâts).` : '';
-  const sheeted = game.ui.draped ? ' IL EST SOUS SA HOUSSE : votre prochain coup ne fera que la tirer.' : '';
+  const sheeted = (game.ui.draped ? ' IL EST SOUS SA HOUSSE : votre prochain coup ne fera que la tirer.' : '') + (game.ui.muddled === game.ui.turn ? ' LE NOM VOUS ÉCHAPPE : aucune technique ce tour-ci.' : '');
   const awaited = game.ui.guess?.turn === game.ui.turn ? game.ui.guess.move : null;
   const guessed = !awaited ? '' : awaited === 'calm' ? ' IL ATTEND que vous souffliez : n\'importe quel coup le surprendra, une fois et demie.' : ` IL ATTEND ${MOVES[awaited]} : la lui servir ne fera que moitié mal. Surprenez-le : une fois et demie.`;
   const yielding = game.ui.fold?.turn === game.ui.turn ? ` IL BAISSE LA GARDE : vos coups portent une fois et demie, puis il vous en rendra le tiers, ${Math.round(stats(game).maxHp * REPAID)} PV au plus. En garde, la moitié.` : '';
@@ -1462,7 +1584,9 @@ export function intent(game) {
     agree: 'D\'ACCORD : il fera comme vous. Frappez, il en rend une part ; gardez, il se garde ; soufflez, il souffle et se soigne.',
     drape: 'HOUSSE : il ne frappe pas, il se glisse sous un drap. Votre prochain coup ne fera que le tirer : prenez un petit coup.',
     guess: 'DEVINETTE : il ne frappe pas, il devine. Au tour suivant, il attendra le même genre de geste que celui que vous faites maintenant : moitié mal si vous le refaites, une fois et demie si vous le surprenez.',
+    tip: 'BOUT DE LA LANGUE : il ne frappe pas. Au tour suivant, aucune technique ne vous viendra. En garde, vous retenez vos mots.',
     gather: 'ÉLAN : il ne frappe pas, il se ramasse. Le coup suivant sera terrible.',
+    candid: next === 'candid' ? `VÉRITÉ : il va dire de quoi vous avez l\'air. Plus vous allez mal, plus elle fait mal : ${blowTaken(game, 'candid').damage} dégâts en l\'état.` : '',
     crush: `ÉCRASEMENT : le triple, en un seul coup. Infligez ${crushLimit(game)} dégâts ce tour-ci pour le briser.` }[next] || 'ATTAQUE : votre adversaire prépare un coup direct.') + sheeted + open + brooding + guessed + yielding + matched + carried + drowsy + falling + watching + flying;
 }
 
@@ -1499,6 +1623,9 @@ const DRAUGHT = 0.04, SLAMMED = 0.08;
 // The country where nothing is rubbed out: the share of your blow a foe keeps on its mind, and the
 // most it can hold, as a share of your life. And the times a guard can be learnt.
 const GRUDGE = 0.3, SORE = 0.18, LESSONS = 4;
+// The country where nobody lies: a foe that says how you look. Weak on somebody in good health, it
+// lands up to twice as hard on somebody in a bad way.
+const CANDID = 0.5, FRANKNESS = 1.5;
 const leapOf = battle => (battle.leap?.turn === battle.turn ? battle.leap.force : 1);
 // The first turn, or every fifth one: nobody knows where the traveller is.
 const unseen = (battle, worn) => !!(worn.mist && battle.turn <= worn.mist || worn.den && battle.turn % worn.den === 0);
@@ -1506,7 +1633,7 @@ const unseen = (battle, worn) => !!(worn.mist && battle.turn <= worn.mist || wor
 function blowTaken(game, action, guarding = 0) {
   const battle = game.ui, enemy = combatEnemy(game), s = stats(game), worn = perks(game);
   const mighty = action === 'heavy' ? 2 : action === 'crush' ? 3 : 0;
-  const force = (enemy.attack + (battle.enraged ? enemy.rage?.attack || 0 : 0)) * (action === 'star' ? STAR : mighty ? mighty * (1 - (worn.calm || 0)) * (mighty > 2 ? 1 - (worn.brace || 0) : 1) : 1) * (action === 'star' ? 1 : leapOf(battle));
+  const force = (enemy.attack + (battle.enraged ? enemy.rage?.attack || 0 : 0)) * (action === 'star' ? STAR : action === 'candid' ? CANDID + FRANKNESS * Math.max(0, 1 - game.player.hp / s.maxHp) : mighty ? mighty * (1 - (worn.calm || 0)) * (mighty > 2 ? 1 - (worn.brace || 0) : 1) : 1) * (action === 'star' ? 1 : leapOf(battle));
   const raw = battle.weaken > 0 ? force * 0.67 : force;
   // A plain guard softens with practice; a technique says its own measure.
   const practised = 0.3 - Math.min(0.15, Math.floor(game.player.skills.guard / 4) * 0.03);
@@ -1537,13 +1664,14 @@ function finishVictory(game, enemy, battle) {
   // A creature of a contract belongs to the board, not to the map.
   if (battle.entityId.startsWith('bounty.')) bountySlain(game, battle.entityId); else if (!isStray(battle.entityId)) defeated.push(battle.entityId);
   game.player.gold += gold;
+  tally(game, 'fights'); tallyOrder(game, 'fight');
   // Both fell on the same turn: the traveller is the one who gets up.
   if (game.player.hp <= 0) { game.player.hp = 1; log(game, 'Vous tenez debout, de justesse.'); }
   if (enemy.material) add(game, enemy.material, (enemy.boss ? 3 : enemy.elite || others > 1 ? 2 : 1) + (worn.gather || 0));
   if (worn.after) game.player.hp = Math.min(stats(game).maxHp, game.player.hp + Math.round(stats(game).maxHp * worn.after));
   game.ui = null;
   // A creature of a contract is sized to the traveller: it always teaches.
-  const earned = Math.round(enemy.xp * more), xp = battle.entityId.startsWith('bounty.') ? earned : lesson(game, earned);
+  const earned = Math.round(enemy.xp * more * (1 + given(game, 'learn'))), xp = battle.entityId.startsWith('bounty.') ? earned : lesson(game, earned);
   if (!isStray(battle.entityId)) log(game, `${enemy.name}${others ? ` et ${others === 1 ? 'un autre vaincus' : `${NUMBER[others]} autres vaincus`}` : ' vaincu'}. +${xp} expérience, +${gold} or.`);
   const page = BESTIARY[pageOf(battle.enemyId)];
   if (page) log(game, `Bestiaire : ${page.name} consigné.`);
@@ -1681,7 +1809,7 @@ function blowOf(game, enemy, kind, strength = 1, choice = null) {
   const battle = game.ui, s = stats(game), worn = perks(game), made = moveOf(choice);
   // A foe that guessed: half for what it was waiting for, half as much again for anything else.
   const surprise = made && battle.guess?.turn === battle.turn ? (made === battle.guess.move ? KNOWN : CAUGHT) : 1;
-  const helped = 1 + (battle.struck ? 0 : worn.opener || 0) + (battle.hp < enemy.hp * 0.3 ? worn.finish || 0 : 0) + (battle.poised ? worn.patience || 0 : 0) + (worn.brim && game.player.mana >= stats(game).maxMana * 0.75 ? worn.brim : 0) + (worn.woe ? worn.woe * woes(battle) : 0) + (worn.lead && game.player.hp / s.maxHp > battle.hp / enemy.hp ? worn.lead : 0) + (battle.touched ? 0 : worn.mint || 0) + (worn.varied && made && battle.mine && battle.mine !== made ? worn.varied : 0) + (worn.insist && made && battle.mine === made ? worn.insist : 0)
+  const helped = 1 + (battle.struck ? 0 : worn.opener || 0) + (battle.hp < enemy.hp * 0.3 ? worn.finish || 0 : 0) + (battle.poised ? worn.patience || 0 : 0) + (worn.brim && game.player.mana >= stats(game).maxMana * 0.75 ? worn.brim : 0) + (worn.woe ? worn.woe * woes(battle) : 0) + (worn.lead && game.player.hp / s.maxHp > battle.hp / enemy.hp ? worn.lead : 0) + (battle.touched ? 0 : worn.mint || 0) + (worn.varied && made && battle.mine && battle.mine !== made ? worn.varied : 0) + (worn.forewarned && ['heavy', 'gather', 'crush'].includes(foePlan(game)) ? worn.forewarned : 0) + (worn.insist && made && battle.mine === made ? worn.insist : 0)
     // A crowd, the fifth turn, the turns gone by, the life gone by.
     + (worn.crowd && battle.foes ? worn.crowd * (standing(battle).length - 1) : 0) + (battle.turn % 5 ? 0 : worn.fifth || 0) + (worn.ramp || 0) * Math.min(5, battle.turn - 1) + (worn.spite || 0) * Math.max(0, 1 - game.player.hp / s.maxHp);
   const base = Math.max(1, kind === 'blade' ? s.attack - (enemy.armor || 0) : s.magic - (enemy.ward || 0));
@@ -1700,11 +1828,12 @@ function strengthOf(game, t) {
     * (t.counts ? t.counts[stepOf(battle, t)] : 1)
     * (t.aboard ? 1 + t.aboard * waiting(game, t) : 1)
     * (t.kept ? 1 + t.kept * Math.max(0, flasksAllowed(game) - (battle.drunk || 0)) : 1)
-    * (t.fresh && !battle.played?.[t.id] ? 1 + t.fresh : 1) * (t.again ? 1 + t.again * Math.min(2, Number(battle.played?.[t.id]) || 0) : 1)
+    * (t.heard ? 1 + t.heard * Math.min(4, Object.keys(battle.played || {}).filter(id => id !== t.id).length) : 1)
+    * (t.fresh && !battle.played?.[t.id] ? 1 + t.fresh : 1) * (t.redo ? 1 + t.redo * Math.min(2, Number(battle.played?.[t.id]) || 0) : 1)
     * (t.pent ? 1 + t.pent * Math.min(HELD_BREATH, quiet(battle)) : 1)
     * (t.season ? t.season[(battle.turn - 1) % t.season.length] : 1)
     * (t.closes && battle.hp < combatEnemy(game).hp * 0.3 ? t.closes : 1)
-    * (t.ifBurn && battle.burn > 0 ? t.ifBurn : 1) * (t.opens && battle.hp > combatEnemy(game).hp * 0.8 ? t.opens : 1) * (t.slam && battle.poised ? t.slam : 1) * (t.contrary && foePlan(game) !== 'attack' ? t.contrary : 1) * (t.breaks && ['mend', 'tend'].includes(foePlan(game)) ? t.breaks : 1);
+    * (t.ifBurn && battle.burn > 0 ? t.ifBurn : 1) * (t.opens && battle.hp > combatEnemy(game).hp * 0.8 ? t.opens : 1) * (t.slam && battle.poised ? t.slam : 1) * (t.quiet && QUIET.includes(foePlan(game)) ? t.quiet : 1) * (t.contrary && foePlan(game) !== 'attack' ? t.contrary : 1) * (t.breaks && ['mend', 'tend'].includes(foePlan(game)) ? t.breaks : 1);
 }
 const kindOf = t => (t.blade ? 'blade' : t.ember ? 'ember' : null);
 const damageOf = (game, t) => blowOf(game, combatEnemy(game), kindOf(t), strengthOf(game, t), 'tech:' + (t.told?.id || t.id)) + Math.round(((game.ui.owed || 0) * (t.bill || 0) + game.ui.hp * (t.bite || 0) + (game.ui.given || 0) * (t.again || 0) + (game.ui.undo?.turn === game.ui.turn - 1 ? game.ui.undo.you : 0) * (t.revenge || 0)) * (game.ui.hand || 1));
@@ -1717,7 +1846,7 @@ function meant(game, t) {
 export function techniqueState(game, id) {
   const battle = game.ui, t = meant(game, ARTS[id]), cost = battle.free || noon(game) && isSpell(t) ? 0 : techniqueCost(game, t);
   const wait = battle.rest[id] || 0;
-  const blocked = wait > 20 ? 'une fois par combat' : wait && battle.sewn === id ? `cousue, ${wait} tour${wait > 1 ? 's' : ''}` : wait ? `prête dans ${wait} tour${wait > 1 ? 's' : ''}` : game.player.mana < cost ? 'pas assez d\'aura'
+  const blocked = battle.muddled === battle.turn ? 'le nom ne vous revient pas' : wait > 20 ? 'une fois par combat' : wait && battle.sewn === id ? `cousue, ${wait} tour${wait > 1 ? 's' : ''}` : wait ? `prête dans ${wait} tour${wait > 1 ? 's' : ''}` : game.player.mana < cost ? 'pas assez d\'aura'
     : t.replay ? 'rien à répéter' : t.needs && !(battle[t.needs] > 0) ? 'il faut une plaie ouverte' : '';
   return { t, cost, wait, blocked, damage: kindOf(t) && !((t.needs || t.replay) && blocked) ? reaching(game, damageOf(game, t), t) : 0 };
 }
@@ -1922,7 +2051,7 @@ function sendBeast(game) {
 }
 
 const savourOf = (game, element) => (game.path && element ? ' ' + ELEMENTS[element].of : '');
-const QUIET = ['mend', 'gather', 'tend', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess', 'concede', 'harden', 'ajar', 'brood'];
+const QUIET = ['mend', 'gather', 'tend', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess', 'concede', 'harden', 'ajar', 'brood', 'tip'];
 // What each of them had announced, read before the traveller moves.
 function announced(game) {
   const battle = game.ui, plan = foePlan(game), strike = foeStrike(game);
@@ -2001,6 +2130,12 @@ function foeAct(game, { plan, sewing, limit, life, strike, tasted }, technique, 
       battle.hp += foe; p.hp += you; battle.restored ||= {}; battle.restored[battle.target ?? 0] = foe; if (you) battle.restored.you = true;
       text += foe || you ? ` ${who} reprend le tour d'avant :${foe ? ` il retrouve ${foe} PV` : ''}${foe && you ? ', et' : ''}${you ? ` vous retrouvez ${you} PV` : ''}.` : ` ${who} reprend le tour d'avant. Il n'y avait rien à reprendre.`;
     }
+  }
+  else if (enemyAction === 'tip') {
+    // A word left on the tip of the tongue: next turn, no technique comes when called.
+    if (guarding) text += ` ${who} vous brouille un mot. Vous aviez la garde haute, vous le retenez.`;
+    else if (worn.aloud) text += ` ${who} vous brouille un mot. Les vôtres tiennent bon.`;
+    else { battle.muddled = battle.turn + 1; text += ` ${who} vous laisse un mot sur le bout de la langue.`; }
   }
   else if (enemyAction === 'gather') text += ` ${who} se ramasse et prend son élan.`;
   else if (enemyAction === 'mend') {

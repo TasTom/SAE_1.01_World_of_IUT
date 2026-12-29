@@ -214,7 +214,7 @@ test('techniques survive a save; an old save starts with those it earned; a forg
 
 test('every region has a master of its own', () => {
   const regions = Object.keys(WORLD).filter(id => id.endsWith('.lair')).map(id => id.slice(0, -5));
-  assert.equal(regions.length, 31);
+  assert.equal(regions.length, 33);
   for (const region of regions) assert.ok(TECHNIQUES.some(t => t.learn.master?.[0].startsWith(`in-${region}-`) && WORLD[t.learn.master[0]]), region);
 });
 

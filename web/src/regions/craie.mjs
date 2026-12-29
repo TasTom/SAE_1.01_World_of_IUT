@@ -195,6 +195,7 @@ export default {
       { width: 1.6, points: [[103, 91], [89, 75], [69, 65], [47, 59], [31, 51], [31, 41]] },
       { width: 1.3, points: [[89, 129], [63, 141], [49, 137], [43, 130], [33, 129], [33, 122]] },
       { width: 1.2, points: [[89, 129], [99, 149], [105, 163]] },
+      { width: 1.3, points: [[105, 163], [105, 168], [105, 172]] },
       { width: 1.2, points: [[63, 141], [43, 159], [21, 163]] },
       { width: 1.2, points: [[45, 135], [21, 119], [11, 99]] },
       { width: 1.2, points: [[69, 65], [89, 49], [101, 29], [89, 19]] },
@@ -267,6 +268,8 @@ export default {
       { id: 'folk-little', at: [33, 17], name: "Un coin d'ardoise", text: "Haut comme un chat, il vous suit en crissant. Il voudrait qu'on l'essuie. Vous passez la manche. Il devient tout noir, tout neuf, et ne sait plus quoi faire de tant de place.", after: { slain: ['craie.keep.foe'] } },
     ],
     lights: [[31, 31], [43, 23], [15, 23], [187, 45], [89, 129]],
+
+    onward: { at: [105, 172], land: [105, 167], to: 'franc', name: "Vers un pays où l'on ne ment plus (niveaux 183 à 191)", after: { slain: ['craie.keep.foe'] } },
 
     barrier: { id: 'posterwall', y: 42, from: 26, to: 37, skin: 'posters', name: "Le mur d'affiches", text: ["Quatre ans d'affiches collées les unes sur les autres, plus épaisses qu'une muraille. On y lit tout à la fois.", "Il faudrait savoir ce qui a été demandé. Derrière, sur la colline, on entend une craie qui ne s'arrête pas."] },
     passes: [{ id: 'bridge', x: 127, from: 81, to: 93, after: 'lair.boss', skin: 'crossing', name: "Le pont aux journaux", text: ["\"PONT ENCOMBRÉ. Ici on empile ce qu'on ne peut plus jeter.\"", "Les vieux journaux tiennent le pont. À l'École aux tableaux pleins, au Marché, un pâté d'encre s'en est fait un lit."] }],

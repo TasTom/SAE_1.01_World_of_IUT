@@ -10,6 +10,7 @@
 // small deterministic clutter, never the collidable furniture.
 
 import { FAR_REGIONS } from './regions/index.mjs';
+import { furnish } from './clairval-districts.mjs';
 
 const ENTRY = { x: 32, y: 24 };
 const FLOOR_Y0 = 2;
@@ -616,17 +617,31 @@ function buildInterior(builders, paint, { town, facade, def, theme, width, heigh
   paint[def.layout](area, context);
   paint.decorate(area, context);
 
-  const text = NOTICES[town.id + '|' + facade.label];
+  const court=facade.court;
+  if(court) {
+    area.hallKind=court.room.toLowerCase();
+    const [x,y]={
+      fours:[35,14],halles:[36,15],relais:[26,12],cierges:[32,13],
+      tisserands:[35,12],teintures:[32,14],moulin:[23,15],cloches:[35,13],
+      arpenteurs:[37,12],refuge:[34,16],verger:[32,12],ruches:[34,14],
+    }[court.slug];
+    area.station=furnish(area,court.slug,x,y,3,1);
+  }
+  const text = court ? [court.rule, 'Signé : '+court.keeper+'.'] : NOTICES[town.id + '|' + facade.label];
   if (text) {
     builders.entity(area, id + '-notice', def.noticeAt.x, def.noticeAt.y, 'notice', '?', def.noticeName,
       { text, town: town.name });
   }
 
-  const keeper = KEEPERS[town.id + '|' + facade.label];
+  const keeper = court ? {name:court.keeper,art:court.art,role:'keeper',
+    text:[court.rule,'Le registre est ouvert sur le comptoir.'],
+    service:{kind:'lore',xp:1,label:'Lire le carnet : '+court.name,hint:'Une note figure dans la marge du registre.',
+      result:court.story,done:court.story}} : KEEPERS[town.id + '|' + facade.label];
   if (keeper) {
     builders.entity(area, id + '-keeper', def.keeperAt.x, def.keeperAt.y, keeper.role,
       keeper.name[0].toUpperCase(), keeper.name,
-      { text: keeper.text, art: keeper.art, town: town.name, service: keeper.service || null });
+      { text: keeper.text, art: keeper.art, town: town.name, service: keeper.service || null,
+        ...(court ? {craft:court.slug} : {}) });
   }
 
   area.doors.push({
@@ -641,7 +656,9 @@ export function buildInteriors(builders, { WIDTH, HEIGHT, towns, themeOf, provin
   const areas = [];
   for (const town of towns) {
     for (const facade of town.houseLabels || []) {
-      const def = ROOMS[facade.label];
+      const c=facade.court;
+      const def = c ? {...ROOMS[c.room],slug:c.slug,building:c.name,doorName:c.name,
+        subtitle:c.rule,noticeName:'Registre : '+c.name} : ROOMS[facade.label];
       if (!def) continue;
       const interior = buildInterior(builders, paint, {
         town, facade, def, theme: themeOf(town),

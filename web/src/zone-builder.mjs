@@ -258,7 +258,8 @@ export function buildZone(region) {
     entities.push({ id: entityId, x, y, type, glyph, name, ...extra });
   };
   const n = tierOf(story.rank), rank = story.rank, great = isGreat(rank), material = id + '.material', at = zone.places;
-  add(id + '.wild.back', zone.back || [1, zone.entry[1]], 'portal', '<', story.town, { to: id + '.town', tx: 62, ty: 14 });
+  // The way back stands on the side one comes in from: the east for a land crossed towards the west.
+  add(id + '.wild.back', zone.back || [zone.entry[0] * 2 > zone.size[0] ? zone.size[0] - 2 : 1, zone.entry[1]], 'portal', '<', story.town, { to: id + '.town', tx: 62, ty: 14 });
   const named = (name, level) => name + ' niv. ' + level;
   add(id + '.wild.foe', at.foes[0], 'enemy', 's', named(story.foes[0], foeLevel(rank, 0)), { enemy: id + '.foe0' });
   add(id + '.crypt.foe', at.foes[1], 'enemy', 's', named(story.foes[great ? 2 : 0], foeLevel(rank, great ? 2 : 0)), { enemy: id + (great ? '.foe2' : '.foe0') });

@@ -66,6 +66,12 @@ const LIST = {
   gommette: ['Balayer de la queue', 'Gommette passe la queue sur la figure de l\'adversaire, qui n\'y voit plus rien.', { hit: 0.7, weaken: 1 }],
   sepia: ['Rapporter un tronc', 'Sépia dépose un tronc sur les pieds d\'en face, et attend qu\'on le félicite.', { weaken: 3 }],
   virgulette: ['Grignoter', 'Virgulette attrape un bout de l\'adversaire et le mâche longuement.', { hit: 1.1 }],
+  comedie: ['Faire le mort', 'Comédie s\'écroule au milieu du terrain. En face, on n\'ose plus frapper fort.', { weaken: 2, shield: 0.05 }],
+  fanfare: ['Claironner', 'Fanfare annonce à tue-tête la nouvelle du jour. Tout le monde en face en a les oreilles qui sonnent.', { wide: 0.45 }],
+  cachotte: ['Chiper', 'Cachotte prévient qu\'elle va chiper. Elle chipe quand même.', { hit: 0.7, mana: 0.06 }],
+  medor: ['Attendre sans rien dire', 'Médor s\'assied entre vous et l\'adversaire, et attend. En face, on n\'ose plus trop frapper.', { weaken: 2, shield: 0.05 }],
+  noiraude: ['Sonner l\'heure', 'Noiraude beugle l\'heure de la traite. Tout le monde en face en perd le fil.', { wide: 0.45 }],
+  jacquot: ['Réciter les prénoms', 'Jacquot en récite une poignée. Cela vous redonne du courage.', { hit: 0.7, mana: 0.06 }],
   omnibus: ['Arriver avant', 'Omnibus est déjà là. Cela donne envie à vos techniques de se presser.', { hit: 0.35, hurry: 1 }],
 };
 export const BEAST_MOVES = Object.fromEntries(Object.entries(LIST).map(([id, [name, text, data]]) => ['bete.' + id, { name, text, rest: REST, ...data }]));

@@ -83,6 +83,8 @@ const KEEPSAKES = {
   coque: ['La moitié du plâtre', 'Lucien vous en a laissé une moitié, avec les prénoms de sa classe. Il les a connus petits. La moitié des écritures sont devenues belles entre-temps.', 'plastercast', 'wood'],
   seuil: ['Le heurtoir de Flore', 'Elle l\'a cherché en vain, une nuit de décembre, sur une porte grande ouverte. Posé chez vous, il sert : on frappe, et quelqu\'un répond.', 'knocker', 'brass'],
   craie: ['L\'ardoise de Colombe', 'On y lit un prénom, écrit ce matin. Chez vous, il suffit d\'un coup de manche : elle redevient toute noire, et elle a l\'air contente.', 'smallslate', 'cloth3'],
+  franc: ['La page de Rose', 'Clémence vous en a laissé la copie : trois mots, puis du blanc. Elle dit qu\'elle connaît la suite, maintenant, et qu\'elle n\'a plus besoin du papier.', 'whitepage', 'linen'],
+  appel: ['Le premier prénom', 'Violette l\'a écrit sur une feuille, avec un V très grand, et vous l\'a donnée. Elle en a d\'autres, maintenant. Elle dit que celle-là, c\'est la première.', 'firstname', 'linen'],
   rebours: ['La boîte à miettes de Louis', 'Neuf ans de brioche, miette après miette, dans une boîte de fer. Il vous la donne : il n\'en a plus besoin, il la mange chaude, le dimanche, à côté de son frère.', 'box', 'gold'],
 };
 const ISLE_KEEPSAKES = {

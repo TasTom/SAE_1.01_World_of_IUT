@@ -46,3 +46,18 @@ test('difficulty changes outside a fight only, and survives a save', () => {
   assert.throws(() => decode(encode({ ...game, difficulty: 'constructor' })));
   assert.equal(setDifficulty(facing('voyage'), 'conte'), false);
 });
+
+test('the trial catches up in the second half of the levels, and only there', () => {
+  const { late, hp, attack } = DIFFICULTIES.epreuve, foe = ENEMIES['seuil.boss'];
+  const at = level => harden(foe, 'epreuve', level);
+  assert.deepEqual(at(late.from), harden(foe, 'epreuve'), 'Nothing changes in the first half');
+  for (const [key, base] of [['hp', hp], ['attack', attack]]) {
+    const middle = at((late.from + late.full) / 2)[key], top = at(late.full)[key];
+    assert.ok(at(late.from)[key] < middle && middle < top, key);
+    assert.equal(top, Math.round(foe[key] * base * late[key])); assert.equal(at(200)[key], top, 'It stops growing');
+  }
+  assert.equal(harden(foe, 'voyage', 200), foe); assert.equal(harden(foe, 'conte', 200).hp, harden(foe, 'conte').hp);
+  // And in the fights themselves, by the level the foe stands at.
+  const ratio = id => combatEnemy(facing('epreuve', id)).hp / combatEnemy(facing('voyage', id)).hp;
+  assert.ok(Math.abs(ratio('fen.keep.foe') - hp) < 0.01); assert.ok(Math.abs(ratio('seuil.keep.foe') - hp * late.hp) < 0.01);
+});
