@@ -10,6 +10,7 @@ import { stats, perks, canPrepare, canForget } from './engine.mjs';
 const pct = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.round(Math.abs(v) * 1000) / 10}`.replace('.', ',') + ' %';
 const HARD = ['', 'Facile à prendre en main', 'Demande un peu d’attention', 'Pour qui aime prévoir'];
 import { trialLine } from './trials.mjs';
+import { renderPathCrest, renderPathSigil, renderPathProfile } from './ui/path-emblems.mjs';
 export const demoOf = spell => ({ clip: spell.clip, fx: spell.fx, element: spell.element, hits: spell.hits || (spell.blade || spell.ember ? 1 : 0) });
 
 export function pathViews({ h, button, modalHeader, stageBox }) {
@@ -34,9 +35,16 @@ export function pathViews({ h, button, modalHeader, stageBox }) {
       h('p', { class: 'muted' }, 'Six manières de se battre. Toutes mènent au bout du monde ; toutes les armes et toutes les armures restent permises. On peut changer plus tard, près d’un feu.'),
       h('div', { class: 'ways' },
         h('div', { class: 'way-list', role: 'group', 'aria-label': 'Les six voies' }, PATHS.map(one => h('button', { type: 'button', 'data-act': 'way-look', 'data-id': one.id, 'aria-pressed': String(one === path), class: one === path ? 'active' : '', style: `--way:${one.tint}` },
-          h('strong', {}, one.name), h('small', {}, one.tag), h('span', { class: 'chips' }, one.elements.map(id => chip(id)))))),
-        h('div', { class: 'way-card', style: `--way:${path.tint}` }, stageBox(path.id),
-          h('h3', {}, path.name, h('span', { class: 'muted' }, ' — ' + path.tag)), h('p', {}, path.text),
+          h('div', { class: 'way-row' }, renderPathSigil(h, one.id),
+            h('div', { class: 'way-copy' }, h('strong', {}, one.name), h('small', {}, one.tag), h('span', { class: 'chips' }, one.elements.map(id => chip(id)))))))),
+        h('div', { class: 'way-card', style: `--way:${path.tint}` },
+          h('div', { class: 'way-hero' },
+            renderPathCrest(h, path.id),
+            h('div', { class: 'way-hero-copy' },
+              h('h3', {}, path.name, h('span', { class: 'muted' }, ' — ' + path.tag)),
+              h('p', {}, path.text),
+              renderPathProfile(h, path.id))),
+          stageBox(path.id),
           h('p', { class: 'trait' }, `${HARD[path.hard]}. ${traitLines(path.trait).join(' · ')}`),
           h('p', {}, h('strong', { class: 'gold' }, path.gauge.name + '. '), path.gauge.text),
           h('p', { class: 'muted' }, 'Cliquez sur un sort pour le voir.'),
@@ -94,7 +102,7 @@ export function pathViews({ h, button, modalHeader, stageBox }) {
   function panel(game, tab, picked) {
     const path = pathOf(game), trees = treeLeft(game), gifts = giftsLeft(game);
     const tabs = [['tree', `Arbre${trees ? ` (${trees} à placer)` : ''}`], ['gifts', `Affinités${gifts ? ` (${gifts} à placer)` : ''}`], ['change', 'Changer de voie']];
-    return [modalHeader(`Voie — ${path.name}`),
+    return [modalHeader(`Voie — ${path.name}`, true, renderPathSigil(h, path.id)),
       h('p', { class: 'muted' }, h('strong', { class: 'gold' }, path.gauge.name + '. '), path.gauge.text),
       h('div', { class: 'tabs', role: 'group', 'aria-label': 'Rubriques' }, tabs.map(([id, label]) => button(label, 'way-tab', { 'data-id': id, 'aria-pressed': String(id === tab), class: id === tab ? 'active' : '' })), trees || gifts ? button('Répartir pour moi', 'way-advise') : null),
       { tree, gifts: affinities, change }[tab](game, picked)];
