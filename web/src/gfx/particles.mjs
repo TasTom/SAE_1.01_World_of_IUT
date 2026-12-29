@@ -20,6 +20,9 @@ const SOURCES = {
   ember: { count: 16, color: [1, 0.55, 0.15], cls: CLS.EMISSIVE, rise: 1.5, spread: 0.5, life: 1.6 },
   smoke: { count: 14, color: [0.3, 0.32, 0.38], cls: CLS.SOIL, rise: 0.7, spread: 0.7, life: 3.4 },
   spark: { count: 14, color: [0.72, 0.55, 1], cls: CLS.CRYSTAL, rise: 1, spread: 1.3, life: 2 },
+  treasure: { count: 7, color: [1, 0.86, 0.36], cls: CLS.EMISSIVE, rise: 0.68, spread: 0.44, life: 2.2 },
+  hearth: { count: 9, color: [1, 0.62, 0.22], cls: CLS.EMISSIVE, rise: 0.92, spread: 0.48, life: 1.9 },
+  beacon: { count: 8, color: [0.56, 0.92, 1], cls: CLS.CRYSTAL, rise: 0.84, spread: 0.5, life: 2.0 },
 };
 
 const fract = v => v - Math.floor(v);
@@ -34,7 +37,7 @@ export class Particles {
     this.length = 0;
   }
 
-  step(_delta, time, camera, halfX, halfZ, figures, rain = 0, climate = null, steps = [], regionAir = null) {
+  step(_delta, time, camera, halfX, halfZ, figures, rain = 0, climate = null, steps = [], regionAir = null, indoorMode = null) {
     let at = 0;
     const out = this.buffer;
     const put = (x, y, z, color, cls, glow = 1) => {
@@ -112,9 +115,28 @@ export class Particles {
         if (i % 3 === 0) put(x,-.26,e.z + .6 + fall * .63,[.8,.91,1],CLS.SNOW,1 - .6 * fall);
       }
     }
-    for (const figure of figures) if (figure.look.emitter) {
+    for (const figure of figures) {
       const at = figure.at || figure.entity;
-      emit(figure.look.emitter, at.x + 0.5, 0.7 * (figure.effectScale ?? 1), at.y + 0.5);
+      if (figure.look.emitter) {
+        emit(figure.look.emitter, at.x + 0.5, 0.7 * (figure.effectScale ?? 1), at.y + 0.5);
+      } else if (indoorMode) {
+        const t = figure.entity?.type;
+        if (t === 'chest' || t === 'delve-coffer') emit('treasure', at.x + 0.5, 0.45, at.y + 0.5);
+        else if (t === 'fire' || t === 'campfire' || t === 'delve-brazier') emit('hearth', at.x + 0.5, 0.62, at.y + 0.5);
+        else if (t === 'delve-shrine' || t === 'delve-altar' || t === 'delve-oracle' || t === 'rift-stairs' || t === 'portal') emit('beacon', at.x + 0.5, 0.58, at.y + 0.5);
+      }
+    }
+    if (indoorMode === 'indoor' || indoorMode === 'dungeon') {
+      const indoorCount = indoorMode === 'dungeon' ? 28 : 22;
+      const col = indoorMode === 'dungeon' ? [0.58, 0.86, 1.0] : [1.0, 0.82, 0.46];
+      const cls = indoorMode === 'dungeon' ? CLS.CRYSTAL : CLS.EMISSIVE;
+      for (let i = 0; i < indoorCount; i++) {
+        const bx = (rnd(i, 41) - 0.5) * (halfX * 1.9) + Math.sin(time * 0.45 + i * 1.7) * 0.55;
+        const bz = (rnd(i, 42) - 0.5) * (halfZ * 1.9) + Math.cos(time * 0.38 + i * 2.1) * 0.45;
+        const y = 0.3 + fract(rnd(i, 43) + time * (indoorMode === 'dungeon' ? 0.08 : 0.05)) * 2.8;
+        const pulse = 0.32 + 0.55 * (0.5 + 0.5 * Math.sin(time * 1.9 + i * 2.9));
+        put(camera.x + bx, y, camera.z + bz, col, cls, pulse * 0.72);
+      }
     }
     if (regionAir) airMotes(regionAir,time,camera,halfX,halfZ,put);
     this.length = at;

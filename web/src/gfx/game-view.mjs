@@ -17,6 +17,7 @@ import { horizonScene } from './horizons.mjs';
 import { namelessTownScene } from './nameless-towns.mjs';
 import { floraMeshes, plantScene, footprints, fallingLeaves, brushedLeaves } from './vegetation.mjs';
 import { environment } from './biomes.mjs';
+import { bodyOf } from '../mates/mates.mjs';
 import { entityLook, foeLook, partLook, heroLook, lookedAt, strayLook } from './actors.mjs';
 import { packOf } from '../packs.mjs';
 import { outfitOf } from './outfits.mjs';
@@ -263,20 +264,24 @@ export class GameView {
 
   // The companion walks where the traveller has walked, a little behind: never through a wall.
   #company(game, entered) {
-    const id = game.strays?.friend || null;
-    if (this.pet?.id === id && !entered) return;
-    if (!id) { this.pet = null; return; }
-    const { x, z } = this.hero, open = (i, j) => walkable(game.area, Math.round(game.x) + i, Math.round(game.y) + j, game.campaign.expedition);
-    const [i, j] = [[-1, 0], [1, 0], [0, 1], [0, -1]].find(([a, b]) => open(a, b)) || [0, 0], far = open(i * 2, j * 2) ? 1.7 : 1, free = [i * far, j * far];
-    const at = { x: x + free[0], z: z + free[1] };
-    this.pet = { id, look: strayLook(this.library, id, true), ...at, yaw: this.hero.yaw || 0, trail: [at, { x, z }], moving: 0 };
+    this.pet = this.#follower(game, entered, this.pet, game.strays?.friend, id => strayLook(this.library, id, true));
+    this.mate = this.#follower(game, entered, this.mate, game.mates?.with, id => entityLook(this.library, bodyOf(id)), this.pet ? 1 : 0);
   }
-  #heel(delta, moving) {
-    const { pet, hero } = this, last = pet.trail.at(-1);
+  #follower(game, entered, old, id, look, place = 0) {
+    if (!id) return null;
+    if (old?.id === id && !entered) return old;
+    const { x, z } = this.hero, open = (i, j) => walkable(game.area, Math.round(game.x) + i, Math.round(game.y) + j, game.campaign.expedition);
+    const around = [[-1, 0], [1, 0], [0, 1], [0, -1]].filter(([a, b]) => open(a, b)), [i, j] = around[place] || around[0] || [0, 0], far = open(i * 2, j * 2) ? 1.7 : 1, free = [i * far, j * far];
+    const at = { x: x + free[0], z: z + free[1] };
+    return { id, look: look(id), ...at, yaw: this.hero.yaw || 0, trail: [at, { x, z }], moving: 0 };
+  }
+  // `gap`: how far behind. The person walks behind the beast.
+  #heel(pet, gap, delta, moving) {
+    const { hero } = this, last = pet.trail.at(-1);
     if (Math.hypot(hero.x - last.x, hero.z - last.z) > 0.12) pet.trail.push({ x: hero.x, z: hero.z });
     const left = () => pet.trail.reduce((sum, p, i, all) => sum + (i ? Math.hypot(p.x - all[i - 1].x, p.z - all[i - 1].z) : Math.hypot(p.x - pet.x, p.z - pet.z)), 0);
     // Far behind it runs, close by it stops: it never pushes.
-    let step = Math.max(0, left() - 1.7); if (moving) step = Math.min(step, delta * (4 + step * 5));
+    let step = Math.max(0, left() - gap); if (moving) step = Math.min(step, delta * (4 + step * 5));
     pet.moving = step > 0.001 ? 0.12 : Math.max(0, pet.moving - delta);
     while (step > 0.0001 && pet.trail.length) {
       const [next] = pet.trail, d = Math.hypot(next.x - pet.x, next.z - pet.z);
@@ -428,14 +433,15 @@ export class GameView {
       const replay = gesture ? { ...gesture, model: closingModel(this.library, part.model, true), traveller: false } : pose;
       actors.push({ ...upright(part, travellerScale), rim: 1, id: 1999, x: snap(hero.x), y: Math.max(0, scene.ground.heightAt(hero.x, hero.z)), z: hero.z, ...replay, yaw: hero.yaw + (gesture?.yaw || 0) });
     }
-    if (this.pet && !this.cinematic) {
-      this.#heel(delta, moving);
-      const { pet } = this, { look } = pet, hop = moving ? (pet.moving > 0 ? Math.abs(Math.sin(this.time * 9)) * 0.13 : 0) + (look.hover ? Math.sin(this.time * 3) * 0.08 : 0) : 0;
+    if (!this.cinematic) for (const pet of [this.pet, this.mate]) {
+      if (!pet) continue;
+      const person = pet === this.mate; this.#heel(pet, person && this.pet ? 2.7 : 1.7, delta, moving);
+      const { look } = pet, hop = moving ? (!person && pet.moving > 0 ? Math.abs(Math.sin(this.time * 9)) * 0.13 : 0) + (look.hover ? Math.sin(this.time * 3) * 0.08 : 0) : 0;
       mark(snap(pet.x),pet.z,.45,look.hover);
       for (const part of alive(look, { t: moving ? this.time : 0, walk: moving && pet.moving > 0 ? 1 : 0, step: this.time * 15 / travellerScale })) {
         const [dx, dz] = turnedBy(part, pet.yaw);
         const ground = Math.max(0, scene.ground.heightAt(pet.x, pet.z));
-        actors.push({ ...upright(part,travellerScale), rim: 0.8, id: 1998,
+        actors.push({ ...upright(part,travellerScale), rim: 0.8, id: person ? 1997 : 1998,
           x: snap(pet.x) + dx * travellerScale, z: pet.z + dz * travellerScale,
           y: ground + ((part.y || 0) * UPRIGHT + (look.hover || 0) + hop) * travellerScale,
           yaw: pet.yaw + (part.yaw || 0), clip: pet.moving > 0 ? 'run' : 'idle', clipTime: moving ? this.time : 0 });
@@ -539,7 +545,8 @@ export class GameView {
       butterflies(this.flowers, this.camera, this.time, actors);
     this.footfall.advance(hero,this.time,this.plantArea,scene,climate?.wet||0,!!climate);
     const regionAir=enhanced ? regionalAir(scene,this.plantArea,statics,this.camera,this.time,night,sky,climate) : null;
-    this.particles.step(moving ? delta : 0, this.time, this.camera, halfX, halfZ, [...this.figures.values()], sky.rain,climate,this.footfall.steps,regionAir);
+    const indoorMode = enhanced ? (scene.indoor ? 'indoor' : scene.cave ? 'dungeon' : 'outdoor') : null;
+    this.particles.step(moving ? delta : 0, this.time, this.camera, halfX, halfZ, [...this.figures.values()], sky.rain, climate, this.footfall.steps, regionAir, indoorMode);
     const environmentNow = solar?.sky ?? environment(night, scene.indoor, scene.sunless || scene.cave);
     if (sky.rain) {
       environmentNow.sun = environmentNow.sun.map(v => v * (1 - sky.rain * .22 - sky.storm * .24));
