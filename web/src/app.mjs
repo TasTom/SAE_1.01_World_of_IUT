@@ -2,7 +2,12 @@ import { ALL_ERRANDS, townQuestStatus, TALES } from './town-quests.mjs';
 import { MAX_LEVEL } from './progression.mjs';
 import { ENEMIES, WORLD, WIDTH, HEIGHT, ITEMS, areaFor, REGIONS, EPILOGUE_REGIONS, FAR_REGIONS, THIRD_REGIONS, ALL_REGIONS } from './world.mjs';
 import { TRINKETS, traitLines } from './gear.mjs';
-import { preludeStart } from './prelude.mjs';
+import { preludeStart, PRELUDE_ID } from './prelude.mjs';
+import { dawn } from './almanac/rules.mjs';
+import { season } from './almanac/calendar.mjs';
+import { almanacErrand, almanacPages, dayNews } from './ui/almanac-view.mjs';
+import { renderModalCrest } from './ui/path-emblems.mjs';
+import { renderMinimap } from './ui/minimap.mjs';
 import { SETS, SET_OF, setsWorn, stepLines, heldOf as piecesHeld } from './sets.mjs';
 import { paintedLines } from './item-art.mjs';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from './difficulty.mjs';
@@ -16,7 +21,7 @@ import { PATHS, PATH_BY_ID, NODE_BY_ID, pathOf, treeLeft, giftsLeft } from './pa
 import { ELEMENTS, ARM_OF, familyOf, garbOf, natureOf, againstElement } from './elements.mjs';
 import { pathViews, demoOf } from './path-view.mjs';
 import { TECHNIQUES, ARTS, RANKS, knownTechniques, knownSpells, isSpell, readyMax, rankOf } from './techniques.mjs';
-import { snapshot, encode, decode, saveSlot, loadSlot, loadLatest } from './save.mjs';
+import { snapshot, encode, decode, saveSlot, loadSlot, loadLatest, SAVE_LIMIT } from './save.mjs';
 import { ILLUSTRATIONS } from './art.mjs';
 import { lairStep } from './lair-builder.mjs';
 import { bestiaryGroups, blowsOf, chapterAt, faceOf, homeOf, natureOfPage } from './bestiary.mjs';
@@ -24,7 +29,7 @@ import { TRAVELER_APPEARANCES, travelerAppearance } from './traveler-appearance.
 import { DIRECTION_VECTORS, KEY_DIRECTIONS, WALK_SPEED, directionFromKeys } from './movement.mjs';
 import { mapView } from './gfx/map-view.mjs';
 import { LANDS, STOPS, ISLES, SHORES, LETTERS, MAP_WIDTH, spotOf } from './world-map.mjs';
-import { knowledge, whereabouts, refugesOf, shoreName, thirdOpen, thirdKnown, epilogueOpen as epilogueReached, outlandsOpen as outlandsReached } from './atlas.mjs';
+import { knowledge, whereabouts, refugesOf, shoreName, thirdName, thirdOpen, thirdKnown, epilogueOpen as epilogueReached, outlandsOpen as outlandsReached } from './atlas.mjs';
 import { CRAFT_NOISE, stepOf, turnNoises, voiceOf, wearNoise } from './noises.mjs';
 import { GameView, regionThemeOf } from './gfx/game-view.mjs';
 import { StageView } from './gfx/stage-view.mjs';
@@ -47,12 +52,21 @@ import { TrialView } from './trial-view.mjs';
 import { PAGES, marginOf, notesKnown, pagesFound } from './registry.mjs';
 import { noceNext } from './noces.mjs';
 import { largeNext } from './large.mjs';
+import { feteNext } from './fete.mjs';
 import { confinsNext } from './confins.mjs';
+import { ordersNext, houseTune } from './orders/next.mjs';
+import { ordersErrand, ordersPages, ordersTab, weekNews, jobNews } from './ui/orders-view.mjs';
 import { CHRONICLES, ENDINGS, PACTS, chroniclesKnown, pactsFound } from './saga.mjs';
 import { taleOf, tally } from './tales.mjs';
 import { hintFor } from './hints.mjs';
 import { bountyLines, countOf, progressOf } from './bounties.mjs';
 import { de } from './words.mjs';
+import { DEFAULT_PREFS, loadPrefs, savePrefs, applyPrefs, settingsPanel } from './ui/settings.mjs';
+import { journalPanel } from './ui/journal-view.mjs';
+import { BAG_TABS, BAG_SORTS, bagCounts, filterAndSortBag, deltaBadge } from './ui/bag-view.mjs';
+import { handleModalKey } from './ui/nav.mjs';
+import { logoNode } from './ui/logo.mjs';
+import { createTitleBackdrop } from './ui/title-backdrop.mjs';
 
 const root = document.querySelector('#app');
 const modal = document.querySelector('#modal');
@@ -74,12 +88,31 @@ const keepTrials = () => { try { window.localStorage.setItem(TRIAL_KEY, JSON.str
 let touchDirection = null, walkFrame = 0, walkLast = 0, walked = false, paced = 0.6;
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const TRACK_KEY = 'kavok.ui.track';
+let uiPrefs = loadPrefs(window.localStorage);
+let journalTab = 'active', bagTab = 'all', bagSort = 'power', trackedQuest = null;
+try { trackedQuest = window.localStorage.getItem(TRACK_KEY) || null; } catch { /* session only */ }
+applyPrefs(document.documentElement, uiPrefs, reducedMotion.matches);
+reducedMotion.addEventListener?.('change', () => applyPrefs(document.documentElement, uiPrefs, reducedMotion.matches));
 // Lighting affects only the exploration view, never the save or the C atlas.
 const lightingKey = 'kavok.world.lightPlus';
 const settings = { cycle: true, night: true, motion: !reducedMotion.matches, zoom: 1, plan: false, lightPlus: true };
 try { settings.lightPlus = window.localStorage.getItem(lightingKey) !== '0'; } catch { /* private browsing */ }
 const tailoring = {
-  hair: ['Coiffure', { auto: 'Tenue', long: 'Longue', plaits: 'Tresses', bun: 'Chignon', curls: 'Boucles', hood: 'Capuche' }],
+  body: ['Silhouette', { auto: 'Tenue', masculine: 'Masculine', feminine: 'Féminine' }],
+  hair: ['Coiffure', { auto: 'Tenue', none: 'Sans cheveux', wavy: 'Ondulée', long: 'Longue', plaits: 'Tresses', bun: 'Chignon', curls: 'Boucles', hood: 'Capuche' }],
+  shirt: ['Chemise', { auto: 'Lin naturel', pine: 'Vert sapin', wine: 'Lie-de-vin' }],
+  shirtCut: ['Ourlet', { auto: 'Sur les hanches', tucked: 'Chemise rentrée' }],
+  sleeves: ['Manches', { auto: 'Longues', short: 'Retroussées' }],
+  pants: ['Pantalon', { auto: 'Tenue', dark: 'Anthracite', umber: 'Terre brune' }],
+  legCut: ['Coupe', { auto: 'Droite', loose: 'Ample' }],
+  boots: ['Bottes', { auto: 'Hautes', low: 'Basses' }],
+  outer: ['Manteau', { auto: 'Long', short: 'Court', none: 'Sans manteau' }],
+  shoulders: ['Épaulières', { auto: 'Sans épaulières', steel: 'Acier et laiton' }],
+  gloves: ['Gants', { auto: 'Cuir', none: 'Mains nues' }],
+  carrier: ['Portage', { auto: 'Selon l’arme', none: 'Aucun' }],
+  belt: ['Ceinture', { auto: 'Tenue', none: 'Sans ceinture' }],
+  pouch: ['Sacoche', { auto: 'Sur la ceinture', none: 'Sans sacoche' }],
   face: ['Visage', { auto: 'Tenue', beard: 'Barbe courte', greatbeard: 'Barbe longue' }],
   cape: ['Cape', { auto: 'Tenue', pine: 'Sapin', garnet: 'Grenat', dusk: 'Crépuscule', none: 'Sans cape' }],
   trim: ['Finitions', { auto: 'Armure', copper: 'Cuivre', steel: 'Acier' }],
@@ -102,6 +135,9 @@ function leaveDuel() {
 }
 // The volume is a habit of the player, not of the traveller: it stays out of the saves.
 const SOUND_KEY = 'kavok.world.sound', SOUND_NAMES = ['Muet', 'Son doux', 'Son fort'];
+const MINIMAP_KEY = 'kavok.world.minimap';
+let minimapCollapsed = false;
+try { minimapCollapsed = window.localStorage.getItem(MINIMAP_KEY) === '1'; } catch { /* optional */ }
 let soundLevel = 1;
 try { const kept = window.localStorage.getItem(SOUND_KEY); if (/^[0-2]$/.test(kept || '')) soundLevel = Number(kept); } catch { /* storage closed: the default will do */ }
 const sound = new Sound(soundLevel);
@@ -183,35 +219,24 @@ function portrait(art = 'hero', extra = '') {
 
 // --- Title --------------------------------------------------------------------
 
-const LOGO = [
-  ' _  __    _    __     __  ___   _  __   ',
-  '| |/ /   / \\   \\ \\   / / / _ \\ | |/ /   ',
-  '| \' /   / _ \\   \\ \\ / / | | | || \' /    ',
-  '| . \\  / ___ \\   \\ V /  | |_| || . \\    ',
-  '|_|\\_\\/_/   \\_\\   \\_/    \\___/ |_|\\_\\   ',
-  '',
-  '__        __  ___   ____   _      ____  ',
-  '\\ \\      / / / _ \\ |  _ \\ | |    |  _ \\ ',
-  ' \\ \\ /\\ / / | | | || |_) || |    | | | |',
-  '  \\ V  V /  | |_| ||  _ < | |___ | |_| |',
-  '   \\_/\\_/    \\___/ |_| \\_\\|_____||____/ ',
-].join('\n');
-
+let titleBg = null;
+function stopTitleBg() { if (titleBg) { titleBg.destroy(); titleBg = null; } }
 function titleScreen() {
   const saved = loadLatest(storage);
-  const world = ensureView();
-  if (world.supported) world.showcase('village', { x: 29, y: 19 });
+  stopTitleBg();
+  titleBg = createTitleBackdrop({ motion: () => settings.motion && document.documentElement.dataset.motion !== 'reduced' });
   return h('main', { class: 'title' },
-    h('div', { class: 'title-world' }, world.supported ? world.element : null),
+    h('div', { class: 'title-world' }, titleBg.element),
     h('div', { class: 'title-panel' },
       h('h1', { class: 'sr-only' }, 'Kavok World'),
       h('p', { class: 'title-place' }, 'VALOMBRE   /   CLAIRVAL'),
-      h('pre', { class: 'logo', 'aria-hidden': 'true' }, LOGO),
+      logoNode(h),
       h('p', { class: 'tagline' }, 'Il reste un feu. Et quelqu’un pour le garder.'),
       h('div', { class: 'title-menu' },
         keyed('Entrée', 'Nouvelle aventure', 'new', { class: saved.ok ? '' : 'primary' }),
         keyed('R', 'Continuer', 'resume', { disabled: !saved.ok, class: saved.ok ? 'primary' : '' }),
         keyed('P', 'Sauvegardes', 'saves'),
+        keyed('G', 'Réglages', 'settings'),
         keyed('?', 'Comment jouer', 'help')),
       h('p', { class: 'note' }, saved.ok
         ? `${WORLD[saved.game.area].name} · niveau ${saved.game.player.level}${saved.recovered ? ' · copie de secours' : ''}`
@@ -267,6 +292,7 @@ function buildShell() {
     world: slot('world'), place: h('header', { class: 'hud hud-place' }), menu: h('nav', { class: 'hud hud-menu', 'aria-label': 'Menus du jeu' }),
     status: h('section', { class: 'hud hud-status', 'aria-label': 'Votre aventurier' }), quest: h('section', { class: 'hud hud-quest', 'aria-label': 'Objectif' }),
     log: h('section', { class: 'hud hud-log', 'aria-label': 'Événements récents' }), hint: h('div', { class: 'hud hud-hint', role: 'note' }), prompt: slot('hud hud-prompt'),
+    minimap: h('aside', { class: 'hud hud-minimap', 'aria-label': 'Minicarte' }),
     tools: h('div', { class: 'hud hud-tools', 'aria-label': 'Affichage' }), touch: slot('hud hud-touch'),
   };
   parts.touch.append(touchControls());
@@ -294,7 +320,7 @@ function planMap(area) {
       let glyph = area.tiles[y][x], color = area.colors[y][x];
       if (entity) {
         glyph = entity.glyph;
-        color = entity.type === 'enemy' ? 'enemy' : ['portal', 'rift-stairs', 'rift-exit'].includes(entity.type) ? 'portal' : ['chest', 'herb', 'resource', 'crop'].includes(entity.type) ? 'loot' : ['runes', 'puzzle', 'rift', 'lore', 'delve-altar', 'delve-trap', 'delve-echo'].includes(entity.type) ? 'magic' : 'npc';
+        color = entity.type === 'enemy' ? 'enemy' : ['portal', 'rift-stairs', 'rift-exit'].includes(entity.type) ? 'portal' : ['chest', 'herb', 'resource', 'crop'].includes(entity.type) ? 'loot' : ['runes', 'puzzle', 'rift', 'lore', 'delve-altar', 'delve-trap', 'delve-echo', 'delve-shrine', 'delve-coffer', 'delve-brazier', 'delve-oracle'].includes(entity.type) ? 'magic' : 'npc';
       }
       if (x === Math.round(game.x) && y === Math.round(game.y)) { glyph = '@'; color = 'player'; }
       if (color !== lastClass) { flush(); lastClass = color; }
@@ -308,7 +334,7 @@ function planMap(area) {
 
 const VERBS = {
   portal: 'Aller vers', homepiece: 'Regarder —', souvenir: 'Regarder —', homecat: 'Caresser —', chest: 'Ouvrir', herb: 'Cueillir', resource: 'Récolter', door: 'Franchir', camp: 'Se reposer —', enemy: 'Affronter',
-  keepsake: 'Emporter', runes: 'Examiner', giver: 'Parler :', leftthing: 'Emporter :', 'delve-altar': 'Examiner', inscription: 'Lire', notice: 'Lire', lore: 'Lire', puzzle: 'Examiner', rift: 'Descendre :', 'rift-stairs': 'Descendre :', 'rift-exit': 'Remonter :',
+  keepsake: 'Emporter', runes: 'Examiner', giver: 'Parler :', leftthing: 'Emporter :', 'delve-altar': 'Examiner', 'delve-shrine': 'Examiner', 'delve-coffer': 'Ouvrir :', 'delve-brazier': 'Examiner', 'delve-oracle': 'Lire', inscription: 'Lire', notice: 'Lire', lore: 'Lire', puzzle: 'Examiner', rift: 'Descendre :', 'rift-stairs': 'Descendre :', 'rift-exit': 'Remonter :',
 };
 const PEOPLE_TYPES = new Set(['elder', 'smith', 'healer', 'bard', 'questgiver', 'workshop', 'market', 'innkeeper', 'keeper', 'townsfolk', 'worldguide', 'farguide', 'delve-peddler', 'storychoice', 'ferry', 'mirrorsmith', 'lostkeeper', 'homeguest']);
 
@@ -326,7 +352,7 @@ const toasts = h('div', { class: 'toasts', popover: 'manual', 'aria-hidden': 'tr
 document.body.append(toasts);
 // A gain, told for a few seconds above everything else.
 function toast(kind, title, text) {
-  const note = h('div', { class: 'toast toast-' + kind }, h('p', { class: 'eyebrow' }, kind === 'level' ? 'Niveau' : kind === 'deed' ? 'Exploit' : kind === 'title' ? 'Titre' : kind === 'trade' ? 'Métier' : kind === 'find' ? 'Trouvé' : 'Contrat'), h('strong', {}, title), text ? h('p', {}, text) : null);
+  const note = h('div', { class: 'toast toast-' + kind }, h('p', { class: 'eyebrow' }, kind === 'level' ? 'Niveau' : kind === 'deed' ? 'Exploit' : kind === 'title' ? 'Titre' : kind === 'trade' ? 'Métier' : kind === 'day' ? 'Almanach' : kind === 'find' ? 'Trouvé' : kind === 'order' ? 'Confrérie' : 'Contrat'), h('strong', {}, title), text ? h('p', {}, text) : null);
   toasts.append(note);
   while (toasts.children.length > 5) toasts.firstChild.remove();
   // Shown again each time, to stay above a dialog opened since.
@@ -359,6 +385,7 @@ function react(news) {
   fled = false;
   if (!news) return;
   for (const title of news.paid) toast('paid', title, 'Rempli et payé.');
+  for (const one of news.houses) { const { title, text } = jobNews(one); toast('order', title, text); }
   if (news.fresh.length > 2) toast('deed', `${news.fresh.length} exploits`, coarse.matches ? 'À lire dans Renom.' : 'À lire dans Renom, touche K.');
   else for (const deed of news.fresh) toast('deed', deed.name, `${deed.text} Renom +${deed.renown}.`);
   if (news.title) toast('title', news.title.name, 'On vous appelle ainsi, désormais.');
@@ -367,7 +394,7 @@ function react(news) {
 function soundscape() {
   if (!game) { sound.enter(moodOf({ title: true })); return; }
   const area = areaFor(game), fight = game.ui?.kind === 'combat', foe = fight ? combatEnemy(game) : null;
-  sound.enter(moodOf({ biome: biomeName(area, regionThemeOf(area, game)), court: !!area.court, safe: !!area.safe, cave: !!area.generated || (!!area.dungeon && !area.open), fight, boss: !!foe?.boss, kovak: fight && game.ui.enemyId === 'kovak' }));
+  sound.enter(moodOf({ biome: biomeName(area, regionThemeOf(area, game)), court: !!area.court, safe: !!area.safe, feast: /^(in-)?village/.test(area.id) && season(game), house: houseTune(game), cave: !!area.generated || (!!area.dungeon && !area.open), fight, boss: !!foe?.boss, kovak: fight && game.ui.enemyId === 'kovak' }));
 }
 
 function refreshShell() {
@@ -384,15 +411,30 @@ function refreshShell() {
   // Inside a large zone the panel names the part being walked, with its level.
   const part = area.partAt?.(game.x, game.y);
   const name = part ? part.name : area.name;
-  const where = part ? `${part.name === area.name ? 'Niveaux' : area.name + ' · niveaux'} ${part.levels} conseillés` :
+  const where = part && !part.levels ? area.subtitle : part ? `${part.name === area.name ? 'Niveaux' : area.name + ' · niveaux'} ${part.levels} conseillés` :
     area.levels ? `${REGION_BY_ID[area.region]?.name || area.subtitle} · niveaux ${area.levels} conseillés` : (area.province ? area.province + ' · ' : '') + area.subtitle;
-  set(parts.place, [area.id, quest.chapter, name, where].join('|'), () => [
+  const visibleEntities = entities(game);
+  const delveFoes = area.generated ? visibleEntities.filter(e => e.type === 'enemy').length : 0;
+  const delveDepth = area.generated ? Number(area.id.replace('rift-', '')) || 1 : 0;
+  set(parts.place, [area.id, quest.chapter, name, where, delveFoes, delveDepth].join('|'), () => [
     h('p', { class: 'eyebrow' }, quest.chapter), h('h1', {}, name), h('p', { class: 'where' }, where),
-    h('p', { class: 'danger ' + (area.safe ? 'safe' : 'wild') }, area.safe ? 'Refuge' : area.deep ? 'Ce qui reste a été oublié' : area.generated ? 'Expédition · graine ' + game.campaign.expedition.seed : 'Terres hostiles'),
+    h('p', { class: 'danger ' + (area.safe ? 'safe' : 'wild') }, area.safe ? 'Refuge' : area.deep ? 'Ce qui reste a été oublié' : area.generated ? `Étage ${delveDepth} / 3 · ${delveFoes} gardien${delveFoes > 1 ? 's' : ''} · graine ${game.campaign.expedition.seed}` : 'Terres hostiles'),
   ]);
+  const questTargetIds = new Set();
+  for (const e of visibleEntities) {
+    if (e.quest && !questStatus(game, QUESTS[e.quest])?.completed) questTargetIds.add(e.id);
+    else if (e.errand && !townQuestStatus(game, e.errand)?.completed) questTargetIds.add(e.id);
+    else if (e.type === 'questgiver') questTargetIds.add(e.id);
+  }
+  parts.minimap.hidden = !!settings.plan;
+  parts.minimap.classList.toggle('collapsed', minimapCollapsed);
+  if (!settings.plan) {
+    const mmKey = [area.id, Math.round(game.x), Math.round(game.y), visibleEntities.length, minimapCollapsed ? '1' : '0', questTargetIds.size].join('|');
+    set(parts.minimap, mmKey, () => renderMinimap(h, { area, entities: visibleEntities, x: game.x, y: game.y, questIds: questTargetIds, collapsed: minimapCollapsed }));
+  }
   set(parts.menu, 'menu', () => [
     keyed('I', 'Sac', 'inventory'), keyed('J', 'Quêtes', 'journal'), keyed('M', 'Atlas', 'atlas'), keyed('B', 'Bestiaire', 'bestiary'),
-    keyed('X', 'Voie', 'wayPanel'), keyed('T', 'Techniques', 'techniques'), keyed('C', 'Tenue', 'appearance'), keyed('K', 'Renom', 'renownPanel'), keyed('Y', 'Métiers', 'tradesPanel'), keyed('P', 'Sauver', 'saves'), keyed('?', 'Aide', 'help'),
+    keyed('X', 'Voie', 'wayPanel'), keyed('T', 'Techniques', 'techniques'), keyed('C', 'Tenue', 'appearance'), keyed('K', 'Renom', 'renownPanel'), keyed('Y', 'Métiers', 'tradesPanel'), keyed('P', 'Sauver', 'saves'), keyed('G', 'Réglages', 'settings'), keyed('?', 'Aide', 'help'),
   ]);
   const waiting = treeLeft(game) + giftsLeft(game), way = pathOf(game);
   set(parts.status, [way?.id, waiting, p.level, p.gold, p.hp, s.maxHp, p.mana, s.maxMana, s.attack, s.armor, p.xp, s.nextXp, potion.count, p.weapon, p.armor].join('|'), () => [
@@ -403,10 +445,14 @@ function refreshShell() {
     keyed('H', `Se soigner (${potion.count})`, 'potion', { disabled: !potion.count || p.hp === s.maxHp }),
   ]);
   // The latest errands still open sit under the main objective.
-  const contracts = game.bounties.offers.map((offer, slot) => offer.state === 'taken' ? bountyLines(game, slot) : null).filter(Boolean).map(({ title, progress }) => ({ line: `Contrat · ${title} — ${progress}` }));
-  const open = [...contracts, ...activeErrands()].slice(-3);
-  set(parts.quest, [quest.title, quest.text, ...open.map(e => e.line)].join('|'), () => [h('p', { class: 'eyebrow' }, 'Objectif'), h('h2', {}, quest.title), h('p', {}, withKeys(quest.text)),
-    open.map(errand => h('p', { class: 'errand' }, errand.line))]);
+  const contracts = game.bounties.offers.map((offer, slot) => offer.state === 'taken' ? bountyLines(game, slot) : null).filter(Boolean).map(({ title, progress }) => ({ id: 'contract:' + title, line: `Contrat · ${title} — ${progress}` }));
+  const errands = activeErrands().map(e => ({ ...e, id: 'errand:' + e.quest.id }));
+  const allOpen = [...contracts, ...errands];
+  const pinned = trackedQuest && allOpen.find(e => e.id === trackedQuest);
+  const open = pinned ? [pinned, ...allOpen.filter(e => e !== pinned)].slice(0, 3) : allOpen.slice(-3);
+  const page = almanacErrand(game), house = ordersErrand(game);
+  set(parts.quest, [quest.title, quest.text, trackedQuest || '', page, house, ...open.map(e => e.line)].join('|'), () => [h('p', { class: 'eyebrow' }, 'Objectif'), h('h2', {}, quest.title), h('p', {}, withKeys(quest.text)),
+    open.map(errand => h('p', { class: 'errand' + (errand.id === trackedQuest ? ' pinned' : '') }, (errand.id === trackedQuest ? '★ ' : '') + errand.line)), page ? h('p', { class: 'errand' }, page) : null, house ? h('p', { class: 'errand' }, house) : null]);
   const recent = game.log.slice(-3);
   set(parts.log, recent.join('|'), () => recent.map(message => h('p', {}, message)));
   const hint = hintLine(), hot = warmth(game);
@@ -443,8 +489,9 @@ function touchControls() {
 
 // --- Panels -------------------------------------------------------------------
 
-function modalHeader(title, closable = true) {
-  return h('div', { class: 'modal-header' }, h('h2', { id: 'modal-title' }, title),
+function modalHeader(title, closable = true, crest = null) {
+  return h('div', { class: 'modal-header' + (crest ? ' with-crest' : '') },
+    h('div', { class: 'modal-title-group' }, crest, h('h2', { id: 'modal-title' }, title)),
     closable ? keyed('Échap', 'Fermer', 'close', { 'aria-label': 'Fermer le panneau' }) : h('span', { class: 'eyebrow' }, 'À vous de jouer'));
 }
 
@@ -490,11 +537,25 @@ function combatDialog() {
   const after = ui.sight > 0 ? [1, 2].map(ahead => PLAN_NAMES[foePlan(game, ahead)]).join(', puis ') : '';
   const blow = foeBlow(game), hint = hintLine();
   const guardReflect = p.skills.guard >= 16 ? 4 : p.skills.guard >= 8 ? 2 : 0;
-  const action = (digit, label, detail, choice, disabled = false) => h('button', { type: 'button', 'data-act': 'fight', 'data-choice': choice, disabled },
+  const path = pathOf(game), strike = foeStrike(game), nature = elementOfFoe(game), currentPlan = foePlan(game, 0);
+  const deadly = Boolean(blow && blow.bare >= p.hp && !(ui.turn === 1 && perks(game).mist));
+  const intentKind = deadly ? 'deadly'
+    : ['heavy', 'crush', 'gather', 'sunder'].includes(currentPlan) ? 'heavy'
+    : ['venom', 'drain', 'bind', 'erase', 'lull', 'load'].includes(currentPlan) ? 'ailment'
+    : ['mend', 'tend', 'harden', 'drape', 'hide', 'agree', 'concede'].includes(currentPlan) ? 'guard'
+    : 'attack';
+  const intentTag = { deadly: '[X] MORTEL', heavy: '[!] LOURD', ailment: '[~] EFFET', guard: '[#] GARDE', attack: '[/] ATTAQUE' }[intentKind];
+  const matchClass = choice => {
+    const element = elementOfChoice(game, choice), match = element && path ? matchOf(game, element) : 1;
+    return match > 1 ? ' is-good' : match < 1 ? ' is-poor' : '';
+  };
+  const action = (digit, label, detail, choice, disabled = false) => h('button', { type: 'button', 'data-act': 'fight', 'data-choice': choice, disabled, class: disabled ? '' : matchClass(choice).trim() },
     key(digit), h('span', {}, label), h('small', {}, detail));
-  const path = pathOf(game), strike = foeStrike(game), nature = elementOfFoe(game);
   // How each choice will be taken: its element, and an arrow when that matters.
-  const taken = choice => { const element = elementOfChoice(game, choice), match = matchOf(game, element); return element && path ? h('span', { class: 'chip el-' + element + (match > 1 ? ' good' : match < 1 ? ' poor' : '') }, `${ELEMENTS[element].name}${match > 1 ? ' ↑' : match < 1 ? ' ↓' : ''}`) : null; };
+  const taken = choice => {
+    const element = elementOfChoice(game, choice), match = matchOf(game, element);
+    return element && path ? h('span', { class: 'chip el-' + element + (match > 1 ? ' good' : match < 1 ? ' poor' : '') }, `${ELEMENTS[element].glyph} ${ELEMENTS[element].name}${match > 1 ? ' ↑ +30 %' : match < 1 ? ' ↓ −25 %' : ''}`) : null;
+  };
   const arm = familyOf(p.weapon);
   return [
     modalHeader(`${ui.title}${many ? ' et les siens' : ''} — tour ${ui.turn}`, false),
@@ -503,7 +564,7 @@ function combatDialog() {
       h('div', {}, gauge('Vous', p.hp, s.maxHp, 'life'), aura(p.mana, s.maxMana), path ? rhythm(path) : null, h('p', { class: 'effects' }, onHero.length ? onHero : many ? '' : '\u00a0')),
       many ? h('div', { class: 'foes of-' + foes.length, role: 'group', 'aria-label': 'Vos adversaires' }, foes.map(foeCard)) : h('div', {}, gauge(enemy.name, Math.max(0, ui.hp), enemy.hp, 'foe'), path ? h('p', { class: 'nature' }, views.chip(nature), h('span', { class: 'muted' }, ' craint '), views.chip(ELEMENTS[nature].beatenBy)) : null, h('p', { class: 'effects' }, onFoe.length ? onFoe : 'Aucun effet en cours.'))),
     // A heavy blow prepared by someone who is not looked at must not pass unseen.
-    h('p', { class: 'intent' }, many ? h('span', { class: 'aimed' }, (enemy.role ? ROLES[enemy.role].name : enemy.said || enemy.name) + ' — ') : null, h('strong', { class: 'strike el-' + strike.element }, strike.name + '. '), intent(game), blow && !blow.bare && ui.turn === 1 && perks(game).mist ? h('strong', { class: 'blow' }, ' La brume vous cache : aucun dégât ce tour-ci.') : blow ? h('strong', { class: 'blow' + (blow.bare >= p.hp ? ' deadly' : '') }, ` ${many ? 'À eux tous : ' : ''}${blow.bare} dégâts, ${blow.guarded} en garde${blow.bare >= p.hp ? many ? '. Ils vous tueraient' : '. Il vous tuerait' : ''}.`) : null, many ? foes.filter(one => !one.target && one.hp > 0 && ['heavy', 'crush'].includes(one.plan)).map(one => h('strong', { class: 'beware' }, ` Attention, ${one.role ? ROLES[one.role].name.toLowerCase() : one.enemy.said || one.enemy.name} : ${PLAN_NAMES[one.plan]}, ${one.blow.bare} dégâts.`)) : null, after ? h('span', { class: 'after' }, ` Ensuite : ${after}.`) : null),
+    h('p', { class: 'intent intent-' + intentKind }, h('span', { class: 'intent-badge' }, intentTag), ' ', many ? h('span', { class: 'aimed' }, (enemy.role ? ROLES[enemy.role].name : enemy.said || enemy.name) + ' — ') : null, h('strong', { class: 'strike el-' + strike.element }, strike.name + '. '), intent(game), blow && !blow.bare && ui.turn === 1 && perks(game).mist ? h('strong', { class: 'blow' }, ' La brume vous cache : aucun dégât ce tour-ci.') : blow ? h('strong', { class: 'blow' + (blow.bare >= p.hp ? ' deadly' : '') }, ` ${many ? 'À eux tous : ' : ''}${blow.bare} dégâts, ${blow.guarded} en garde${blow.bare >= p.hp ? many ? '. Ils vous tueraient' : '. Il vous tuerait' : ''}.`) : null, many ? foes.filter(one => !one.target && one.hp > 0 && ['heavy', 'crush'].includes(one.plan)).map(one => h('strong', { class: 'beware' }, ` Attention, ${one.role ? ROLES[one.role].name.toLowerCase() : one.enemy.said || one.enemy.name} : ${PLAN_NAMES[one.plan]}, ${one.blow.bare} dégâts.`)) : null, after ? h('span', { class: 'after' }, ` Ensuite : ${after}.`) : null),
     trying ? null : h('div', { class: 'battle-log' }, ui.text.map(text => h('p', {}, text)), hint ? h('p', { class: 'hint' }, withKeys(hint.text)) : null),
     trying ? trying.element : h('div', { class: 'battle-actions' + (beast ? ' with-beast' : '') },
       action('1', arm.act, [`${plainBlow(game, 'attack')} dégâts${stops(plainBlow(game, 'attack'))}`, taken('attack')], 'attack'),
@@ -515,7 +576,7 @@ function combatDialog() {
       beast ? h('button', { type: 'button', 'data-act': 'fight', 'data-choice': 'beast', disabled: beast.wait > 0, class: 'beast', title: beast.move.text }, key('B'), h('span', {}, beast.friend.name), h('small', {}, beast.wait ? `Souffle encore ${beast.wait} tour${beast.wait > 1 ? 's' : ''}` : `${beast.move.name}${beast.damage ? ` · ${beast.damage}` : ''}`)) : null),
     !trying && game.techniques.ready.length ? h('div', { class: 'battle-actions techniques' }, game.techniques.ready.map((id, index) => {
       const { t, cost, damage, blocked } = techniqueState(game, id);
-      return h('button', { type: 'button', 'data-act': 'fight', 'data-choice': 'tech:' + id, disabled: !!blocked, class: 'school-' + t.school, title: `${t.text} ${reachLine(t.wide ? { ...t, wide: wideOf(game, t) } : t)}`.trim() },
+      return h('button', { type: 'button', 'data-act': 'fight', 'data-choice': 'tech:' + id, disabled: !!blocked, class: 'school-' + t.school + (blocked ? '' : matchClass('tech:' + id)), title: `${t.text} ${reachLine(t.wide ? { ...t, wide: wideOf(game, t) } : t)}`.trim() },
         key(SPELL_KEYS[index]), h('span', {}, t.name),
         h('small', {}, blocked ? (blocked[0].toUpperCase() + blocked.slice(1)).replace('Prete', 'Prête') : [damage ? `${damage} dégâts${stops(damage)}` : SHORT[id] || promise(t), many && t.wide ? (damage || t.plant ? `${Math.round(wideOf(game, t) * 100)} % autour` : 'tout le groupe') : null, cost ? `${cost} aura` : 'gratuit', trialMode !== 'off' && TRIALS[t.told?.id || t.id] ? `geste ${'◆'.repeat(TRIALS[t.told?.id || t.id].hard)}` : null].filter(Boolean).join(' · '), blocked ? null : taken('tech:' + id)));
     })) : null,
@@ -543,7 +604,8 @@ function engineDialog() {
       const person = ui.art === 'kovak' ? { id: 'kovak', enemy: 'kovak', type: 'enemy', name: 'Kovak' }
         : beast ? { id: 'bust.' + beast + game.strays.home.includes(beast), type: game.strays.home.includes(beast) ? 'straypet' : 'stray', stray: beast, name: STRAY_OF[beast].name } : speaker;
       set3d.show({
-        key: castKey(person.id), mode: 'bust', ...sceneFor(areaFor(game)),
+        key: castKey(person.id), mode: 'bust', conversation: !beast && !person.enemy,
+        speech:{id:person.id,lines:ui.text,emotion:ui.emotion}, ...sceneFor(areaFor(game)),
         foe: library => entityLook(library, person, { game, enemy: ENEMIES[person.enemy] }),
       });
       set3d.pause(false);
@@ -563,7 +625,7 @@ const KIND_NAMES = { ring: 'Anneau', charm: 'Talisman', material: 'Matériau', q
 function versus(id) {
   const { kind } = ITEMS[id], key = kind === 'weapon' ? 'attack' : 'armor', now = stats(game)[key];
   const then = stats({ ...game, player: { ...game.player, [kind]: id } })[key];
-  return h('p', { class: then > now ? 'better' : then < now ? 'worse' : '' }, `${kind === 'weapon' ? 'Attaque' : 'Défense'} ${now} → ${then}`);
+  return deltaBadge(h, kind === 'weapon' ? 'Attaque' : 'Défense', now, then);
 }
 // The little drawing of an object, one span per colour.
 function drawing(item) {
@@ -651,8 +713,27 @@ function dollBox() {
   set3d.pause(false);
   return h('div', { class: 'mannequin' }, h('div', { class: 'arena doll' }, set3d.element), turntable());
 }
+function bagDelta(id) {
+  const item = ITEMS[id];
+  if (!['weapon', 'armor'].includes(item?.kind)) return null;
+  const key = item.kind === 'weapon' ? 'attack' : 'armor';
+  return stats({ ...game, player: { ...game.player, [item.kind]: id } })[key] - stats(game)[key];
+}
 function inventory() {
-  const s = stats(game), p = game.player;
+  const s = stats(game), p = game.player, counts = bagCounts(game.bag, ITEMS, SETS.length);
+  const tabBar = h('div', { class: 'bag-controls' },
+    h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Catégories du sac' },
+      BAG_TABS.map(([id, label]) => button(`${label} (${counts[id] || 0})`, 'bag-tab', {
+        'data-id': id, role: 'tab', 'aria-selected': String(bagTab === id), class: bagTab === id ? 'active' : '',
+      }))),
+    bagTab !== 'sets' ? h('div', { class: 'sort-bar', role: 'group', 'aria-label': 'Trier les objets' },
+      h('span', { class: 'muted' }, 'Tri'),
+      BAG_SORTS.map(([id, label]) => button(label, 'bag-sort', {
+        'data-id': id, 'aria-pressed': String(bagSort === id), class: bagSort === id ? 'active' : '',
+      }))) : null);
+  const filtered = bagTab === 'all' || bagTab === 'sets' ? null : filterAndSortBag(game.bag, {
+    tab: bagTab, sort: bagSort, items: ITEMS, powerOf: id => powerOf(game, id), isWorn: id => isWorn(game, id), deltaOf: bagDelta,
+  });
   return [modalHeader('Votre sac'),
     fitting ? h('div', { class: 'try-on', role: 'status' },
       h('strong', {}, 'Essai : ' + ITEMS[fitting].name), button('Équiper', 'equip', { 'data-item': fitting, class: 'primary' }),
@@ -666,19 +747,24 @@ function inventory() {
       game.strays.home.length ? h('div', { class: friendOf(game) ? '' : 'empty' }, h('span', { class: 'eyebrow' }, 'Compagnon'), h('strong', { class: 'gold' }, friendOf(game)?.name || 'Personne'), h('small', { class: friendOf(game) ? 'trait' : '' }, friendOf(game) ? giftOf(friendOf(game)) : 'À choisir dans Tenue [C].')) : null,
       setsWorn(wornItems(game)).filter(one => one.count > 1).map(({ set, count, whole }) => h('div', { class: 'set-worn' }, h('span', { class: 'eyebrow' }, `Panoplie, ${count} sur ${set.pieces.length}`), h('strong', { class: 'gold' }, set.name),
         stepLines(set).filter(step => step.at <= count).map(step => h('small', { class: whole && step.at === count ? 'trait full' : 'trait' }, step.lines.join('. '))))))),
-    setsList(),
-    BAG_SECTIONS.map(([title, kinds]) => {
-      const held = Object.entries(game.bag).filter(([id, count]) => count > 0 && kinds.includes(ITEMS[id].kind))
-        // What is worn comes first, then the strongest arms.
-        .sort(([a], [b]) => isWorn(game, b) - isWorn(game, a) || (powerOf(game, b) || 0) - (powerOf(game, a) || 0));
-      return held.length ? [h('h3', {}, title), held.map(([id, count]) => bagItem(id, count))] : null;
-    }),
-    h('details', { class: 'finds' }, h('summary', {}, `Anneaux et talismans : ${Object.keys(TRINKETS).filter(id => game.bag[id]).length} sur ${Object.keys(TRINKETS).length}`),
-      Object.values(TRINKETS).filter(t => !game.bag[t.id]).map(t => h('p', { class: 'technique-hint' }, h('strong', {}, t.name), h('span', { class: 'muted' }, ' — ' + findHint(t))))),
-    h('h3', {}, 'La pratique fait progresser'),
-    h('p', { class: 'muted' }, `Lame : rang ${Math.floor(p.skills.blade / 4)} (${p.skills.blade} usages). +1 dégât tous les 4 usages. À 8 usages : saignement. À 16 : saignement renforcé.`, h('br'),
-      `Étincelle : rang ${Math.floor(p.skills.ember / 4)} (${p.skills.ember} usages). +1 dégât tous les 4 usages. À 8 usages : brûlure. À 16 : brûlure renforcée.`, h('br'),
-      `Garde : rang ${Math.floor(p.skills.guard / 4)} (${p.skills.guard} usages). La réduction se renforce avec la pratique. À 8 usages : renvoie 2 dégâts. À 16 : renvoie 4.`)];
+    tabBar,
+    bagTab === 'sets' ? h('div', { class: 'sets-expanded' }, SETS.map(set => setCard(set)))
+      : bagTab === 'all' ? [setsList(), BAG_SECTIONS.map(([title, kinds]) => {
+        const held = filterAndSortBag(Object.fromEntries(Object.entries(game.bag).filter(([id]) => kinds.includes(ITEMS[id]?.kind))), {
+          tab: 'all', sort: bagSort, items: ITEMS, powerOf: id => powerOf(game, id), isWorn: id => isWorn(game, id), deltaOf: bagDelta,
+        });
+        return held.length ? [h('h3', {}, title), held.map(([id, count]) => bagItem(id, count))] : null;
+      })]
+        : filtered.length ? filtered.map(([id, count]) => bagItem(id, count))
+          : h('p', { class: 'empty-note muted' }, 'Aucun objet dans cette catégorie pour le moment.'),
+    bagTab === 'all' || bagTab === 'jewel' ? h('details', { class: 'finds' }, h('summary', {}, `Anneaux et talismans : ${Object.keys(TRINKETS).filter(id => game.bag[id]).length} sur ${Object.keys(TRINKETS).length}`),
+      Object.values(TRINKETS).filter(t => !game.bag[t.id]).map(t => h('p', { class: 'technique-hint' }, h('strong', {}, t.name), h('span', { class: 'muted' }, ' — ' + findHint(t))))) : null,
+    bagTab === 'all' ? [
+      h('h3', {}, 'La pratique fait progresser'),
+      h('p', { class: 'muted' }, `Lame : rang ${Math.floor(p.skills.blade / 4)} (${p.skills.blade} usages). +1 dégât tous les 4 usages. À 8 usages : saignement. À 16 : saignement renforcé.`, h('br'),
+        `Étincelle : rang ${Math.floor(p.skills.ember / 4)} (${p.skills.ember} usages). +1 dégât tous les 4 usages. À 8 usages : brûlure. À 16 : brûlure renforcée.`, h('br'),
+        `Garde : rang ${Math.floor(p.skills.guard / 4)} (${p.skills.guard} usages). La réduction se renforce avec la pratique. À 8 usages : renvoie 2 dégâts. À 16 : renvoie 4.`),
+    ] : null];
 }
 
 // What a technique without damage promises, in two words.
@@ -694,7 +780,7 @@ function rhythm(path) {
   return h('p', { class: 'rhythm', style: `--way:${path.tint}`, title: path.gauge.text }, h('strong', {}, name + ' '), h('span', { class: 'pips' }, '●'.repeat(lit) + '○'.repeat(of - lit)), h('span', { class: 'muted' }, ' ' + word));
 }
 const SCHOOLS = { blade: 'Lame', ember: 'Braise', guard: 'Garde' };
-const PLAN_NAMES = { attack: 'attaque', heavy: 'coup lourd', drain: 'drain', mend: 'régénération', tend: 'soin', venom: 'venin', sunder: 'brise-garde', drape: 'sous housse', guess: 'devinette', concede: 'bon perdant', agree: 'd\'accord', harden: 'durcit', ajar: 'ouvre une porte', brood: 'ressasse', bind: 'couture', erase: 'rature', gather: 'élan', crush: 'écrasement', copy: 'copie de votre coup', hang: 'étoile accrochée', hide: 'cachette', load: 'bagage', lull: 'berceuse', rewind: 'rebours' };
+const PLAN_NAMES = { attack: 'attaque', heavy: 'coup lourd', drain: 'drain', mend: 'régénération', tend: 'soin', venom: 'venin', sunder: 'brise-garde', drape: 'sous housse', guess: 'devinette', concede: 'bon perdant', agree: 'd\'accord', harden: 'durcit', ajar: 'ouvre une porte', brood: 'ressasse', candid: 'vérité', tip: 'bout de la langue', bind: 'couture', erase: 'rature', gather: 'élan', crush: 'écrasement', copy: 'copie de votre coup', hang: 'étoile accrochée', hide: 'cachette', load: 'bagage', lull: 'berceuse', rewind: 'rebours' };
 const roman = rank => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][rank - 1];
 // How to learn what is not known yet, without spoiling who guards it.
 function lessonHint(t) {
@@ -717,7 +803,7 @@ function techniques() {
       button(carried ? 'Poser' : 'Emporter', 'technique', { 'data-id': t.id, disabled: !here || (!carried && ready.length >= readyMax(game)), 'aria-pressed': String(carried), class: carried ? 'active' : '' }));
   };
   const unknown = TECHNIQUES.filter(t => !known.includes(t));
-  return [modalHeader(`Techniques — ${known.length} sur ${TECHNIQUES.length}`),
+  return [modalHeader(`Techniques — ${known.length} sur ${TECHNIQUES.length}`, true, renderModalCrest(h, 'grimoire')),
     h('p', { class: 'gold' }, `Emportées : ${ready.length} sur ${readyMax(game)}. En combat, touches 6 à 9${game.path ? ', puis A, Z, E et R' : ''}.`),
     h('p', { class: 'muted' }, here ? 'Le feu est proche : changez vos techniques autant que vous voulez.' : 'Pour changer de techniques, approchez d’un feu ou d’un aubergiste.'),
     game.path ? [h('h3', {}, `Vos sorts de ${pathOf(game).name}`), knownSpells(game).map(card), h('h3', {}, 'Techniques de la route')] : null,
@@ -727,11 +813,22 @@ function techniques() {
 }
 
 function appearance() {
+  const hasBeltSlot=!game.player.armor||game.player.armor==='coat';
+  const family=ARM_OF[game.player.weapon]?.family;
+  function reason(key){
+    if(['outer','shoulders','belt','pouch'].includes(key)&&!hasBeltSlot)return 'Armure équipée';
+    if(key==='shoulders'&&style.outer==='none')return 'Manteau requis';
+    if(key==='carrier'&&!['sword','bow'].includes(family))return 'Sans support';
+    if((key==='pouch'||key==='carrier'&&family==='sword')&&(!hasBeltSlot||style.belt==='none'))return 'Ceinture requise';
+    return '';
+  }
   return [modalHeader('Votre tenue'),
-    h('div', { class: 'dressing' }, dollBox(), h('div', { class: 'tailoring' },
+    h('div', { class: 'dressing' }, dollBox(), h('div', { class: 'tailoring layers' },
       Object.entries(tailoring).map(([key,[name,options]]) => h('label', {}, name,
-        h('select', { 'data-style': key }, Object.entries(options).map(([value,label]) =>
-          h('option', { value, selected: (style[key] || 'auto') === value }, label))))),
+        h('select', { 'data-style': key, disabled:!!reason(key) }, reason(key)
+          ?h('option',{value:'none'},reason(key))
+          :Object.entries(options).map(([value,label]) =>
+            h('option', { value, selected: (style[key] || 'auto') === value }, key==='carrier'&&value==='auto'?(family==='bow'?'Carquois':'Fourreau'):label))))),
       h('small', { class: 'muted' }, 'Réglages de cet appareil. Le casque et certaines armures priment sur ces choix.'))),
     h('p', { class: 'muted' }, 'La tenue change la silhouette sur la carte et en combat. Armes, armure, vie et progression restent identiques.'),
     h('div', { class: 'appearance-grid' }, ...TRAVELER_APPEARANCES.map(entry => {
@@ -777,7 +874,7 @@ function bestiary() {
     shown = drawn; set3d.pause(false);
   }
   const count = list => { const all = pagesOf(list); return `${all.filter(entry => entry.defeated).length}/${all.length}`; };
-  return [modalHeader(`Bestiaire — ${known} sur ${entries.length}`),
+  return [modalHeader(`Bestiaire — ${known} sur ${entries.length}`, true, renderModalCrest(h, 'bestiary')),
     h('div', { class: 'codex' },
       h('div', { class: 'codex-lands' }, button('‹', 'codex-land', { 'data-id': lands.at(at - 1), 'aria-label': 'Pays précédent' }),
         h('select', { 'data-pick': 'codex-land', 'aria-label': 'Pays' }, lands.map(name => h('option', { value: name, selected: name === chapter ? '' : null }, `${name} — ${count(groups.get(name))}`))),
@@ -800,11 +897,11 @@ function bestiary() {
 let renownTab = 'deeds';
 function renownPanel() {
   const known = renown(game), title = titleOf(game), next = nextTitle(game), pages = chroniclesKnown(game), pacts = pactsFound(game);
-  const tabs = [['deeds', `Exploits ${game.deeds.length}/${DEEDS.length}`], ['tale', `Chroniques ${pages.length}/${CHRONICLES.length}`], ['registry', `Registre ${pagesFound(game).length}/${PAGES.length}`], ['pacts', `Pactes ${pacts.length}/${PACTS.length}`], ['wonders', `Merveilles ${game.wonders.length}/${WONDERS.length}`], ['strays', `Bêtes ${game.strays.home.length}/${STRAYS.length}`], ['board', 'Contrats']];
+  const tabs = [['deeds', `Exploits ${game.deeds.length}/${DEEDS.length}`], ['tale', `Chroniques ${pages.length}/${CHRONICLES.length}`], ['registry', `Registre ${pagesFound(game).length}/${PAGES.length}`], ['pacts', `Pactes ${pacts.length}/${PACTS.length}`], ['wonders', `Merveilles ${game.wonders.length}/${WONDERS.length}`], ['strays', `Bêtes ${game.strays.home.length}/${STRAYS.length}`], ['board', 'Contrats'], ['almanac', `Almanach ${game.almanac.pages.length}/366`], ['orders', ordersTab(game)]];
   return [modalHeader('Renom — ' + title.name),
     gauge(next ? 'Prochain titre : ' + next.name : 'Vous portez le dernier des titres', known, next ? next.at : known, 'xp'),
     h('div', { class: 'tabs', role: 'group', 'aria-label': 'Rubriques' }, tabs.map(([id, label]) => button(label, 'renown-tab', { 'data-id': id, 'aria-pressed': String(id === renownTab), class: id === renownTab ? 'active' : '' }))),
-    ({ deeds: deedPages, tale: talePages, registry: registryPages, pacts: pactPages, wonders: wonderPages, strays: strayPages, board: boardPages })[renownTab]()];
+    ({ deeds: deedPages, tale: talePages, registry: registryPages, pacts: pactPages, wonders: wonderPages, strays: strayPages, board: boardPages, almanac: () => almanacPages({ h, gauge }, game), orders: () => ordersPages({ h, gauge }, game) })[renownTab]()];
 }
 // --- The six trades ----------------------------------------------------------------
 // What a new level changes, if it changes anything.
@@ -917,47 +1014,18 @@ function questSection(region) {
 }
 
 function journal() {
-  const quest = objective(game);
-  return [modalHeader('Journal des quêtes'),
-    h('h3', {}, quest.title), h('p', {}, quest.text),
-    h('p', { class: 'muted' }, `${game.flags.metMira ? '[x]' : '[ ]'} Rencontrer Mira`, h('br'),
-      `${game.bag.key ? '[x]' : '[ ]'} Éveiller le sanctuaire des racines`, h('br'),
-      `${game.bag.ember ? '[x]' : '[ ]'} Retrouver la Braise de l’Aube`, h('br'),
-      `${game.flags.ending ? '[x]' : '[ ]'} Rallumer le feu de Clairval`),
-    h('h3', {}, 'Les remèdes de Lys'),
-    h('p', { class: 'muted' }, game.flags.herbsReturned ? '[x] Les remèdes sont prêts. Lys vous remercie.' : game.flags.herbsAccepted ? `Feuilles de lune : ${game.bag.moonleaf || 0}/3. Revenez ensuite voir Lys.` : 'Parlez à Lys, au sud-est de Clairval.'),
-    h('h3', {}, `Services rendus — ${game.townQuests.completed.length}`),
-    activeErrands().length
-      ? activeErrands().map(({ quest, status }) => h('p', { class: 'muted' }, h('strong', {}, quest.name), quest.reminder ? [h('br'), quest.reminder] : null,
-        status.requirements.map(([label, ok]) => [h('br'), `${ok ? '[x]' : '[ ]'} ${label}`])))
-      : h('p', { class: 'muted' }, 'Aucun service en cours. Un « ! » signale un habitant qui a besoin d’aide.'),
-    ...[noceNext(game), largeNext(game), confinsNext(game)].filter(Boolean).flatMap(road => [h('h3', {}, `${road.name} — étape ${road.step} sur ${road.of}`), h('p', { class: 'muted' }, 'On vous attend : ' + road.where)]),
-    h('h3', {}, 'Les huit feux — ' + completedRegions(game).length + '/8'),
-    ...REGIONS.map(questSection),
-    ...(epilogueOpen() ? [
-      h('h3', {}, 'Le neuvième chemin — La pierre qui attend'),
-      h('p', { class: 'muted' }, 'Au Carrefour des Veilleurs, une porte s’ouvre quand les huit feux brûlent.'),
-      ...EPILOGUE_REGIONS.map(questSection),
-    ] : []),
-    ...(outlandsOpen() ? [
-      h('h3', {}, 'Les Confins — au-delà de Ventepierre'),
-      h('p', { class: 'muted' }, 'La passe s’ouvre au sud de Ventepierre, au bout du chemin.'),
-      ...FAR_REGIONS.map(questSection),
-    ] : []),
-    ...(thirdOpen(game) ? [
-      h('h3', {}, 'La Terre sans nom — derrière la première plage'),
-      h('p', { class: 'muted' }, 'Un sentier contourne la colline, au nord de la plage. Presque personne ne l’a pris.'),
-      ...THIRD_REGIONS.filter(region => thirdKnown(game, region.id)).map(questSection),
-    ] : []),
-    ...(game.visited.some(id => WORLD[id]?.lair) ? [
-      h('h3', {}, 'Les donjons'),
-      ...ALL_REGIONS.flatMap(region => ['.lair', '.lair2'].filter(key => game.visited.includes(region.id + key)).map(key => [region, WORLD[region.id + key]])).map(([region, lair]) => {
-        const won = game.defeated.includes(lair.id + '.boss');
-        return h('div', { class: 'quest-entry' }, h('p', { class: won ? 'green' : 'gold' }, (won ? '[x] ' : '[ ] ') + lair.name + ' — ' + region.name),
-          h('p', { class: 'muted' }, won ? 'Gardien vaincu.' : lairStep(lair, game)));
-      }),
-    ] : []),
-    h('h3', {}, 'Souvenirs de voyage'), game.log.map(t => h('p', { class: 'muted' }, '> ' + t))];
+  const visitedLairs = ALL_REGIONS.flatMap(region => ['.lair', '.lair2'].filter(key => game.visited.includes(region.id + key)).map(key => [region, WORLD[region.id + key]]));
+  return journalPanel({
+    h, button, modalHeader, tab: journalTab, game, quest: objective(game), errands: activeErrands(),
+    roads: [noceNext(game), largeNext(game), confinsNext(game), feteNext(game), ordersNext(game)].filter(Boolean),
+    completedFires: completedRegions(game).length, regions: REGIONS,
+    epilogueOpen: epilogueOpen(), epilogueRegions: EPILOGUE_REGIONS,
+    outlandsOpen: outlandsOpen(), farRegions: FAR_REGIONS,
+    thirdOpen: thirdOpen(game),
+    thirdTitle: thirdName(game) === 'Terre sans nom' ? 'La Terre sans nom' : thirdName(game),
+    thirdRegions: THIRD_REGIONS.filter(region => thirdKnown(game, region.id)),
+    visitedLairs, questSection, lairStep, trackedId: trackedQuest,
+  });
 }
 
 // The card of the place chosen on the map.
@@ -1016,22 +1084,30 @@ function atlas() {
     return { id, at: spotOf(id), element: h('button', { type: 'button', class: 'map-pin ' + (isle ? (id === 'cursed' ? 'cursed' : 'isle') : known.state[id]) + (STOPS[id] || SHORES[id] ? ' stop' : ''), title: name, 'data-act': 'map-place', 'data-id': id, 'aria-pressed': 'false' },
       h('strong', {}, (active(id) ? '! ' : '') + name), levels ? h('small', {}, levels) : null) };
   });
-  const letters = LETTERS.map(({ at, text, kind, of, unknown }) => ({ at, element: h('p', { class: 'map-letters ' + kind }, of && known.state[of] === 'hidden' ? unknown : text) }));
+  const letters = LETTERS.map(({ at, text, kind, of, unknown }) => ({ at, element: h('p', { class: 'map-letters ' + kind }, of && known.state[of] === 'hidden' ? unknown : text === 'Terre sans nom' ? thirdName(game) : text) }));
   const you = here && { id: 'you', at: here.at, element: h('div', { class: 'map-you' + (settings.motion ? '' : ' still'), role: 'img', 'aria-label': 'Vous êtes ici' }, h('span', {}, '@'), h('span', {}, 'v')) };
   const card = h('aside', { class: 'map-card', hidden: '' });
   const map = mapView({ known, letters, pins: [...pins, you].filter(Boolean), focus: here?.at || spotOf('valombre'), state: chartState });
   chart = { pins, card, map, here };
   if (chartState.place) showPlace(chartState.place);
-  return [modalHeader('Atlas de Kavok'),
+  return [modalHeader('Atlas de Kavok', true, renderModalCrest(h, 'atlas')),
     h('div', { class: 'map-box' }, map.element, map.mini, card,
       h('div', { class: 'map-tools' }, button('+', 'map-zoom', { 'data-id': '1', 'aria-label': 'Approcher la carte' }), button('−', 'map-zoom', { 'data-id': '-1', 'aria-label': 'Éloigner la carte' }), button('@', 'map-here', { 'aria-label': 'Revenir à ma position' }))),
     h('p', { class: 'map-foot' }, h('span', { class: 'gold' }, `${discovered}/${FIXED_PLACES} lieux découverts · ${completedRegions(game).length}/8 feux retrouvés · ${game.campaign.expedition.completed} expédition${game.campaign.expedition.completed > 1 ? 's' : ''}`),
       h('span', { class: 'muted' }, 'Glissez pour vous déplacer, molette ou + et − pour approcher, cliquez sur un nom.'))];
 }
 
+function settingsView() {
+  return settingsPanel({
+    h, button, modalHeader, prefs: uiPrefs, game, difficultyChoice, trialMode, modes: MODES,
+    soundName: SOUND_NAMES[sound.level], onSound: sound.supported,
+  });
+}
+
 function help() {
-  const bindings = [['ZQSD / flèches', 'Marcher ; deux touches ensemble pour les diagonales.'], ['E / Entrée', 'Interagir.'], ['I', 'Sac et équipement.'], ['J', 'Quêtes.'], ['M', 'Atlas et voyage.'], ['B', 'Bestiaire.'], ['C', 'Tenue.'], ['X', 'Voie : arbre de compétences et affinités.'], ['Y', 'Métiers.'], ['K', 'Renom : exploits, chroniques, pactes, contrats.'], ['O', 'Son : muet, doux, fort.'], ['H', 'Se soigner.'], ['P', 'Sauvegardes.'], ['N', 'Cycle de six minutes, jour ou nuit en exploration. Lumière C : jour ou nuit.'], ['V', 'Basculer entre la vue 3D et le plan.'], ['+ / −', 'Caméra.'], ['T', 'Techniques.'], ['1 à 5', 'Actions de combat et réponses.'], ['6 à 9, A Z E R', 'Sorts et techniques emportés, en combat.'], ['← / →', 'Changer de cible, face à plusieurs adversaires.'], ['B, en combat', 'Envoyer la bête qui vous accompagne.'], ['Échap', 'Fermer un panneau.']];
+  const bindings = [['ZQSD / flèches', 'Marcher ; deux touches ensemble pour les diagonales.'], ['E / Entrée', 'Interagir.'], ['I', 'Sac et équipement.'], ['J', 'Quêtes.'], ['M', 'Atlas et voyage.'], ['B', 'Bestiaire.'], ['C', 'Tenue.'], ['X', 'Voie : arbre de compétences et affinités.'], ['Y', 'Métiers.'], ['K', 'Renom : exploits, chroniques, pactes, contrats.'], ['G', 'Réglages et accessibilité.'], ['O', 'Son : muet, doux, fort.'], ['H', 'Se soigner.'], ['P', 'Sauvegardes.'], ['N', 'Cycle de six minutes, jour ou nuit en exploration. Lumière C : jour ou nuit.'], ['V', 'Basculer entre la vue 3D et le plan.'], ['+ / −', 'Caméra.'], ['T', 'Techniques.'], ['1 à 5', 'Actions de combat et réponses.'], ['6 à 9, A Z E R', 'Sorts et techniques emportés, en combat.'], ['← / →', 'Changer de cible (combat) ou naviguer entre onglets.'], ['B, en combat', 'Envoyer la bête qui vous accompagne.'], ['Échap', 'Fermer un panneau (ou annuler un essai).']];
   return [modalHeader('Comment jouer'),
+    h('div', { class: 'row' }, button('Réglages et accessibilité (G)', 'settings')),
     h('dl', { class: 'control-list' }, bindings.flatMap(([k, text]) => [h('dt', {}, k), h('dd', {}, text)])),
     h('h3', {}, 'Lire le monde'), h('p', { class: 'muted' }, 'Un « ! » flotte au-dessus de ceux qui ont quelque chose à vous demander. Les noms rouges sont hostiles, et leur niveau est écrit à côté. Sur le plan (V), « $ » est un coffre, « * » une plante ou un matériau, « > » un passage.'),
     h('h3', {}, 'Survivre'), h('p', { class: 'muted' }, 'Le combat est au tour par tour : le prochain coup de l’adversaire est annoncé, avec ce qu’il vous coûtera nu ou en garde. Garde amortit les coups lourds et régénère l\'aura. Trois fioles au plus par combat. Des pièces d’équipement de même origine forment une panoplie : à deux, à trois, puis au complet, elles donnent de plus en plus ; le sac (I) dit où attend la pièce qui manque. Le feu de Clairval vous soigne. Un lieu bien plus faible que vous rapporte peu d’expérience.'),
@@ -1092,10 +1168,18 @@ function renderModal() {
   if (overlay !== 'inventory' || game?.ui) fitting = null;
   if (curtain) {
     view?.pause(true);
-    const skip = button('Continuer', 'skip-duel');
+    const skip = button('Continuer', 'skip-duel', { class: 'primary' });
+    const sum = curtain.summary;
+    const summaryEl = sum ? h('div', { class: 'victory-summary ' + (sum.won ? 'is-win' : 'is-loss') },
+      h('p', { class: 'victory-orn', 'aria-hidden': 'true' }, sum.won ? '*---===<<  VICTOIRE  >>===---*' : '----===<<  REPLI AU REFUGE  >>===----'),
+      h('div', { class: 'victory-pills' },
+        sum.foeName ? h('span', { class: 'victory-pill' }, sum.foeName) : null,
+        sum.gainedGold > 0 ? h('span', { class: 'victory-pill gold' }, `+${sum.gainedGold} or`) : null,
+        sum.leveledUp ? h('span', { class: 'victory-pill level' }, `*** Niveau ${sum.level} atteint ! ***`) : null),
+      sum.notes?.length ? h('div', { class: 'victory-notes' }, sum.notes.map(line => h('p', {}, line))) : null) : null;
     modal.className = 'combat';
     modal.replaceChildren(h('div', { class: 'modal-header' }, h('h2', { id: 'modal-title' }, curtain.title), skip),
-      h('div', { class: 'arena' }, stage.element));
+      h('div', { class: 'arena' }, stage.element), summaryEl);
     modal.scrollTop = 0;
     skip.focus({ preventScroll: true });
     return;
@@ -1104,6 +1188,7 @@ function renderModal() {
   if (game?.ui) content = engineDialog();
   else if (game && PANELS[overlay]) content = PANELS[overlay]();
   else if (overlay === 'help') content = help();
+  else if (overlay === 'settings') content = settingsView();
   else if (overlay === 'saves') content = saves();
   else if (overlay === 'pick') content = views.picker(wayLook, { act: 'way-start', back: true, late: true });
   else if (overlay === 'new') content = [modalHeader('Une nouvelle route'), h('p', {}, 'Choisissez votre difficulté pour partir. Elle se change ensuite quand vous voulez, dans l’aide.'),
@@ -1132,6 +1217,7 @@ function renderModal() {
 
 function render() {
   if (tale) {
+    stopTitleBg();
     screen = 'tale'; if (modal.open) renderModal();
     root.replaceChildren(taleScreen()); soundscape();
     root.querySelector('.tale-turn button')?.focus({ preventScroll: true });
@@ -1142,6 +1228,7 @@ function render() {
     screen = 'title';
     root.replaceChildren(titleScreen());
   } else {
+    stopTitleBg();
     if (screen !== 'play') {
       screen = 'play';
       shell = buildShell();
@@ -1169,7 +1256,15 @@ function flushAuto() {
   const result = saveSlot(storage, 'auto', pendingSafe); pendingSafe = null;
   setStatus(result.ok ? 'Progression sauvegardée automatiquement' : result.error, !result.ok);
 }
+// A new day begins wherever one stands, but not in the middle of a fight, nor before the road has begun.
+function newDay() {
+  if (!game || game.ui?.kind === 'combat' || game.area === PRELUDE_ID) return;
+  const news = dawn(game, new Date()); if (!news) return;
+  const { title, text } = dayNews(news); log(game, `Almanach : ${title}. ${text}`); toast('day', title, text);
+  const board = weekNews(game, news.week); if (board) { log(game, `${board.title}. ${board.text}`); toast('order', board.title, board.text); }
+}
 function changed() {
+  newDay();
   let news = null;
   if (game && game.ui?.kind !== 'combat') { news = takeStock(game); if (!overlay) listen(game); }
   if (game) react(news);
@@ -1185,7 +1280,7 @@ function startGame(difficulty, way) {
   flushAuto(); game = createGame(); if (DIFFICULTIES[difficulty]) game.difficulty = difficulty; if (way) choosePath(game, way);
   if (withPrelude) preludeStart(game);
   overlay = null; speaker = null;
-  pendingSafe = snapshot(game); flushAuto(); playTale(withPrelude ? 'prelude' : 'prologue');
+  newDay(); pendingSafe = snapshot(game); flushAuto(); playTale(withPrelude ? 'prelude' : 'prologue');
 }
 function restore(result) {
   if (!result.ok) { setStatus(result.error, true); render(); return; }
@@ -1193,11 +1288,11 @@ function restore(result) {
   clearTimeout(autoTimer); autoTimer = null; pendingSafe = null;
   game = result.game; overlay = null; speaker = null;
   log(game, result.recovered ? 'Partie restaurée depuis la copie de secours.' : 'Vous reprenez votre route.');
-  setStatus(result.recovered ? 'Copie de secours chargée' : 'Partie chargée'); render();
+  newDay(); setStatus(result.recovered ? 'Copie de secours chargée' : 'Partie chargée'); render();
 }
 
 const foeGesture = one => ({ index: one.index, clip: 'strike', element: one.element, fx: ['lost', 'reel', 'broken'].includes(one.act) ? 'smoke' : FOE_FX[one.plan] || 'slash', hits: 1, dealt: one.damage });
-const FOE_FX = { mend: 'heal', tend: 'heal', gather: 'aura', hang: 'aura', drape: 'smoke', guess: 'aura', concede: 'aura', agree: 'aura', harden: 'aura', ajar: 'smoke', brood: 'aura', hide: 'smoke', load: 'smoke', lull: 'smoke', rewind: 'heal', drain: 'drain', crush: 'burst', venom: 'mud', heavy: 'spikes' };
+const FOE_FX = { mend: 'heal', tend: 'heal', gather: 'aura', hang: 'aura', drape: 'smoke', guess: 'aura', concede: 'aura', agree: 'aura', harden: 'aura', ajar: 'smoke', brood: 'aura', hide: 'smoke', load: 'smoke', lull: 'smoke', rewind: 'heal', drain: 'drain', crush: 'burst', venom: 'mud', heavy: 'spikes', candid: 'burst', tip: 'smoke' };
 // A hard spell waits for the hand; the turn is only played once the gesture is done.
 function tryGesture(choice, trial) {
   const { t } = techniqueState(game, choice.slice(5)), first = !trialsSeen.includes(trial.form), battle = game.ui;
@@ -1211,7 +1306,7 @@ function fight(choice, grade) {
   const trial = !grade && trialMode !== 'off' && trialFor(game, choice);
   if (trial) { tryGesture(choice, trial); return; }
   // What is about to be seen, read before the turn changes everything.
-  const stood = game.ui, hp = game.player.hp, film = stood.film, gesture = gestureOf(game, choice), beast = choice === 'beast' ? beastState(game) : null;
+  const stood = game.ui, hp = game.player.hp, beforeGold = game.player.gold, beforeLevel = game.player.level, beforeLogLen = game.log.length, film = stood.film, gesture = gestureOf(game, choice), beast = choice === 'beast' ? beastState(game) : null;
   const matches = gesture ? foesOf(game).map(one => (gesture.element && game.path ? againstElement(gesture.element, one.element) : 1)) : [];
   const voices = foesOf(game).map(one => voiceOf(one.enemyId, one.enemy)), played = combatAction(game, choice, { grade, roll: Math.random() });
   fled = choice === 'flee';
@@ -1233,7 +1328,10 @@ function fight(choice, grade) {
       // win() refocuses the fallen leader, including on a simultaneous KO.
       const won = stood.hp <= 0;
       if (stage.finish(won ? 'victory' : 'defeat', leaveDuel)) {
-        curtain = { title: won ? 'Victoire' : 'Défaite', timer: setTimeout(leaveDuel, 6500) };
+        const gainedGold = Math.max(0, game.player.gold - beforeGold);
+        const leveledUp = game.player.level > beforeLevel;
+        const notes = game.log.slice(beforeLogLen).slice(-3);
+        curtain = { title: won ? 'Victoire' : 'Défaite', summary: { won, foeName: stood.title, gainedGold, leveledUp, level: game.player.level, notes }, timer: setTimeout(leaveDuel, 6500) };
       }
     }
   } else if (played && choice === 'potion' && game.ui === stood && stage) {
@@ -1242,7 +1340,7 @@ function fight(choice, grade) {
   }
   changed();
 }
-const QUIET_PLANS = ['mend', 'gather', 'tend', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess', 'concede', 'agree', 'harden', 'ajar', 'brood'];
+const QUIET_PLANS = ['mend', 'gather', 'tend', 'hang', 'hide', 'load', 'lull', 'rewind', 'drape', 'guess', 'concede', 'agree', 'harden', 'ajar', 'brood', 'tip'];
 
 function walk(direction, distance) {
   if (!DIRECTION_VECTORS[direction]) return;
@@ -1286,7 +1384,30 @@ function act(action, data = {}) {
   if (curtain) { if (action === 'skip-duel' || action === 'close') leaveDuel(); return; }
   if (tale) { if (['tale-next', 'tale-skip'].includes(action)) turnTale(action === 'tale-skip'); return; }
   if (trying) return;
-  if (action === 'trials' && overlay === 'help') { trialMode = data.id; keepTrials(); renderModal(); return; }
+  if (action === 'toggle-minimap') {
+    minimapCollapsed = !minimapCollapsed;
+    try { window.localStorage.setItem(MINIMAP_KEY, minimapCollapsed ? '1' : '0'); } catch { /* optional */ }
+    render(); return;
+  }
+  if (action === 'trials' && ['help', 'settings'].includes(overlay)) { trialMode = data.id; keepTrials(); renderModal(); return; }
+  if (action === 'ui-pref' && overlay === 'settings') {
+    uiPrefs = savePrefs(storage, { ...uiPrefs, [data.pref]: data.id });
+    applyPrefs(document.documentElement, uiPrefs, reducedMotion.matches);
+    renderModal(); return;
+  }
+  if (action === 'ui-pref-reset' && overlay === 'settings') {
+    uiPrefs = savePrefs(storage, DEFAULT_PREFS);
+    applyPrefs(document.documentElement, uiPrefs, reducedMotion.matches);
+    renderModal(); return;
+  }
+  if (action === 'journal-tab' && overlay === 'journal') { journalTab = data.id; renderModal(); modal.scrollTop = 0; return; }
+  if (action === 'journal-pin' && overlay === 'journal') {
+    trackedQuest = data.id || null;
+    try { if (trackedQuest) window.localStorage.setItem(TRACK_KEY, trackedQuest); else window.localStorage.removeItem(TRACK_KEY); } catch { /* session only */ }
+    render(); return;
+  }
+  if (action === 'bag-tab' && overlay === 'inventory') { bagTab = data.id; renderModal(); return; }
+  if (action === 'bag-sort' && overlay === 'inventory') { bagSort = data.id; renderModal(); return; }
   if (action === 'close') {
     // The last word said, morning comes.
     const over = game?.ui && game.saga.ending && ENDINGS.some(ending => ending.title === game.ui.title);
@@ -1301,9 +1422,9 @@ function act(action, data = {}) {
   if (action === 'way-none' && overlay === 'pick') { startGame(pendingMode); return; }
   if (action === 'way-look' && ['pick', 'wayPanel'].includes(overlay)) { wayLook = data.id; renderModal(); showSpell(data.id + '.a1'); return; }
   if (action === 'spell-show' && ['pick', 'wayPanel'].includes(overlay)) { showSpell(data.id); return; }
-  if (action === 'difficulty' && game && overlay === 'help') { setDifficulty(game, data.id); changed(); return; }
+  if (action === 'difficulty' && game && ['help', 'settings'].includes(overlay)) { setDifficulty(game, data.id); changed(); return; }
   if (action === 'resume') { restore(loadLatest(storage)); return; }
-  if (action === 'help' || action === 'saves' || PANELS[action]) {
+  if (action === 'help' || action === 'settings' || action === 'saves' || PANELS[action]) {
     if (!game?.ui && (!PANELS[action] || game)) { overlay = overlay === action ? null : action; if (overlay) sound.play('page'); renderModal(); }
     return;
   }
@@ -1463,6 +1584,7 @@ document.addEventListener('keydown', event => {
   }
   if (modal.open) {
     if (event.repeat) return;
+    if (handleModalKey(event, { modal, overlay, hasFitting: !!fitting, act })) return;
     if (game?.ui) {
       if (digit) { event.preventDefault(); act('choice', { choice: digit - 1 }); }
       else if (name === 'e') { event.preventDefault(); act('close'); }
@@ -1473,6 +1595,7 @@ document.addEventListener('keydown', event => {
     if (name === 'enter') { event.preventDefault(); act('new'); }
     else if (name === 'r') act('resume');
     else if (name === 'p') act('saves');
+    else if (name === 'g') act('settings');
     else if (name === '?' || name === 'f1') { event.preventDefault(); act('help'); }
     return;
   }
@@ -1483,7 +1606,7 @@ document.addEventListener('keydown', event => {
     startWalking();
     return;
   }
-  const action = { e: 'interact', enter: 'interact', m: 'atlas', b: 'bestiary', i: 'inventory', t: 'techniques', c: 'appearance', k: 'renownPanel', y: 'tradesPanel', x: 'wayPanel', o: 'sound', j: 'journal', h: 'potion', p: 'saves', '?': 'help', f1: 'help', n: 'light', v: 'plan', '+': 'zoom-in', '=': 'zoom-in', '-': 'zoom-out' }[name];
+  const action = { e: 'interact', enter: 'interact', m: 'atlas', b: 'bestiary', i: 'inventory', t: 'techniques', c: 'appearance', k: 'renownPanel', y: 'tradesPanel', x: 'wayPanel', o: 'sound', j: 'journal', h: 'potion', p: 'saves', g: 'settings', '?': 'help', f1: 'help', n: 'light', v: 'plan', '+': 'zoom-in', '=': 'zoom-in', '-': 'zoom-out' }[name];
   if (action) { event.preventDefault(); if (!event.repeat) act(action); }
 });
 document.addEventListener('keyup', event => {
@@ -1496,7 +1619,7 @@ document.querySelector('#import-file').addEventListener('change', async event =>
   const file = event.target.files[0];
   if (!file) return;
   try {
-    if (file.size > 100000) throw new Error('Fichier trop volumineux.');
+    if (file.size > SAVE_LIMIT) throw new Error('Fichier trop volumineux.');
     const loaded = decode(await file.text());
     restore({ ok: true, ...loaded });
     const saved = saveSlot(storage, 'manual', game);
