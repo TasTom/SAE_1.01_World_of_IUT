@@ -27,7 +27,21 @@ function sickle(a, b, r, wide, steps = 9) {
   for (let i = 0; i < steps; i++) { const [p, q] = at(i), [s, u] = at(i + 1); for (const x of [0.5, -0.5]) faces.push(...quad([x, ...p], [x, ...q], [x, ...u], [x, ...s])); faces.push(...quad([0.5, ...p], [-0.5, ...p], [-0.5, ...s], [0.5, ...s]), ...quad([0.5, ...q], [-0.5, ...q], [-0.5, ...u], [0.5, ...u])); }
   return faces;
 }
+// Cut cloth follows the hips and shoulders. A fluted hem casts its own
+// alternating highlights; the collar parts in a shallow V at the throat.
+function tailoring(profile,cut){
+  const rings=profile.map(([y,w,d,fold])=>Array.from({length:24},(_,i)=>{
+    const a=i*Math.PI/12, front=Math.max(0,Math.sin(a));
+    const r=1+fold*Math.cos(a*8);
+    return [w*Math.cos(a)*r,y-cut*front**6+.038*fold*Math.sin(a*3),d*Math.sin(a)*r];
+  }));
+  return rings.slice(1).flatMap((b,i)=>skin(rings[i],b));
+}
 const SOLIDS = {
+  pleats:tailoring([[0,.51,.5,.102],[.055,.5,.49,.109],[.48,.42,.4,.085],[.83,.33,.32,.05],[1,.28,.27,0]],.025),
+  mantle:tailoring([[0,.52,.46,.036],[.12,.51,.46,.034],[.6,.425,.403,.03],[.93,.28,.29,.01],[1,.235,.236,0]],.23),
+  braid:lathe([[0,.22],[.15,.44],[.47,.51],[.8,.31],[1,.01]],7),
+  coif:tailoring([[0,.5,.43,.067],[.21,.55,.46,.08],[.62,.47,.39,.051],[.88,.32,.24,.04],[1,.03,.03,0]],.045),
   // A skirt or a shawl: narrow at the waist, wide at the hem.
   gown: lathe([[0, 0.5], [0.06, 0.52], [0.55, 0.39], [1, 0.26], [1.001, 0]], 10),
   // A blade with a point: wide along z, thin along x.
@@ -58,6 +72,10 @@ const trianglesOf = (library, name) => {
 // bone, z to its front. Bones of the trunk hang upwards, those of the limbs downwards.
 const read = (rig, bone, f) => { const row = rig.bones[bone], i = f * 9; return { at: row.slice(i, i + 3), y: row.slice(i + 3, i + 6), z: row.slice(i + 6, i + 9) }; };
 const framed = (at, y, z) => { const Y = unit(y), Z = unit(sub(z, Y.map(v => v * dot(z, Y)))); return { at, x: cross(Y, Z), y: Y, z: Z }; };
+export function boneFrame(rig,bone,f) {
+  const b=read(rig,bone,f);
+  return framed(b.at,b.y,b.z);
+}
 const clipOf = (rig, f) => Object.keys(rig.clips).find(name => f >= rig.clips[name][0] && f < rig.clips[name][0] + rig.clips[name][1]);
 
 // How an arm is held while nothing happens: standing, then running.
@@ -85,10 +103,10 @@ const PLACES = {
   offhand: (rig, f) => { const h = read(rig, 'LeftHand', f), aim = unit(rig.aim[f] ? [-rig.aim[f][0], rig.aim[f][1], rig.aim[f][2]] : [0.25, 0.4, 0.88]); return framed(h.at.map((v, i) => v + h.y[i] * 0.3), aim, cross([1, 0, 0], aim)); },
 };
 for (const [place, bone] of Object.entries({ head: 'Head', chest: 'Spine2', hips: 'Hips', rshoulder: 'RightArm', lshoulder: 'LeftArm', rarm: 'RightForeArm', larm: 'LeftForeArm', rhand: 'RightHand', lhand: 'LeftHand', rthigh: 'RightUpLeg', lthigh: 'LeftUpLeg', rshin: 'RightLeg', lshin: 'LeftLeg' }))
-  PLACES[place] = (rig, f) => { const b = read(rig, bone, f); return framed(b.at, b.y, b.z); };
+  PLACES[place] = (rig, f) => boneFrame(rig,bone,f);
 export const PLACE_IDS = Object.keys(PLACES);
 
-const spin = ([x, y, z], [ax = 0, ay = 0, az = 0]) => {
+export const spin = ([x, y, z], [ax = 0, ay = 0, az = 0]) => {
   const r = Math.PI / 180;
   let c = Math.cos(ax * r), s = Math.sin(ax * r); [y, z] = [y * c - z * s, y * s + z * c];
   c = Math.cos(ay * r); s = Math.sin(ay * r); [x, z] = [x * c + z * s, z * c - x * s];
@@ -111,12 +129,12 @@ function stringPull(rig, f, bow) {
 /** One model out of many pieces: { on, shape, at, size, turn, color, cls }. */
 export function bake(library, pieces, hold = 'blade') {
   const { rig } = library, solid = [], colors = [], places = [], runningString = [], nock = [];
-  for (const { on, shape, at = [0, 0, 0], size = [1, 1, 1], turn = [0, 0, 0], color, cls = CLS.METAL } of pieces) {
+  for (const { on, shape, at = [0, 0, 0], size = [1, 1, 1], turn = [0, 0, 0], socketTurns=[], color, cls = CLS.METAL } of pieces) {
     const [r, g, b] = channel(color);
     const cord = on === 'bow' && shape === 'tube';
     const faces = cord ? STRING : trianglesOf(library, shape);
     for (const triangle of faces) for (const p of triangle) {
-      const q = spin([p[0] * size[0], p[1] * size[1], p[2] * size[2]], turn);
+      const q = socketTurns.reduce(spin,spin([p[0] * size[0], p[1] * size[1], p[2] * size[2]], turn));
       // The arc is exported across Z. Align it along local Y in every pose.
       let point = [q[0] + at[0], q[1] + at[1], q[2] + at[2]];
       if (on === 'bow' && shape === 'bowlimb') point = [q[0], p[2] * 1.52, (p[1] - 1) * 1.24];
@@ -169,7 +187,7 @@ export function bake(library, pieces, hold = 'blade') {
       }
     }
   }
-  return { meta: { vertices: solid.length, frames: rig.frames, quantum, clips: rig.clips, min: low, max: high, kind: 'gear', yaw: 0 }, colors: new Uint8Array(colors), positions, grips };
+  return { meta: { vertices: solid.length, balanced:!!rig.balanced, frames: rig.frames, quantum, clips: rig.clips, min: low, max: high, kind: 'gear', yaw: 0 }, colors: new Uint8Array(colors), positions, grips };
 }
 
 // Seen from above at a dozen characters tall, a head of true size has no face. Those of

@@ -12,7 +12,7 @@ const hues = {
   spore:[47,215,206], reef:[46,184,217], ink:[121,134,248], quilt:[238,104,158],
   bone:[255,185,82], wild:[94,211,123], moor:[247,123,42], ash:[255,93,23],
   fen:[58,205,181], frost:[104,201,255], peaks:[249,144,54], dunes:[242,180,61],
-  veil:[181,119,251], gold:[255,196,78], hour:[65,180,198], feast:[224,91,72], mimic:[240,160,196], lune:[255,224,130], cache:[255,178,96], quai:[255,214,150], murmure:[200,206,255], rebours:[255,208,150], housse:[244,160,180], savoir:[170,205,255], bravo:[255,206,96], accord:[255,176,128], coque:[255,224,150], seuil:[170,210,255], craie:[214,236,224],
+  veil:[181,119,251], gold:[255,196,78], hour:[65,180,198], feast:[224,91,72], mimic:[240,160,196], lune:[255,224,130], cache:[255,178,96], quai:[255,214,150], murmure:[200,206,255], rebours:[255,208,150], housse:[244,160,180], savoir:[170,205,255], bravo:[255,206,96], accord:[255,176,128], coque:[255,224,150], seuil:[170,210,255], craie:[214,236,224], franc:[196,228,255], appel:[206,180,255],
 };
 
 // An oblique six-sided prism with a bevel, an inclusion and a fractured tip.
@@ -269,6 +269,26 @@ export function vaultScene(scene,area,library,entities=[]) {
     add('sluice',sluice,52,3.58);
     light(52,1.55,5.43,5.2,[69,194,241],1.58);
     for(const x of [51.5,52.5]) emitters.push({type:'cascade',x,y:2.31,z:4.61});
+  }
+  // The way back bears a warm, hooded light. Stay on a solid north wall,
+  // never on an interactive portal, a puzzle tile or a thin partition.
+  const exit=entities.find(e=>e.type==='portal' && e.id.endsWith('.out'));
+  if(exit) {
+    const x=exit.x;
+    for(let z=exit.y-1;z>=Math.max(1,exit.y-9);z--) {
+      if(!face(x,z)||!safe(x,z,0,1)) continue;
+      if(statics.some(s=>Math.abs(s.x-x)<2 && Math.abs(s.z-z)<2)) break;
+      add('waylight',({box,limb})=>{
+        box(0,1.03,0,.56,2.06,.48,slate,STONE);
+        for(const y of [.31,1.42,2.17]) box(0,y,.1,.77,.115,.69,brass,METAL);
+        box(0,1.81,.32,.46,.59,.39,[255,174,62],CLS.EMISSIVE);
+        for(const s of [-1,1]) limb([s*.31,1.42,.48],[s*.25,2.15,.48],.044,.055,brass,METAL);
+        limb([0,2.18,.12],[0,2.56,.12],.54,.06,pale,STONE,4);
+      },x+.5,z+.94);
+      statics.at(-1).y=.64;
+      light(x+.5,2.45,z+1.56,5.4,[255,155,61],1.8);
+      break;
+    }
   }
   if(!statics.length) return null;
   return {statics:scene.statics.concat(statics),lights:scene.lights.concat(lights),

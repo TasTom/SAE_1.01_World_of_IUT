@@ -11,7 +11,7 @@ function frame(state,hero,t,motion=true) {
   return {actors,pond};
 }
 test('Valombre: habitats are visual only and do not overwrite entities',()=>{
-  assert.equal(wildlife(WORLD.village),null);
+  assert.equal(wildlife(WORLD['in-village-auberge']),null);
   const before=JSON.stringify([area.blocked,area.entities]);
   const state=wildlife(area);
   assert.deepEqual(new Set(state.homes.map(h=>h.kind)),new Set(['hare','stag','jay','frog']));

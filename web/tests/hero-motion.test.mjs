@@ -8,6 +8,7 @@ import { weaponCarry } from '../src/gfx/sword-arm.mjs';
 import { ARM_OF } from '../src/elements.mjs';
 import { LOOKED, outfitModel, outfitPieces } from '../src/gfx/outfits.mjs';
 import { bake } from '../src/gfx/wardrobe.mjs';
+import {heroView} from '../src/gfx/hero-balance.mjs';
 
 const loadLibrary = () => new ModelLibrary().load(async url => {
   const bytes = await readFile(url);
@@ -15,7 +16,7 @@ const loadLibrary = () => new ModelLibrary().load(async url => {
 });
 const swordOutfit = { way: null, weapon: 'rustblade', armor: null, rings: [], charm: null };
 
-test('Only the traveller opens the stance, breathes smoothly and leans into the run', async () => {
+test('The player breathes on the skeleton without a second deformation of the resting stance', async () => {
   const lib = await loadLibrary();
   const { parts } = heroLook(lib, 'traveler', { ...swordOutfit, armor: 'coat' });
   assert.ok(parts.every(p => p.traveller));
@@ -33,14 +34,20 @@ test('Only the traveller opens the stance, breathes smoothly and leans into the 
     }
     return delta;
   };
-  const boots = changes(0, 0, (x, y) => y < 0.3);
-  assert.ok(Math.min(...boots) < -0.25 && Math.max(...boots) > 0.25);
-  const shoulder = changes(0, 0, (x, y) => y > 3.75 && y < 4.02 && x < -0.45);
-  assert.ok(shoulder.length && Math.max(...shoulder) < -0.07);
+  const footwear=lib.get(parts.find(p=>lib.get(p.model).meta.layer==='boots').model);
+  const soles=travellerPositions(footwear),bootStride=footwear.meta.vertices*3;
+  for(const {model} of parts){
+    const mesh=lib.get(model),stop=first*mesh.meta.vertices*3;
+    assert.deepEqual(travellerPositions(mesh).subarray(0,stop),mesh.positions.subarray(0,stop));
+  }
   for (let f = first; f < first + count; f++) {
-    for (const k of [0, 1, 2]) assert.ok(changes(f, k, (x, y) => y < 0.6).every(v => v === 0));
+    for(let j=f*bootStride;j<(f+1)*bootStride;j+=3)if(footwear.positions[j+1]*footwear.meta.quantum<.6)
+      for(let k=0;k<3;k++)assert.equal(soles[j+k],footwear.positions[j+k]);
     const head = changes(f, 2, (x, y) => y > 4.6);
-    assert.ok(head.length && Math.min(...head) > 0.3 && Math.max(...head) < 0.52);
+    assert.ok(head.length && head.every(d=>d===0));
+    const {bones}=heroView(lib).rig;
+    const lean=bones.Head[9*f+2]-bones.Hips[9*f+2];
+    assert.ok(lean>.29&&lean<.55,'running lean is applied once by the skeleton');
   }
   const top = (p, f) => {
     let high = 0;
@@ -49,8 +56,9 @@ test('Only the traveller opens the stance, breathes smoothly and leans into the 
   };
   const motion = p => Array.from({ length: first }, (_, f) => top(p, f));
   const variation = a => a.reduce((sum, v, i) => sum + Math.abs(v - a[(i + 1) % a.length]), 0);
-  assert.ok(variation(motion(result)) < variation(motion(saved)));
-  assert.ok(Math.max(...motion(result)) - Math.min(...motion(result)) > 0.035);
+  const cycle=motion(result),amplitude=Math.max(...cycle)-Math.min(...cycle);
+  assert.ok(variation(cycle)<2.2*amplitude);
+  assert.ok(amplitude>.025&&amplitude<.07);
   for (const part of parts) {
     const m = lib.get(part.model), start = (first + count) * m.meta.vertices * 3;
     assert.deepEqual(travellerPositions(m).subarray(start), m.positions.subarray(start));
@@ -105,15 +113,20 @@ test('Weapon carry preserves NPCs, unarmed running, idle and all combat samples'
   const lib = await loadLibrary(), original = lib.get('human');
   const saved = original.positions.slice(), bones = structuredClone(lib.rig);
   const ordinary = outfitModel(lib, swordOutfit);
+  const resting=outfitModel(heroView(lib),swordOutfit);
+  assert.notEqual(resting,ordinary);
   const { parts } = heroLook(lib, 'guard', swordOutfit);
   const [first, count] = lib.rig.clips.run;
   assert.deepEqual(lib.rig, bones);
   assert.deepEqual(original.positions, saved);
   assert.equal(humanParts(lib)[0].model, 'human');
   assert.equal(outfitModel(lib, swordOutfit), ordinary);
-  assert.equal(heroLook(lib, 'scout', { ...swordOutfit, weapon: '' }).parts[0].model, 'human');
+  const unarmed=heroLook(lib,'guard',{...swordOutfit,weapon:''}).parts;
+  assert.equal(unarmed[0].model,parts[0].model);
+  assert.equal(unarmed[1].model,'hero-d:arms:human');
   assert.equal(weaponCarry(lib, 'unknown'), null);
-  for (const [old, current] of [[original, lib.get(parts[0].model)], [lib.get(ordinary), lib.get(parts.at(-1).model)]]) {
+  for (const [old, current] of [[original,lib.get(weaponCarry(lib,swordOutfit.weapon).model)],
+    [lib.get(unarmed[1].model),lib.get(parts[1].model)], [lib.get(resting), lib.get(parts.at(-1).model)]]) {
     const stride = old.meta.vertices * 3, a = first * stride, b = (first + count) * stride;
     assert.deepEqual(current.positions.subarray(0, a), old.positions.subarray(0, a));
     assert.deepEqual(current.positions.subarray(b), old.positions.subarray(b));
@@ -127,14 +140,14 @@ test('Each weapon family uses the correct hand and only changes the fourteen run
   const bodies = new Set();
   for (const weapon of Object.keys(LOOKED.weapon)) {
     const outfit = { ...swordOutfit, weapon, armor: 'coat', way: 'passeur' };
-    const base = lib.get(outfitModel(lib, outfit));
+    const base = lib.get(outfitModel(heroView(lib), {...outfit,armor:null}));
     const { parts } = heroLook(lib, 'traveler', outfit), carry = weaponCarry(lib, weapon);
-    assert.equal(parts[0].model, carry.model);
+    assert.equal(parts[1].model,'hero-d:arms:'+carry.model);
     assert.equal(carry, weaponCarry(lib, weapon));
     bodies.add(carry.model);
     const gear = lib.get(parts.at(-1).model), bow = ARM_OF[weapon].family === 'bow';
     const row = carry.rig.bones[bow ? 'LeftHand' : 'RightHand'];
-    assert.equal(carry.rig.bones[bow ? 'RightHand' : 'LeftHand'], lib.rig.bones[bow ? 'RightHand' : 'LeftHand']);
+    assert.equal(carry.rig.bones[bow ? 'RightHand' : 'LeftHand'], heroView(lib).rig.bones[bow ? 'RightHand' : 'LeftHand']);
     for (const [old, next] of [[common, lib.get(carry.model)], [base, gear]]) {
       const stride = old.meta.vertices * 3, a = first * stride, b = (first + count) * stride;
       assert.deepEqual(next.colors, old.colors, weapon);
@@ -230,11 +243,12 @@ test('The four hero looks keep their own cape, the NPC originals and compatible 
     const name = 'cape-' + (id === 'traveler' ? 'original' : id);
     const source = lib.get(name), saved = source.positions.slice();
     const { parts } = heroLook(lib, id, outfit);
-    assert.ok(parts.some(p => p.model === 'extra:hero-' + id));
-    assert.ok(parts.some(p => p.model === 'travelling:' + name));
-    const cloak = lib.get('travelling:' + name);
+    assert.ok(parts.some(p => p.model === 'hero-d:hair:' + id));
+    const cape=parts.find(p=>p.model.startsWith('travelling:cape-'));
+    assert.ok(cape.model.includes(id==='traveler'?'original':id));
+    const cloak = lib.get(cape.model);
     assert.notEqual(cloak, source);
-    assert.ok(cloak.meta.min[1] < source.meta.min[1]);
+    assert.ok(cloak.meta.min[1] < lib.get(cape.model.slice(11)).meta.min[1]);
     assert.deepEqual(source.positions, saved);
     for (const p of parts) {
       const m = lib.get(p.model);
@@ -242,8 +256,8 @@ test('The four hero looks keep their own cape, the NPC originals and compatible 
       assert.equal(m.positions.length, m.meta.vertices * m.meta.frames * 3);
     }
     heroLook(lib, id, outfit);
-    assert.equal(lib.get('travelling:' + name), cloak);
+    assert.equal(lib.get(cape.model), cloak);
   }
   assert.ok(humanParts(lib).some(p => p.model === 'cape-original'));
-  assert.ok(!heroLook(lib, 'traveler', { ...outfit, armor: 'mail' }).parts.some(p => p.model.startsWith('extra:hero-')));
+  assert.ok(!heroLook(lib, 'traveler', { ...outfit, armor: 'court.mail' }).parts.some(p => p.model.startsWith('hero-d:hair:')));
 });

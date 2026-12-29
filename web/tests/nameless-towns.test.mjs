@@ -21,12 +21,14 @@ const TOWNS = [
   ['coque', 29, 'unbroken:', []],
   ['seuil', 30, 'threshold:', ['threshold:washcloth', 'threshold:curtainwind', 'threshold:floatinglids']],
   ['craie', 31, 'chalk:', ['chalk:stainedcloth']],
+  ['franc', 32, 'candour:', ['candour:noteflutter']],
+  ['appel', 33, 'unnamed:', ['unnamed:tagcloth']],
 ];
 
 const blank = { statics: [], lights: [] };
 const flat = { heightAt: () => 0 };
 
-test('horizonScene keeps town === blank for all 13 Terre sans nom towns', () => {
+test('horizonScene keeps town === blank for all 15 Terre sans nom towns', () => {
   for (const [id] of TOWNS) {
     const lib = new ModelLibrary();
     assert.equal(horizonScene(blank, WORLD[id + '.town'], flat, lib), blank, id + '.town');
@@ -41,7 +43,7 @@ test('namelessTownScene ignores non-nameless towns, wilds and lairs', () => {
   }
 });
 
-test('namelessTownScene replaces all monuments across the 13 towns without mutating base or keeping benches', () => {
+test('namelessTownScene replaces all monuments across the 15 towns without mutating base or keeping benches', () => {
   for (const [id, zone, prefix, children] of TOWNS) {
     const area = WORLD[id + '.town'];
     const wildArea = WORLD[id + '.wild'];
@@ -87,7 +89,7 @@ test('namelessTownScene replaces all monuments across the 13 towns without mutat
   }
 });
 
-test('horizonScene keeps hamlet === blank and namelessTownScene replaces all monuments across the 13 hamlets', () => {
+test('horizonScene keeps hamlet === blank and namelessTownScene replaces all monuments across the 15 hamlets', () => {
   let replacedTotal = 0;
   for (const [id, zone, prefix] of TOWNS) {
     const area = WORLD[id + '.hamlet'];
@@ -123,5 +125,5 @@ test('horizonScene keeps hamlet === blank and namelessTownScene replaces all mon
       assert.ok(Number.isFinite(s.x) && Number.isFinite(s.y) && Number.isFinite(s.z) && Number.isFinite(s.scale), `${id}.hamlet non-finite ${s.model}`);
     }
   }
-  assert.equal(replacedTotal, 182);
+  assert.equal(replacedTotal, 211);
 });

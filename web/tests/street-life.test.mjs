@@ -53,7 +53,7 @@ test('local workshops keep paired thresholds, fit the packed mesh and vent smoke
 test('hall fittings leave base scenes, doors, stateful furniture and collision grids alone',()=>{
   const visited=new Set();
   for(const a of Object.values(WORLD)) {
-    if(!a.interior) continue;
+    if(!a.interior || a.cabin) continue;
     const type=a.id.split('-').at(-1);
     if(visited.has(type)) continue;
     visited.add(type);

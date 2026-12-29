@@ -369,8 +369,8 @@ test('Clairval scenery packs deterministic meshes without coordinate wraparound'
   for (const variant of [0,1]) {
     for (const tree of ['oak','oak2','oak3','birch','ancient','ancient2'])
       inspect(()=>villageTree(tree,variant),[CLS.WOOD,CLS.FOLIAGE]);
-    for (const {label} of WORLD.village.houseLabels)
-      inspect(()=>villageHouse(label,variant,5.1),[CLS.ROOF,CLS.WOOD,CLS.EMISSIVE,CLS.STONE]);
+    for (const {label,style} of WORLD.village.houseLabels)
+      inspect(()=>villageHouse(style||label,variant,5.1),[CLS.ROOF,CLS.WOOD,CLS.EMISSIVE,CLS.STONE]);
   }
 });
 
@@ -518,9 +518,10 @@ test('Clairval keeps the C scene, walkable doors, silhouettes outside the map an
   const sources=structuredClone(scene.emitters);
   const grove=plantScene(scene,area,area.entities,lib);
   const trim=grove.statics.filter(o=>o.detail?.startsWith('town:'));
-  assert.equal(trim.filter(o=>o.plant===3).length,8);
+  assert.equal(trim.filter(o=>o.plant===3).length,12);
+  assert.equal(trim.filter(o=>o.detail.startsWith('town:booth')).length,6);
   assert.equal(trim.filter(o=>o.detail==='town:market').length,2);
-  assert.equal(trim.filter(o=>o.detail.startsWith('town:verge')).length,20);
+  assert.equal(trim.filter(o=>o.detail.startsWith('town:verge')).length,123);
   for(const o of trim) {
     const {meta}=lib.get(o.detail);
     assert.ok([...meta.min,...meta.max].every(v=>Number.isFinite(v)&&Math.abs(v/meta.quantum)<32767));
@@ -531,8 +532,8 @@ test('Clairval keeps the C scene, walkable doors, silhouettes outside the map an
   assert.deepEqual(area.doors,doors);
   const villageDetail=o=>o.glass || o.detail?.includes(':clairval');
   const dressed=grove.statics.filter(villageDetail);
-  assert.equal(dressed.filter(o=>!o.glass).length,20);
-  assert.equal(dressed.filter(o=>o.glass).length,8);
+  assert.equal(dressed.filter(o=>!o.glass).length,123);
+  assert.equal(dressed.filter(o=>o.glass).length,32);
   for (const o of dressed) {
     assert.ok(o.x>=0 && o.z>=0 && o.x<area.blocked[0].length && o.z<area.blocked.length);
     const original=before.find(b=>b.model===o.model && b.x===o.x && b.z===o.z);
@@ -601,7 +602,7 @@ test('bridge timbers stay on walkable wood and parapets on existing barriers',()
   const grove=plantScene(scene,area,area.entities,lib);
   assert.deepEqual(scene.statics,old);
   const rails=grove.statics.filter(o=>o.rail), boards=grove.statics.filter(o=>o.detail?.startsWith('block:deck'));
-  assert.equal(rails.length,2);
+  assert.equal(rails.length,6);
   for(const r of rails) {
     assert.ok(r.detail.startsWith('fence:rope'));
     for(let x=r.x-r.rail/2;x<r.x+r.rail/2;x++) assert.equal(area.blocked[Math.floor(r.z)][x],true);
@@ -614,7 +615,7 @@ test('bridge timbers stay on walkable wood and parapets on existing barriers',()
       assert.ok(!covered.has(x+','+y));covered.add(x+','+y);
     }
   }
-  assert.equal(covered.size,23);
+  assert.equal(covered.size,23+2*24);
 });
 
 test('rock, tree and monument geometry is shared by variant and honours C proportions',()=>{

@@ -1,5 +1,6 @@
 // Valombre only. Transient, deterministic poses; never add a game entity.
 import { wildlifeModels } from './wildlife-models.mjs';
+import { lanePose } from '../clairval-districts.mjs';
 import { smooth } from './creature-motion.mjs';
 
 const {sin,cos,PI,hypot,atan2}=Math;
@@ -14,17 +15,40 @@ const sites={
 const alert={stag:3.6,hare:2.75,jay:3.25,frog:2.8};
 const duration={stag:1.58,hare:1.17,jay:1.95,frog:.59};
 const distance=(a,b)=>hypot(a.x-b.x,a.z-b.z);
+export function farmPose(lane,t,floor,id){
+  const {kind}=lane,{x,z,yaw,gait,distance:d}=lanePose(lane,t);
+  const horse=kind==='horse',hen=kind==='hen',cat=kind==='cat';
+  const scale=horse?1.12:cat?.61:hen?.87:.81;
+  const phase=t+lane.offset, step=d*(horse?4.7:hen?13:8.8), run=sin(step)*gait;
+  const height=horse?.89:hen?.36:.44, actors=[];
+  const part=(suffix,side,up,along,angle,turn=0)=>{
+    actors.push({model:'wild:'+kind+suffix,id,scale,rim:.49,
+      x:x+scale*(side*cos(yaw)+along*sin(yaw)),z:z+scale*(along*cos(yaw)-side*sin(yaw)),
+      y:floor+(height+up)*scale,yaw:yaw+turn,turn:pitch(angle)});
+  };
+  const bob=.019*sin(phase*3)+.04*Math.abs(run);
+  part('',0,bob,0,0);
+  const dip=hen?1.28*Math.max(0,sin(phase*4.1))**6:horse?.87*(1-gait)*(.5+.5*sin(phase*2)):.12*sin(phase*3);
+  part('Head',0,bob+(hen?.12:.1),hen?.24:.49,dip,.21*sin(phase*1.84));
+  if(!hen) part('Tail',0,bob+.09,horse?-.71:-.59,cat?.12*sin(phase*2):0,(horse?.31:cat?.54:.85)*sin(phase*(kind==='dog'?8.4:2.7)));
+  for(const s of [-1,1]) for(const end of hen?[1]:[-1,1]){
+    const sign=s*end, lift=.084*Math.max(0,cos(step)*sign)*gait;
+    part('Foot',s*(hen?.103:horse?.218:cat?.138:.165),lift,hen?0:end*(horse?.526:.41),sign*run*.52);
+  }
+  return actors;
+}
 function free(state,x,z,water=false) {
   const i=Math.floor(x), j=Math.floor(z), a=state.area;
   if(water) return a.tiles[j]?.[i]==='~';
   return !a.blocked[j]?.[i] && ['grass','moss','forestfloor'].includes(a.colors[j]?.[i]) && !state.reserved.has(j*a.width+i);
 }
+const riverSites={hare:[[23,71],[42,87],[67,68],[105,73],[114,78]],jay:[[17,32],[47,46],[75,48],[108,71],[34,76]],stag:[[109,78],[124,71]]};
 export function wildlife(area,library,entities=area.entities) {
-  if(area.id!=='forest') return null;
+  if(area.id!=='forest' && area.id!=='village') return null;
   if(library && !library.get('wild:stag'))
     for(const [key,m] of Object.entries(wildlifeModels())) library.models.set(key,m);
   const state={area,reserved:new Set([...area.entities,...entities].map(e=>e.y*area.width+e.x)),homes:[],touch:[]};
-  for(const [kind,points] of Object.entries(sites)) for(const [i,j] of points) {
+  for(const [kind,points] of Object.entries(area.id==='village'?riverSites:sites)) for(const [i,j] of points) {
     for(const [dx,dz] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1]]) {
       const x=i+.5+dx,z=j+.5+dz;
       if(!free(state,x,z,kind==='frog') || state.homes.some(h=>hypot(h.x-x,h.z-z)<2.2)) continue;
@@ -110,7 +134,8 @@ export function wildFrame(state,hero,t,moving,camera,halfX,halfZ,ground,actors,m
       if(kind==='jay') {
         const fly=p*(4.1+n*.44)+sin(p*PI)*1.15+12*p**6;
         const y=base+[1.16,1.11,.58][n]+fly+.024*sin(phase*2);
-        put('jay',id+n,x,y,z,yaw,s,pitch(run?-.29:0));
+        const peck=Math.max(0,sin(phase*1.31))**12;
+        put('jay',id+n,x,y,z,yaw,s,pitch(run?-.29:.4*peck));
         if(run) for(const side of [-1,1]) put('pinion',id+n,x,y+.038,z,yaw,s,
           roll(sin(t*27+n)*1.08,side));
         continue;
@@ -128,7 +153,8 @@ export function wildFrame(state,hero,t,moving,camera,halfX,halfZ,ground,actors,m
       const lift=jump*(kind==='hare'?.34:.235), y=groundY+lift+.015*sin(phase);
       mark(x,z,kind==='hare'?.29:.54,lift);
       if(kind==='hare') {
-        put('hare',id,x,y+.262*s,z,yaw,s,pitch(-.17*sin(2*stride)));
+        const nibble=f?0:Math.max(0,sin(phase*.77))**4*(.16+.1*cos(phase*5));
+        put('hare',id,x,y+.262*s,z,yaw,s,pitch(nibble-.17*sin(2*stride)));
         for(const side of [-1,1]) put('ear',id,x+s*(.16*sin(yaw)+side*.076*cos(yaw)),y+.488*s,
           z+s*(.16*cos(yaw)-side*.076*sin(yaw)),yaw,s,pitch(-.27-.72*jump+.16*sin(phase*2+side)));
       } else {

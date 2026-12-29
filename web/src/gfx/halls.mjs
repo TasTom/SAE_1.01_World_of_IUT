@@ -165,7 +165,15 @@ export function hallScene(scene,area,library) {
   };
   const glow=(x,y,z,color,radius,flicker=false)=>lights.push({x,y,z,color,radius,flicker});
   const warm=[1.68,.81,.32],teal=[.36,1.39,1.04];
-  const kind=area.id.split('-').at(-1);
+  const kind=area.hallKind || area.id.split('-').at(-1);
+  // Echo the brass edging of the market cloth at the return threshold.
+  if(!area.home && area.doors?.some(d=>d.x===32 && d.y===24)) {
+    add('border',runner,32.5,.09,23.6);
+    for(const x of [30.5,34.5]) {
+      add('sconce',g=>lantern(g,0,0,0),x,1.02,25.04);
+      glow(x,1.7,24.35,warm,3.65,true);
+    }
+  }
   if(kind==='auberge'||kind==='forge') {
     const forge=kind==='forge';
     // The authored hearth and the lava tile behind it both emit sparks.

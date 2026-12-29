@@ -1,4 +1,5 @@
 import { ARM_OF } from '../elements.mjs';
+import {heroView} from './hero-balance.mjs';
 
 // One running arm per balance point, not one mesh per weapon. Angles
 // are relative to the exported resting pose. X is the weapon side.
@@ -45,7 +46,8 @@ function buildArm(library, style) {
   const bones = { ...rig.bones }, rolls = [];
   for (const id of arm) bones[id] = bones[id].slice();
   const origin = (id, f) => rig.bones[id].slice(9 * f, 9 * f + 3);
-  const anchors = arm.map(id => origin(id, rest));
+  const reference=rig.source||rig;
+  const anchors = arm.map(id => reference.bones[id].slice(9*rest,9*rest+3));
   const positions = source.positions.slice();
   // The exported mesh has rings at the elbow and wrist, not skin weights.
   // Identify them once in the resting pose, never from an animated frame.
@@ -70,7 +72,7 @@ function buildArm(library, style) {
     for (let b = 0; b < arm.length; b++) {
       if (b) at.push(add(at[b - 1], pitch(sub(anchors[b], anchors[b - 1]), angles[b - 1])));
       const row = bones[arm[b]], base = rest * 9;
-      const axis = k => pitch(row.slice(base + k, base + k + 3), angles[b]);
+      const axis = k => pitch(reference.bones[arm[b]].slice(base + k, base + k + 3), angles[b]);
       row.splice(f * 9, 9, ...at[b], ...axis(3), ...axis(6));
     }
     // A fixed angle in the fist: the guard and the knuckles turn together.
@@ -87,6 +89,7 @@ function buildArm(library, style) {
 }
 
 export function weaponCarry(library, weapon) {
+  library=heroView(library);
   const family = ARM_OF[weapon]?.family;
   if (!families[family]) return null;
   if (!cache.has(library)) cache.set(library, { arms: new Map(), holds: new Map() });

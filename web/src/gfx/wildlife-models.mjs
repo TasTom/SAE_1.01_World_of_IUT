@@ -112,6 +112,142 @@ function pond(g) {
   oval(g,[.44,.16,-.36],[.08,.06,.08],gold,CLS.FLOWER,6);
 }
 
+// Hips, neck and tail pivots share local offsets with farmPose.
+// Cross sections follow the spine, changing width, back and belly separately.
+// Each strip takes a different coat value. The pale underside and dark ridge
+// remain readable after quantisation to a handful of ASCII cells.
+function loft(g,rows,coat,vertical=false,n=12){
+  const point=([along,centre,w,h],i)=>{
+    const a=i*TAU/n, x=w*Math.cos(a),up=h*Math.sin(a);
+    return vertical?[x,along,centre+up]:[x,centre+up,along];
+  };
+  for(let j=1;j<rows.length;j++)for(let i=0;i<n;i++){
+    const p=rows[j-1],q=rows[j],lum=Math.sin((i+.5)*TAU/n);
+    const c=typeof coat==='function'?coat(j,lum):coat;
+    g.quad(point(p,i),point(p,i+1),point(q,i+1),point(q,i),
+      shade(c,.94+(vertical?.07:.15)*lum+.04*Math.cos(j*3+i)),fur);
+  }
+}
+function domestic(parts,kind){
+  const horse=kind==='horse',cat=kind==='cat',hen=kind==='hen';
+  const coat=horse?[164,77,40]:cat?[221,124,48]:hen?[171,70,32]:[185,99,38];
+  const trim=horse?[51,34,32]:cat?[115,53,23]:hen?[38,74,68]:[63,42,36];
+  const white=[255,231,186],red=[193,41,30],teal=[37,115,121],brass=[232,165,64];
+  const leather=[86,43,28],steel=[66,61,62];
+  const sides=fn=>{fn(-1);fn(1)};
+  const feather=(g,a,b,w,c)=>{const m=a.map((v,i)=>(v+b[i])*.5);
+    g.limb(a,m,.012,w,c,fur,6);g.limb(m,b,w,.007,c,fur,6)};
+  parts[kind]=g=>{
+    if(hen){
+      loft(g,[[-.43,.14,0,0],[-.28,.03,.22,.23],[-.05,.01,.31,.3],[.17,.04,.27,.29],[.34,.1,.14,.16],[.4,.16,0,0]],coat);
+      for(let i=-2;i<=2;i++)feather(g,[i*.05,.09,-.21],[i*.077,.55-.06*Math.abs(i),-.65+.06*Math.abs(i)],.084,i%2?trim:[51,102,90]);
+      sides(s=>{for(let i=0;i<5;i++)feather(g,[s*.22,.18-i*.06,.15],[s*(.29-.018*i),.2-i*.084,-.36+i*.036],.084,i%2?fawn:milk)});
+      return;
+    }
+    const profile=horse?[[-.94,.07,0,0],[-.84,.06,.289,.34],[-.62,.04,.397,.447],[-.38,.015,.366,.41],[-.08,.01,.343,.416],[.26,.02,.371,.46],[.53,.073,.346,.458],[.73,.14,.221,.293],[.79,.17,0,0]]:
+      cat?[[-.72,.02,0,0],[-.61,.04,.245,.261],[-.414,.06,.283,.312],[-.12,.046,.21,.243],[.23,.073,.23,.267],[.45,.094,.24,.29],[.57,.144,.12,.179],[.61,.16,0,0]]:
+      [[-.79,.04,0,0],[-.63,.065,.262,.28],[-.44,.07,.282,.338],[-.18,.082,.237,.27],[.18,.036,.305,.36],[.43,.035,.334,.413],[.61,.087,.28,.338],[.74,.136,0,0]];
+    loft(g,profile,(j,h)=>!horse&&(h<-.53||(!cat&&j>=6))?white:coat);
+    if(horse){
+      // A quilted saddle cloth, two leather skirts, stirrups and rolled blanket.
+      sides(s=>{
+        const panel=(x,h,z)=>[s*x,h,z];
+        for(const [y1,y2,x1,x2,col] of [[.38,.24,.17,.355,teal],[.24,-.165,.355,.396,teal],[-.165,-.21,.396,.396,brass]])
+          g.quad(panel(x1,y1,-.49),panel(x1,y1,.29),panel(x2,y2,.29),panel(x2,y2,-.49),col,fur);
+        for(let i=0;i<4;i++) feather(g,panel(.407,-.095,-.388+i*.18),panel(.378,.086,-.388+i*.18),.042,brass);
+        g.limb([s*.19,.42,.06],[s*.427,.09,.048],.094,.075,leather,fur);
+        g.limb([s*.427,.09,.048],[s*.438,-.24,.046],.035,.027,leather,fur);
+        g.box(s*.44,-.24,.045,.066,.07,.21,brass,CLS.METAL);
+      });
+      loft(g,[[-.54,.54,0,0],[-.48,.49,.31,.17],[-.3,.43,.34,.099],[.09,.43,.33,.117],[.23,.49,.26,.18],[.29,.44,0,0]],leather);
+      g.limb([-.39,.48,-.58],[.39,.48,-.58],.126,.126,[151,45,36],fur,10);
+      for(const s of [-1,1])g.limb([s*.22,.48,-.58],[s*.27,.48,-.58],.139,.139,brass,fur,10);
+    }else if(cat){
+      for(const z of [-.48,-.26,.015,.22]) sides(s=>feather(g,[0,.319,z],[s*.249,.025,z-.085],.047,trim));
+    }else{
+      loft(g,[[-.57,.29,0,0],[-.43,.32,.18,.092],[-.11,.31,.189,.113],[.22,.345,.24,.109],[.36,.367,0,0]],trim);
+      for(let i=-2;i<=2;i++) feather(g,[.094*i,.26,.59],[.071*i,-.38+.065*Math.abs(i),.63],.108,white);
+    }
+  };
+  parts[kind+'Head']=g=>{
+    if(horse){
+      loft(g,[[-.12,.012,.285,.295],[.19,.039,.294,.33],[.44,.104,.222,.281],[.69,.226,.174,.212],[.89,.297,.153,.164],[.982,.304,0,0]],coat,true);
+      for(let i=0;i<8;i++) {
+        const y=.92-i*.117,z=.22-i*.056;
+        feather(g,[0,y,z],[-.153-.04*Math.cos(i),y-.25,z-.23],.112,i%2?trim:[69,40,29]);
+      }
+      loft(g,[[.085,.83,0,0],[.22,.823,.191,.206],[.41,.796,.227,.24],[.58,.727,.193,.192],[.74,.636,.159,.151],[.87,.581,.177,.153],[.965,.59,0,0]],(j)=>j>=5?[84,54,46]:coat);
+      feather(g,[0,1.034,.375],[0,.727,.842],.069,white);
+      sides(s=>{
+        feather(g,[s*.119,.944,.25],[s*.186,1.265,.305],.075,coat);
+        feather(g,[s*.118,.99,.301],[s*.175,1.2,.335],.037,trim);
+        eye(g,[s*.191,.866,.53],.048);
+        oval(g,[s*.109,.628,.894],[.036,.04,.044],dark);
+        g.limb([s*.163,1.012,.31],[s*.222,.673,.46],.032,.029,leather,fur);
+        g.limb([s*.222,.673,.46],[s*.186,.603,.763],.031,.022,leather,fur);
+        oval(g,[s*.226,.692,.466],[.034,.05,.05],brass,CLS.METAL);
+        g.limb([s*.183,.599,.773],[0,.78,.771],.028,.031,leather,fur);
+      });
+      return;
+    }
+    if(hen){
+      loft(g,[[-.15,0,.203,.18],[.1,.056,.18,.166],[.33,.145,.127,.128],[.46,.18,0,0]],milk,true);
+      oval(g,[0,.335,.177],[.173,.157,.181],white);
+      for(let i=0;i<4;i++)oval(g,[0,.49+.039*Math.sin(i),.051+i*.072],[.05,.09,.061],red);
+      oval(g,[0,.192,.313],[.06,.108,.048],red);
+      g.limb([0,.319,.311],[0,.273,.489],.081,.002,gold,fur);
+      sides(s=>eye(g,[s*.133,.365,.261],.034));return;
+    }
+    const h=cat?.316:.377;
+    loft(g,[[-.119,0,.232,.218],[.16,.03,.241,.203],[h,.052,.199,.196],[h+.08,.082,0,0]],white,true);
+    loft(g,[[-.222,h,0,0],[-.129,h,.244,.23],[.041,h,.305,.29],[.19,h,.277,.239],[.29,h-.03,.167,.162],[.33,h-.062,0,0]],coat);
+    if(!cat)loft(g,[[.15,h-.085,.196,.152],[.36,h-.108,.143,.119],[.533,h-.098,.122,.086],[.549,h-.09,0,0]],white);
+    sides(s=>{
+      if(cat){
+        const a=[s*.046,h+.189,.17],b=[s*.287,h+.079,.126],c=[s*.291,h+.438,.064],d=[s*.154,h+.163,-.075];
+        g.tri(a,b,c,trim,fur);g.tri(a,c,d,coat,fur);g.tri(b,d,c,coat,fur);
+        g.tri([s*.121,h+.206,.166],[s*.249,h+.167,.146],[s*.264,h+.353,.105],[243,156,119],fur);
+        oval(g,[s*.091,h-.079,.269],[.112,.093,.088],white);
+        oval(g,[s*.149,h+.045,.25],[.076,.076,.052],[119,184,86]);
+        for(let i=0;i<3;i++)g.limb([s*.12,h-.07,.326],[s*.43,h-.144+.06*i,.37],.009,.003,white,fur,4);
+      }else{
+        // Drooping leather-coloured ears, each a separate folded flap.
+        g.limb([s*.209,h+.153,.031],[s*.309,h-.128,.119],.125,.105,trim,fur,8);
+        oval(g,[s*.304,h-.131,.117],[.105,.143,.116],trim);
+        oval(g,[s*.144,h+.119,.243],[.087,.042,.049],milk);
+      }
+      eye(g,[s*.15,h+.052,.278],cat?.042:.052);
+    });
+    oval(g,[0,h-.035,cat?.344:.52],[.078,.053,.055],cat?[112,55,44]:dark);
+    if(!cat) oval(g,[0,h-.205,.42],[.074,.103,.038],[224,108,104]);
+    g.limb([0,.047,.007],[0,.15,.021],.255,.247,cat?teal:red,fur,12);
+    oval(g,[0,.034,.281],[.07,.083,.035],brass,CLS.METAL);
+  };
+  parts[kind+'Foot']=g=>{
+    if(hen){
+      g.limb([0,0,0],[0,-.31,-.055],.046,.028,gold,fur);
+      for(const i of [-1,0,1])g.limb([0,-.31,-.055],[i*.094,-.343,.129],.023,.008,gold,fur);
+      oval(g,[0,-.298,-.049],[.049,.044,.051],gold);
+      return;
+    }
+    const rows=horse?[[.19,0,.16,.18],[-.057,0,.142,.167],[-.29,-.062,.09,.107],[-.39,-.078,.1,.109],[-.47,-.07,.072,.081],[-.695,.014,.056,.069],[-.759,.025,.077,.091],[-.81,.059,.074,.091]]:
+      [[.167,0,.129,.157],[-.01,0,.12,.126],[-.136,-.054,.084,.094],[-.2,-.06,.068,.078],[-.329,.016,.056,.069],[-.365,.048,.077,.093]];
+    loft(g,rows,(j)=>horse?(j>4?trim:coat):(j>3?white:coat),true,9);
+    if(horse)g.limb([0,-.795,.071],[0,-.891,.093],.091,.112,steel,fur,8);
+    else for(let i=-1;i<=1;i++)oval(g,[.046*i,-.381,.078],[.049,.054,.098],white,fur,6);
+  };
+  if(!hen)parts[kind+'Tail']=g=>{
+    if(cat){
+      const p=i=>[.093*Math.sin(i*.47),.101*i,-.4*Math.sin(i*.28)];
+      for(let i=0;i<10;i++)g.limb(p(i),p(i+1),.076,.073,i===9?milk:i%3?coat:trim,fur,7);
+    }else if(horse){
+      for(let i=-2;i<=2;i++)feather(g,[0,.15,-.139],[i*.074,-.763+Math.abs(i)*.083,-.576],.12,i%2?trim:[71,41,32]);
+    }else{
+      loft(g,[[-.63,.504,0,0],[-.54,.453,.078,.122],[-.405,.266,.127,.169],[-.245,.122,.108,.144],[.016,.053,.069,.08]],j=>j<3?white:coat);
+    }
+  };
+}
+
 export function wildlifeModels() {
   const parts={
     stag, stagHead, hare, jay, bough, den, pond,
@@ -159,5 +295,6 @@ export function wildlifeModels() {
       for(const z of [-.085,.075]) g.tri([0,0,z],[.36,0,z-.073],[.277,.025,z+.044],[173,233,246],CLS.CRYSTAL);
     }
   };
+  for(const kind of ['cat','dog','horse','hen']) domestic(parts,kind);
   return Object.fromEntries(Object.entries(parts).map(([key,build])=>['wild:'+key,sculpture(build)]));
 }

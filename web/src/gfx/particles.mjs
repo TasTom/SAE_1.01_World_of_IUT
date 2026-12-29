@@ -96,6 +96,14 @@ export class Particles {
       }
     };
     for (const e of this.emitters) {
+      if(e.type==='spring'){
+        if(Math.abs(e.x-camera.x)>halfX+2||Math.abs(e.z-camera.z)>halfZ+2) continue;
+        for(let i=0;i<64;i++){
+          const a=i*Math.PI/4,t=fract(time*1.44+rnd(i,29)),r=.76+.36*t+.044*Math.sin(i*8);
+          put(e.x+r*Math.sin(a),e.y+.19*t-1.51*t*t,e.z+r*Math.cos(a),[.68,.95,1],CLS.SNOW,.85);
+        }
+        continue;
+      }
       if (e.type !== 'cascade') { emit(e.type, e.x, e.y, e.z); continue; }
       if (Math.abs(e.x - camera.x) > halfX + 2 || Math.abs(e.z - camera.z) > halfZ + 2) continue;
       for (let i = 0; i < 36; i++) {

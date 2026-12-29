@@ -3,6 +3,7 @@
 // coloured by its palette, so any of them goes with any colours. Baked the first time
 // somebody wears it.
 import { bake } from './wardrobe.mjs';
+import { sculpt } from './hero-shape.mjs';
 
 const HAIR = 1, LEATHER = 2, SHIRT = 3, TROUSERS = 4, CLOAK = 5, LINING = 6, CLASP = 7;
 export const INK = 10; // a tag of its own: the colour of the piece, whatever the palette
@@ -28,23 +29,94 @@ const EXTRAS = {
     p('head', 'hoop', [0, 0.77, -0.26], [0.5, 0.1, 0.46], CLASP),
     ...[-1, 1].map(s => p('head', 'cone', [s * 0.32, 0.62, 0.1], [0.28, 0.91, 0.29], HAIR, [185, 0, s * 8]))],
   // Two eyes, larger than they are: the real ones are lost below a character.
-  eyes: () => [-1, 1].map(s => p('head', 'block', [s * 0.155, 0.32, 0.31], [0.14, 0.17, 0.09], INK, [0, 0, 0], '#1c1420')),
+  eyes: (iris='#292233',space=.146,opening=.092,angle=9,nose=.094) => [
+    ...[-1,1].flatMap(s=>[
+      p('head','block',[s*space,.294,.346],[.158,opening,.034],INK,[0,s*14,0],'#ffe8c5'),
+      p('head','block',[s*(space-.007),.293,.371],[.094,opening+.005,.031],INK,[0,s*14,0],iris),
+      p('head','block',[s*(space-.01),.295,.389],[.045,opening*.76,.014],INK,[0,s*14,0],'#211925'),
+      p('head','block',[s*(space-.021),.297+opening*.49,.397],[.03,.028,.015],INK,[0,s*14,0],'#fff1d9'),
+      p('head','block',[s*space,.335+opening*.55,.338],[.174,angle>10?.042:.029,.032],HAIR,[0,s*15,s*angle]),
+      p('head','ball',[s*.332,.176,-.009],[.131,.21,.144],0)]),
+    p('head','bell',[0,.197,.35],[nose,.12,nose*1.12],0,[-9,0,0]),
+    p('head','block',[0,.132,.348],[.143,.022,.032],INK,[0,0,0],'#7d3932')],
+  'eyes-slate':()=>EXTRAS.eyes('#236079',.139,.075,15,.137),
+  'eyes-leaf':()=>EXTRAS.eyes('#297257',.155,.113,-6,.076),
+  'eyes-honey':()=>EXTRAS.eyes('#98531e',.143,.096,3,.09),
+  'eyes-dusk':()=>EXTRAS.eyes('#54427f',.158,.101,7,.081),
+  wayfarer:()=>[
+    p('chest','mantle',[0,-.45,-.046],[1.48,.67,1.17],CLOAK),
+    p('chest','mantle',[0,-.45,-.05],[1.52,.098,1.19],CLASP),
+    p('chest','hoop',[0,-.02,.01],[1.04,.22,.99],LINING,[7,0,0]),
+    p('chest','ball',[.31,-.29,.46],[.26,.25,.11],CLASP),
+    p('chest','ball',[.31,-.26,.51],[.144,.147,.083],INK,[0,0,0],'#23958d'),
+    p('hips','tube',[0,-.107,.015],[1.095,.223,.875],LEATHER),
+    p('hips','block',[0,-.099,.443],[.31,.21,.072],CLASP),
+    p('hips','block',[0,-.096,.478],[.196,.122,.047],LEATHER),
+    p('hips','pleats',[0,-.65,0],[1.28,.56,1.02],CLOAK),
+    ...[-1,1].flatMap(s=>[
+      p(s<0?'rarm':'larm','tube',[0,.26,0],[.331,.52,.34],LEATHER),
+      p(s<0?'rarm':'larm','tube',[0,.59,0],[.356,.092,.358],CLASP),
+      p(s<0?'rshin':'lshin','bell',[0,.3,0],[.532,.76,.55],LEATHER),
+      p(s<0?'rshin':'lshin','tube',[0,.33,0],[.565,.118,.57],LINING)])],
+  'atelier-baker':()=>[
+    p('head','coif',[0,.645,-.123],[1.03,.36,.91],LINING,[0,0,-7]),
+    p('head','hoop',[0,.59,-.054],[.99,.122,.93],SHIRT),
+    p('chest','mantle',[0,-.34,-.02],[1.33,.46,1.11],CLOAK),
+    p('hips','block',[-.25,-.65,.437],[.29,.35,.081],SHIRT,[0,0,-8])],
+  'atelier-weaver':()=>[
+    p('head','hoop',[0,.58,-.04],[.997,.139,.97],LINING),
+    p('chest','mantle',[0,-.54,-.02],[1.6,.72,1.16],CLOAK),
+    p('chest','mantle',[0,-.56,-.02],[1.633,.12,1.19],CLASP),
+    p('chest','ball',[0,-.57,.542],[.23,.27,.104],CLASP),
+    ...[-1,1].flatMap(s=>[0,1,2,3].map(i=>p('head','braid',[s*(.371+.038*(i%2)),.021-i*.223,.115+i*.063],[.219,.335,.245],i===3?CLASP:HAIR,[4,0,s*13])))],
+  'atelier-smith':()=>[
+    p('chest','mantle',[0,-.36,-.09],[1.72,.54,1.17],LEATHER),
+    p('hips','tube',[0,-.06,.021],[1.18,.24,.93],TROUSERS),
+    ...[-1,1].flatMap(s=>[
+      p(s===1?'lshoulder':'rshoulder','bell',[0,-.046,0],[.66,.52,.71],CLOAK),
+      p(s===1?'lshoulder':'rshoulder','tube',[0,.011,0],[.687,.087,.715],CLASP),
+      p(s===1?'larm':'rarm','tube',[0,.18,0],[.39,.56,.398],LEATHER),
+      p('chest','ball',[s*.335,-.42,.379],[.105,.103,.074],CLASP)])],
+  'atelier-orchard':()=>[
+    p('head','brim',[0,.644,-.104],[1.58,.42,1.36],CLASP,[-10,0,6]),
+    p('head','coif',[0,.58,-.079],[.928,.42,.91],CLASP),
+    p('head','hoop',[0,.63,-.03],[1.01,.111,.983],CLOAK),
+    ...[0,1,2,3,4].map(i=>p('head','leafy',[.323,.69,.31],[.075,.282,.139],i%2?LINING:SHIRT,[0,67,i*72])),
+    p('head','ball',[.323,.687,.329],[.16,.163,.134],CLASP)],
+  'atelier-scribe':()=>[
+    p('head','coif',[0,.47,-.012],[1.04,.39,1.03],CLOAK,[0,0,10]),
+    p('head','leafy',[.302,.62,-.09],[.064,.721,.264],CLASP,[19,35,-34]),
+    p('chest','mantle',[0,-.53,-.07],[1.55,.73,1.22],CLOAK),
+    p('chest','block',[0,-.71,.46],[.226,.87,.101],LINING,[0,0,-11]),
+    p('chest','ball',[.083,-.34,.532],[.21,.21,.079],CLASP)],
   // Hair
-  long: () => [mane(), p('head', 'block', [0, -0.42, -0.36], [0.74, 0.95, 0.24], HAIR), p('head', 'block', [0.36, -0.2, -0.12], [0.14, 0.75, 0.34], HAIR), p('head', 'block', [-0.36, -0.2, -0.12], [0.14, 0.75, 0.34], HAIR)],
-  bun: () => [mane(), p('head', 'ball', [0, 0.72, -0.42], [0.46, 0.46, 0.46], HAIR)],
+  long: () => [mane(),p('head','coif',[0,-.53,-.324],[.91,1.16,.54],HAIR),
+    ...sides(s=>[p('head','braid',[s*.366,.652,.035],[.212,1.023,.35],HAIR,[178,0,s*8]),
+      p('head','braid',[s*.391,.348,.079],[.144,.688,.218],HAIR,[159,0,-s*6]),
+      p('head','leafy',[s*.064,.678,.314],[.079,.39,.136],HAIR,[9,78,s*121])])],
+  bun: () => [mane(),p('head','ball',[.183,.542,-.419],[.511,.403,.53],HAIR),
+    p('head','hoop',[.183,.665,-.409],[.538,.061,.529],CLASP)],
   curls: () => [p('head', 'ball', [0, 0.3, -0.12], [1.08, 0.82, 1], HAIR), p('head', 'ball', [0.34, 0.12, -0.2], [0.42, 0.42, 0.5], HAIR), p('head', 'ball', [-0.34, 0.12, -0.2], [0.42, 0.42, 0.5], HAIR)],
   tail: () => [mane(), p('head', 'ball', [0, 0.5, -0.5], [0.3, 0.3, 0.3], CLASP), p('head', 'cone', [0, 0.6, -0.55], [0.34, 1.2, 0.34], HAIR, [168, 0, 0])],
-  plaits: () => [mane(), ...[-1, 1].flatMap(s => [p('head', 'tube', [s * 0.36, -0.55, 0.06], [0.2, 0.95, 0.2], HAIR), p('head', 'ball', [s * 0.36, -0.66, 0.06], [0.24, 0.2, 0.24], CLASP)])],
+  plaits: () => [mane(), ...[-1, 1].flatMap(s => [
+    ...[0,1,2,3].map(i=>p('head','braid',[s*(.346+.031*(i%2)),.29-i*.232,.097+i*.065],[.203,.34,.211],HAIR,[162,0,9*s])),
+    p('head','hoop',[s*.374,-.574,.343],[.224,.091,.22],CLASP),
+    p('head','cone',[s*.38,-.58,.34],[.203,.243,.21],HAIR,[170,0,s*7])])],
   // Beards
   beard: () => [p('head', 'block', [0, -0.12, 0.24], [0.52, 0.34, 0.26], HAIR)],
-  greatbeard: () => [p('head', 'block', [0, -0.12, 0.24], [0.6, 0.34, 0.28], HAIR), p('head', 'cone', [0, 0.02, 0.28], [0.52, 0.85, 0.26], HAIR, [180, 0, 0])],
+  greatbeard: () => [
+    ...[-2,-1,0,1,2].map(i=>p('head','braid',[i*.114,.118,.321-.039*Math.abs(i)],[.243,.61-.11*Math.abs(i),.246],HAIR,[164,0,-i*7])),
+    ...[-1,1].map(s=>p('head','braid',[s*.015,.193,.388],[.127,.31,.13],HAIR,[0,0,s*112])),
+    p('head','hoop',[0,-.262,.434],[.29,.079,.21],CLASP)],
   // On the head
   hat: () => [p('head', 'brim', [0, 0.55, -0.04], [1.4, 0.6, 1.4], CLOAK), p('head', 'tube', [0, 0.58, -0.04], [0.76, 0.4, 0.8], CLOAK), p('head', 'tube', [0, 0.59, -0.04], [0.8, 0.12, 0.84], CLASP)],
   straw: () => [p('head', 'brim', [0, 0.55, -0.04], [1.75, 0.7, 1.75], CLASP), p('head', 'cap', [0, 0.52, -0.04], [0.92, 0.42, 0.92], CLASP), p('head', 'tube', [0, 0.6, -0.04], [0.86, 0.1, 0.88], LEATHER)],
   kerchief: () => [p('head', 'helm', [0, 0.42, -0.08], [0.92, 0.56, 0.98], LINING), p('head', 'leafy', [0, 0.5, -0.45], [0.36, 0.7, 0.12], LINING, [160, 0, 0])],
   cap: () => [p('head', 'cap', [0, 0.5, -0.1], [1.06, 0.44, 1.1], CLOAK), p('head', 'block', [0, 0.52, 0.42], [0.6, 0.08, 0.3], LEATHER)],
   // On the body
-  gown: () => [p('hips', 'gown', [0, -2.02, 0.04], [1.7, 2.35, 1.5], CLOAK), p('hips', 'tube', [0, 0.16, 0.02], [0.92, 0.16, 0.76], CLASP)],
+  gown: () => [p('hips','pleats',[0,-2.02,.04],[1.72,2.35,1.53],CLOAK),
+    p('hips','pleats',[0,-2.031,.04],[1.76,.126,1.56],LINING),
+    p('hips','tube',[0,.16,.02],[.98,.16,.81],CLASP)],
   skirt: () => [p('hips', 'gown', [0, -1.35, 0.04], [1.5, 1.65, 1.3], LINING), p('hips', 'tube', [0, 0.16, 0.02], [0.92, 0.16, 0.76], LEATHER)],
   apron: () => [p('hips', 'block', [0, -1.0, 0.36], [0.78, 1.15, 0.08], LINING), p('chest', 'block', [0, -0.78, 0.33], [0.62, 0.72, 0.08], LINING), p('hips', 'tube', [0, 0.1, 0], [0.94, 0.12, 0.76], LEATHER)],
   leatherapron: () => [p('hips', 'block', [0, -1.15, 0.36], [0.86, 1.3, 0.08], LEATHER), p('chest', 'block', [0, -0.78, 0.33], [0.7, 0.86, 0.08], LEATHER)],
@@ -63,7 +135,10 @@ const EXTRAS = {
   buttonhole: () => [p('chest', 'ball', [-0.24, -0.2, 0.4], [0.17, 0.17, 0.12], INK, [0, 0, 0], '#e8b0a0'), p('chest', 'block', [-0.24, -0.4, 0.38], [0.05, 0.18, 0.05], INK, [0, 0, 0], '#8a9a58')],
   platters: () => ['l', 'r'].flatMap(s => [p(s + 'hand', 'tube', [0, 0.02, 0.24], [0.74, 0.07, 0.74], INK, [0, 0, 0], '#dfe6f2'), p(s + 'hand', 'cap', [0, 0.06, 0.24], [0.62, 0.42, 0.62], INK, [0, 0, 0], '#c4cede'), p(s + 'hand', 'ball', [0, 0.36, 0.24], [0.12, 0.12, 0.12], INK, [0, 0, 0], '#f0c860')]),
   watchfire: () => [
-    p('chest', 'gown', [0, -0.27, -0.07], [1.72, 0.77, 1.23], LINING),
+    p('chest', 'mantle', [0, -0.27, -0.07], [1.72, 0.77, 1.23], LINING),
+    p('chest','mantle',[0,-.17,-.07],[1.62,.66,1.19],CLOAK),
+    p('head','crystal',[0,.55,.437],[.128,.168,.087],CLASP),
+    ...sides(s=>q('head','braid',[s*.375,.128,.129],[.062,.247,.06],'#dda642',[180,0,0])),
     p('chest', 'hoop', [0, -0.25, -0.07], [1.79, 0.12, 1.29], CLASP),
     p('chest', 'crystal', [0, -0.38, 0.55], [0.36, 0.49, 0.2], CLASP),
     p('head', 'hoop', [0, 0.56, -0.045], [0.94, 0.085, 1], CLASP),
@@ -79,8 +154,8 @@ const EXTRAS = {
       q(l + 'arm', 'tube', [0, 0.05, 0], [0.46, 0.73, 0.48], '#482823'),
       q(l + 'arm', 'hoop', [0, 0.09, 0], [0.49, 0.17, 0.51], '#a5aab0'),
       p('chest', 'ball', [s * 0.26, -0.03, 0.38], [0.13, 0.13, 0.12], CLASP),
-      q('head', 'tube', [s * 0.19, 0.58, 0.29], [0.34, 0.13, 0.34], '#ce883e', [90, 0, 0]),
-      q('head', 'cap', [s * 0.19, 0.7, 0.29], [0.26, 0.13, 0.26], '#225060', [90, 0, 0]),
+      q('head', 'tube', [s * 0.19, 0.66, 0.29], [0.30, 0.11, 0.30], '#ce883e', [90, 0, 0]),
+      q('head', 'cap', [s * 0.19, 0.67, 0.39], [0.22, 0.10, 0.22], '#225060', [90, 0, 0]),
     ]),
     p('hips', 'hoop', [0, 0, 0], [1.12, 0.2, 0.92], TROUSERS),
     p('hips', 'block', [0, -0.01, 0.45], [0.31, 0.24, 0.1], CLASP),
@@ -89,7 +164,7 @@ const EXTRAS = {
     p('head', 'hoop', [0, 0.55, -0.05], [0.95, 0.11, 0.99], CLOAK),
     ...[-2, -1, 0, 1, 2].map(i => q('head', 'ball', [i * 0.18, 0.53 + Math.abs(i) * 0.024, 0.41 - i * i * 0.044],
       [0.19, 0.16, 0.14], i % 2 ? '#fff0c8' : '#fe895c')),
-    ...sides(s => q('head', 'leafy', [s * 0.31, 0.61, 0.17], [0.16, 0.45, 0.11], '#97c66b', [-25, 0, -s * 52])),
+    ...sides(s => q('head', 'leafy', [s * 0.29, 0.58, 0.17], [0.13, 0.28, 0.09], '#97c66b', [-25, 0, -s * 61])),
     p('hips', 'hoop', [0, 0, 0], [1.05, 0.19, 0.95], LEATHER),
     ...[-1, 0, 1].flatMap(i => [
       q('hips', 'ball', [i * 0.23, -0.25, 0.49], [0.22, 0.29, 0.21], ['#a0edcf', '#f6b054', '#8bd6f8'][i + 1]),
@@ -129,20 +204,85 @@ export const STRANGE = {
   mask: () => [q('head', 'ball', [0, -0.1, 0.12], [0.72, 0.9, 0.72], '#f0e4d0'), ...sides(s => [q('head', 'block', [s * 0.16, 0.28, 0.45], [0.18, 0.1, 0.06], '#201420')]), q('head', 'cone', [0, 0.2, 0.4], [0.14, 0.4, 0.14], '#e0c8a0', [90, 0, 0])],
   quills: () => [...[-40, -14, 14, 40].map((a, i) => q('head', 'leafy', [a / 90, 0.5, -0.2], [0.3, 1, 0.08], i % 2 ? '#f4ead8' : '#c8b8e8', [-20, 0, -a])), q('chest', 'gown', [0, -0.2, 0], [1.3, 0.55, 1.05], '#f4ead8')],
 };
+// A face has its own geometry on the head bone. Eyelids swap at a blink,
+// without swapping the body, gaze direction or animation clock.
+function faceDetails(closed){
+  const ink=(shape,at,size,colour,turn)=>q('head',shape,at,size,colour,turn);
+  return [
+    p('head','ball',[0,.012,.124],[.58,.567,.427],0),
+    ...sides(s=>[
+      ink('block',[s*.154,.443,.319],[.162,.031,.043],'#583333',[0,s*16,s*7]),
+      ink('block',[s*.147,closed?.328:.364,.349],[.155,.033,.04],'#371f28',[0,s*17,s*5]),
+      ...closed?[]:[
+        ink('ball',[s*.144,.286,.338],[.154,.091,.065],'#fff0d0'),
+        ink('ball',[s*.139,.286,.365],[.086,.093,.041],'#25333c'),
+        ink('ball',[s*.139-.016,.34,.389],[.04,.034,.021],'#fff3cf')],
+      p('head','ball',[s*.341,.164,-.017],[.127,.231,.152],0),
+      ink('ball',[s*.36,.15,.038],[.056,.133,.064],'#a25b47'),
+    ]),
+    p('head','bell',[0,.196,.352],[.097,.147,.108],0,[-9,0,0]),
+    ink('block',[0,.134,.342],[.142,.024,.036],'#884436'),
+    ink('block',[0,.107,.326],[.097,.019,.046],'#c57763')
+  ];
+}
+EXTRAS['portrait-open']=()=>faceDetails(false);
+EXTRAS['portrait-closed']=()=>faceDetails(true);
 Object.assign(EXTRAS, STRANGE);
 export const EXTRA_IDS = Object.keys(EXTRAS);
 
 const UPRIGHT = new Set(['staff', 'watchfire', 'harpoon', 'pick', 'rake', 'spade']); // held like a pole
 /** The model of one of them. Coloured like the figure itself. */
-export function extraModel(library, id) {
-  const name = 'extra:' + id;
+const fittedCuts=new Set(['plaits','long','bun','curls','beard','greatbeard']);
+function fittedHair(rig,id){
+  return sculpt(rig,({loft,oval})=>{
+    const lock=(points,color=HAIR)=>loft('Head',color,points.map(([x,y,z,r])=>[y,r,r*.83,z,x]),7);
+    if(id==='beard'||id==='greatbeard'){
+      for(let i=-6;i<=6;i++){
+        const x=i*.025,z=.304-3.9*x*x;
+        const h=(id==='beard'?.065:.33)*(1-.53*Math.abs(i)/6);
+        lock([[x,.152+3*x*x,z,.032],[x,.094+3*x*x,z-.01,.037],[x*.69,.09-h,z-.003,0]]);
+      }
+      return;
+    }
+    // The brow, temples and nape have different lengths. Each braid begins
+    // behind the ear and crosses strands on the way down to its clasp.
+    for(let i=0;i<32;i++){
+      const a=2*Math.PI*i/32,u=Math.sin(a),v=Math.cos(a);
+      const end=.347+.22*v+.013*Math.sin(5*a);
+      const radius=id==='curls'?.087:.054;
+      lock([[.018*u,.805,.02*v-.025,.042],[.143*u,.765,.17*v-.026,.068],
+        [.219*u,.667,.258*v-.026,radius],[.244*u,.573,.294*v-.027,radius],
+        [.236*u,end,.292*v-.028,.041],[.213*u,end-.052,.268*v-.026,0]]);
+      if(id==='curls')oval('Head',HAIR,.25*u,end+.053,.29*v-.025,.082,.09,.083,7);
+      if(id==='long'&&v<.12)lock([[.222*u,.525,.268*v-.022,.065],
+        [.242*u,.232,.29*v-.034,.067],[.287*u,-.17,.327*v-.076,.065],[.33*u,-.52+.06*Math.sin(3*a),.36*v-.095,0]]);
+    }
+    if(id==='bun'){
+      oval('Head',HAIR,0,.692,-.277,.178,.167,.163,14);
+      loft('Head',CLASP,[[.627,.161,.142,-.262],[.659,.178,.15,-.266]],14);
+    }
+    if(id==='plaits')for(const side of [-1,1]){
+      for(let j=0;j<3;j++){
+        const rows=Array.from({length:27},(_,i)=>{
+          const t=i/26,a=t*7*Math.PI+j*2*Math.PI/3;
+          return [side*(.235+t*.113+.033*Math.cos(a)),.47-.92*t,.013+.372*t+.025*Math.sin(a*2),.048-.017*t];
+        });
+        lock(rows);
+      }
+      loft('Head',CLASP,[[-.46,.069,.063,.382,side*.346],[-.411,.071,.064,.377,side*.344]],10);
+      lock([[side*.346,-.457,.381,.052],[side*.351,-.507,.387,.061],[side*.38,-.645,.397,0]]);
+    }
+  },false,true);
+}
+export function extraModel(library, id,adult=false) {
+  const name = 'extra:' + (fittedCuts.has(id)&&!adult?'town:':'')+id;
   if (!library.rig || !EXTRAS[id]) return null;
   if (!library.get(name)) {
-    const pieces = EXTRAS[id]();
-    if (id.startsWith('hero-') || ['watchfire', 'forgeKit', 'herbalist'].includes(id)) for (const s of [-1, 1]) {
-      pieces.push(p('head', 'block', [s * 0.139, 0.36, 0.289], [0.13, 0.078, 0.056], INK, [0, s * 14, 0], '#221921'),
-        p('head', 'block', [s * 0.15, 0.467, 0.28], [0.18, 0.037, 0.045], INK, [0, s * 15, s * 9], '#522e25'));
+    if(adult&&fittedCuts.has(id)){
+      library.models.set(name,fittedHair(library.rig,id));
+      return name;
     }
+    const pieces = EXTRAS[id]();
     const model = bake(library, pieces, UPRIGHT.has(id) ? 'long' : 'heavy');
     model.meta.kind = 'human'; library.models.set(name, model);
   }

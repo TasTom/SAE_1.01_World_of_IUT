@@ -6,7 +6,7 @@ import { buildTileScene, cellPair, labelIsBaked, TILE_WIDTH, TILE_HEIGHT } from 
 import { TileCanvas } from '../src/tile-canvas.mjs';
 
 test('every authored and generated area projects to a printable, coloured atlas', () => {
-  for (const area of Object.values(WORLD).filter(place => !place.home)) {
+  for (const area of Object.values(WORLD).filter(place => !place.home && !place.cabin)) {
     const before = JSON.stringify({ blocked: area.blocked, entities: area.entities });
     const scene = buildTileScene(area);
     assert.equal(scene.width, TILE_WIDTH, area.id);

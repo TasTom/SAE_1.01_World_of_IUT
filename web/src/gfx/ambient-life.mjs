@@ -91,6 +91,24 @@ export function errand(area,entities,e) {
   return route;
 }
 
+// Scan at a distance, plant the feet and lower the shoulders near a traveller.
+// Negative anticipation only: a hostile idle must never look like a landed hit.
+export function sentry(t,reach,moving) {
+  if(!moving) return {walk:0,hit:0,turn:0};
+  const far=smooth(reach,3,6), inhale=.5+.5*Math.sin(t*2.16);
+  return {walk:.16*far*Math.max(0,Math.sin(t*1.24))**4,
+    hit:far===1?0:-(1-far)*(.06+.19*inhale**3),turn:far*.32*Math.sin(t*.84)*(.6+.4*Math.cos(t*1.3))};
+}
+
+// Duration, reach, torso pitch and lateral sweep for each work cycle.
+const HANDS={
+  fours:['smash',2.42,.41,.19,.12],halles:['call',3.6,.27,.08,.4],
+  relais:['call',2.8,.21,.16,.26],cierges:['cast',3.2,.35,.14,.12],
+  tisserands:['call',1.68,.31,.095,.43],teintures:['cast',4.3,.48,.21,.28],
+  moulin:['smash',3.5,.38,.13,.38],cloches:['smash',1.93,.52,.23,.09],
+  arpenteurs:['call',4.95,.34,.06,.54],refuge:['call',4.42,.22,.11,.49],
+  verger:['cast',3.84,.32,.16,.21],ruches:['cast',5.3,.39,.12,.19],
+};
 export function onDuty(e,route,time,phase,reach,night) {
   const clock=time+phase*2.21;
   const job=e.type==='keeper' ? ({orren:'smith',lys:'healer',mira:'elder'})[e.art]||e.type : e.type;
@@ -104,7 +122,21 @@ export function onDuty(e,route,time,phase,reach,night) {
   const dx=span*progress(t),speed=span*(progress(t+.02)-progress(t-.02))*25;
   const gait=smooth(Math.abs(speed),.04,.81);
   const task=resident(job,clock,reach,true);
-  if(near===1) return {...task,dx:0};
+  if(e.craft && HANDS[e.craft] && reach>=2.7 && gait===0){
+    const [clip,period,amplitude,bend,sweep]=HANDS[e.craft], a=clock*2*Math.PI/period;
+    const active=(1-near)*work, beat=.5-.5*Math.cos(a), bow=bend*beat*active;
+    const c=Math.cos(bow),s=Math.sin(bow);
+    return {dx,turn:sweep*Math.sin(a)*active,pose:{clip,once:true,clipTime:amplitude*beat,
+      rest:1-active*(.27+.69*beat),idleTime:clock,turn:[1,0,0,0,c,s,0,-s,c]}};
+  }
+  if(near===1) {
+    // A second, smaller nod follows the greeting; rotate the whole outfit.
+    const u=clock%5.8, nod=(at,w)=>Math.sin(Math.PI*Math.max(0,Math.min(1,(u-at)/w)))**2;
+    const angle=.116*nod(.2,.83)+.064*nod(1.08,.61);
+    const c=Math.cos(angle),s=Math.sin(angle);
+    task.pose.turn=[1,0,0,0,c,s,0,-s,c];
+    return {...task,dx:0};
+  }
   const rest=task.pose.rest;
   task.pose.rest=1-(1-rest)*(work+(1-work)*near);
   task.turn*=.24+.76*work;

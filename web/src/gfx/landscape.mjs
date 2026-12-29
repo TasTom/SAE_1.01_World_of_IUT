@@ -331,6 +331,27 @@ export function portal(region) {
         rod(0,1.74,0,1.92,.09,[255,208,90],CLS.EMISSIVE); stud(0,2.14,.3,[255,208,90],CLS.EMISSIVE); rod(-.3,2.36,.3,2.36,.07,[255,240,170],CLS.EMISSIVE);
         rod(-.46,2.3,-.3,2.02,.06,[240,188,70],CLS.EMISSIVE); rod(.46,2.3,.3,2.02,.06,[240,188,70],CLS.EMISSIVE);
         break;
+      case 'appel':
+        // A lilac roof with a little belfry and its bell, and a blank name board over the door.
+        pitch([150,126,188],1.04,CLS.ROOF);
+        for(let i=-3;i<=3;i++) stud(.5*i,.33,.16,i%2?[244,236,216]:[216,116,94],W);
+        for(const s of sides) { rod(.42*s,1.1,.42*s,1.86,.08,[120,92,70],W); stud(1.6*s,-.5,.18,[255,226,160],CLS.EMISSIVE); }
+        rod(-.56,1.9,.56,1.9,.09,[120,92,70],W); rod(-.56,1.94,0,2.3,.07,[216,116,94],W); rod(.56,1.94,0,2.3,.07,[216,116,94],W);
+        stud(0,1.52,.34,[232,190,96],W); stud(0,1.34,.38,[212,166,80],W); stud(0,1.14,.11,[132,132,148],W);
+        stud(0,2.42,.12,[255,226,160],CLS.EMISSIVE);
+        rod(-.5,.62,.5,.62,.22,[250,248,240],W); stud(0,.62,.07,[216,116,94],W);
+        break;
+      case 'franc':
+        // A white roof with nothing hidden under it: red tiles round the edge, a great round
+        // window to be seen through, and a balance on the ridge, level.
+        pitch([214,220,228],1.02,CLS.ROOF);
+        for(let i=-4;i<=4;i++) stud(.4*i,.33,.16,i%2?[200,60,62]:[250,248,240],W);
+        for(const s of sides) { rod(1.66*s,-.2,1.7*s,-.9,.09,[250,248,240],W); stud(1.62*s,-.42,.19,[196,230,255],CLS.EMISSIVE); }
+        stud(0,.92,.42,[244,200,96],W); stud(0,.94,.3,[196,230,255],CLS.EMISSIVE);
+        rod(0,1.4,0,2.14,.07,[120,96,70],W); rod(-.62,2.08,.62,2.08,.06,[244,200,96],W);
+        for(const s of sides) { rod(.6*s,2.08,.6*s,1.74,.025,[244,200,96],W); stud(.6*s,1.7,.17,[250,220,130],W); }
+        stud(0,2.22,.11,[232,80,82],CLS.EMISSIVE);
+        break;
       case 'craie':
         // A school roof of blue slates covered in sums, a bell in its little frame and posters under the eaves.
         pitch([74,100,112],1.02,CLS.ROOF);

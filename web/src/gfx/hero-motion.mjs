@@ -49,6 +49,9 @@ function posture(x, y, z, motion) {
 // verbatim and never edit the shared NPC buffers. The exported idle clip
 // alternates high/low every frame; a circular filter removes that judder.
 export function travellerPositions({ meta, positions, grips = [] }) {
+  // The player clip already contains spine pitch, stride, breathing and
+  // ground contact. A second per-vertex warp would separate mitts and grips.
+  if(meta.balanced)return positions;
   const { vertices, quantum: q, clips } = meta, stride = vertices * 3;
   const out = positions.slice();
   for (const clip of ['idle', 'run']) {
@@ -107,7 +110,7 @@ export function travellingCape(library, name) {
   for (let i = 0; i < n; i += 3) {
     const d = Math.min(weights[i], weights[i + 1], weights[i + 2]);
     // An embroidered border in the clasp colour, one face at a time.
-    if (d > 0.84) for (let j = i; j < i + 3; j++) colors[4 * j + 3] = 7;
+    if (d > 0.84 && meta.layer!=='cape') for (let j = i; j < i + 3; j++) colors[4 * j + 3] = 7;
   }
   for (const [clip, [start, count]] of Object.entries(meta.clips)) for (let f = 0; f < count; f++) {
     const phase = 2 * Math.PI * f / count, run = clip === 'run', idle = clip === 'idle';
@@ -116,8 +119,8 @@ export function travellingCape(library, name) {
       const j = 3 * ((start + f) * n + i), w = weights[i], side = widths[i];
       const wave = Math.sin(phase - 2.1 * w + 0.6 * side);
       const hem = w * w;
-      const x = positions[j] * q + w * (side * 0.43 + swing * wave);
-      const y = positions[j + 1] * q + hem * ((run ? -0.14 : -0.55) + 0.26 * Math.abs(side) + swing * 0.48 * wave);
+      const x = positions[j] * q + w * (side * (meta.painted?.15:.43) + swing * wave);
+      const y = positions[j + 1] * q + hem * ((run ? -0.14 : meta.painted?-.28:-.55) + 0.26 * Math.abs(side) + swing * 0.48 * wave);
       const z = positions[j + 2] * q + w * (0.10 * Math.cos(side * 8) - (run ? 0.55 : 0.16) + swing * 0.34 * wave);
       out[j] = fit(x); out[j + 1] = fit(y); out[j + 2] = fit(z);
       if (start + f === 0) [x, y, z].forEach((v, k) => { min[k] = Math.min(min[k], v); max[k] = Math.max(max[k], v); });

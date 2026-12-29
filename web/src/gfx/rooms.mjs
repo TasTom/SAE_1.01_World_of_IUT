@@ -343,7 +343,7 @@ export function furnishRoom({ area, palette, matter, walls, place, runs, lights,
   if (area.flora) {
     // The home is furnished by its owner; its rug lies where the map wove it.
     const woven = []; colors.forEach((row, y) => row.forEach((color, x) => { if (/^cloth/.test(color) && open(x, y)) woven.push([x, y]); }));
-    if (woven.length) { const xs = woven.map(c => c[0]), ys = woven.map(c => c[1]), left = Math.min(...xs), top = Math.min(...ys), w = Math.max(...xs) - left + 1, d = Math.max(...ys) - top + 1; rug(left + w / 2, top + d / 2, w, d); }
+    if (woven.length) { const xs = woven.map(c => c[0]), ys = woven.map(c => c[1]), left = Math.min(...xs), top = Math.min(...ys), w = Math.max(...xs) - left + 1, d = Math.max(...ys) - top + 1; rug(left + w / 2, top + d / 2, w, d, ...(area.cloths || [])); }
     return inside.map(which);
   }
 

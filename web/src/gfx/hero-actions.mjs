@@ -147,7 +147,7 @@ export function closingModel(library, name, field = false, keeper = false) {
     for (let i = 0; i < vertices; i++) {
       const j = i * 3, grip = grips[group];
       if (i === grip?.start) {
-        const base = grip.origins[0], wrist = grip.place === 'bow' ? .12 : pose[3];
+        const base = grip.origins[0], wrist = grip.place==='hips'?pose[1]*.5:grip.place==='chest'?pose[1]:grip.place === 'bow' ? .12 : pose[3];
         const [px, py, pz] = fold(base, pose);
         const c = Math.cos(wrist), s = Math.sin(wrist);
         held = ([x, y, z]) => [px + x - base[0], py + c * (y - base[1]) - s * (z - base[2]),
@@ -155,7 +155,7 @@ export function closingModel(library, name, field = false, keeper = false) {
       }
       const p = [0, 1, 2].map(k => positions[j + k] * quantum);
       const q = held ? held(p) : fold(p, pose);
-      if (field && held && f >= 2 && clips.cast) {
+      if (field && held && !['hips','chest'].includes(grip.place) && f >= 2 && clips.cast) {
         // Use the exact back mount already built for two-handed casting.
         // A rigid rotation around the waist keeps both ends on the same axis.
         const off = clips.cast[0] * stride + j;

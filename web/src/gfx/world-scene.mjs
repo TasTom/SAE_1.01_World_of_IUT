@@ -13,6 +13,7 @@ import { HIDEOUTS } from './hideouts.mjs';
 import { RAILWAY } from './railway.mjs';
 import { BEDROOM } from './bedroom.mjs';
 import { BAKEHOUSE } from './bakehouse.mjs';
+import { dressFixtures } from './clairval-crafts.mjs';
 import { PARLOUR } from './parlour.mjs';
 import { SCHOLAR } from './scholar.mjs';
 import { CHAMPIONS } from './champions.mjs';
@@ -20,6 +21,8 @@ import { ASSENT } from './assent.mjs';
 import { UNBROKEN } from './unbroken.mjs';
 import { THRESHOLDS } from './thresholds.mjs';
 import { CHALKLAND } from './chalk.mjs';
+import { CANDOUR } from './frank.mjs';
+import { UNNAMED } from './unnamed.mjs';
 import { caveWall } from './caverns.mjs';
 
 export const MARGIN = 14;
@@ -292,6 +295,9 @@ export const EXHIBITS = {
   cupboard: (tint, p) => [['block', 0, 0.02, -0.06, [0.56, 0.7, 0.2], tint(p, 0.8)], ['block', -0.15, 0.05, 0.06, [0.25, 0.62, 0.04], tint(p, 1.4)], ['block', 0.24, 0.05, 0.12, [0.07, 0.62, 0.2], tint(p, 1.5)], ['block', 0.08, 0.1, 0.05, [0.2, 0.5, 0.03], warm, shine], ['block', 0, 0.72, -0.03, [0.68, 0.08, 0.32], tint(p, 1.6)], ...[-0.02, 0.13].map((x, i) => ['block', x, 0.02, 0.17, [0.1, 0.09, 0.2], tint(i ? 'cloth1' : 'linen', 1.4)]), ['rockC', -0.06, 0.34, 0.1, [0.07, 0.06, 0.05], tint('metal', 1.6)]],
   alarm: (tint, p) => [...[-1, 1].flatMap(s => [['pillar', s * 0.16, 0.02, 0, [0.07, 0.12, 0.1], tint('gold', 1)], ['rockC', s * 0.17, 0.5, 0, [0.22, 0.16, 0.18], tint('gold', 1.2)], ['rockC', s * 0.17, 0.62, 0, [0.06, 0.06, 0.06], tint('gold', 1.4)]]), ['rockC', 0, 0.07, 0, [0.54, 0.54, 0.26], tint('cloth4', 1.05)], ['rockC', 0, 0.13, 0.08, [0.42, 0.42, 0.16], warm, shine], ['block', 0.01, 0.33, 0.17, [0.04, 0.16, 0.02], tint('wall', 0.3)], ['block', -0.06, 0.32, 0.17, [0.13, 0.04, 0.02], tint('wall', 0.3)], ['pillar', 0, 0.54, 0, [0.04, 0.12, 0.04], tint(p, 1.4)], ['rockC', 0, 0.62, 0, [0.09, 0.08, 0.08], tint(p, 1.6)], ['block', 0, 0, 0.02, [0.74, 0.03, 0.46], tint('cloth1', 1.05)]],
   whistle: (tint, p) => [['block', 0, 0.02, 0, [0.66, 0.08, 0.46], tint('cloth1', 1)], ['block', 0, 0.09, 0, [0.6, 0.04, 0.4], tint('cloth4', 1.1)], ['rockC', -0.1, 0.12, 0, [0.32, 0.32, 0.26], tint(p, 1.5)], ['block', 0.14, 0.27, 0, [0.34, 0.12, 0.2], tint(p, 1.6)], ['block', 0.05, 0.36, 0, [0.09, 0.06, 0.18], tint('wall', 0.4)], ['rockC', -0.12, 0.24, 0.12, [0.1, 0.1, 0.06], warm, shine], ['pillar', -0.3, 0.2, 0, [0.12, 0.05, 0.06], tint(p, 1.3)], ...[0, 1, 2, 3].map(i => ['rockC', -0.32 + i * 0.02, 0.12, 0.05 + i * 0.05, [0.07, 0.05, 0.07], tint('cloth4', 1.2)])],
+  // A sheet of letter paper on a folded handkerchief: three words at the top, and nothing else.
+  firstname: (tint, p) => [['block', 0, 0, 0.02, [0.66, 0.05, 0.42], tint('cloth1', 1.05)], ['block', 0, 0.05, -0.02, [0.56, 0.7, 0.04], tint(p, 1.3)], ...[0, 1, 2, 3, 4].flatMap(i => [-1, 1].map(k => ['block', -0.04 + k * (0.015 + i * 0.028), 0.22 + i * 0.09, 0.02, [0.06, 0.1, 0.02], tint('cloth1', 1.2)])), ['rockC', 0.19, 0.52, 0.03, [0.1, 0.1, 0.05], tint('cloth4', 1.3)], ['block', 0.02, 0.1, 0.03, [0.3, 0.025, 0.02], tint('wood', 0.8)]],
+  whitepage: (tint, p) => [['block', 0, 0, 0.02, [0.74, 0.05, 0.46], tint('cloth2', 1.1)], ['block', 0, 0.05, -0.02, [0.56, 0.68, 0.04], tint(p, 1.3)], ...[0, 1, 2].map(i => ['block', -0.18 + i * 0.13, 0.62, 0.015, [0.09, 0.04, 0.02], dark]), ['ball', 0.2, 0.05, 0.14, [0.14, 0.14, 0.14], tint('cloth4', 1.2)]],
   smallslate: (tint, p) => [['block', 0, 0, 0.02, [0.66, 0.06, 0.3], tint('wood', 0.9)], ['block', 0, 0.06, 0, [0.72, 0.54, 0.07], tint('wood', 1.2)], ['block', 0, 0.11, 0.045, [0.6, 0.44, 0.03], tint(p, 0.55)], ['block', -0.06, 0.4, 0.07, [0.36, 0.04, 0.02], tint('linen', 1.05)], ['block', 0.02, 0.3, 0.07, [0.44, 0.04, 0.02], tint('linen', 1)], ['block', -0.1, 0.2, 0.07, [0.24, 0.04, 0.02], tint('cloth1', 1.3)], ['rockC', 0.2, 0.06, 0.14, [0.2, 0.06, 0.07], tint('linen', 1.1)]],
   knocker: (tint, p) => [['block', 0, 0, 0.02, [0.66, 0.9, 0.14], tint('cloth4', 1.05)], ['block', 0, 0.08, 0.1, [0.48, 0.74, 0.03], tint('cloth4', 0.82)], ['ball', 0, 0.58, 0.14, [0.26, 0.24, 0.12], tint('brass', 1.1)], ['disc', 0, 0.56, 0.18, [0.1, 0.1, 0.05], tint('brass', 0.6)], ...[-1, 1].map(s => ['pillar', s * 0.13, 0.3, 0.2, [0.07, 0.3, 0.07], tint('brass', 1.05)]), ['block', 0, 0.27, 0.2, [0.34, 0.08, 0.08], tint('brass', 1.2)], ['ball', 0, 0.24, 0.22, [0.16, 0.12, 0.1], tint(p, 1.3)]],
   plastercast: (tint, p) => [['block', 0, 0, 0.02, [0.86, 0.06, 0.34], tint('wood', 0.9)], ...[-1, 1].flatMap(s => [['pillar', s * 0.2, 0.06, 0, [0.3, 0.3, 0.3], tint('china', 1.05)], ['rockC', s * 0.2, 0.3, 0, [0.32, 0.14, 0.3], tint('china', 1.15)], ['rockC', s * 0.34, 0.1, 0.02, [0.2, 0.24, 0.24], tint('china', 0.98)]]), ...[['cloth2', -0.28, 0.2], ['cloth4', -0.16, 0.14], [p, 0.2, 0.24], ['cloth1', 0.3, 0.14]].map(([c, x, y]) => ['rockC', x, y, 0.16, [0.12, 0.05, 0.05], tint(c, 1.35)])],
@@ -302,7 +308,7 @@ export const EXHIBITS = {
   bed: (tint, p) => [['block', 0, 0.04, 0, [0.74, 0.08, 0.42], tint('wood', 0.9)], ['block', 0.05, 0.11, 0, [0.6, 0.08, 0.38], tint('cloth2', 1.2)], ['block', -0.26, 0.13, 0, [0.16, 0.08, 0.32], tint(p, 1.3)], ['block', -0.37, 0.06, 0, [0.05, 0.3, 0.44], tint('wood', 1.2)]],
 };
 export const EXHIBIT_IDS = Object.keys(EXHIBITS);
-for (const [name, draw] of Object.entries({ ...LANDMARKS, ...NEARLY, ...SKYFALL, ...HIDEOUTS, ...RAILWAY, ...BEDROOM, ...BAKEHOUSE, ...PARLOUR, ...SCHOLAR, ...CHAMPIONS, ...ASSENT, ...UNBROKEN, ...THRESHOLDS, ...CHALKLAND })) { if (THINGS[name]) throw new Error('Décor en double : ' + name); THINGS[name] = draw; }
+for (const [name, draw] of Object.entries({ ...LANDMARKS, ...NEARLY, ...SKYFALL, ...HIDEOUTS, ...RAILWAY, ...BEDROOM, ...BAKEHOUSE, ...PARLOUR, ...SCHOLAR, ...CHAMPIONS, ...ASSENT, ...UNBROKEN, ...THRESHOLDS, ...CHALKLAND, ...CANDOUR, ...UNNAMED })) { if (THINGS[name]) throw new Error('Décor en double : ' + name); THINGS[name] = draw; }
 export const GREAT_THINGS = Object.keys(THINGS);
 // Builds one of them. `place(model, dx, y, dz, scale, paint, extra)` puts a piece down.
 export function raiseThing(plant, palette, salt, place, light = () => {}) {
@@ -547,6 +553,7 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
   };
   const cover = cells => cells.forEach(([x, y]) => covered.add(`${x},${y}`));
   const cover1 = (x, y) => covered.add(`${x},${y}`);
+  dressFixtures(area,library,place,cover1,lights,emitters);
   const colorAt = (x, y) => area.colors[y][x];
   const border = (x, y) => x === 0 || y === 0 || x === width - 1 || y === height - 1;
   const open = (x, y) => area.blocked[y]?.[x] === false;
@@ -616,9 +623,9 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
   }
 
   // A large zone lists its trees and boulders one by one, where they block.
-  const traceProps = /^(mimic|lune|cache|quai|murmure|rebours|housse|savoir|bravo|accord|coque|seuil|craie)\.wild$/.test(area.id)
-    || /^(mimic|lune|cache|quai|murmure|rebours|housse|savoir|bravo|accord|coque|seuil|craie)\.town$/.test(area.id)
-    || /^(mimic|lune|cache|quai|murmure|rebours|housse|savoir|bravo|accord|coque|seuil|craie)\.hamlet$/.test(area.id);
+  const traceProps = /^(mimic|lune|cache|quai|murmure|rebours|housse|savoir|bravo|accord|coque|seuil|craie|franc|appel)\.wild$/.test(area.id)
+    || /^(mimic|lune|cache|quai|murmure|rebours|housse|savoir|bravo|accord|coque|seuil|craie|franc|appel)\.town$/.test(area.id)
+    || /^(mimic|lune|cache|quai|murmure|rebours|housse|savoir|bravo|accord|coque|seuil|craie|franc|appel)\.hamlet$/.test(area.id);
   for (const plant of area.flora || []) {
     if (plant.model === 'lairdoor') {
       // Two posts, a lintel and a black mouth, under a heap of boulders.
@@ -989,7 +996,7 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
     'market-awning': ['awning', 1.4], 'town-gate': ['gate', 1.8], 'rubble-pile': ['rubble', 1.1], 'broken-wall': ['brokenwall', 1],
     'broken-arch': ['brokenarch', 1.2], 'ruined-corner': ['corner', 1], 'willow-tree': ['willow', 1.4], 'pine-tree': ['pine', 1.5],
   };
-  if (!indoor && !cave && !area.large) for (const prop of propPlacementsFor(area.id, entities)) {
+  if (!indoor && !cave && (!area.large || area.id==='village')) for (const prop of propPlacementsFor(area.id, entities)) {
     const match = PROP[prop.asset];
     if (!match || prop.entityType) continue;
     const [model, base] = match;
@@ -1054,6 +1061,9 @@ export function buildScene(area, library, { regionTheme, entities = [] } = {}) {
   }
 
   if (area.id === 'village') dressClairval(place, lights, hash);
+  for(const {x,z} of area.stalls||[]) lights.push({
+    x:x+.5,y:1.72,z:z+1.32,color:[1.08,.64,.27],radius:3.85,flicker:true
+  });
 
   // Broad leaves on still water, a few with a flower, never where the current runs open.
   if (!indoor && !cave && !walled && palette.lilies !== false && !['snow', 'volcanic', 'desert'].includes(name)) for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) {

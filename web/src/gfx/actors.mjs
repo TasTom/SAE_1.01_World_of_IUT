@@ -13,6 +13,11 @@ import { homeLook, OWN as SMALL } from './home-looks.mjs';
 import { biome } from './biomes.mjs';
 import { ARMOUR_LOOKS, outfitModel } from './outfits.mjs';
 import { weaponCarry } from './sword-arm.mjs';
+import { heroModels, mantle } from './hero-d.mjs';
+import { clothingSockets } from './hero-anchors.mjs';
+import { mannequin } from './hero-anatomy.mjs';
+import {heroView,fittedHood} from './hero-balance.mjs';
+import {addAccessories} from './hero-accessories.mjs';
 import { EVENING_OF, eveningDone } from '../evenings.mjs';
 import { EXHIBITS } from './world-scene.mjs';
 import { GUEST_BY_ID } from '../home.mjs';
@@ -20,6 +25,9 @@ import { STRAYS, STRAY_OF } from '../strays.mjs';
 import { cropLook } from './crop-looks.mjs';
 import { noticeLook } from './notice-looks.mjs';
 import { TALE_LOOKS } from './tales/index.mjs';
+import { festoonLook } from './tales/feasts.mjs';
+import { almanacMark } from '../almanac/rules.mjs';
+import { houseMark } from '../orders/rules.mjs';
 import { extraModel, drawnBy } from './people.mjs';
 import { travellingCape } from './hero-motion.mjs';
 import { GUEST_OF, GUESTS, backHome, caseOpen, fireReady } from '../table.mjs';
@@ -41,7 +49,13 @@ export function humanParts(library, { variant = 'original', colors, hood = true,
   if (hood) parts.push({ model: `hood-${variant}`, palette: colors, scale: size });
   if (cape) parts.push({ model: `cape-${variant}`, palette: colors, scale: size });
   // `far`: only worth drawing when the figure is small.
-  for (const id of ['eyes', ...extras]) { const model = extraModel(library, id); if (model) parts.push({ model, palette: colors, scale: size, ...(id === 'eyes' ? { far: true } : {}) }); }
+  const has=(...keys)=>keys.some(k=>extras.includes(k));
+  const eyes=has('forgeKit','atelier-smith','hero-guard')?'eyes-slate':
+    has('herbalist','hero-scout','atelier-orchard')?'eyes-leaf':
+    has('hat','atelier-weaver','hero-traveler')?'eyes-honey':
+    has('atelier-scribe','hero-mystic','long','plaits')?'eyes-dusk':'eyes';
+  for (const id of [eyes, ...extras]) { const model = extraModel(library, id); if (model) parts.push({ model, palette: colors, scale: size, ...(id === eyes ? { far: true } : {}) }); }
+  for(const part of parts)part.sharedRig=true;
   return parts;
 }
 
@@ -60,37 +74,85 @@ const SLOTS = ['skin', 'hair', 'leather', 'shirt', 'trousers', 'cloak', 'lining'
 // Whom the land last looked at: its own version of the traveller wears the same things.
 let seen = ['traveler', null, {}];
 export const lookedAt = (appearance, outfit, style) => { seen = [appearance, outfit, style]; };
+const coversHead=new WeakMap();
+function headpiece(armour){
+  if(!coversHead.has(armour))coversHead.set(armour,!!armour.hood||armour.make().some(p=>p.on==='head'));
+  return coversHead.get(armour);
+}
 function nearlyHero(library, tall) {
   const look = heroLook(library, ...seen), k = tall / look.tall, clay = [0.98, 0.78, 0.66];
   return { ...look, tall, figure: tall, built: true, parts: look.parts.map(({ traveller, ...part }) => ({ ...part, scale: Array.isArray(part.scale) ? part.scale.map(v => v * k) : part.scale * k, tint: part.tint ? part.tint.map((v, i) => (i < 3 ? Math.min(1, v * 0.55 + clay[i] * 0.45) : v)) : [...clay, 0.42] })), light: { color: [1.8, 1.4, 1], radius: 6, height: 1.6, flicker: true }, emitter: 'spark' };
 }
 export function heroLook(library, appearance, outfit = null, style = {}) {
+  library=heroView(library);
   const id = Object.hasOwn(HERO_VARIANT, appearance) ? appearance : 'traveler';
   const armour = ARMOUR_LOOKS[outfit?.armor] || {}, colors = HERO_COLORS[id].map((color, i) => armour.body?.[SLOTS[i]] || color);
   // The starting coat has no helmet. Never push hair through a later headpiece.
   const bare = !outfit?.armor || outfit.armor === 'coat';
-  const cut = ['long','plaits','bun','curls'].includes(style.hair) ? style.hair : 'hero-' + id;
-  const extras = bare && style.hair !== 'hood' ? [cut] : [];
-  if (bare && ['beard','greatbeard'].includes(style.face)) extras.push(style.face);
+  const uncovered=bare||!armour.make||!headpiece(armour);
+  const extras = uncovered && ['long','plaits','bun','curls'].includes(style.hair) ? [style.hair] : [];
+  if (uncovered && ['beard','greatbeard'].includes(style.face)) extras.push(style.face);
   const dyes = { pine: ['#215343','#8ece93'], garnet: ['#8e2e36','#e79e6b'], dusk: ['#473c84','#ba9fe3'] };
   if (Object.hasOwn(dyes, style.cape)) [colors[5], colors[6]] = dyes[style.cape];
   if (style.trim === 'copper') [colors[2],colors[7]] = ['#84482e','#ffc071'];
   if (style.trim === 'steel') [colors[2],colors[7]] = ['#424962','#d8edff'];
-  const parts = humanParts(library, { variant: HERO_VARIANT[id], colors: palette(colors), hood: !!armour.hood || (bare && style.hair === 'hood'), cape: armour.cloak !== false && style.cape !== 'none', extras });
-  for (const part of parts) if (part.model.startsWith('cape-')) part.model = travellingCape(library, part.model);
   const carry = weaponCarry(library, outfit?.weapon);
-  if (carry) parts[0].model = carry.model;
-  const gear = outfit && outfitModel(library, outfit, carry?.rig);
-  if (gear) parts.push({ model: gear, scale: parts[0].scale });
+  const dyesForHero=palette(colors),variant=HERO_VARIANT[id];
+  const body=style.body==='feminine'||(style.body!=='masculine'&&(id==='scout'||id==='mystic'))?'feminine':'masculine';
+  const anatomy=library.anatomy?.[body];
+  const scale=HUMAN_HEIGHT/(library.get('human')?.meta.height||5.24);
+  if(style.baseOnly&&anatomy)return {anatomy,parts:[{model:mannequin(library,anatomy),scale,sharedRig:true}],tall:HUMAN_HEIGHT};
+  const sockets=clothingSockets(body,style,bare,outfit?.weapon);
+  const models=library.rig ? heroModels(library,id,style,carry,bare,uncovered,outfit?.armor==='mail',sockets) : ['human'];
+  if(library.rig)addAccessories(library,models,sockets,body,carry);
+  if(armour.hood || (uncovered && style.hair==='hood'))models.push(fittedHood(library,'hood-'+variant));
+  if(armour.cloak!==false && style.cape!=='none')models.push(travellingCape(library,mantle(library,models[0],variant)));
+  for(const cut of extras){
+    const model=extraModel(library,cut,!!anatomy);
+    if(model)models.push(model);
+  }
+  const parts=models.map(model=>({model,scale,palette:dyesForHero,sharedRig:true}));
+  // The D tunic replaces the old rigid coat only. Leave class insignia,
+  // rings, weapons, charms and all other armours with the outfit system.
+  const worn=outfit?.armor==='coat'?{...outfit,armor:null}:outfit;
+  const gear = worn && outfitModel(library, worn, carry?.rig,sockets);
+  if (gear) parts.push({ model: gear, scale: parts[0].scale, sharedRig:true });
   // The same meshes are also worn by townsfolk. Only the player gets the
   // wider stance and travelling posture, including their clothes and shadow.
   for (const part of parts) part.traveller = true;
-  return { parts, rim: true, tall: HUMAN_HEIGHT };
+  return { parts, rim: true, tall: HUMAN_HEIGHT, anatomy, sockets };
 }
 
+// Authored silhouettes: work clothes and headwear belong to the person,
+// not to a random palette derived from the room identifier.
+const WORKWEAR={
+  fours:['#c98155','#542b23','#8e4231','#e4b17b',1.01,'atelier-baker','bun','apron'],
+  halles:['#b06d49','#49342e','#425749','#e0ad60',1.09,'atelier-orchard','belly','beard','satchel'],
+  relais:['#d69c70','#6f3925','#294c74','#ca7236',.98,'atelier-scribe','satchel','tail'],
+  cierges:['#d69874','#483146','#7a3650','#fcce77',.96,'atelier-baker','plaits','gown'],
+  tisserands:['#c98968','#492232','#176076','#da513a',.98,'atelier-weaver','bun','gown','apron'],
+  teintures:['#8f5744','#261c2b','#77345f','#63baba',1.01,'atelier-weaver','curls','leatherapron'],
+  moulin:['#b57756','#d6b795','#426475','#d4c194',1.07,'atelier-baker','greatbeard','belly','leatherapron'],
+  cloches:['#a25e3a','#39252a','#395361','#be662c',1.11,'atelier-smith','greatbeard','leatherapron','hammer'],
+  arpenteurs:['#d3946e','#2d222d','#3e427b','#bd824a',1.03,'atelier-scribe','long','skirt','satchel'],
+  refuge:['#b57753','#6f412a','#305242','#bca271',1.08,'atelier-smith','hat','beard','staff'],
+  verger:['#bc7859','#66341f','#447035','#d4674b',.96,'atelier-orchard','plaits','skirt','basket'],
+  ruches:['#955f4a','#d6bc9d','#a7532e','#da9338',1.02,'atelier-orchard','greatbeard','apron'],
+};
+function tailor([skin,hair,cloak,shirt,scale,...extras]){
+  return {colors:[skin,hair,'#623629',shirt,'#393246',cloak,'#f1d6a4','#edb34e'],scale,hood:false,cape:false,extras};
+}
 const NPC = {
+  ...Object.fromEntries(Object.entries(WORKWEAR).map(([slug,pattern])=>['in-village-'+slug+'-keeper',tailor(pattern)])),
+  'village.quai-pomme':tailor(WORKWEAR.verger),
+  'village.quai-guide':tailor(WORKWEAR.fours),
+  'village.quai-fil':tailor(WORKWEAR.tisserands),
+  'village.quai-greffe':tailor(['#b67853','#b99376','#547446','#d28c4e',.99,'atelier-orchard','bun','gown','shawl']),
+  'village.quai-balance':tailor(WORKWEAR.halles),
+  'village.quai-pont':tailor(WORKWEAR.relais),
+  'village.quai-garde':tailor(WORKWEAR.refuge),
   mira: { colors: ['#e2ac8a', '#cfc8c0', '#6b4a34', '#c9b79a', '#4a3a3a', '#6a3f74', '#b98fc4', '#e0b060'], variant: 'mystic', light: true, hood: false, extras: ['long', 'gown', 'watchfire'] },
-  orren: { colors: ['#d69a74', '#a8481e', '#5a3a22', '#9a5a32', '#3a3030', '#7a4a30', '#c8a070', '#d8b060'], hood: false, cape: false, scale: 1.08, extras: ['greatbeard', 'leatherapron', 'forgeKit'] },
+  orren: { colors: ['#d69a74', '#a8481e', '#5a3a22', '#9a5a32', '#3a3030', '#3a525b', '#c8a070', '#d8b060'], hood: false, cape: false, scale: 1.08, extras: ['greatbeard', 'leatherapron', 'forgeKit','atelier-smith'] },
   lys: { colors: ['#ebbd98', '#7a4a24', '#8a6a40', '#cbd3a0', '#4a5a3a', '#4f7a44', '#98b870', '#d8c060'], variant: 'scout', hood: false, extras: ['plaits', 'gown', 'satchel', 'herbalist'] },
   marin: { colors: ['#c89070', '#b8b4b0', '#5a4634', '#5a86a8', '#2c3648', '#2f4a68', '#d8c060', '#ffd880'], variant: 'scout', scale: 1.02, hood: false, extras: ['cap', 'beard', 'belly'] },
   tine: { colors: ['#e8b893', '#c85a2c', '#5a4030', '#d8c9a0', '#3f4a5a', '#3f6f6a', '#d8a040', '#f0d890'], variant: 'mystic', hood: false, cape: false, scale: 0.86, extras: ['tail', 'skirt', 'satchel'] },
@@ -202,7 +264,7 @@ function keeperLook(library, look) {
   if (look.human) {
     const { variant = 'mystic', hood = true, cape = true, colors, extras = [], arm, armor } = look.human;
     const gear = (arm || armor) && outfitModel(library, { way: null, weapon: arm || '', armor: armor || '', rings: [], charm: null }), size = (HUMAN_HEIGHT / (library.get('human')?.meta.height || 5.24)) * tall / HUMAN_HEIGHT;
-    return { parts: [...humanParts(library, { variant, colors: palette(colors), hood, cape, scale: tall / HUMAN_HEIGHT, extras }), ...(gear ? [{ model: gear, scale: size }] : []), ...worn], built: true, figure: tall, hover: look.hover || 0, tall: Math.max(tall, ...worn.map(part => part.y + part.scale[1])) + (look.hover || 0), rim: true, ...extra };
+    return { parts: [...humanParts(library, { variant, colors: palette(colors), hood, cape, scale: tall / HUMAN_HEIGHT, extras }), ...(gear ? [{ model: gear, scale: size, sharedRig:true }] : []), ...worn], built: true, figure: tall, hover: look.hover || 0, tall: Math.max(tall, ...worn.map(part => part.y + part.scale[1])) + (look.hover || 0), rim: true, ...extra };
   }
   const gain = COAT_GAIN[look.model] || 1;
   return {
@@ -352,6 +414,14 @@ const GATE_SKINS = {
   slab: (library, e) => ({ parts: [solid('stoneA', 0, 0, 0, [1.06, 1.9, 0.9], [0.46 + jag(e, 1) * 0.08, 0.44, 0.48]), shining('block', 0, 0.9, 0.46, [0.3, 0.08, 0.04], [0.6, 0.85, 1])], tall: 2 }),
   coral: (library, e) => ({ parts: [0, 1].map(i => ({ ...solid('coral', i * 0.4 - 0.2, 0, jag(e, i) * 0.4 - 0.2, [1.1, 1.5 + jag(e, i + 3) * 0.5, 1.1], [[0.92, 0.42, 0.46], [0.95, 0.6, 0.32], [0.62, 0.4, 0.8]][Math.floor(jag(e, i + 1) * 2.99)], CLS.SOIL), yaw: jag(e, i) * 6 })), tall: 1.8 }),
   leaves: (library, e) => ({ parts: [0, 1, 2].map(i => ({ ...solid('rockB', i * 0.3 - 0.3, 0, jag(e, i) * 0.5 - 0.25, [0.9, 0.7 + jag(e, i + 2) * 0.7, 0.8], [[0.78, 0.24, 0.14], [0.9, 0.48, 0.16], [0.88, 0.68, 0.24]][Math.floor(jag(e, i) * 2.99)], CLS.GRASS), yaw: jag(e, i) * 6 })), tall: 1.4 }),
+  // Old mirrors nailed edge to edge: whoever comes up sees how muddy they are.
+  mirrorwall: (library, e) => ({ parts: [solid('block', 0, 0, 0, [1.02, 0.14, 0.34], [0.5, 0.34, 0.22], CLS.WOOD), solid('block', 0, 0.14, -0.04, [0.98, 1.56 + jag(e, 2) * 0.26, 0.1], [0.62, 0.8 + jag(e, 1) * 0.08, 0.96], CLS.CRYSTAL),
+    ...[-0.49, 0.49].map(x => solid('block', x, 0.1, 0.02, [0.09, 1.66 + jag(e, 3) * 0.2, 0.14], [0.86, 0.68, 0.32], CLS.METAL)), solid('block', 0, 1.7 + jag(e, 2) * 0.26, -0.02, [1.02, 0.12, 0.18], [0.86, 0.68, 0.32], CLS.METAL),
+    { ...shining('block', -0.18 + jag(e, 4) * 0.3, 0.6, 0.03, [0.07, 0.8, 0.02], [0.95, 0.98, 1]), yaw: 0 }], tall: 2 }),
+  // Sheets stretched edge to edge, each with a white name tag that nobody has written on.
+  sheetwall: (library, e) => ({ parts: [solid('block', 0, 1.66, 0, [1.06, 0.08, 0.1], [0.5, 0.34, 0.22], CLS.WOOD), solid('block', 0, 0.1 + jag(e, 1) * 0.1, -0.02, [0.98, 1.56 - jag(e, 1) * 0.1, 0.08], [[0.95, 0.94, 0.98], [0.8, 0.72, 0.92], [0.96, 0.86, 0.8]][(e.x + e.y) % 3], CLS.SNOW),
+    solid('block', 0, 0.12 + jag(e, 1) * 0.1, 0.03, [0.92, 0.1, 0.02], [0.62, 0.58, 0.72], CLS.SOIL), solid('block', 0.14 - jag(e, 2) * 0.28, 0.86, 0.04, [0.34, 0.2, 0.02], [1, 0.98, 0.92], CLS.SNOW),
+    ...[-0.34, 0.34].map(x => solid('block', x, 1.6, 0.04, [0.07, 0.18, 0.06], [0.86, 0.68, 0.42], CLS.WOOD))], tall: 2 }),
   // Threads stretched from one side to the other, ink that stands up, caramel gone hard.
   thread: (library, e) => ({ parts: [0, 1, 2, 3, 4].map(i => ({ ...solid('block', 0, 0.2 + i * 0.36, jag(e, i) * 0.3 - 0.15, [1.1, 0.08, 0.08], [[0.86, 0.3, 0.36], [0.95, 0.82, 0.5], [0.4, 0.6, 0.86]][(e.x + e.y + i) % 3], CLS.SOIL), yaw: (jag(e, i + 2) - 0.5) * 0.7 })), tall: 1.9 }),
   ink: (library, e) => ({ parts: [0, 1, 2].map(i => solid('rockB', i * 0.32 - 0.32, 0, jag(e, i) * 0.4 - 0.2, [0.7, 1.1 + jag(e, i + 2) * 0.9, 0.7], [0.07, 0.08, 0.17 + jag(e, i) * 0.08], CLS.CRYSTAL)), tall: 1.9 }),
@@ -569,6 +639,65 @@ const DEVICES = {
   bellows: (on, tint) => ({ tall: 1.3, parts: [solid('block', 0, 0, 0, [1.3, 0.1, 0.9], [0.5, 0.34, 0.24], CLS.WOOD), ...[0, 1, 2].map(i => solid('rockC', -0.05 - i * 0.02, 0.1 + i * (on ? 0.08 : 0.2), 0, [1.0 - i * 0.1, on ? 0.14 : 0.3, 0.74 - i * 0.06], tint.map(v => v * (1 + i * 0.14)), CLS.SOIL)), solid('block', -0.05, on ? 0.34 : 0.7, 0, [1.04, 0.09, 0.8], [0.64, 0.42, 0.26], CLS.WOOD), solid('block', 0.62, 0.12, 0, [0.4, 0.12, 0.14], [0.6, 0.6, 0.68], CLS.METAL), solid('block', -0.6, on ? 0.36 : 0.74, 0, [0.34, 0.09, 0.2], [0.7, 0.46, 0.28], CLS.WOOD)] }),
   // The kitchen: a sentence hanging in the air, a salt cellar shaped like a cock, half a bowl,
   // and a long dog of cloth that lies at the foot of doors.
+  // The building with thin walls: a curtain on a rod before a door, a drinking glass held to a
+  // partition, a parrot's cage. The comfit works: sacks and jars of coating, moulds with a bitter
+  // pill in them, turning pans and sieves.
+  doorcurtain: (on, tint) => ({ tall: 2.1, parts: [...[-0.66, 0.66].map(x => solid('pillar', x, 0, -0.1, [0.12, 1.9, 0.12], [0.46, 0.3, 0.2], CLS.WOOD)), solid('block', 0, 1.86, -0.1, [1.5, 0.09, 0.14], [0.94, 0.76, 0.34], CLS.METAL),
+    ...(on
+      ? [0, 1, 2, 3, 4, 5].map(i => solid('block', -0.52 + i * 0.208, 0.04, -0.08 + (i % 2) * 0.08, [0.215, 1.82, 0.1], tint.map(v => v * (i % 2 ? 0.74 : 1)), CLS.SOIL))
+      : [-1, 1].flatMap(k => [solid('block', k * 0.5, 0.04, -0.06, [0.2, 1.82, 0.16], tint.map(v => v * 0.9), CLS.SOIL), solid('block', k * 0.46, 0.84, 0.04, [0.3, 0.12, 0.08], [0.96, 0.84, 0.4], CLS.SOIL)]))] }),
+  wallglass: (on, tint) => ({ tall: 1.9, parts: [solid('block', 0, 0, -0.34, [1.3, 1.7, 0.16], [0.86, 0.76, 0.66], CLS.STONE), ...[-0.42, 0, 0.42].map(x => solid('block', x, 0.1, -0.25, [0.04, 1.5, 0.02], [0.66, 0.5, 0.44], CLS.SOIL)),
+    solid('block', 0, 0.72, -0.1, [0.82, 0.07, 0.34], [0.56, 0.38, 0.22], CLS.WOOD), solid('pillar', 0, 0.8, -0.1, [0.3, 0.42, 0.3], tint, CLS.CRYSTAL), solid('pillar', 0, 1.2, -0.1, [0.36, 0.04, 0.36], tint.map(v => v * 1.15), CLS.CRYSTAL),
+    ...(on ? [0, 1, 2].map(i => ({ ...shining('ball', 0.2 + i * 0.17, 1.3 + i * 0.17, -0.02, [0.09 + i * 0.03, 0.09 + i * 0.03, 0.05], [1, 0.9, 0.55]), bob: true })) : [])] }),
+  birdcage: (on, tint) => ({ tall: 2, parts: [solid('pillar', 0, 0, 0, [0.5, 0.07, 0.5], [0.42, 0.3, 0.2], CLS.WOOD), solid('pillar', 0, 0.07, 0, [0.09, 0.82, 0.09], [0.42, 0.3, 0.2], CLS.WOOD),
+    ...(on
+      ? [solid('rockC', 0, 0.9, 0, [0.86, 0.86, 0.72], [0.82, 0.32, 0.3], CLS.SOIL), solid('rockC', 0, 1.6, 0, [0.4, 0.22, 0.34], [0.9, 0.42, 0.36], CLS.SOIL), ...[-0.24, 0, 0.24].map(x => solid('block', x, 0.98, 0.34, [0.07, 0.5, 0.03], [0.96, 0.92, 0.82], CLS.SOIL))]
+      : [solid('disc', 0, 0.9, 0, [0.82, 0.07, 0.72], tint, CLS.METAL), ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => solid('block', Math.cos(i * 0.628) * 0.38, 0.95, Math.sin(i * 0.628) * 0.33, [0.035, 0.66, 0.035], tint, CLS.METAL)), solid('cap', 0, 1.58, 0, [0.84, 0.28, 0.74], tint, CLS.METAL), solid('ball', 0, 1.84, 0, [0.12, 0.12, 0.12], tint.map(v => v * 1.15), CLS.METAL), solid('block', 0, 1.14, 0, [0.5, 0.04, 0.04], [0.56, 0.38, 0.22], CLS.WOOD)])] }),
+  sugarbin: (on, tint) => ({ tall: 1.5, parts: [solid('pillar', 0, 0, 0, [0.84, 0.72, 0.76], [0.66, 0.46, 0.28], CLS.WOOD), ...[0.14, 0.56].map(y => solid('pillar', 0, y, 0, [0.89, 0.07, 0.8], [0.5, 0.52, 0.58], CLS.METAL)),
+    solid('cap', 0, 0.68, 0, [0.74, on ? 0.14 : 0.42, 0.66], tint, CLS.SNOW), ...[[-0.18, 0.1], [0.16, -0.08], [0.04, 0.2]].map(([x, z], i) => solid('crystal', x, on ? 0.74 : 0.92, z, [0.14, 0.18 + i * 0.03, 0.14], tint.map(v => Math.min(1, v * 1.12)), CLS.CRYSTAL)),
+    solid('block', 0, 0.3, 0.4, [0.44, 0.24, 0.04], [0.97, 0.94, 0.86], CLS.SNOW), solid('block', 0, 0.39, 0.43, [0.3, 0.05, 0.02], tint.map(v => v * 0.6), CLS.SOIL),
+    solid('block', 0.42, 0.72, 0.18, [0.08, 0.42, 0.08], [0.8, 0.82, 0.9], CLS.METAL)] }),
+  pillmold: (on, tint) => ({ tall: 1.5, parts: [...[-0.44, 0.44].map(x => solid('block', x, 0, 0, [0.12, 0.5, 0.5], [0.52, 0.36, 0.22], CLS.WOOD)), solid('block', 0, 0.48, 0, [1.14, 0.12, 0.62], [0.72, 0.74, 0.8], CLS.METAL),
+    ...(on ? [solid('ball', 0, 0.56, 0, [0.62, 0.56, 0.54], [0.98, 0.93, 0.9], CLS.SNOW), shining('ball', -0.14, 0.94, 0.2, [0.12, 0.1, 0.08], [1, 0.98, 0.9]), ...[-0.42, 0.42].map(x => solid('ball', x, 0.6, 0.14, [0.18, 0.15, 0.16], [0.95, 0.62, 0.7], CLS.SNOW))]
+      : [solid('rockC', 0, 0.56, 0, [0.6, 0.54, 0.52], tint, CLS.SOIL), ...[-0.12, 0.12].flatMap(x => [solid('ball', x, 0.84, 0.25, [0.1, 0.1, 0.06], [0.98, 0.95, 0.9], CLS.SNOW), solid('ball', x, 0.86, 0.29, [0.05, 0.05, 0.03], [0.1, 0.08, 0.14], CLS.SOIL)]), solid('block', 0, 0.71, 0.27, [0.24, 0.045, 0.03], [0.16, 0.08, 0.1], CLS.SOIL)])] }),
+  turbine: (on, tint) => ({ tall: 1.9, parts: [solid('block', 0, 0, -0.2, [0.62, 0.62, 0.34], [0.42, 0.44, 0.5], CLS.METAL), solid('pillar', 0, 0.62, -0.2, [0.16, 0.34, 0.16], [0.42, 0.44, 0.5], CLS.METAL),
+    ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => solid('ball', Math.cos(i * 0.628) * 0.46, 1.06 + Math.sin(i * 0.628) * 0.46, -0.04 - Math.sin(i * 0.628) * 0.12, [0.3, 0.3, 0.3], [0.9, 0.62, 0.36].map(v => v * (i % 2 ? 0.86 : 1.05)), CLS.METAL)),
+    solid('ball', 0, 0.8, -0.08, [0.7, 0.54, 0.26], [0.34, 0.2, 0.14], CLS.SOIL),
+    ...[0, 1, 2, 3, 4, 5, 6].map(i => solid('ball', -0.24 + i * 0.08, 0.86 + (i % 3) * 0.07, 0.1, [0.14, 0.12, 0.1], on ? tint.map(v => Math.min(1, v * 1.08)) : [0.72, 0.52, 0.3], on ? CLS.SNOW : CLS.WOOD)),
+    ...(on ? [shining('ball', 0.3, 1.6, 0.06, [0.11, 0.11, 0.06], [1, 0.95, 0.7])] : [])] }),
+  sugarsieve: (on, tint) => ({ tall: 1.6, parts: [...[-0.56, 0.56].flatMap(x => [solid('block', x, 0, 0, [0.1, 0.96, 0.1], [0.52, 0.36, 0.22], CLS.WOOD), solid('ball', x, 0.94, 0, [0.16, 0.16, 0.16], [0.94, 0.76, 0.34], CLS.METAL)]),
+    ...(on
+      ? [...[0, 1, 2, 3].map(i => solid('block', 0, 0.56 + i * 0.13, 0.22 - i * 0.14, [1.0, 0.1, 0.18], [0.8, 0.58, 0.34], CLS.WOOD)), ...[0, 1, 2, 3, 4, 5].map(i => solid('ball', -0.3 + (i % 3) * 0.3, 0.06 + (i % 2) * 0.14, 0.34 + (i % 3) * 0.05, [0.1, 0.1, 0.1], tint, CLS.SNOW))]
+      : [solid('disc', 0, 0.74, 0, [1.08, 0.18, 0.82], [0.8, 0.58, 0.34], CLS.WOOD), solid('disc', 0, 0.9, 0, [0.88, 0.04, 0.66], [0.7, 0.72, 0.78], CLS.METAL), ...[0, 1, 2, 3, 4, 5, 6].map(i => solid('ball', Math.cos(i * 0.9) * 0.26, 0.93, Math.sin(i * 0.9) * 0.2, [0.13, 0.11, 0.13], tint, CLS.SNOW))])] }),
+  // The town hall with no names: a shutter at a counter, a stamp pad, a register, the great inkwell.
+  // The bell tower: a rope with a red sally, a louvre in the wall, a clapper that came off.
+  countershutter: (on, tint) => ({ tall: 1.9, parts: [solid('block', 0, 0, -0.1, [1.3, 0.78, 0.36], [0.56, 0.4, 0.26], CLS.WOOD), solid('block', 0, 0.76, -0.06, [1.42, 0.08, 0.5], [0.76, 0.56, 0.34], CLS.WOOD),
+    ...[-0.58, 0.58].map(x => solid('block', x, 0.82, -0.18, [0.12, 0.96, 0.12], [0.46, 0.3, 0.2], CLS.WOOD)), solid('block', 0, 1.74, -0.18, [1.3, 0.12, 0.16], [0.46, 0.3, 0.2], CLS.WOOD),
+    ...(on
+      ? [solid('block', 0, 1.56, -0.16, [1.02, 0.18, 0.08], tint, CLS.WOOD), solid('ball', 0, 0.98, -0.3, [0.36, 0.4, 0.3], [0.86, 0.72, 0.62], CLS.SOIL), shining('ball', -0.08, 1.12, -0.14, [0.07, 0.07, 0.05], [0.2, 0.16, 0.26])]
+      : [0, 1, 2, 3].map(i => solid('block', 0, 0.86 + i * 0.22, -0.16, [1.02, 0.19, 0.08], tint.map(v => v * (i % 2 ? 0.82 : 1)), CLS.WOOD)))] }),
+  stamppad: (on, tint) => ({ tall: 1.5, parts: [...[-0.4, 0.4].map(x => solid('block', x, 0, 0, [0.12, 0.6, 0.5], [0.46, 0.3, 0.2], CLS.WOOD)), solid('block', 0, 0.58, 0, [1.1, 0.1, 0.64], [0.7, 0.5, 0.32], CLS.WOOD),
+    solid('block', -0.22, 0.68, 0.06, [0.46, 0.05, 0.34], [0.97, 0.95, 0.88], CLS.SNOW), ...(on ? [solid('disc', -0.22, 0.735, 0.06, [0.22, 0.02, 0.2], tint, CLS.SOIL)] : []),
+    solid('block', 0.28, 0.68, -0.04, [0.34, 0.1, 0.28], [0.3, 0.24, 0.34], CLS.METAL), solid('block', 0.28, on ? 0.86 : 0.8, -0.04, [0.26, 0.12, 0.2], tint, CLS.SOIL), solid('pillar', 0.28, on ? 0.98 : 0.92, -0.04, [0.09, 0.22, 0.09], [0.56, 0.36, 0.22], CLS.WOOD), solid('ball', 0.28, on ? 1.18 : 1.12, -0.04, [0.2, 0.18, 0.2], [0.66, 0.44, 0.26], CLS.WOOD)] }),
+  ledgerbook: (on, tint) => ({ tall: 1.6, parts: [solid('block', 0, 0, 0, [0.6, 0.06, 0.5], [0.42, 0.28, 0.2], CLS.WOOD), solid('pillar', 0, 0.05, 0, [0.16, 0.66, 0.16], [0.5, 0.34, 0.22], CLS.WOOD), solid('block', 0, 0.7, -0.02, [1.1, 0.08, 0.6], [0.62, 0.42, 0.26], CLS.WOOD),
+    ...(on
+      ? [...[-1, 1].map(k => solid('block', k * 0.26, 0.8, 0, [0.5, 0.07, 0.52], [0.98, 0.95, 0.84], CLS.SNOW)), ...[-1, 1].flatMap(k => [0, 1, 2].map(i => solid('block', k * 0.26, 0.875, -0.14 + i * 0.13, [0.34, 0.01, 0.03], [0.4, 0.34, 0.46], CLS.SOIL))), shining('ball', 0.3, 1.14, 0.02, [0.12, 0.12, 0.08], [1, 0.92, 0.6])]
+      : [solid('block', 0, 0.78, 0, [0.86, 0.22, 0.52], tint.map(v => v * 0.72), CLS.SOIL), solid('block', 0, 0.83, 0.02, [0.82, 0.12, 0.53], [0.95, 0.92, 0.82], CLS.SNOW), solid('block', 0.3, 0.82, 0.28, [0.07, 0.16, 0.03], [0.82, 0.28, 0.24], CLS.SOIL)])] }),
+  inkpot: (on, tint) => ({ tall: 1.5, parts: [solid('block', 0, 0, 0, [0.9, 0.5, 0.7], [0.5, 0.34, 0.22], CLS.WOOD), solid('block', 0, 0.48, 0, [1.04, 0.08, 0.82], [0.66, 0.46, 0.28], CLS.WOOD),
+    ...(on
+      ? [{ ...solid('pillar', -0.14, 0.56, 0, [0.46, 0.3, 0.42], tint, CLS.CRYSTAL), yaw: 0 }, solid('disc', 0.26, 0.565, 0.12, [0.62, 0.02, 0.46], [0.12, 0.1, 0.24], CLS.WATER), solid('block', 0.42, 0.1, 0.4, [0.1, 0.4, 0.04], [0.12, 0.1, 0.24], CLS.WATER)]
+      : [solid('pillar', 0, 0.56, 0, [0.5, 0.42, 0.46], tint, CLS.CRYSTAL), solid('disc', 0, 0.98, 0, [0.42, 0.06, 0.38], [0.8, 0.82, 0.9], CLS.METAL), solid('block', 0.18, 1.0, -0.06, [0.06, 0.46, 0.06], [0.97, 0.95, 0.9], CLS.SNOW), solid('crystal', 0.2, 1.4, -0.07, [0.16, 0.24, 0.08], [0.82, 0.72, 0.96], CLS.SNOW)])] }),
+  bellrope: (on, tint) => ({ tall: 2.4, parts: [solid('block', 0, 2.24, -0.1, [1.0, 0.14, 0.26], [0.46, 0.3, 0.2], CLS.WOOD), solid('pillar', 0, on ? 0.36 : 0.86, -0.1, [0.09, on ? 1.9 : 1.4, 0.09], [0.86, 0.74, 0.5], CLS.SOIL),
+    solid('pillar', 0, on ? 0.5 : 1.06, -0.1, [0.24, 0.46, 0.24], tint.map(v => v * 0.9), CLS.SOIL), ...[0, 0.2, 0.4].map(y => solid('pillar', 0, (on ? 0.52 : 1.08) + y, -0.1, [0.26, 0.05, 0.26], [0.92, 0.3, 0.28], CLS.SOIL)),
+    solid('ball', 0, on ? 0.3 : 0.8, -0.1, [0.17, 0.14, 0.17], [0.8, 0.66, 0.42], CLS.SOIL), solid('disc', 0, 0, -0.1, [0.62, 0.05, 0.5], [0.6, 0.58, 0.66], CLS.STONE)] }),
+  louvre: (on, tint) => ({ tall: 1.9, parts: [solid('block', 0, 0, -0.34, [1.3, 1.8, 0.16], [0.7, 0.66, 0.74], CLS.STONE), solid('block', 0, 0.5, -0.25, [1.04, 1.06, 0.03], on ? [0.62, 0.8, 0.98] : [0.14, 0.12, 0.2], on ? CLS.CRYSTAL : CLS.SOIL),
+    ...[0, 1, 2, 3, 4].map(i => solid('block', 0, 0.54 + i * 0.21, on ? -0.14 : -0.2, [1.02, on ? 0.05 : 0.16, on ? 0.22 : 0.07], tint.map(v => v * (i % 2 ? 0.82 : 1)), CLS.WOOD)),
+    ...[-0.57, 0.57].map(x => solid('block', x, 0.46, -0.2, [0.12, 1.18, 0.12], [0.46, 0.3, 0.2], CLS.WOOD)), solid('block', 0, 1.62, -0.2, [1.28, 0.12, 0.14], [0.46, 0.3, 0.2], CLS.WOOD),
+    ...(on ? [shining('ball', 0.3, 1.2, -0.02, [0.07, 0.07, 0.04], [0.9, 0.96, 1])] : [])] }),
+  clapper: (on, tint) => ({ tall: 1.6, parts: [solid('block', 0, 0, 0, [1.1, 0.14, 0.7], [0.5, 0.34, 0.22], CLS.WOOD), ...[-0.44, 0.44].map(x => solid('block', x, 0.12, 0, [0.12, 0.6, 0.3], [0.46, 0.3, 0.2], CLS.WOOD)),
+    ...(on
+      ? [solid('block', 0, 0.2, 0.18, [0.9, 0.13, 0.13], tint, CLS.METAL), solid('ball', 0.46, 0.14, 0.18, [0.34, 0.32, 0.32], tint.map(v => v * 0.8), CLS.METAL)]
+      : [solid('block', 0, 0.7, 0, [1.0, 0.1, 0.18], [0.66, 0.46, 0.28], CLS.WOOD), solid('pillar', 0, 0.76, 0, [0.1, 0.56, 0.1], tint, CLS.METAL), solid('ball', 0, 1.24, 0, [0.4, 0.38, 0.4], tint.map(v => Math.min(1, v * 0.86)), CLS.METAL), solid('ball', 0, 0.74, 0, [0.16, 0.16, 0.16], tint.map(v => Math.min(1, v * 1.1)), CLS.METAL)])] }),
   phrase: (on, tint) => ({ tall: 1.9, parts: on ? [solid('rockC', 0, 0, 0, [0.3, 0.06, 0.2], [0.8, 0.74, 0.7], CLS.SOIL)] : [{ ...solid('block', 0, 1.1, 0, [1.34, 0.66, 0.08], [0.98, 0.95, 0.9], CLS.SNOW), bob: true }, { ...shining('block', 0, 1.34, 0.06, [1.04, 0.09, 0.02], tint), bob: true }, { ...shining('block', -0.1, 1.54, 0.06, [0.82, 0.09, 0.02], tint), bob: true },
     { ...shining('block', 0.16, 1.14, 0.06, [0.62, 0.09, 0.02], tint.map(v => v * 0.85)), bob: true }, { ...solid('crystal', -0.34, 0.86, 0, [0.22, 0.28, 0.08], [0.98, 0.95, 0.9], CLS.SNOW), bob: true }] }),
   shaker: (on, tint) => ({ tall: 1.5, parts: [solid('block', 0, 0, 0, [0.9, 0.56, 0.7], [0.66, 0.44, 0.3], CLS.WOOD), solid('block', 0, 0.54, 0, [1.04, 0.08, 0.8], [0.8, 0.56, 0.36], CLS.WOOD), solid('rockC', 0, 0.6, 0, [0.56, 0.52, 0.42], tint, CLS.SNOW), solid('rockC', 0.14, 1.0, 0, [0.3, 0.3, 0.26], tint.map(v => Math.min(1, v * 1.06)), CLS.SNOW),
@@ -708,7 +837,8 @@ export function entityLook(library, entity, { enemy, game } = {}) {
   if (PEOPLE.has(type)) {
     // One clerk, one Alban, wherever they are met.
     const known = NPC[entity.id] || TRAVELLERS[entity.like] || (/\.(folk-tally|greffier)$/.test(entity.id) ? NPC.clerk : /\.(tale-)?alban$/.test(entity.id) ? NPC.alban : null) || (entity.id === 'village-bard' ? NPC.bard : type === 'ferry' ? NPC.marin : type === 'lostkeeper' ? NPC.tine : null);
-    const base = known
+    const custom = known && library.get(entity.id+'-body') && library.get(entity.id+'-head');
+    const base = custom ? {parts:[{model:entity.id+'-body',scale:1,fineInk:true}],rim:true,multiview:true} : known
       ? { parts: humanParts(library, { variant: known.variant, colors: palette(known.colors), hood: known.hood ?? true, cape: known.cape ?? true, scale: known.scale, extras: known.extras }), rim: true }
       : entity.beast ? foeLook(library, ENEMIES[entity.beast], entity.beast) : villager(library, entity.like || entity.id);
     // A child is a small grown-up; whoever seeks has fireflies all around, as far as the light goes.
@@ -718,10 +848,10 @@ export function entityLook(library, entity, { enemy, game } = {}) {
     // A resident with work to give shows '!', and '?' once it can be handed in.
     const quest = type === 'townsfolk' && game ? townQuestFor(entity.id, game) : null;
     const status = quest ? townQuestStatus(game, quest) : null;
-    const errand = !status || status.completed ? null : !status.accepted ? '!' : status.ready ? '?' : null;
+    const errand = entity.almanac ? almanacMark(entity, game) : entity.master && houseMark(entity, game) ? '!' : !status || status.completed ? null : !status.accepted ? '!' : status.ready ? '?' : null;
     // Moored beside him, the boat must not turn when he does.
     return {
-      ...base, hostile: false, ...(entity.boat ? { parts: [...base.parts, ...boatParts(library, entity.boat)] } : {}), tall: entity.beast ? base.tall : 2.45 * (entity.size || 1), npc: true, facesHero: !entity.boat, mark: service ? '!' : errand,
+      ...base, hostile: false, ...(entity.boat ? { parts: [...base.parts, ...boatParts(library, entity.boat)] } : {}), tall: entity.beast ? base.tall : (base.multiview ? 2.96 : 2.45) * (entity.size || 1), npc: true, facesHero: !entity.boat, mark: service ? '!' : errand,
       light: entity.sight ? { color: [1.5, 1.35, 0.5], radius: entity.sight + 1, height: 1.6 } : known?.light ? { color: [1.6, 1, 0.45], radius: 3.6, height: 1.2 } : null,
     };
   }
@@ -735,6 +865,7 @@ export function entityLook(library, entity, { enemy, game } = {}) {
   switch (type) {
     // What only stands in the way: the thing itself is drawn with the land.
     case 'solid': return { parts: [], tall: 0.1 };
+    case 'festoon': return festoonLook(entity, game);
     case 'stray': return { ...strayLook(library, entity.stray), whole: true, npc: true, facesHero: true, mark: '!' };
     case 'giver': { const one = EVENING_OF[entity.evening]; return { ...keeperLook(library, one.look.model ? { ...one.look } : one.look), npc: true, facesHero: true, whole: !!one.look.body, mark: game && !eveningDone(game, one) ? '!' : null, light: { color: [1.6, 1.05, 0.5], radius: 4.5, height: 1.6 } }; }
     case 'leftthing': { const one = EVENING_OF[entity.evening], { parts, tall } = keepParts(library, one.kept[1], 'linen'); return { parts, tall, mark: '*', light: { color: [2.2, 1.7, 0.8], radius: 5, height: 1.3 }, emitter: 'spark' }; }
@@ -839,6 +970,10 @@ export function entityLook(library, entity, { enemy, game } = {}) {
     case 'wonder': return { parts: [prop(library, 'disc', [0.9, 1, 0.7], { tint: [1, 0.86, 0.5, 1], flat: true })], tall: 1.1, mark: game?.wonders?.includes(entity.id) ? null : '?' };
     case 'notice': if (entity.look) return noticeLook(entity, game); return { parts: [prop(library, 'signpost', 1.3)], tall: 1.3, mark: '?' };
     case 'delve-altar': return { parts: [prop(library, 'block', [1.2, 0.7, 0.8], { tint: [0.55, 0.52, 0.6, 1], cls: CLS.STONE }), prop(library, 'flame', [0.4, 0.7, 0.4], { y: 0.7, tint: [0.6, 0.85, 1, 1], flat: true, sway: 0.1 })], tall: 1.5, mark: '&', light: { color: [0.6, 1, 2], radius: 4, height: 1.3 } };
+    case 'delve-shrine': return { parts: [prop(library, 'rockB', [1.1, 0.5, 1.0], { tint: [0.46, 0.54, 0.64, 1], cls: CLS.STONE }), prop(library, 'crystal', [0.52, 1.1, 0.52], { y: 0.55, tint: [0.45, 0.92, 1, 1], cls: CLS.CRYSTAL, bob: true, spin: true })], tall: 1.7, mark: '&', light: { color: [0.45, 1.1, 1.9], radius: 4.5, height: 1.4 } };
+    case 'delve-coffer': return { parts: [prop(library, 'chest', 1.18, { tint: [0.74, 0.56, 0.34, 1], cls: CLS.WOOD }), prop(library, 'crystal', [0.24, 0.28, 0.24], { y: 0.72, dz: 0.26, tint: [1, 0.82, 0.34, 1], cls: CLS.EMISSIVE, flat: true })], tall: 1.2, mark: '$', light: { color: [1.5, 1.1, 0.45], radius: 3.4, height: 1.0 } };
+    case 'delve-brazier': return { parts: [prop(library, 'pillar', [0.72, 0.65, 0.72], { tint: [0.34, 0.32, 0.36, 1], cls: CLS.METAL }), prop(library, 'flame', [0.58, 0.95, 0.58], { y: 0.65, tint: [1, 0.58, 0.18, 1], cls: CLS.EMISSIVE, flat: true, sway: 0.14 })], tall: 1.6, mark: '^', light: { color: [1.9, 1.0, 0.35], radius: 5.2, height: 1.4, flicker: 0.14 } };
+    case 'delve-oracle': return { parts: [prop(library, 'pillar', [0.68, 1.55, 0.38], { tint: [0.5, 0.46, 0.62, 1], cls: CLS.STONE }), prop(library, 'crystal', [0.34, 0.48, 0.34], { y: 1.58, tint: [0.82, 0.65, 1, 1], cls: CLS.EMISSIVE, bob: true })], tall: 2.0, mark: '?', light: { color: [1.0, 0.72, 1.85], radius: 4.2, height: 1.6 } };
     case 'delve-trap': return { parts: [prop(library, 'disc', [1, 1, 1], { tint: [0.85, 0.25, 0.2, 1], flat: true })], tall: 0.4, mark: '^' };
     // A standing stone: heaped base, tapered slab, worn cap and a few lit runes.
     default: return {

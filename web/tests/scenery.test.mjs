@@ -24,12 +24,15 @@ test('scenery preserves every version 2 fixed-map collision and quest entity', a
   const fixed = screens().filter(a => !a.generated && !a.interior).map(a => (a.id === 'forest' ? LEGACY_FOREST : a.id === 'abbey' ? LEGACY_ABBEY : a));
   assert.deepEqual(fixed.map(a => a.id).sort(), Object.keys(baseline).sort());
   for (const area of fixed) {
-    assert.equal(hash(area.blocked), baseline[area.id].blocked, `Save-compatible terrain: ${area.id}`);
+    // Compare the old rectangle with only its former outer wall restored.
+    const legacy=area.id==='village' ? area.blocked.slice(0,27).map((row,y)=>
+      row.slice(0,65).map((solid,x)=>x===64 || y===26 || solid)) : area.blocked;
+    assert.equal(hash(legacy), baseline[area.id].blocked, `Save-compatible terrain: ${area.id}`);
     // The two ways into the large zone lead elsewhere now; nothing else may move.
     const before = { 'to-forest': { name: 'Les bois de Roncenoire', tx: 2, ty: 14 }, 'to-forest-abbey': { name: 'Roncenoire', tx: 62, ty: 7 }, ...Object.fromEntries(ZONE_REGIONS.map(r => [r.story.id + '.out', { tx: 2, ty: 14 }])) };
     // The economy pass made regional chests hold fewer elixirs.
     const elixirs = e => (e.id.endsWith('.relic-cache') ? 2 : e.id.endsWith('.supply-cache') ? 3 : 0);
-    const entities = area.entities.map(e => (before[e.id] ? { ...e, ...before[e.id] } :
+    const entities = area.entities.filter(e => e.id !== 'crossroads.quatre').map(e => (before[e.id] ? { ...e, ...before[e.id] } :
       elixirs(e) ? { ...e, loot: { ...e.loot, elixir: elixirs(e) } } : e));
     assert.equal(hash(plain(entities)), baseline[area.id].entities, `Quest IDs, positions and rewards: ${area.id}`);
   }

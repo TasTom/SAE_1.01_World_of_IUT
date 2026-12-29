@@ -3,6 +3,8 @@
 // positions per animation frame and one RGBA byte quad (colour + tag) per vertex.
 import { CLS } from './materials.mjs';
 import { swollen } from './wardrobe.mjs';
+import { loadHeroSurfaces } from './hero-blender.mjs';
+import { loadAnatomy } from './hero-anatomy.mjs';
 
 const BASE = new URL('../../assets/models/', import.meta.url);
 
@@ -217,17 +219,43 @@ export class ModelLibrary {
     this.manifest = await response.json();
     const bones = await fetcher(new URL('rig.json', BASE)); if (!bones.ok) throw new Error('Squelette introuvable');
     this.rig = await bones.json();
-    await Promise.all(Object.entries(this.manifest).map(async ([name, meta]) => {
-      const file = await fetcher(new URL(name + '.bin', BASE));
+    const loadModel = async ([name, meta], target=this.models) => {
+      const file = await fetcher(new URL((meta.file || name) + '.bin', BASE));
       if (!file.ok) throw new Error('Modèle introuvable : ' + name);
       const buffer = await file.arrayBuffer();
       const colorBytes = meta.vertices * 4;
-      this.models.set(name, {
+      if(meta.layers && (meta.layers.some(l=>l.count<=0||l.count%3) ||
+          meta.layers.reduce((sum,l)=>sum+l.count,0)!==meta.vertices ||
+          buffer.byteLength!==colorBytes+meta.vertices*6*meta.frames)){
+        throw Error('Couches 3D incompatibles : '+name);
+      }
+      target.set(name, {
         meta,
         colors: new Uint8Array(buffer, 0, colorBytes),
         positions: new Int16Array(buffer, colorBytes, meta.vertices * 3 * meta.frames),
       });
-    }));
+    };
+    const optional = async id => {
+      const response = await fetcher(new URL(id+'.json', BASE));
+      if (!response.ok) return;
+      const entries = await response.json();
+      const pair=new Map();
+      await Promise.all(Object.entries(entries).map(e=>loadModel(e,pair)));
+      const head=pair.get(id+'-head');
+      if(!head || !pair.has(id+'-body'))throw Error('Paire 3D incomplète : '+id);
+      if(head.meta.file){
+        const shapes=await fetcher(new URL(head.meta.file.replace(/-head$/,'-face')+'.bin', BASE));
+        if(!shapes.ok) throw Error('Expressions introuvables : '+id);
+        head.morphs=new Int8Array(await shapes.arrayBuffer());
+        if(head.morphs.length!==8*head.meta.vertices) throw Error('Expressions incompatibles : '+id);
+      }
+      for(const [name,model] of pair) this.models.set(name,model);
+      Object.assign(this.manifest,entries);
+    };
+    await Promise.all([...Object.entries(this.manifest).map(e=>loadModel(e)),
+      loadHeroSurfaces(fetcher,BASE,this.rig).then(data=>{this.heroSurfaces=data;}),
+      loadAnatomy(fetcher,BASE,this.rig).then(data=>{this.anatomy=data;}),
+      ...['mira','orren','lys'].map(id=>optional(id).catch(error=>console.warn(id+' : modèle de secours',error)))]);
     for (const [name, model] of this.models) if (name === 'human' || name.startsWith('hood-')) this.models.set(name, swollen(this.rig, model));
     return this;
   }
