@@ -155,19 +155,19 @@ function leaves(g,c) {
 }
 function maple(g,c) {
   const trunk=t=>[.3*sin(6*t),3.76*t-.09,.22*sin(4*t)];
-  strand(g,trunk,6,.61,.19,wood,W,9);
-  for(let i=0;i<11;i++) {
+  strand(g,trunk,6,.61,.19,wood,W,7);
+  for(let i=0;i<9;i++) {
     const a=2.4*i,dx=cos(a),dz=sin(a),r=2.32+.54*sin(4*i),h=3.08+.61*cos(a*3);
     const elbow=[dx*1.14,h-.86,dz*.87],bud=[dx*r,h,dz*r*.86];
-    g.limb([dx*1.78,-.01,dz*1.57],trunk(.21),.068,.29,wood,W);
-    g.limb(trunk(.38),elbow,.28,.17,wood,W);
-    g.limb(elbow,bud,.18,.07,oak,W);
-    spray(g,bud,1.19,.8,c[i%4],i*11+27);
+    g.limb([dx*1.78,-.01,dz*1.57],trunk(.21),.068,.29,wood,W,5);
+    g.limb(trunk(.38),elbow,.28,.17,wood,W,5);
+    g.limb(elbow,bud,.18,.07,oak,W,5);
+    spray(g,bud,1.22,.82,c[i%4],i*11+27);
     for(let j=0;j<3;j++) {
       const tip=[bud[0]+.91*cos(a+2*j),h+.56*sin(2*j+i),bud[2]+1.09*sin(a+2*j)];
       g.limb(bud,tip,.095,.036,wood,W,4);
-      spray(g,tip,.63,.49,c[(j+i+2)%4],i*4+j);
-      for(let k=0;k<4;k++) {
+      spray(g,tip,.65,.5,c[(j+i+2)%4],i*4+j);
+      for(let k=0;k<3;k++) {
         const px=tip[0]+.53*cos(2*k+i),py=tip[1]+.49*sin(k+j),pz=tip[2]+.5*sin(k*3);
         g.tri([px-.18,py,pz],[px,py+.18,pz-.12],[px+.21,py-.08,pz+.19],c[k],CLS.FLOWER);
       }
