@@ -1,4 +1,4 @@
-// Filterable, sortable Inventory helpers and comparison badges.
+// Filterable, searchable, sortable Inventory & Bestiary helpers and comparison badges.
 export const BAG_TABS = [
   ['all', 'Tout'],
   ['weapon', 'Armes'],
@@ -14,6 +14,17 @@ export const BAG_SORTS = [
   ['delta', 'Gain'],
   ['name', 'Nom'],
 ];
+
+export const BESTIARY_FILTERS = [
+  ['all', 'Tout'],
+  ['known', 'Vaincus'],
+  ['unknown', 'Inconnus'],
+  ['boss', 'Boss'],
+];
+
+export function normalizeQuery(text) {
+  return String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
 
 export function bagTabMatch(tab, item) {
   if (!item) return false;
@@ -38,8 +49,14 @@ export function bagCounts(bag, items, setsCount = 0) {
   return counts;
 }
 
-export function filterAndSortBag(bag, { tab = 'all', sort = 'power', items, powerOf, isWorn, deltaOf }) {
-  const rows = Object.entries(bag || {}).filter(([id, count]) => count > 0 && bagTabMatch(tab, items[id]));
+export function filterAndSortBag(bag, { tab = 'all', sort = 'power', query = '', items, powerOf, isWorn, deltaOf }) {
+  const needle = normalizeQuery(query);
+  const rows = Object.entries(bag || {}).filter(([id, count]) => {
+    if (!(count > 0) || !bagTabMatch(tab, items[id])) return false;
+    if (!needle) return true;
+    const item = items[id];
+    return normalizeQuery(`${item.name} ${item.description || ''} ${id}`).includes(needle);
+  });
   rows.sort(([a], [b]) => {
     const wornDiff = Number(!!isWorn(b)) - Number(!!isWorn(a));
     if (wornDiff) return wornDiff;
@@ -52,6 +69,17 @@ export function filterAndSortBag(bag, { tab = 'all', sort = 'power', items, powe
     return dp || items[a].name.localeCompare(items[b].name, 'fr');
   });
   return rows;
+}
+
+export function filterBestiaryEntries(entries, { query = '', filter = 'all', isBoss = () => false } = {}) {
+  const needle = normalizeQuery(query);
+  return (entries || []).filter(entry => {
+    if (filter === 'known' && !entry.defeated) return false;
+    if (filter === 'unknown' && entry.defeated) return false;
+    if (filter === 'boss' && !isBoss(entry)) return false;
+    if (!needle) return true;
+    return normalizeQuery(`${entry.name || ''} ${entry.kind || ''} ${entry.text || ''} ${entry.id || ''}`).includes(needle);
+  });
 }
 
 export function deltaBadge(h, label, now, then) {

@@ -15,7 +15,7 @@ import { QUESTS, REGION_BY_ID } from './campaign-content.mjs';
 import { regionBand } from './region-balance.mjs';
 import { createGame, stats, entities, nearby, objective, interact, choose, closeDialog, combatAction, combatEnemy, intent, equip, glide, setTravelerAppearance, usePotion, potionInfo, log, questStatus, completedRegions, fastTravel, effectStyleFor,
   trialFor, foePlan, techniqueState, prepareTechnique, canPrepare, sparkCost, guardGain, techniqueCost, techniqueRest, isWorn, powerOf, foeBlow, healingOf, setDifficulty, takeStock, listen, keepCompany,
-  choosePath, spendPoint, spendGift, spendForMe, elementOfFoe, elementOfChoice, matchOf, gaugeOf, noon, foeStrike, gestureOf, plainBlow, foesOf, aimAt, aimNext, beastState, wearSet, wideOf, wornItems, perks, glassOf, warmth, leading, trialHud } from './engine.mjs';
+  choosePath, spendPoint, spendGift, spendForMe, elementOfFoe, elementOfChoice, matchOf, gaugeOf, noon, foeStrike, gestureOf, plainBlow, foesOf, aimAt, aimNext, beastState, mateState, takeAlong, talkAlong, wearSet, wideOf, wornItems, perks, glassOf, warmth, leading, trialHud } from './engine.mjs';
 import { ROLES, reachLine, packSize } from './packs.mjs';
 import { PATHS, PATH_BY_ID, NODE_BY_ID, pathOf, treeLeft, giftsLeft } from './paths.mjs';
 import { ELEMENTS, ARM_OF, familyOf, garbOf, natureOf, againstElement } from './elements.mjs';
@@ -55,6 +55,9 @@ import { largeNext } from './large.mjs';
 import { feteNext } from './fete.mjs';
 import { confinsNext } from './confins.mjs';
 import { ordersNext, houseTune } from './orders/next.mjs';
+import { matesErrand, matesPages, matesTab, moveLine } from './ui/mates-view.mjs';
+import { mateOf, matesNext } from './mates/rules.mjs';
+import { bodyOf } from './mates/mates.mjs';
 import { ordersErrand, ordersPages, ordersTab, weekNews, jobNews } from './ui/orders-view.mjs';
 import { CHRONICLES, ENDINGS, PACTS, chroniclesKnown, pactsFound } from './saga.mjs';
 import { taleOf, tally } from './tales.mjs';
@@ -63,7 +66,7 @@ import { bountyLines, countOf, progressOf } from './bounties.mjs';
 import { de } from './words.mjs';
 import { DEFAULT_PREFS, loadPrefs, savePrefs, applyPrefs, settingsPanel } from './ui/settings.mjs';
 import { journalPanel } from './ui/journal-view.mjs';
-import { BAG_TABS, BAG_SORTS, bagCounts, filterAndSortBag, deltaBadge } from './ui/bag-view.mjs';
+import { BAG_TABS, BAG_SORTS, BESTIARY_FILTERS, bagCounts, filterAndSortBag, filterBestiaryEntries, deltaBadge } from './ui/bag-view.mjs';
 import { handleModalKey } from './ui/nav.mjs';
 import { logoNode } from './ui/logo.mjs';
 import { createTitleBackdrop } from './ui/title-backdrop.mjs';
@@ -90,7 +93,7 @@ let touchDirection = null, walkFrame = 0, walkLast = 0, walked = false, paced = 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const TRACK_KEY = 'kavok.ui.track';
 let uiPrefs = loadPrefs(window.localStorage);
-let journalTab = 'active', bagTab = 'all', bagSort = 'power', trackedQuest = null;
+let journalTab = 'active', bagTab = 'all', bagSort = 'power', bagQuery = '', codexQuery = '', codexFilter = 'all', trackedQuest = null;
 try { trackedQuest = window.localStorage.getItem(TRACK_KEY) || null; } catch { /* session only */ }
 applyPrefs(document.documentElement, uiPrefs, reducedMotion.matches);
 reducedMotion.addEventListener?.('change', () => applyPrefs(document.documentElement, uiPrefs, reducedMotion.matches));
@@ -141,6 +144,7 @@ try { minimapCollapsed = window.localStorage.getItem(MINIMAP_KEY) === '1'; } cat
 let soundLevel = 1;
 try { const kept = window.localStorage.getItem(SOUND_KEY); if (/^[0-2]$/.test(kept || '')) soundLevel = Number(kept); } catch { /* storage closed: the default will do */ }
 const sound = new Sound(soundLevel);
+sound.setMix({ music: uiPrefs.musicMix, sfx: uiPrefs.sfxMix });
 
 let storage;
 try { storage = window.localStorage; }
@@ -352,7 +356,7 @@ const toasts = h('div', { class: 'toasts', popover: 'manual', 'aria-hidden': 'tr
 document.body.append(toasts);
 // A gain, told for a few seconds above everything else.
 function toast(kind, title, text) {
-  const note = h('div', { class: 'toast toast-' + kind }, h('p', { class: 'eyebrow' }, kind === 'level' ? 'Niveau' : kind === 'deed' ? 'Exploit' : kind === 'title' ? 'Titre' : kind === 'trade' ? 'Métier' : kind === 'day' ? 'Almanach' : kind === 'find' ? 'Trouvé' : kind === 'order' ? 'Confrérie' : 'Contrat'), h('strong', {}, title), text ? h('p', {}, text) : null);
+  const note = h('div', { class: 'toast toast-' + kind }, h('p', { class: 'eyebrow' }, kind === 'level' ? 'Niveau' : kind === 'deed' ? 'Exploit' : kind === 'title' ? 'Titre' : kind === 'trade' ? 'Métier' : kind === 'mate' ? 'En chemin' : kind === 'day' ? 'Almanach' : kind === 'find' ? 'Trouvé' : kind === 'order' ? 'Confrérie' : 'Contrat'), h('strong', {}, title), text ? h('p', {}, text) : null);
   toasts.append(note);
   while (toasts.children.length > 5) toasts.firstChild.remove();
   // Shown again each time, to stay above a dialog opened since.
@@ -386,6 +390,8 @@ function react(news) {
   if (!news) return;
   for (const title of news.paid) toast('paid', title, 'Rempli et payé.');
   for (const one of news.houses) { const { title, text } = jobNews(one); toast('order', title, text); }
+  // Said on the road: the journal of the screen tells it; where there is none, it is shown apart.
+  if (news.said && shell && getComputedStyle(shell.parts.log).display === 'none') toast('mate', news.said.mate.name, news.said.text);
   if (news.fresh.length > 2) toast('deed', `${news.fresh.length} exploits`, coarse.matches ? 'À lire dans Renom.' : 'À lire dans Renom, touche K.');
   else for (const deed of news.fresh) toast('deed', deed.name, `${deed.text} Renom +${deed.renown}.`);
   if (news.title) toast('title', news.title.name, 'On vous appelle ainsi, désormais.');
@@ -426,23 +432,25 @@ function refreshShell() {
     else if (e.errand && !townQuestStatus(game, e.errand)?.completed) questTargetIds.add(e.id);
     else if (e.type === 'questgiver') questTargetIds.add(e.id);
   }
-  parts.minimap.hidden = !!settings.plan;
+  parts.minimap.hidden = !!settings.plan || uiPrefs.showMinimap === 'off';
   parts.minimap.classList.toggle('collapsed', minimapCollapsed);
-  if (!settings.plan) {
+  if (!parts.minimap.hidden) {
     const mmKey = [area.id, Math.round(game.x), Math.round(game.y), visibleEntities.length, minimapCollapsed ? '1' : '0', questTargetIds.size].join('|');
     set(parts.minimap, mmKey, () => renderMinimap(h, { area, entities: visibleEntities, x: game.x, y: game.y, questIds: questTargetIds, collapsed: minimapCollapsed }));
   }
-  set(parts.menu, 'menu', () => [
+  set(parts.menu, 'menu' + (game.mates.with || ''), () => [
+    mateOf(game) ? keyed('L', mateOf(game).name, 'mate-word', { class: 'mate-menu', 'aria-label': `Parler à ${mateOf(game).name}` }) : null,
     keyed('I', 'Sac', 'inventory'), keyed('J', 'Quêtes', 'journal'), keyed('M', 'Atlas', 'atlas'), keyed('B', 'Bestiaire', 'bestiary'),
     keyed('X', 'Voie', 'wayPanel'), keyed('T', 'Techniques', 'techniques'), keyed('C', 'Tenue', 'appearance'), keyed('K', 'Renom', 'renownPanel'), keyed('Y', 'Métiers', 'tradesPanel'), keyed('P', 'Sauver', 'saves'), keyed('G', 'Réglages', 'settings'), keyed('?', 'Aide', 'help'),
   ]);
   const waiting = treeLeft(game) + giftsLeft(game), way = pathOf(game);
-  set(parts.status, [way?.id, waiting, p.level, p.gold, p.hp, s.maxHp, p.mana, s.maxMana, s.attack, s.armor, p.xp, s.nextXp, potion.count, p.weapon, p.armor].join('|'), () => [
+  set(parts.status, [way?.id, waiting, p.level, p.gold, p.hp, s.maxHp, p.mana, s.maxMana, s.attack, s.armor, p.xp, s.nextXp, potion.count, p.weapon, p.armor, game.mates.with].join('|'), () => [
     h('div', { class: 'status-head' }, h('strong', {}, way ? h('span', { class: 'way-name', style: `--way:${way.tint}` }, way.name + ' ') : null, `Niveau ${p.level}`), h('span', { class: 'gold' }, `${p.gold} or`)),
     gauge('Vie', p.hp, s.maxHp, 'life'), aura(p.mana, s.maxMana), p.level < MAX_LEVEL ? gauge('Expérience', p.xp, s.nextXp, 'xp') : h('p', { class: 'gear' }, 'Niveau maximum atteint'),
     h('p', { class: 'gear' }, `Attaque ${s.attack} · Défense ${s.armor}`, h('br'), `${ITEMS[p.weapon].name} · ${ITEMS[p.armor].name}`),
     !way || waiting ? h('button', { type: 'button', class: 'waiting', 'data-act': 'wayPanel' }, key('X'), h('span', {}, way ? `${waiting} point${waiting > 1 ? 's' : ''} à placer` : 'Choisir une voie')) : null,
     keyed('H', `Se soigner (${potion.count})`, 'potion', { disabled: !potion.count || p.hp === s.maxHp }),
+    mateOf(game) ? keyed('L', `Parler à ${mateOf(game).name}`, 'mate-word', { class: 'mate-word' }) : null,
   ]);
   // The latest errands still open sit under the main objective.
   const contracts = game.bounties.offers.map((offer, slot) => offer.state === 'taken' ? bountyLines(game, slot) : null).filter(Boolean).map(({ title, progress }) => ({ id: 'contract:' + title, line: `Contrat · ${title} — ${progress}` }));
@@ -450,9 +458,9 @@ function refreshShell() {
   const allOpen = [...contracts, ...errands];
   const pinned = trackedQuest && allOpen.find(e => e.id === trackedQuest);
   const open = pinned ? [pinned, ...allOpen.filter(e => e !== pinned)].slice(0, 3) : allOpen.slice(-3);
-  const page = almanacErrand(game), house = ordersErrand(game);
-  set(parts.quest, [quest.title, quest.text, trackedQuest || '', page, house, ...open.map(e => e.line)].join('|'), () => [h('p', { class: 'eyebrow' }, 'Objectif'), h('h2', {}, quest.title), h('p', {}, withKeys(quest.text)),
-    open.map(errand => h('p', { class: 'errand' + (errand.id === trackedQuest ? ' pinned' : '') }, (errand.id === trackedQuest ? '★ ' : '') + errand.line)), page ? h('p', { class: 'errand' }, page) : null, house ? h('p', { class: 'errand' }, house) : null]);
+  const page = almanacErrand(game), house = ordersErrand(game), mate = matesErrand(game);
+  set(parts.quest, [quest.title, quest.text, trackedQuest || '', page, house, mate, ...open.map(e => e.line)].join('|'), () => [h('p', { class: 'eyebrow' }, 'Objectif'), h('h2', {}, quest.title), h('p', {}, withKeys(quest.text)),
+    open.map(errand => h('p', { class: 'errand' + (errand.id === trackedQuest ? ' pinned' : '') }, (errand.id === trackedQuest ? '★ ' : '') + errand.line)), page ? h('p', { class: 'errand' }, page) : null, house ? h('p', { class: 'errand' }, house) : null, mate ? h('p', { class: 'errand' }, mate) : null]);
   const recent = game.log.slice(-3);
   set(parts.log, recent.join('|'), () => recent.map(message => h('p', {}, message)));
   const hint = hintLine(), hot = warmth(game);
@@ -462,7 +470,7 @@ function refreshShell() {
   else if (led && !game.ui) set(parts.hint, 'led' + led.left + led.text, () => h('p', { class: 'hint heat ' + (led.alert ? 'heat-5' : 'heat-led') }, h('span', { class: 'heat-bar', role: 'img', 'aria-label': `Regards permis : ${led.left - 1}` }, Array.from({ length: led.of }, (_, i) => h('i', { class: i < led.left ? 'on' : '' }))), h('strong', {}, led.alert ? 'Lumière !' : 'Derrière vous'), ' ', led.text));
   else if (!game.ui) set(parts.hint, heat ? 'heat' + heat.level + heat.turn : hint?.id || '', () => heat ? h('p', { class: 'hint heat heat-' + heat.level }, h('span', { class: 'heat-bar', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4, 5].map(i => h('i', { class: i <= heat.level ? 'on' : '' }))), h('strong', {}, heat.word), ' ', heat.turn) : hint ? h('p', { class: 'hint' }, withKeys(hint.text)) : null);
   set(parts.prompt, near ? near.id : '', () => near
-    ? keyed('E', `${near.type === 'crop' ? TRADE_BY_ID[near.trade].verb + ' :' : near.verb || (near.type === 'notice' && near.look ? 'Regarder :' : VERBS[near.keepsake ? 'keepsake' : near.type]) || (PEOPLE_TYPES.has(near.type) ? 'Parler à' : 'Examiner')} ${near.name}${near.type === 'enemy' && packSize(near) > 1 ? ` et ${['', '', 'un autre', 'deux autres', 'trois autres'][packSize(near)]}` : ''}`, 'interact', { class: 'prompt' })
+    ? keyed('E', `${near.type === 'crop' ? TRADE_BY_ID[near.trade].verb + ' :' : near.verb || (near.type === 'notice' && near.look ? 'Regarder :' : VERBS[near.keepsake ? 'keepsake' : near.type]) || (PEOPLE_TYPES.has(near.type) ? 'Parler à' : 'Examiner')} ${near.name.replace(/^(L'|La |Un |Une )/, word => word.toLowerCase())}${near.type === 'enemy' && packSize(near) > 1 ? ` et ${['', '', 'un autre', 'deux autres', 'trois autres'][packSize(near)]}` : ''}`, 'interact', { class: 'prompt' })
     : null);
   set(parts.tools, [settings.cycle, settings.plan, settings.zoom, settings.night, settings.motion, settings.lightPlus, view?.supported, sound.level].join('|'), () => [
     keyed('O', SOUND_NAMES[sound.level], 'sound', { 'aria-label': 'Son : ' + SOUND_NAMES[sound.level], class: sound.supported ? '' : 'gone' }),
@@ -516,13 +524,14 @@ const cased = (library, look, glass, key) => (glass ? glassLook(library, look, g
 // What stands around a foe: the sheet it hides under, or the door it has left open behind it.
 const veiled = (library, look, foe) => (foe.draped ? sheetLook(library, look) : foe.ajar ? doorLook(library, look) : foe.grudge ? tallyLook(library, look) : look);
 function combatDialog() {
-  const ui = game.ui, enemy = combatEnemy(game), p = game.player, s = stats(game), potion = potionInfo(game), foes = foesOf(game), many = foes.length > 1, beast = beastState(game);
+  const ui = game.ui, enemy = combatEnemy(game), p = game.player, s = stats(game), potion = potionInfo(game), foes = foesOf(game), many = foes.length > 1, beast = beastState(game), mate = mateState(game);
   const set3d = ensureStage();
   if (set3d.supported) {
     set3d.show({
       key: castKey(ui.entityId), enraged: ui.enraged, mode: 'duel', ...sceneFor(areaFor(game)),
       hero: library => heroLook(library, game.appearance, outfitOf(game), style), ...(many ? { foes: foes.map(one => ({ look: library => { const seen = cased(library, partLook(library, eliteLook(foeLook(library, one.enemy, one.enemyId), one.affix), one.role), one.glass, one.enemyId); return veiled(library, seen, one); }, down: one.hp <= 0, enraged: one.enraged, target: one.target })) } : { foe: library => { const seen = cased(library, eliteLook(foeLook(library, enemy, ui.enemyId), ui.affix), foes[0].glass, ui.enemyId); return veiled(library, seen, foes[0]); } }),
       friend: friendOf(game) && (library => strayLook(library, game.strays.friend, true)),
+      mate: mateOf(game) && (library => entityLook(library, bodyOf(game.mates.with), { game })),
     });
     set3d.pause(false);
   }
@@ -566,14 +575,15 @@ function combatDialog() {
     // A heavy blow prepared by someone who is not looked at must not pass unseen.
     h('p', { class: 'intent intent-' + intentKind }, h('span', { class: 'intent-badge' }, intentTag), ' ', many ? h('span', { class: 'aimed' }, (enemy.role ? ROLES[enemy.role].name : enemy.said || enemy.name) + ' — ') : null, h('strong', { class: 'strike el-' + strike.element }, strike.name + '. '), intent(game), blow && !blow.bare && ui.turn === 1 && perks(game).mist ? h('strong', { class: 'blow' }, ' La brume vous cache : aucun dégât ce tour-ci.') : blow ? h('strong', { class: 'blow' + (blow.bare >= p.hp ? ' deadly' : '') }, ` ${many ? 'À eux tous : ' : ''}${blow.bare} dégâts, ${blow.guarded} en garde${blow.bare >= p.hp ? many ? '. Ils vous tueraient' : '. Il vous tuerait' : ''}.`) : null, many ? foes.filter(one => !one.target && one.hp > 0 && ['heavy', 'crush'].includes(one.plan)).map(one => h('strong', { class: 'beware' }, ` Attention, ${one.role ? ROLES[one.role].name.toLowerCase() : one.enemy.said || one.enemy.name} : ${PLAN_NAMES[one.plan]}, ${one.blow.bare} dégâts.`)) : null, after ? h('span', { class: 'after' }, ` Ensuite : ${after}.`) : null),
     trying ? null : h('div', { class: 'battle-log' }, ui.text.map(text => h('p', {}, text)), hint ? h('p', { class: 'hint' }, withKeys(hint.text)) : null),
-    trying ? trying.element : h('div', { class: 'battle-actions' + (beast ? ' with-beast' : '') },
+    trying ? trying.element : h('div', { class: 'battle-actions' + (beast && mate ? ' with-two' : beast || mate ? ' with-beast' : '') },
       action('1', arm.act, [`${plainBlow(game, 'attack')} dégâts${stops(plainBlow(game, 'attack'))}`, taken('attack')], 'attack'),
       action('2', path?.spark.name || 'Étincelle', [`${plainBlow(game, 'magic')} dégâts${stops(plainBlow(game, 'magic'))} · ${sparkCost(game) ? sparkCost(game) + ' aura' : 'gratuit'}`, taken('magic')], 'magic', p.mana < sparkCost(game)),
       action('3', 'Garde', `+${guardGain(game)} aura${guardReflect ? ` · renvoie ${guardReflect}` : ''}`, 'guard'),
       action('4', 'Soin', `+${potion.healing} PV · encore ${potion.count}${perks(game).brew ? ' · sans perdre de tour' : ''}`, 'potion', !potion.count || p.hp === s.maxHp),
       action('5', 'Fuir', enemy.boss ? 'Voie fermée' : 'Rompre le combat', 'flee', foes.some(one => one.enemy.boss)),
       // Sent forward, it costs no turn.
-      beast ? h('button', { type: 'button', 'data-act': 'fight', 'data-choice': 'beast', disabled: beast.wait > 0, class: 'beast', title: beast.move.text }, key('B'), h('span', {}, beast.friend.name), h('small', {}, beast.wait ? `Souffle encore ${beast.wait} tour${beast.wait > 1 ? 's' : ''}` : `${beast.move.name}${beast.damage ? ` · ${beast.damage}` : ''}`)) : null),
+      beast ? h('button', { type: 'button', 'data-act': 'fight', 'data-choice': 'beast', disabled: beast.wait > 0, class: 'beast', title: beast.move.text }, key('B'), h('span', {}, beast.friend.name), h('small', {}, beast.wait ? `Souffle encore ${beast.wait} tour${beast.wait > 1 ? 's' : ''}` : `${beast.move.name}${beast.damage ? ` · ${beast.damage}` : ''}`)) : null,
+      mate ? h('button', { type: 'button', 'data-act': 'fight', 'data-choice': 'mate', disabled: mate.wait > 0, class: 'beast mate', title: `${mate.move.text} (${moveLine(mate.move, mate.damage)})` }, key('L'), h('span', {}, mate.friend.name), h('small', {}, mate.wait ? `Souffle encore ${mate.wait} tour${mate.wait > 1 ? 's' : ''}` : `${mate.move.name}${mate.damage ? ` · ${mate.damage}` : ''}`)) : null),
     !trying && game.techniques.ready.length ? h('div', { class: 'battle-actions techniques' }, game.techniques.ready.map((id, index) => {
       const { t, cost, damage, blocked } = techniqueState(game, id);
       return h('button', { type: 'button', 'data-act': 'fight', 'data-choice': 'tech:' + id, disabled: !!blocked, class: 'school-' + t.school + (blocked ? '' : matchClass('tech:' + id)), title: `${t.text} ${reachLine(t.wide ? { ...t, wide: wideOf(game, t) } : t)}`.trim() },
@@ -588,8 +598,8 @@ function engineDialog() {
   if (ui.kind === 'combat') return combatDialog();
   let figure = null;
   // A person is shown in 3D, as they stand in the world; drawings cover the rest.
-  const beast = ui.choices?.find(choice => choice.stray)?.stray;
-  if (speaker && fieldKinds.has(speaker.type) && ui.kind === 'dialog') {
+  const beast = ui.choices?.find(choice => choice.stray)?.stray, along = ui.mate && bodyOf(ui.mate);
+  if (!along && speaker && fieldKinds.has(speaker.type) && ui.kind === 'dialog') {
     const set3d = ensureStage(), item = speaker;
     if (set3d.supported) {
       set3d.show({ key: castKey('field.' + item.id), mode: 'bust', ...sceneFor(areaFor(game)),
@@ -598,11 +608,11 @@ function engineDialog() {
       set3d.pause(false);
       figure = h('div', { class: 'bust' }, set3d.element);
     }
-  } else if (ui.art === 'kovak' || beast || speaker && PEOPLE_TYPES.has(speaker.type)) {
+  } else if (ui.art === 'kovak' || beast || along || speaker && PEOPLE_TYPES.has(speaker.type)) {
     const set3d = ensureStage();
     if (set3d.supported) {
       const person = ui.art === 'kovak' ? { id: 'kovak', enemy: 'kovak', type: 'enemy', name: 'Kovak' }
-        : beast ? { id: 'bust.' + beast + game.strays.home.includes(beast), type: game.strays.home.includes(beast) ? 'straypet' : 'stray', stray: beast, name: STRAY_OF[beast].name } : speaker;
+        : beast ? { id: 'bust.' + beast + game.strays.home.includes(beast), type: game.strays.home.includes(beast) ? 'straypet' : 'stray', stray: beast, name: STRAY_OF[beast].name } : along || speaker;
       set3d.show({
         key: castKey(person.id), mode: 'bust', conversation: !beast && !person.enemy,
         speech:{id:person.id,lines:ui.text,emotion:ui.emotion}, ...sceneFor(areaFor(game)),
@@ -726,14 +736,20 @@ function inventory() {
       BAG_TABS.map(([id, label]) => button(`${label} (${counts[id] || 0})`, 'bag-tab', {
         'data-id': id, role: 'tab', 'aria-selected': String(bagTab === id), class: bagTab === id ? 'active' : '',
       }))),
+    bagTab !== 'sets' ? h('div', { class: 'search-wrap' },
+      h('input', { type: 'search', class: 'ui-search', 'data-search': 'bag', value: bagQuery, placeholder: 'Rechercher un objet…', 'aria-label': 'Rechercher un objet dans le sac' }),
+      bagQuery ? button('×', 'bag-clear', { class: 'search-clear', 'aria-label': 'Effacer la recherche' }) : null) : null,
     bagTab !== 'sets' ? h('div', { class: 'sort-bar', role: 'group', 'aria-label': 'Trier les objets' },
       h('span', { class: 'muted' }, 'Tri'),
       BAG_SORTS.map(([id, label]) => button(label, 'bag-sort', {
         'data-id': id, 'aria-pressed': String(bagSort === id), class: bagSort === id ? 'active' : '',
       }))) : null);
   const filtered = bagTab === 'all' || bagTab === 'sets' ? null : filterAndSortBag(game.bag, {
-    tab: bagTab, sort: bagSort, items: ITEMS, powerOf: id => powerOf(game, id), isWorn: id => isWorn(game, id), deltaOf: bagDelta,
+    tab: bagTab, sort: bagSort, query: bagQuery, items: ITEMS, powerOf: id => powerOf(game, id), isWorn: id => isWorn(game, id), deltaOf: bagDelta,
   });
+  const allMatches = bagTab === 'all' ? BAG_SECTIONS.map(([title, kinds]) => [title, filterAndSortBag(Object.fromEntries(Object.entries(game.bag).filter(([id]) => kinds.includes(ITEMS[id]?.kind))), {
+    tab: 'all', sort: bagSort, query: bagQuery, items: ITEMS, powerOf: id => powerOf(game, id), isWorn: id => isWorn(game, id), deltaOf: bagDelta,
+  })]).filter(([, rows]) => rows.length) : [];
   return [modalHeader('Votre sac'),
     fitting ? h('div', { class: 'try-on', role: 'status' },
       h('strong', {}, 'Essai : ' + ITEMS[fitting].name), button('Équiper', 'equip', { 'data-item': fitting, class: 'primary' }),
@@ -744,19 +760,14 @@ function inventory() {
         h('span', { class: 'slot-icon', 'aria-hidden': 'true' }, ({ Arme: '+==>', Armure: '[#]', Anneau: '(o)', Talisman: '<*>' })[place]), ' ', place),
         id ? drawing(ITEMS[id]) : null, h('strong', { class: 'gold' }, id ? ITEMS[id].name : 'Rien'),
         id ? traitLines(ITEMS[id].trait).map(line => h('small', { class: line.startsWith('-') ? 'worse' : 'trait' }, line)) : h('small', {}, 'Une place libre.'))),
-      game.strays.home.length ? h('div', { class: friendOf(game) ? '' : 'empty' }, h('span', { class: 'eyebrow' }, 'Compagnon'), h('strong', { class: 'gold' }, friendOf(game)?.name || 'Personne'), h('small', { class: friendOf(game) ? 'trait' : '' }, friendOf(game) ? giftOf(friendOf(game)) : 'À choisir dans Tenue [C].')) : null,
+      game.strays.home.length ? h('div', { class: friendOf(game) ? '' : 'empty' }, h('span', { class: 'eyebrow' }, 'Bête'), h('strong', { class: 'gold' }, friendOf(game)?.name || 'Personne'), h('small', { class: friendOf(game) ? 'trait' : '' }, friendOf(game) ? giftOf(friendOf(game)) : 'À choisir dans Tenue [C].')) : null,
       setsWorn(wornItems(game)).filter(one => one.count > 1).map(({ set, count, whole }) => h('div', { class: 'set-worn' }, h('span', { class: 'eyebrow' }, `Panoplie, ${count} sur ${set.pieces.length}`), h('strong', { class: 'gold' }, set.name),
         stepLines(set).filter(step => step.at <= count).map(step => h('small', { class: whole && step.at === count ? 'trait full' : 'trait' }, step.lines.join('. '))))))),
     tabBar,
     bagTab === 'sets' ? h('div', { class: 'sets-expanded' }, SETS.map(set => setCard(set)))
-      : bagTab === 'all' ? [setsList(), BAG_SECTIONS.map(([title, kinds]) => {
-        const held = filterAndSortBag(Object.fromEntries(Object.entries(game.bag).filter(([id]) => kinds.includes(ITEMS[id]?.kind))), {
-          tab: 'all', sort: bagSort, items: ITEMS, powerOf: id => powerOf(game, id), isWorn: id => isWorn(game, id), deltaOf: bagDelta,
-        });
-        return held.length ? [h('h3', {}, title), held.map(([id, count]) => bagItem(id, count))] : null;
-      })]
+      : bagTab === 'all' ? [bagQuery ? null : setsList(), allMatches.length ? allMatches.map(([title, held]) => [h('h3', {}, title), held.map(([id, count]) => bagItem(id, count))]) : h('p', { class: 'empty-note muted' }, `Aucun objet ne correspond à « ${bagQuery} ».`)]
         : filtered.length ? filtered.map(([id, count]) => bagItem(id, count))
-          : h('p', { class: 'empty-note muted' }, 'Aucun objet dans cette catégorie pour le moment.'),
+          : h('p', { class: 'empty-note muted' }, bagQuery ? `Aucun objet ne correspond à « ${bagQuery} ».` : 'Aucun objet dans cette catégorie pour le moment.'),
     bagTab === 'all' || bagTab === 'jewel' ? h('details', { class: 'finds' }, h('summary', {}, `Anneaux et talismans : ${Object.keys(TRINKETS).filter(id => game.bag[id]).length} sur ${Object.keys(TRINKETS).length}`),
       Object.values(TRINKETS).filter(t => !game.bag[t.id]).map(t => h('p', { class: 'technique-hint' }, h('strong', {}, t.name), h('span', { class: 'muted' }, ' — ' + findHint(t))))) : null,
     bagTab === 'all' ? [
@@ -838,7 +849,7 @@ function appearance() {
         button(selected ? 'Tenue portée' : 'Porter', 'appearance-choice', { 'data-appearance': entry.id, disabled: selected }));
     })),
     h('p', { class: 'muted' }, 'Tenue actuelle : ' + travelerAppearance(game.appearance).name + '.'),
-    h('h3', {}, `Votre compagnon — ${game.strays.home.length} sur ${STRAYS.length}`), h('p', { class: 'muted' }, game.strays.home.length ? 'Une bête à la fois. Les autres attendent chez elles, et n’en font pas une affaire.' : 'Des bêtes se sont perdues un peu partout. Les avis de recherche, en ville, disent où on les a vues.'),
+    h('h3', {}, `Votre bête — ${game.strays.home.length} sur ${STRAYS.length}`), h('p', { class: 'muted' }, game.strays.home.length ? 'Une bête à la fois. Les autres attendent chez elles, et n’en font pas une affaire.' : 'Des bêtes se sont perdues un peu partout. Les avis de recherche, en ville, disent où on les a vues.'),
     h('div', { class: 'appearance-grid' }, game.strays.home.map(id => { const one = STRAY_OF[id], here = game.strays.friend === id;
       return h('section', { class: 'appearance-card' + (here ? ' selected' : '') }, h('h3', {}, one.name), h('p', { class: 'trait' }, giftOf(one)), h('p', { class: 'muted' }, 'Vit à ' + WORLD[one.town].name + '.'), button(here ? 'Laisser rentrer' : 'Emmener', 'company', { 'data-id': here ? '' : id })); }))];
 }
@@ -864,10 +875,18 @@ function openChapter(name) { chapter = name; leaf = null; shown = null; }
 function bestiary() {
   const groups = bestiaryGroups(game), entries = [...groups.values()].flat(), known = entries.filter(entry => entry.defeated).length;
   if (!groups.has(chapter)) openChapter(chapterAt(game.area));
-  const lands = [...groups.keys()], at = lands.indexOf(chapter), pages = pagesOf(groups.get(chapter)), one = pages.find(entry => entry.id === leaf) || pages.find(entry => entry.defeated) || pages[0];
-  leaf = one.id; plates ??= new Plates(); plates.clear();
-  const set3d = ensureStage(), area = WORLD[one.stray ? one.stray.area : homeOf(one.id)], drawn = one.id + one.defeated;
-  if (set3d.supported) {
+  const lands = [...groups.keys()], at = lands.indexOf(chapter);
+  const globalSearch = Boolean(codexQuery.trim() || codexFilter !== 'all');
+  const pool = globalSearch ? pagesOf(entries) : pagesOf(groups.get(chapter));
+  const pages = globalSearch
+    ? filterBestiaryEntries(pool, { query: codexQuery, filter: codexFilter, isBoss: entry => !entry.stray && !!ENEMIES[faceOf(entry.id)]?.boss })
+    : pool;
+  const one = pages.find(entry => entry.id === leaf) || pages.find(entry => entry.defeated) || pages[0] || null;
+  if (one) leaf = one.id;
+  plates ??= new Plates(); plates.clear();
+  const set3d = ensureStage();
+  if (one && set3d.supported) {
+    const area = WORLD[one.stray ? one.stray.area : homeOf(one.id)], drawn = one.id + one.defeated;
     set3d.show({ key: 'codex' + drawn, mode: 'bust', angle: angles[angle], ...sceneFor(area), foe: library => ({ ...portraitOf(one)(library), whole: true, turning: true }) });
     // It greets whoever opens its page.
     if (shown !== drawn && one.defeated) set3d.ready.then(() => { if (leaf === one.id) set3d.strike('foe', 1); });
@@ -875,11 +894,20 @@ function bestiary() {
   }
   const count = list => { const all = pagesOf(list); return `${all.filter(entry => entry.defeated).length}/${all.length}`; };
   return [modalHeader(`Bestiaire — ${known} sur ${entries.length}`, true, renderModalCrest(h, 'bestiary')),
+    h('div', { class: 'codex-tools' },
+      h('div', { class: 'search-wrap' },
+        h('input', { type: 'search', class: 'ui-search', 'data-search': 'codex', value: codexQuery, placeholder: 'Rechercher une créature dans tout Kavok…', 'aria-label': 'Rechercher dans le bestiaire' }),
+        codexQuery ? button('×', 'codex-clear', { class: 'search-clear', 'aria-label': 'Effacer la recherche' }) : null),
+      h('div', { class: 'tabs', role: 'group', 'aria-label': 'Filtrer le bestiaire' },
+        BESTIARY_FILTERS.map(([id, label]) => button(label, 'codex-filter', {
+          'data-id': id, 'aria-pressed': String(codexFilter === id), class: codexFilter === id ? 'active' : '',
+        }))),
+      globalSearch ? h('span', { class: 'muted codex-hits' }, `${pages.length} résultat${pages.length > 1 ? 's' : ''}`) : null),
     h('div', { class: 'codex' },
       h('div', { class: 'codex-lands' }, button('‹', 'codex-land', { 'data-id': lands.at(at - 1), 'aria-label': 'Pays précédent' }),
         h('select', { 'data-pick': 'codex-land', 'aria-label': 'Pays' }, lands.map(name => h('option', { value: name, selected: name === chapter ? '' : null }, `${name} — ${count(groups.get(name))}`))),
         button('›', 'codex-land', { 'data-id': lands[(at + 1) % lands.length], 'aria-label': 'Pays suivant' })),
-      h('article', { class: 'codex-page' + (one.defeated ? ' known' : ''), 'aria-label': one.name },
+      one ? h('article', { class: 'codex-page' + (one.defeated ? ' known' : ''), 'aria-label': one.name },
         set3d.supported ? [h('div', { class: 'arena codex-view' }, set3d.element), turntable(),
           one.defeated && settings.motion ? h('div', { class: 'codex-replay' }, button('Voir son coup', 'codex-strike'),
             !one.stray ? button('Encaissement', 'codex-hurt') : null,
@@ -887,8 +915,9 @@ function bestiary() {
         h('span', { class: 'eyebrow' }, KIND_OF_PAGE[one.kind] || one.kind), h('h3', {}, one.name), h('p', {}, one.text), treasureLine(one),
         one.defeated ? [one.stray ? h('p', { class: 'trait' }, giftOf(one.stray)) : h('p', { class: 'codex-blows' }, 'Ses coups : ', blowsOf(one.id).map(([name, plan], i) => [i ? ', ' : '', h('strong', {}, name), name.toLowerCase() === PLAN_NAMES[plan] ? '' : ` (${PLAN_NAMES[plan]})`]), '.'),
           h('p', { class: 'muted' }, one.stray ? `Rentrée à ${WORLD[one.stray.town].name}.` : ['Tactique : ' + one.tactic, h('br'), ...weakness(one)])]
-          : h('p', { class: 'muted' }, one.stray ? 'Encore perdue. Un avis de recherche, en ville, dit comment l’aborder.' : 'Une ombre, pour l’instant. Affrontez cette créature pour la consigner.')),
-      h('div', { class: 'codex-plates', role: 'group', 'aria-label': 'Créatures de ce pays' }, pages.map(entry => h('button', { type: 'button', 'data-act': 'codex-leaf', 'data-id': entry.id, class: 'plate' + (entry.defeated ? ' known' : '') + (entry === one ? ' active' : ''), 'aria-pressed': String(entry === one) },
+          : h('p', { class: 'muted' }, one.stray ? 'Encore perdue. Un avis de recherche, en ville, dit comment l’aborder.' : 'Une ombre, pour l’instant. Affrontez cette créature pour la consigner.'))
+        : h('article', { class: 'codex-page' }, h('p', { class: 'empty-note muted' }, 'Aucune créature ne correspond à ce filtre.')),
+      h('div', { class: 'codex-plates', role: 'group', 'aria-label': 'Créatures' }, pages.slice(0, 60).map(entry => h('button', { type: 'button', 'data-act': 'codex-leaf', 'data-id': entry.id, class: 'plate' + (entry.defeated ? ' known' : '') + (entry === one ? ' active' : ''), 'aria-pressed': String(entry === one) },
         plates.broken ? null : plates.picture(entry.id + entry.defeated, portraitOf(entry)), h('span', {}, entry.name), entry.defeated ? null : h('small', {}, entry.stray ? 'perdue' : 'inconnue'))))),
     h('p', { class: 'muted' }, 'Les créatures vaincues restent inscrites. Les gardiens des profondeurs sont marqués pour l’expédition en cours.')];
 }
@@ -897,11 +926,11 @@ function bestiary() {
 let renownTab = 'deeds';
 function renownPanel() {
   const known = renown(game), title = titleOf(game), next = nextTitle(game), pages = chroniclesKnown(game), pacts = pactsFound(game);
-  const tabs = [['deeds', `Exploits ${game.deeds.length}/${DEEDS.length}`], ['tale', `Chroniques ${pages.length}/${CHRONICLES.length}`], ['registry', `Registre ${pagesFound(game).length}/${PAGES.length}`], ['pacts', `Pactes ${pacts.length}/${PACTS.length}`], ['wonders', `Merveilles ${game.wonders.length}/${WONDERS.length}`], ['strays', `Bêtes ${game.strays.home.length}/${STRAYS.length}`], ['board', 'Contrats'], ['almanac', `Almanach ${game.almanac.pages.length}/366`], ['orders', ordersTab(game)]];
+  const tabs = [['deeds', `Exploits ${game.deeds.length}/${DEEDS.length}`], ['tale', `Chroniques ${pages.length}/${CHRONICLES.length}`], ['registry', `Registre ${pagesFound(game).length}/${PAGES.length}`], ['pacts', `Pactes ${pacts.length}/${PACTS.length}`], ['wonders', `Merveilles ${game.wonders.length}/${WONDERS.length}`], ['strays', `Bêtes ${game.strays.home.length}/${STRAYS.length}`], ['board', 'Contrats'], ['almanac', `Almanach ${game.almanac.pages.length}/366`], ['orders', ordersTab(game)], ['mates', matesTab(game)]];
   return [modalHeader('Renom — ' + title.name),
     gauge(next ? 'Prochain titre : ' + next.name : 'Vous portez le dernier des titres', known, next ? next.at : known, 'xp'),
     h('div', { class: 'tabs', role: 'group', 'aria-label': 'Rubriques' }, tabs.map(([id, label]) => button(label, 'renown-tab', { 'data-id': id, 'aria-pressed': String(id === renownTab), class: id === renownTab ? 'active' : '' }))),
-    ({ deeds: deedPages, tale: talePages, registry: registryPages, pacts: pactPages, wonders: wonderPages, strays: strayPages, board: boardPages, almanac: () => almanacPages({ h, gauge }, game), orders: () => ordersPages({ h, gauge }, game) })[renownTab]()];
+    ({ deeds: deedPages, tale: talePages, registry: registryPages, pacts: pactPages, wonders: wonderPages, strays: strayPages, board: boardPages, almanac: () => almanacPages({ h, gauge }, game), orders: () => ordersPages({ h, gauge }, game), mates: () => matesPages({ h, gauge, button }, game) })[renownTab]()];
 }
 // --- The six trades ----------------------------------------------------------------
 // What a new level changes, if it changes anything.
@@ -1017,7 +1046,7 @@ function journal() {
   const visitedLairs = ALL_REGIONS.flatMap(region => ['.lair', '.lair2'].filter(key => game.visited.includes(region.id + key)).map(key => [region, WORLD[region.id + key]]));
   return journalPanel({
     h, button, modalHeader, tab: journalTab, game, quest: objective(game), errands: activeErrands(),
-    roads: [noceNext(game), largeNext(game), confinsNext(game), feteNext(game), ordersNext(game)].filter(Boolean),
+    roads: [noceNext(game), largeNext(game), confinsNext(game), feteNext(game), ordersNext(game), matesNext(game)].filter(Boolean),
     completedFires: completedRegions(game).length, regions: REGIONS,
     epilogueOpen: epilogueOpen(), epilogueRegions: EPILOGUE_REGIONS,
     outlandsOpen: outlandsOpen(), farRegions: FAR_REGIONS,
@@ -1105,7 +1134,7 @@ function settingsView() {
 }
 
 function help() {
-  const bindings = [['ZQSD / flèches', 'Marcher ; deux touches ensemble pour les diagonales.'], ['E / Entrée', 'Interagir.'], ['I', 'Sac et équipement.'], ['J', 'Quêtes.'], ['M', 'Atlas et voyage.'], ['B', 'Bestiaire.'], ['C', 'Tenue.'], ['X', 'Voie : arbre de compétences et affinités.'], ['Y', 'Métiers.'], ['K', 'Renom : exploits, chroniques, pactes, contrats.'], ['G', 'Réglages et accessibilité.'], ['O', 'Son : muet, doux, fort.'], ['H', 'Se soigner.'], ['P', 'Sauvegardes.'], ['N', 'Cycle de six minutes, jour ou nuit en exploration. Lumière C : jour ou nuit.'], ['V', 'Basculer entre la vue 3D et le plan.'], ['+ / −', 'Caméra.'], ['T', 'Techniques.'], ['1 à 5', 'Actions de combat et réponses.'], ['6 à 9, A Z E R', 'Sorts et techniques emportés, en combat.'], ['← / →', 'Changer de cible (combat) ou naviguer entre onglets.'], ['B, en combat', 'Envoyer la bête qui vous accompagne.'], ['Échap', 'Fermer un panneau (ou annuler un essai).']];
+  const bindings = [['ZQSD / flèches', 'Marcher ; deux touches ensemble pour les diagonales.'], ['E / Entrée', 'Interagir.'], ['I', 'Sac et équipement.'], ['J', 'Quêtes.'], ['M', 'Atlas et voyage.'], ['B', 'Bestiaire.'], ['C', 'Tenue.'], ['X', 'Voie : arbre de compétences et affinités.'], ['Y', 'Métiers.'], ['K', 'Renom : exploits, chroniques, pactes, contrats.'], ['G', 'Réglages et accessibilité.'], ['O', 'Son : muet, doux, fort.'], ['H', 'Se soigner.'], ['P', 'Sauvegardes.'], ['F5', 'Sauvegarde rapide (emplacement manuel).'], ['N', 'Cycle de six minutes, jour ou nuit en exploration. Lumière C : jour ou nuit.'], ['V', 'Basculer entre la vue 3D et le plan.'], ['+ / −', 'Caméra.'], ['T', 'Techniques.'], ['1 à 5', 'Actions de combat et réponses.'], ['6 à 9, A Z E R', 'Sorts et techniques emportés, en combat.'], ['← / →', 'Changer de cible (combat) ou naviguer entre onglets.'], ['B, en combat', 'Envoyer la bête qui vous accompagne.'], ['Échap', 'Fermer un panneau (ou annuler un essai).']];
   return [modalHeader('Comment jouer'),
     h('div', { class: 'row' }, button('Réglages et accessibilité (G)', 'settings')),
     h('dl', { class: 'control-list' }, bindings.flatMap(([k, text]) => [h('dt', {}, k), h('dd', {}, text)])),
@@ -1139,7 +1168,7 @@ function saves() {
           h('p', {}, loaded.ok ? `${WORLD[loaded.game.area].name} · niveau ${loaded.game.player.level} · ${new Date(loaded.savedAt).toLocaleString('fr-FR')}${loaded.recovered ? ' · copie de secours' : ''}` : loaded.error)),
         button('Charger', 'load', { 'data-slot': slot, disabled: !loaded.ok }));
     }),
-    h('div', { class: 'row' }, button('Sauvegarder', 'save', { disabled: !game }), button('Exporter .json', 'export', { disabled: !game }), button('Importer .json', 'import')),
+    h('div', { class: 'row' }, button('Sauvegarder (F5)', 'save', { disabled: !game, class: 'primary' }), button('Exporter .json', 'export', { disabled: !game }), button('Importer .json', 'import')),
     h('p', { class: 'muted' }, 'Ces sauvegardes restent dans ce navigateur, pour cette adresse. Une copie de secours de la précédente sauvegarde valide est gardée.'),
     game ? button('Retour au titre', 'title') : null];
 }
@@ -1306,7 +1335,7 @@ function fight(choice, grade) {
   const trial = !grade && trialMode !== 'off' && trialFor(game, choice);
   if (trial) { tryGesture(choice, trial); return; }
   // What is about to be seen, read before the turn changes everything.
-  const stood = game.ui, hp = game.player.hp, beforeGold = game.player.gold, beforeLevel = game.player.level, beforeLogLen = game.log.length, film = stood.film, gesture = gestureOf(game, choice), beast = choice === 'beast' ? beastState(game) : null;
+  const stood = game.ui, hp = game.player.hp, beforeGold = game.player.gold, beforeLevel = game.player.level, beforeLogLen = game.log.length, film = stood.film, gesture = gestureOf(game, choice), beast = choice === 'beast' ? beastState(game) : choice === 'mate' ? mateState(game) : null;
   const matches = gesture ? foesOf(game).map(one => (gesture.element && game.path ? againstElement(gesture.element, one.element) : 1)) : [];
   const voices = foesOf(game).map(one => voiceOf(one.enemyId, one.enemy)), played = combatAction(game, choice, { grade, roll: Math.random() });
   fled = choice === 'flee';
@@ -1321,7 +1350,7 @@ function fight(choice, grade) {
     const { main, after = [], acts = [], aimed, cracked, critical } = stood.film, back = game.ui === stood ? game.player.hp - hp : 0;
     const struck = main.map((dealt, index) => ({ index, dealt, after: after[index] || 0, note: cracked && !index ? 'verre fendu' : dealt > 0 && gesture?.hits ? [matches[index] > 1 ? 'point faible' : matches[index] < 1 ? 'résiste' : '', critical ? 'critique !' : ''].filter(Boolean).join(', ') : '' }))
       .filter(one => one.dealt > 0 || one.after || one.index === aimed).sort((a, b) => (b.index === aimed) - (a.index === aimed));
-    if (beast) { const { move } = beast; stage.play({ friend: { clip: 'strike', fx: move.hit ? 'slash' : move.shield ? 'shield' : move.weaken || move.chill ? 'gust' : 'heal', element: null, hits: move.hit ? 1 : 0, healed: Math.max(0, back), struck: move.hit || move.weaken || move.chill ? struck : [] } }); }
+    if (beast) { const { move } = beast; stage.play({ [choice === 'mate' ? 'mate' : 'friend']: { clip: 'strike', fx: move.hit ? 'slash' : move.shield ? 'shield' : move.weaken || move.chill ? 'gust' : 'heal', element: null, hits: move.hit ? 1 : 0, healed: Math.max(0, back), struck: move.hit || move.weaken || move.chill ? struck : [] } }); }
     else if (gesture) stage.play({ hero: { ...gesture, parry: choice === 'tech:parade', healed: acts.some(one => one.damage) ? 0 : Math.max(0, back), struck },
       foes: acts.map(one => ({ ...foeGesture(one), missed: one.act === 'missed', note: QUIET_PLANS.includes(one.plan) || !one.damage ? '' : one.name })) });
     if (game.ui !== stood && settings.motion && modal.open) {
@@ -1390,14 +1419,26 @@ function act(action, data = {}) {
     render(); return;
   }
   if (action === 'trials' && ['help', 'settings'].includes(overlay)) { trialMode = data.id; keepTrials(); renderModal(); return; }
+  if (action === 'quick-save' && game && !game.ui) {
+    const saved = saveSlot(storage, 'manual', game);
+    setStatus(saved.ok ? 'Sauvegarde rapide enregistrée' : saved.error, !saved.ok);
+    if (saved.ok) { sound.play('page'); toast('paid', 'Sauvegarde rapide', `${WORLD[game.area]?.name || 'Kavok'} · niveau ${game.player.level}.`); }
+    else toast('deed', 'Sauvegarde impossible', saved.error);
+    if (overlay === 'saves') renderModal();
+    return;
+  }
   if (action === 'ui-pref' && overlay === 'settings') {
     uiPrefs = savePrefs(storage, { ...uiPrefs, [data.pref]: data.id });
     applyPrefs(document.documentElement, uiPrefs, reducedMotion.matches);
+    sound.setMix({ music: uiPrefs.musicMix, sfx: uiPrefs.sfxMix });
+    if (game) refreshShell();
     renderModal(); return;
   }
   if (action === 'ui-pref-reset' && overlay === 'settings') {
     uiPrefs = savePrefs(storage, DEFAULT_PREFS);
     applyPrefs(document.documentElement, uiPrefs, reducedMotion.matches);
+    sound.setMix({ music: uiPrefs.musicMix, sfx: uiPrefs.sfxMix });
+    if (game) refreshShell();
     renderModal(); return;
   }
   if (action === 'journal-tab' && overlay === 'journal') { journalTab = data.id; renderModal(); modal.scrollTop = 0; return; }
@@ -1408,6 +1449,9 @@ function act(action, data = {}) {
   }
   if (action === 'bag-tab' && overlay === 'inventory') { bagTab = data.id; renderModal(); return; }
   if (action === 'bag-sort' && overlay === 'inventory') { bagSort = data.id; renderModal(); return; }
+  if (action === 'bag-clear' && overlay === 'inventory') { bagQuery = ''; renderModal(); modal.querySelector('[data-search="bag"]')?.focus({ preventScroll: true }); return; }
+  if (action === 'codex-filter' && overlay === 'bestiary') { codexFilter = data.id; leaf = null; renderModal(); return; }
+  if (action === 'codex-clear' && overlay === 'bestiary') { codexQuery = ''; leaf = null; renderModal(); modal.querySelector('[data-search="codex"]')?.focus({ preventScroll: true }); return; }
   if (action === 'close') {
     // The last word said, morning comes.
     const over = game?.ui && game.saga.ending && ENDINGS.some(ending => ending.title === game.ui.title);
@@ -1511,6 +1555,8 @@ function act(action, data = {}) {
   if (action === 'choice') { choose(game, Number(data.choice)); changed(); return; }
   if (action === 'wear-set' && overlay === 'inventory') { if (wearSet(game, data.id)) { sound.play('wear-metal'); sound.play('draw', { at: 0.3, gain: 0.7 }); modal.scrollTop = 0; } changed(); return; }
   if (action === 'equip' && overlay === 'inventory') { fitting = null; equip(game, data.item); sound.play(wearNoise(ITEMS[data.item])); changed(); return; }
+  if (action === 'mate-along' && overlay === 'renownPanel') { if (takeAlong(game, data.id || null)) { overlay = null; speaker = null; } changed(); return; }
+  if (action === 'mate-word' && !game.ui && (!overlay || overlay === 'renownPanel')) { overlay = null; speaker = null; if (!talkAlong(game)) toast('mate', 'Personne à vos côtés', 'Les compagnons de route se rencontrent en chemin : Renom, rubrique Compagnons.'); changed(); return; }
   if (action === 'company' && overlay === 'appearance') { keepCompany(game, data.id || null); changed(); return; }
   if (action === 'appearance-choice' && overlay === 'appearance') { setTravelerAppearance(game, data.appearance); changed(); return; }
   if (action === 'potion' && !game.ui && (!overlay || overlay === 'inventory')) { usePotion(game, data.item); changed(); return; }
@@ -1554,8 +1600,24 @@ window.addEventListener('pointercancel', liftPointer);
 // The list of the sets stays open while pieces are tried on.
 modal.addEventListener('toggle', event => { if (event.target.matches('.sets')) setsOpen = event.target.open; }, true);
 modal.addEventListener('change', event => { if (event.target.dataset.pick) { act(event.target.dataset.pick, { id: event.target.value }); modal.querySelector('select')?.focus({ preventScroll: true }); } });
+modal.addEventListener('input', event => {
+  const kind = event.target?.dataset?.search;
+  if (!kind) return;
+  const pos = event.target.selectionStart ?? event.target.value.length;
+  if (kind === 'bag') bagQuery = event.target.value;
+  else if (kind === 'codex') { codexQuery = event.target.value; leaf = null; }
+  renderModal();
+  const field = modal.querySelector(`[data-search="${kind}"]`);
+  if (field) { field.focus({ preventScroll: true }); try { field.setSelectionRange(pos, pos); } catch {} }
+});
 modal.addEventListener('cancel', event => { event.preventDefault(); if (game?.ui?.kind !== 'combat') act('close'); });
 document.addEventListener('keydown', event => {
+  if (event.target?.matches?.('input.ui-search') && event.key === 'Escape') {
+    event.preventDefault();
+    if (event.target.value) act(event.target.dataset.search + '-clear');
+    else act('close');
+    return;
+  }
   if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || event.target.matches('input, textarea, select')) return;
   const name = event.key.toLowerCase();
   if (curtain) {
@@ -1578,6 +1640,7 @@ document.addEventListener('keydown', event => {
     const choice = slot >= 0 ? game.techniques.ready[slot] && 'tech:' + game.techniques.ready[slot] : ['attack', 'magic', 'guard', 'potion', 'flee'][digit - 1];
     const step = { arrowleft: -1, arrowright: 1, q: -1, d: 1 }[name];
     if (step) { event.preventDefault(); if (!event.repeat) act('aim', { step }); return; }
+    if (name === 'l' && mateState(game)) { event.preventDefault(); if (!event.repeat) act('fight', { choice: 'mate' }); return; }
     if (name === 'b' && beastState(game)) { event.preventDefault(); if (!event.repeat) act('fight', { choice: 'beast' }); return; }
     if (choice) { event.preventDefault(); if (!event.repeat) act('fight', { choice }); }
     return;
@@ -1606,7 +1669,7 @@ document.addEventListener('keydown', event => {
     startWalking();
     return;
   }
-  const action = { e: 'interact', enter: 'interact', m: 'atlas', b: 'bestiary', i: 'inventory', t: 'techniques', c: 'appearance', k: 'renownPanel', y: 'tradesPanel', x: 'wayPanel', o: 'sound', j: 'journal', h: 'potion', p: 'saves', g: 'settings', '?': 'help', f1: 'help', n: 'light', v: 'plan', '+': 'zoom-in', '=': 'zoom-in', '-': 'zoom-out' }[name];
+  const action = { e: 'interact', enter: 'interact', m: 'atlas', b: 'bestiary', i: 'inventory', t: 'techniques', c: 'appearance', k: 'renownPanel', y: 'tradesPanel', x: 'wayPanel', o: 'sound', j: 'journal', h: 'potion', p: 'saves', f5: 'quick-save', g: 'settings', '?': 'help', f1: 'help', l: 'mate-word', n: 'light', v: 'plan', '+': 'zoom-in', '=': 'zoom-in', '-': 'zoom-out' }[name];
   if (action) { event.preventDefault(); if (!event.repeat) act(action); }
 });
 document.addEventListener('keyup', event => {

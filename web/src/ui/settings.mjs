@@ -36,6 +36,17 @@ export const ASCII_STYLES = {
   grid: { label: 'Grille classique', note: 'Grille uniforme 3×5 d’origine sur toute l’image.' },
 };
 
+export const MINIMAP_MODES = {
+  on: { label: 'Affichée', note: 'Affiche la minicarte ASCII et la boussole d’objectif.' },
+  off: { label: 'Masquée', note: 'Libère le coin bas-droit pendant l’exploration.' },
+};
+
+export const AUDIO_MIX = {
+  off: { label: 'Coupé', note: 'Silencieux pour cette piste.' },
+  low: { label: 'Doux', note: 'Volume réduit (45 %).' },
+  full: { label: 'Normal', note: 'Volume plein (100 %).' },
+};
+
 export const DEFAULT_PREFS = Object.freeze({
   textScale: 'normal',
   colorblind: 'none',
@@ -43,6 +54,9 @@ export const DEFAULT_PREFS = Object.freeze({
   safeMargin: 'normal',
   motion: 'system',
   asciiStyle: 'organic',
+  showMinimap: 'on',
+  musicMix: 'full',
+  sfxMix: 'full',
 });
 
 export function sanitizePrefs(raw) {
@@ -54,6 +68,9 @@ export function sanitizePrefs(raw) {
     safeMargin: Object.hasOwn(SAFE_MARGINS, src.safeMargin) ? src.safeMargin : DEFAULT_PREFS.safeMargin,
     motion: Object.hasOwn(MOTION_MODES, src.motion) ? src.motion : DEFAULT_PREFS.motion,
     asciiStyle: Object.hasOwn(ASCII_STYLES, src.asciiStyle) ? src.asciiStyle : DEFAULT_PREFS.asciiStyle,
+    showMinimap: Object.hasOwn(MINIMAP_MODES, src.showMinimap) ? src.showMinimap : DEFAULT_PREFS.showMinimap,
+    musicMix: Object.hasOwn(AUDIO_MIX, src.musicMix) ? src.musicMix : DEFAULT_PREFS.musicMix,
+    sfxMix: Object.hasOwn(AUDIO_MIX, src.sfxMix) ? src.sfxMix : DEFAULT_PREFS.sfxMix,
   };
 }
 
@@ -80,6 +97,7 @@ export function applyPrefs(rootEl, prefs, osReducedMotion = false) {
   rootEl.dataset.cb = clean.colorblind;
   rootEl.dataset.motion = clean.motion === 'reduced' || (clean.motion === 'system' && osReducedMotion) ? 'reduced' : 'full';
   rootEl.dataset.ascii = clean.asciiStyle;
+  rootEl.dataset.minimap = clean.showMinimap;
 }
 
 export function settingsPanel({ h, button, modalHeader, prefs, game, difficultyChoice, trialMode, modes, soundName, onSound }) {
@@ -103,10 +121,13 @@ export function settingsPanel({ h, button, modalHeader, prefs, game, difficultyC
     row('Marges sûres', 'Éloigne le HUD des bords sur grand écran ou TV.', SAFE_MARGINS, 'safeMargin'),
     row('Animations', 'Réduit les transitions si besoin de confort visuel.', MOTION_MODES, 'motion'),
     row('Moteur ASCII', 'Multi-échelles organiques (4×6 / 5×7 / 6×10) ou grille uniforme 3×5.', ASCII_STYLES, 'asciiStyle'),
+    row('Minicarte HUD', 'Affiche ou masque le radar ASCII et la boussole en exploration.', MINIMAP_MODES, 'showMinimap'),
     h('h3', {}, 'Audio'),
     h('div', { class: 'setting-row' },
-      h('div', { class: 'setting-copy' }, h('strong', {}, 'Niveau sonore'), h('small', { class: 'muted' }, 'Raccourci : touche O.')),
+      h('div', { class: 'setting-copy' }, h('strong', {}, 'Volume général'), h('small', { class: 'muted' }, 'Raccourci : touche O.')),
       h('div', { class: 'pref-group' }, onSound ? button(soundName, 'sound', { class: 'active' }) : h('span', { class: 'muted' }, soundName))),
+    row('Musique', 'Règle indépendamment l’orchestre et les thèmes régionaux.', AUDIO_MIX, 'musicMix'),
+    row('Bruitages', 'Règle indépendamment les pas, coups, sorts et effets d’interface.', AUDIO_MIX, 'sfxMix'),
     h('h3', {}, 'Gestes de combat'),
     h('div', { class: 'difficulty' }, Object.entries(modes).map(([id, one]) =>
       h('button', { type: 'button', 'data-act': 'trials', 'data-id': id, 'aria-pressed': String(id === trialMode), class: id === trialMode ? 'active' : '' },

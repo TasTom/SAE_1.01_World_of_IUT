@@ -160,32 +160,48 @@ export class Noises {
 const FLOURISHES = ['victory', 'fall', 'level'];
 
 export const VOLUMES = [0, 0.8, 1.9];
+export const MIX_GAINS = Object.freeze({ off: 0, low: 0.45, full: 1 });
 const OVER = 1.3; // Noises stand a little in front of the orchestra.
 export class Sound {
-  constructor(level = 1) { this.level = level; this.synth = null; this.mood = null; this.scene = null; this.timer = null; }
+  constructor(level = 1) { this.level = level; this.musicMix = 'full'; this.sfxMix = 'full'; this.synth = null; this.mood = null; this.scene = null; this.timer = null; }
   get supported() { return typeof AudioContext === 'function'; }
+  get musicGain() { return MIX_GAINS[this.musicMix] ?? 1; }
+  get sfxGain() { return MIX_GAINS[this.sfxMix] ?? 1; }
   // Called from a key or a click: the only moment a page may start to sound.
   wake() {
     if (!this.supported || !this.level) return;
     if (!this.synth) { try { this.synth = new Synth(new AudioContext()); } catch { return; } this.synth.master.gain.value = VOLUMES[this.level];
+      this.synth.effects.gain.value = 0.5 * this.sfxGain;
       // The orchestra and the noises share one last guard, which only acts when both strike together.
       const { context } = this.synth, guard = context.createDynamicsCompressor(); guard.threshold.value = -4; guard.knee.value = 0; guard.ratio.value = 20; guard.attack.value = 0.002; guard.release.value = 0.12; guard.connect(context.destination);
-      this.orchestra = new Orchestra(context, undefined, guard); this.orchestra.bus.gain.value = LOUDNESS[this.level];
-      this.noises = new Noises(context, undefined, guard); this.noises.bus.gain.value = LOUDNESS[this.level] * OVER; this.noises.load();
+      this.orchestra = new Orchestra(context, undefined, guard); this.orchestra.bus.gain.value = LOUDNESS[this.level] * this.musicGain;
+      this.noises = new Noises(context, undefined, guard); this.noises.bus.gain.value = LOUDNESS[this.level] * OVER * this.sfxGain; this.noises.load();
       // Under a vault, every noise comes back from the walls.
       this.echo = context.createGain(); this.echo.gain.value = 0; this.noises.bus.connect(this.echo); this.echo.connect(this.synth.room);
        for (const name of FLOURISHES) this.orchestra.load(name).catch(() => {}); if (this.mood) this.#enter(); }
     if (this.synth.context.state === 'suspended' && !document.hidden) this.synth.context.resume();
   }
+  #applyGains(fade = 0.2) {
+    if (!this.synth) return;
+    this.synth.fade(this.synth.master, VOLUMES[this.level], fade);
+    this.synth.fade(this.synth.effects, 0.5 * this.sfxGain, fade);
+    this.orchestra.slide(this.orchestra.bus.gain, LOUDNESS[this.level] * this.musicGain, fade);
+    this.orchestra.slide(this.noises.bus.gain, LOUDNESS[this.level] * OVER * this.sfxGain, fade);
+  }
   setLevel(level) {
     this.level = level; if (level) this.wake(); if (!this.synth) return;
-    this.synth.fade(this.synth.master, VOLUMES[level], 0.2); this.orchestra.slide(this.orchestra.bus.gain, LOUDNESS[level], 0.2); this.orchestra.slide(this.noises.bus.gain, LOUDNESS[level] * OVER, 0.2);
+    this.#applyGains(0.2);
     if (!level) setTimeout(() => { if (!this.level) this.synth.context.suspend(); }, 300);
+  }
+  setMix({ music, sfx } = {}) {
+    if (music !== undefined && Object.hasOwn(MIX_GAINS, music)) this.musicMix = music;
+    if (sfx !== undefined && Object.hasOwn(MIX_GAINS, sfx)) this.sfxMix = sfx;
+    this.#applyGains(0.15);
   }
   rest(hidden) { if (this.synth) { if (hidden) this.synth.context.suspend(); else if (this.level) this.synth.context.resume(); } }
   /** `at` seconds from now, louder or softer with `gain`, deeper with `rate` under 1. */
   play(name, how) {
-    if (!this.level || this.synth?.context.state !== 'running') return;
+    if (!this.level || !this.sfxGain || this.synth?.context.state !== 'running') return;
     if (FLOURISHES.includes(name)) this.orchestra.flourish(name).then(done => { if (!done) this.synth.play(name); });
     else if (!this.noises.play(name, how) && STAND_IN[name]) this.synth.play(STAND_IN[name], this.synth.context.currentTime + 0.01 + (how?.at || 0));
   }

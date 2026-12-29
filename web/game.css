@@ -604,6 +604,7 @@ dialog .intent .strike { color: var(--el); }
 .aim-spot { position: absolute; top: 8%; bottom: 0; min-height: 0; padding: 0; background: none; border: 0; cursor: pointer; } .aim-spot:hover { background: radial-gradient(ellipse at 50% 85%, rgba(255, 205, 110, 0.22), transparent 65%); }
 dialog .intent .aimed { color: var(--ink); }
 .battle-actions.with-beast { grid-template-columns: repeat(6, minmax(0, 1fr)); } .battle-actions .beast { border-style: dashed; }
+.battle-actions.with-two { grid-template-columns: repeat(7, minmax(0, 1fr)); } @media (min-width: 761px) { .battle-actions.with-two button span { font-size: 12px; padding-left: 18px; } .battle-actions.with-two button small { font-size: 10.5px; } } .battle-actions .mate { border-color: rgba(216, 160, 96, 0.55); }
 .tone-feu { color: #ffa45c; } .tone-eau { color: #8cc8ff; } .tone-terre { color: #e6cb7a; } .tone-air { color: #bff7e4; } .tone-soin { color: #8ff09a; }
 @keyframes blow { 0% { opacity: 0; transform: translate(-50%, 16px) scale(0.84); } 16% { opacity: 1; transform: translate(-50%, -4px) scale(1.06); } 68% { opacity: 1; transform: translate(-50%, -22px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -42px) scale(0.95); } }
 @keyframes blow-crit { 0% { opacity: 0; transform: translate(-50%, 18px) scale(0.7); } 15% { opacity: 1; transform: translate(-50%, -10px) scale(1.24); } 30% { opacity: 1; transform: translate(-50%, -14px) scale(1.06); } 72% { opacity: 1; transform: translate(-50%, -28px) scale(1.02); } 100% { opacity: 0; transform: translate(-50%, -50px) scale(0.94); } }
@@ -691,6 +692,7 @@ dialog .intent .aimed { color: var(--ink); }
   .battle-actions { gap: 4px; margin-top: 4px; } .battle-actions:not(.techniques) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .battle-actions kbd { display: none; } .battle-actions button { padding: 3px 1px; gap: 1px; } .battle-actions span { font-size: 10px; letter-spacing: -0.2px; overflow-wrap: normal; word-break: normal; } .battle-actions small { font-size: 9.5px; } .battle-actions small .chip { margin-left: 3px; font-size: 9px; padding: 0 3px; }
   .battle-actions .beast { grid-column: 1 / -1; min-height: 32px !important; flex-direction: row; gap: 10px; }
+  .battle-actions.with-two .beast { grid-column: span 3; gap: 5px; } .battle-actions.with-two .mate { grid-column: span 2; }
   dialog.combat .arena.crowd, dialog.combat .arena.tight.crowd { height: 15vh; } .crowd .blow-number { font-size: 15px; } .crowd .blow-number.odd { top: 48%; } .crowd .blow-number small { font-size: 9px; }
   .many ~ .intent { font-size: 11.5px !important; } .many ~ .battle-actions.techniques button { min-height: 42px; }
   .appearance-grid { grid-template-columns: 1fr; }
@@ -898,6 +900,25 @@ dialog .deed p { margin: 3px 0; font-size: 12px; }
 .trial-keys { display: grid; grid-template-columns: repeat(4, minmax(48px, 72px)); gap: 6px; justify-content: center; } .trial-keys button { min-height: 50px; font-size: 21px; justify-content: center; }
 
 /* Modular UI panels: tabbed journal, filterable bag, accessibility settings ----- */
+.search-wrap { position: relative; display: inline-flex; align-items: center; flex: 1 1 200px; min-width: 170px; }
+.ui-search {
+  width: 100%; min-height: 32px; padding: 4px 28px 4px 10px; border-radius: var(--radius);
+  font: 12.5px/1.3 var(--font); color: var(--ink);
+  background: rgba(6, 9, 15, 0.88); border: 1px solid var(--edge-strong);
+  outline: none; transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.ui-search::placeholder { color: var(--muted); }
+.ui-search::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.ui-search:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(242, 196, 109, 0.22); }
+.search-clear {
+  position: absolute; right: 4px; min-height: 0; padding: 0 6px; line-height: 1.4;
+  font-size: 14px; border: 0; background: transparent; color: var(--muted); box-shadow: none;
+}
+.search-clear:hover { color: var(--gold-bright); background: transparent; box-shadow: none; }
+.codex-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 10px; }
+.codex-tools .tabs { margin: 0; padding: 3px; gap: 3px; }
+.codex-tools .tabs button { min-height: 29px; padding: 2px 9px; font-size: 11.5px; }
+.codex-hits { font-size: 11.5px; margin-left: auto; }
 .bag-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; margin: 12px 0 8px; }
 .bag-controls .tabs { margin: 0; flex: 1 1 100%; gap: 3px; padding: 3px; }
 .bag-controls .tabs button { min-height: 29px; padding: 2px 8px; font-size: 11.5px; }
@@ -956,3 +977,7 @@ dialog .deed p { margin: 3px 0; font-size: 12px; }
 /* The three houses of the inn. */
 .house-dot { display: inline-block; width: 9px; height: 12px; margin-right: 7px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); }
 .toast-order strong { color: var(--gold); }
+.toast-mate strong { color: #e8b878; }
+.mate-menu { display: none; } @media (max-width: 760px), (pointer: coarse) { .hud-menu .mate-menu { display: inline-flex; border-color: #e8b878; } }
+.deed.mate .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .deed.mate h3::before { content: none; }
+.mate-face { display: inline-block; width: 1.7em; height: 1.7em; margin-right: 8px; border: 1px solid var(--mate); border-radius: 50%; color: var(--mate); text-align: center; line-height: 1.6em; font-size: 0.9em; }
