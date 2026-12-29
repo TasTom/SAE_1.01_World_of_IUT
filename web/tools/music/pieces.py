@@ -4,6 +4,10 @@ Un seul air traverse tout, re la sol si re, « tiens, c'est pour toi ». Le chem
 majeur, les terres sombres au violoncelle ; a la Cour et contre Kovak il est joue a l'envers.
 """
 from battles import BATTLES
+from feasts import FEASTS
+from lands import LANDS
+from orders import ORDERS
+from places import PLACES
 from regions import REGIONS
 from score import Score, STEP
 
@@ -16,10 +20,11 @@ FLOW, WAVE = [0, 2, 3, 4, 5, 4, 3, 2], [0, 2, 4, 5, 6, 5, 4, 2]
 
 def looped(s, extra=2, **more):
     """The first bars are written once more after the end: the loop is cut inside the music, never on a silence."""
-    size, end = s.beats * STEP, s.bars
+    size, end = s.size, s.bars
     for part, notes in s.notes.items():
         s.notes[part] = notes + [(a + end * size, min(n, extra * size - a), p, art, False) for a, n, p, art, _ in notes if a < extra * size]
     for part, marks in s.marks.items(): s.marks[part] = marks + [(a + end * size, w) for a, w in marks if a < extra * size and w not in ('cresc', 'dim')]
+    s.hits += [(at + end * s.beats, name, level) for at, name, level in s.hits if at < extra * s.beats]
     s.bars = end + extra
     return {'score': s, 'loop': (extra, end + extra), **more}
 
@@ -127,14 +132,19 @@ def odd():
 
 
 def depths():
-    s = Score('Sous les pierres', 60, 4, -1)
-    A, B = 'D5 Eb/D D5 Cm/D Dm Bb Eb A', 'Gm Eb Cm A Dm Bb Eb A'
-    s.say('cb vc ba', 0, 'mp'); s.say('ti', 0, 'p'); s.bass(0, A, ('cb',), around=38); s.pad(0, A, ('vc', 'va'), (45, 57)); s.say('va', 0, 'p'); s.note('ti', 0, 4, 'D3', 't'); s.note('ti', 16, 2, 'D3')
-    s.say('hp', 0, 'mp'); s.line('hp', 1, 'r:1 G3:1 Bb3:1 Eb4:1 | r:4 | r:1 G3:1 C4:1 Eb4:1 | r:4 | r:1 D4:1 F4:1 Bb4:1 | r:4 | A4:1 E4:1 C#4:1 A3:1'); s.say('bn', 3, 'mf'); s.line('bn', 2, 'D3:2~ A3:1.5~ G3:.5 | Eb3:4 | D3:1~ E3:1~ F3:2 | D3:3 r:1 | G3:2~ Eb3:2 | C#3:4')
-    s.say('te ba al', 8, 'mp'); s.say('cl', 8, 'mf'); s.pad(8, B, ('al', 'te', 'ba'), (62, 55, 45)); s.bass(8, B); s.line('cl', 8, 'D4:2~ Bb3:2 | G4:3~ F4:1 | Eb4:1.5~ D4:.5~ C4:2 | C#4:4 | F4:2~ E4:1~ D4:1 | Bb3:4 | G4:1.5~ F4:.5~ Eb4:2 | E4:3 r:1'); s.run(8, B, 'hp', [0, '_', 3, '_', 4, '_', 3, '_'], low=43); s.say('va vc', 8, 'mp'); s.pad(8, B, ('va', 'vc'), (58, 48), 't')
-    s.say('gl', 11, 'p'); s.line('gl', 11, 'r:2 A6:1 E6:1 | r:4 | r:2 D7:1 Bb6:1')
-    s.say('hn tb', 16, 'mp'); s.say(STRINGS + ' ti te ba', 16, 'mp'); s.line('hn', 16, 'D4:2~ A3:1.5~ G3:.5 | G3:4 | D4:1~ E4:1~ F4:2 | Eb4:4 | D4:2~ A4:1.5~ G4:.5 | F4:4 | Eb4:2~ G4:2 | E4:3 r:1'); s.pad(16, A, ('v1', 'v2', 'va', 'vc'), (74, 67, 58, 48), 't'); s.bass(16, A, ('cb', 'tb'), around=41); s.pad(16, A, ('te', 'ba'), (57, 45)); s.drum(16, 6, 'x.....x.', 'D3'); s.say(STRINGS + ' tb te ba', 20, 'cresc'); s.say(STRINGS + ' tb te ba', 22, 'mf'); s.say(STRINGS + ' te ba', 22.5, 'dim')
-    return looped(s)
+    """Going down with a lantern: plucked basses that feel for the next step, drops, wood that knocks somewhere below. A bassoon says it is not afraid. Twice something falls, and everybody listens."""
+    s = Score('Sous les pierres', 96, 4, -1); A, B = 'Dm Dm Eb Dm Gm Dm Eb A', 'Bb Gm Eb Dm Bb Cm A A'
+    tune = 'D3:1.5 F3:.5 A3:1 G#3:1 | A3:3 r:1 | G3:1.5 Eb3:.5 Bb3:1 A3:1 | F3:3 r:1 | Bb3:1.5 A3:.5 G3:1 D3:1 | F3:1.5 E3:.5 D3:2 | Eb3:1 G3:1 Bb3:1 Db4:1 | C#4:2.5 r:1.5'
+    song = 'D4:2~ F4:1~ Bb4:1 | A4:1.5~ G4:.5~ D4:2 | G4:2~ Bb4:1~ Eb5:1 | D5:4 | F5:1.5~ D5:.5~ Bb4:2 | Eb5:1.5~ C5:.5~ G4:2 | E4:1~ G4:1~ C#5:2 | E5:3 r:1'
+    def feel(bar, chords, loud=0.35, knock=True):
+        n = len(chords.split()); s.run(bar, chords, 'vc', [0, '_', '_', 2, '_', '_', 1, '_'], low=43, art='.'); s.bass(bar, chords, ('cb',), [0, 3], 38, '.'); s.hit('tk', bar, n, '......x.|....|...x....|....', loud * 0.6)
+        if knock: s.hit('ll', bar, n, 'x..x....|x.....x.', loud); s.hit('lh', bar, n, '........|..x..x..', loud * 0.7)
+    s.say('vc cb', 0, 'pizz.'); s.say('vc cb', 0, 'mf'); feel(0, 'Dm Dm Eb Dm', knock=False); s.say('bn', 4, 'mf'); s.line('bn', 4, tune); feel(4, A)
+    s.say('cl', 12, 'mf'); s.say('va', 12, 'p'); s.line('cl', 12, song); feel(12, B); s.pad(12, B, ('va',), (62,), 't'); s.say('hp', 13, 'mp'); s.line('hp', 13, 'r:3 G5:.5 D5:.5 | r:4 | r:3 A5:.5 F5:.5 | r:4 | r:3 G5:.5 Eb5:.5')
+    s.hit('rb', 20, 1, 'x...', 0.6); s.hit('ll', 21, 1, '..x.o...', 0.3); s.say('vb', 20, 'mp'); s.line('vb', 21, 'r:2 Bb4:.5 A4:1.5'); s.say('cb', 22, 'p'); s.bass(22, 'D5 D5', ('cb',), [0], 38)
+    s.say('bc eh', 24, 'mf'); s.voices(24, tune, ('bc', 0), ('eh', 12)); feel(24, A, 0.45); s.say('v1 v2', 24, 'p'); s.pad(24, A, ('v1', 'v2'), (77, 69), 't'); s.hit('bd', 24, 8, 'x.......', 0.3); s.say('tb', 28, 'mp'); s.pad(28, 'Gm Dm Eb A', ('tb',), (50,)); s.swell(32, 0.4, 'long')
+    s.hit('rb', 32, 1, 'x...', 0.7); s.hit('lh', 33, 1, '..x.x.o.', 0.4); s.say('cb vc', 33, 'mf'); s.say('fl', 33, 'mp'); s.line('fl', 33, 'r:2 F5:.5 E5:1.5'); feel(34, 'Dm Eb', 0.3)
+    return looped(s, kit=4)
 
 
 def drive(s, bar, chords, low=38):
@@ -158,6 +168,9 @@ def battle():
     C = 'Dm Dm Eb Eb Gm Gm A A'
     s.say('v1 v2', 28, 'p'); s.say('va vc cb ti', 28, 'mp'); s.pad(28, C, ('v1', 'v2'), (77, 69), 't'); drive(s, 28, C); s.drum(28, 6, 'x.......', 'D3'); s.say('bn', 28, 'f'); s.line('bn', 28, 'D3:1.5 A3:1.5 G3:1 | F3:2 D3:2 | Eb3:1.5 Bb3:1.5 A3:1 | G3:2 Eb3:2 | G3:1.5 D4:1.5 C4:1 | Bb3:2 G3:2 | A3:4~ | A3:4'); s.say(STRINGS + ' ti', 32, 'cresc'); s.note('ti', 34 * 4, 8, 'A2', 't')
     s.say(STRINGS + ' ti', 36, 'f')
+    s.hit('sn', 0, 28, 'X.xxX.x.X.xxX.xx', 0.32); s.hit('bd', 4, 24, 'X..xx...', 0.5); s.hit('cy', 12, 8, 'x...|....|....|....', 0.6)
+    s.hit('lo', 28, 6, 'x..x..x.x...x.x.', 0.5); s.hit('st', 28, 6, '..x...xx', 0.35); s.swell(36, 0.9, 'long')
+    s.hit('sn', 36, 16, 'X.xxX.xxX.x.X.xx', 0.45); s.hit('bd', 36, 16, 'X..xx.x.', 0.65); s.hit('cy', 36, 16, 'x...|....|....|....', 0.7)
     return looped(s, loud=-16.5)
 
 
@@ -177,7 +190,10 @@ def boss():
     # Alone with it: choir and drum.
     C = 'Cm Db Cm G Ab Db G G'
     s.say('so al te ba', 28, 'mp'); s.say('ti vc va cb', 28, 'mf'); s.pad(28, C, ('so', 'al', 'te', 'ba'), (72, 65, 58, 48)); s.drum(28, 6, 'x...x.xx', 'C3'); s.run(28, C, 'vc', [0, '_', '_', 0], low=36, art='.'); s.bass(28, C); s.say('hn', 30, 'mf'); s.line('hn', 30, 'G4:1.5 Eb4:.5 C4:2 | D4:4 | C4:1 Eb4:1 Ab4:2 | F4:4 | D4:4~ | G4:4'); s.say('so al te ba ti cb', 32, 'cresc'); s.note('ti', 136, 8, 'G2', 't'); s.run(34, 'G G', 'va', [0, 1, 2, 1], low=50, art='.'); s.say('ti vc va cb', 36, 'f')
-    return looped(s, loud=-16)
+    s.hit('gg', 0, 1, 'x...', 0.6); s.hit('bd', 0, 28, 'X..x..x.', 0.6); s.hit('an', 4, 24, '....x...|....x.x.', 0.3); s.hit('ll', 12, 16, 'x.xx..x.', 0.45)
+    s.hit('bd', 28, 6, 'X...x...', 0.6); s.hit('gg', 28, 6, 'o...|....', 0.4); s.hit('bw', 30, 1, 'x...', 0.5); s.swell(36, 0.9, 'long')
+    s.hit('bd', 36, 16, 'X..xX.x.', 0.75); s.hit('sn', 36, 16, '....X.......X.xx', 0.55); s.hit('an', 36, 16, '....x...|....x.x.', 0.4); s.hit('cy', 36, 16, 'x...|....|....|....', 0.7)
+    return looped(s, kit=1.1, loud=-16)
 
 
 HOLLOW, HOLLOW_B = 'G/D Dm Bb A G/D Dm Eb A', 'Dm Gm C F Bb Eb A Dm'
@@ -211,7 +227,10 @@ def kovak():
         s.say('v1 v2', bar, 'f'); s.line('v1', bar, BACK_B, 12); s.line('v2', bar, BACK_B); whirl(bar, HOLLOW_B); s.pad(bar, HOLLOW_B, ('hn', 'tb'), (62, 53)); s.drum(bar, 8, 'X..X..', 'D3'); s.pad(bar, HOLLOW_B, ('so', 'al', 'te', 'ba'), (74, 65, 57, 46)); s.say('so al te ba', bar, 'mf' if bar == 24 else 'f')
     # The music box, alone, in the middle of it.
     s.say('hp', 32, 'mf'); s.say('gl', 32, 'ff'); s.line('gl', 32, BACK, 12); s.run(32, HOLLOW, 'hp', [0, 2, 3], step=1, low=50); s.say('v1 v2', 36, 'p'); s.pad(36, 'G/D Dm Eb A', ('v1', 'v2'), (74, 67), 't'); s.say('v1 v2', 37, 'cresc'); s.say('ti', 38, 'mp'); s.note('ti', 114, 6, 'A2', 't'); s.say('ti', 38.5, 'cresc'); s.say('ti vc va cb', 40, 'f')
-    return looped(s, 4, loud=-16, harp=0.03)
+    # A circus that has lost its public: whip, snare, cymbals.
+    s.hit('sn', 0, 32, 'X.xxx.|X.xxxx', 0.35); s.hit('bd', 8, 24, 'X.....|X..x..', 0.55); s.hit('cw', 16, 8, '..x..x', 0.4); s.hit('cy', 16, 8, 'x..|...|...|...', 0.6); s.hit('cv', 32, 8, 'x.x.x.', 0.35); s.swell(40, 0.9, 'long')
+    s.hit('sn', 40, 24, 'X.xxx.|X.xxxx', 0.45); s.hit('bd', 40, 24, 'X..x..', 0.65); s.hit('cw', 48, 16, '..x..x', 0.45); s.hit('cy', 40, 24, 'x..|...|...|...', 0.65); s.hit('gg', 56, 1, 'x..', 0.5)
+    return looped(s, 4, loud=-16, harp=0.03, kit=1.1)
 
 
 def victory():
@@ -233,4 +252,4 @@ def level():
 
 
 PIECES = dict(title=title, village=village, road=road, wild=wild, heights=heights, odd=odd, depths=depths, battle=battle, boss=boss, court=court, kovak=kovak, victory=victory, fall=fall, level=level)
-PIECES |= {name: (lambda make=make: make(looped)) for name, make in {**REGIONS, **BATTLES}.items()}
+PIECES |= {name: (lambda make=make: make(looped)) for name, make in {**PLACES, **REGIONS, **LANDS, **BATTLES, **FEASTS, **ORDERS}.items()}

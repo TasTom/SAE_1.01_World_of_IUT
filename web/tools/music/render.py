@@ -10,9 +10,7 @@ from pathlib import Path
 import numpy as np
 from scipy.io import wavfile
 from scipy.ndimage import gaussian_filter1d
-from scipy.signal import fftconvolve
-import pieces
-from score import STEP, pitch
+import pieces, recorded
 
 RATE = 44100
 WEB = Path(__file__).resolve().parents[2]
@@ -42,39 +40,6 @@ def profile(path):
             z.writestr(info, data)
 
 
-HARPS = [os.environ.get('KAVOK_HARP', ''), str(WEB.parents[1] / 'Idle-Reparateurs-Realite/tools/music/samples/VSCO-2-CE/Strings/Harp')]
-LEVELS = {'ppp': 0.2, 'pp': 0.28, 'p': 0.38, 'mp': 0.5, 'mf': 0.65, 'f': 0.85, 'ff': 1}
-
-
-def strings_of(folder):
-    """The recorded harp (VSCO 2 CE, public domain): {midi: sound}."""
-    found = {}
-    for path in sorted(Path(folder).glob('*.wav')):
-        raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', str(path), '-f', 'f32le', '-ac', '2', '-ar', str(RATE), '-'], capture_output=True, check=True).stdout
-        sound = np.frombuffer(raw, '<f4').reshape(-1, 2); level = np.abs(sound).max(1)
-        found[pitch(re.search(r'_([A-G]\d)_', path.name).group(1))] = sound[max(0, np.argmax(level > level.max() * 0.04) - 80):] / level.max()
-    return found
-
-
-def harp(score, length, rng):
-    """Plays the harp part; every string rings until it dies."""
-    out = np.zeros((length + RATE * 8, 2), np.float32); beat = 60 / score.bpm
-    sounds = strings_of(next(p for p in HARPS if p and Path(p).exists())); keys = np.array(sorted(sounds))
-    marks = sorted((at, LEVELS[what]) for at, what in score.marks.get('hp', []) if what in LEVELS)
-    for start, _, notes, art, _ in score.notes['hp']:
-        level = next((v for at, v in reversed(marks) if at <= start), 0.5)
-        for n in notes:
-            near = keys[np.argmin(np.abs(keys - n))]; sound = sounds[near]; ratio = 2 ** ((n - near) / 12)
-            size = min(int(len(sound) / ratio) - 2, RATE * 5); where = np.arange(size) * ratio; low = where.astype(int); part = (where - low)[:, None]
-            played = (sound[low] * (1 - part) + sound[low + 1] * part) * level * rng.uniform(0.86, 1.0) * (1.15 if '!' in art else 1)
-            played *= np.minimum(1, np.linspace(1, 0, size) * 5)[:, None] ** 0.8
-            at = max(0, int((start / STEP * beat + 0.012 + rng.normal(0, 0.006)) * RATE)); out[at:at + size] += played[:len(out) - at].astype(np.float32)
-    # The same kind of hall as the orchestra: two seconds, the highs dying first.
-    long = int(RATE * 2.2); fall = np.linspace(0, 1, long); hall = np.stack([gaussian_filter1d(rng.normal(0, 1, long), 2.5) for _ in range(2)], 1) * np.exp(-6.5 * fall)[:, None]
-    hall /= np.sqrt((hall ** 2).sum(0)); wet = np.stack([fftconvolve(out[:, c], hall[:, c])[:len(out)] for c in range(2)], 1)
-    return (out + wet * 0.35) * np.array([0.8, 1.0])
-
-
 def ride(sound, share=0.45):
     """A slow hand on the fader: soft pages stay soft, but are heard over a fan. No pumping."""
     hop = RATE // 10; power = np.add.reduceat((sound ** 2).mean(1), np.arange(0, len(sound), hop)) / hop
@@ -97,9 +62,12 @@ def render(name, musescore, again=True):
         subprocess.run([musescore, '-o', str(mscz), str(xml)], capture_output=True, timeout=180); wait(mscz, 60); profile(mscz)
         subprocess.run([musescore, '-o', str(wav), str(mscz)], capture_output=True, timeout=900); wait(wav, 120)
     rate, sound = wavfile.read(wav); assert rate == RATE; bar = score.beats * 60 / score.bpm
-    if 'hp' in score.notes:
-        plucked = harp(score, len(sound), np.random.default_rng(7)); plucked *= piece.get('harp', 0.06)
-        sound = np.pad(sound, ((0, max(0, len(plucked) - len(sound))), (0, 0))); sound[:len(plucked)] += plucked
+    # The loud pages of the orchestra: what the drums and the piano are measured against.
+    ref = np.percentile(np.sqrt(np.add.reduceat((sound ** 2).mean(1), np.arange(0, len(sound), RATE // 10)) / (RATE // 10)), 90)
+    for play, there, gain in ((recorded.harp, 'hp' in score.notes, piece.get('harp', 0.06)), (recorded.piano, {'pn', 'pl'} & set(score.notes), ref * piece.get('piano', 2.2)), (recorded.kit, score.hits, ref * piece.get('kit', 1.5))):
+        if not there: continue
+        more = play(score, len(sound), np.random.default_rng(7)) * gain
+        sound = np.pad(sound, ((0, max(0, len(more) - len(sound))), (0, 0))); sound[:len(more)] += more
     sound = ride(sound[:int((score.bars * bar + 4) * RATE)])
     if 'loop' in piece:
         # The two ends play the same bars: one melts into the other, so that the jump is exact.

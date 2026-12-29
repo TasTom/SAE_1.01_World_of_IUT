@@ -9,8 +9,11 @@ from xml.sax.saxutils import escape
 STEP = 4  # subdivisions of a quarter
 PC = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']
-KINDS = {'': (0, 4, 7), 'm': (0, 3, 7), 'dim': (0, 3, 6), 'sus4': (0, 5, 7), 'sus2': (0, 2, 7), '7': (0, 4, 7, 10), 'm7': (0, 3, 7, 10), 'maj7': (0, 4, 7, 11), '5': (0, 7, 12), 'aug': (0, 4, 8)}
+KINDS = {'': (0, 4, 7), 'm': (0, 3, 7), 'dim': (0, 3, 6), 'sus4': (0, 5, 7), 'sus2': (0, 2, 7), '7': (0, 4, 7, 10), 'm7': (0, 3, 7, 10), 'maj7': (0, 4, 7, 11), '5': (0, 7, 12), 'aug': (0, 4, 8),
+         # Rich chords: the notes that colour them come first, for a pad of three voices takes only three.
+         '6': (4, 9, 7, 0), 'm6': (3, 9, 7, 0), 'add9': (4, 2, 7, 0), 'madd9': (3, 2, 7, 0), '9': (4, 10, 2, 7, 0), 'm9': (3, 10, 7, 2, 0), 'maj9': (4, 11, 2, 7, 0), 'dim7': (3, 6, 9, 0), 'm7b5': (3, 10, 6, 0), '7b9': (4, 10, 1, 7, 0), '7#5': (4, 10, 8, 0), 'q': (0, 5, 10), 'lyd': (4, 6, 11, 0), 'mM7': (3, 11, 7, 0)}
 # name: (label, MusicXML sound, clef, midi program, low, high)
+RECORDED = ('hp', 'pn', 'pl')  # Played by recorded.py, not by MuseScore.
 PARTS = {
     'fl': ('Flute', 'wind.flutes.flute', 'G', 74, 60, 98), 'ob': ('Oboe', 'wind.reed.oboe', 'G', 69, 58, 89),
     'cl': ('Clarinet', 'wind.reed.clarinet.bflat', 'G', 72, 50, 91), 'bn': ('Bassoon', 'wind.reed.bassoon', 'F', 71, 34, 72),
@@ -20,6 +23,7 @@ PARTS = {
     'pc': ('Piccolo', 'wind.flutes.flute.piccolo', 'G', 73, 74, 105), 'eh': ('English Horn', 'wind.reed.english-horn', 'G', 70, 52, 81), 'bc': ('Bass Clarinet', 'wind.reed.clarinet.bass', 'F', 72, 38, 74),
     'mb': ('Marimba', 'pitched-percussion.marimba', 'G', 13, 45, 96), 'xy': ('Xylophone', 'pitched-percussion.xylophone', 'G', 14, 65, 108), 'vb': ('Vibraphone', 'pitched-percussion.vibraphone', 'G', 12, 53, 89), 'bl': ('Tubular Bells', 'pitched-percussion.tubular-bells', 'G', 15, 60, 77),
     'vs': ('Violin', 'strings.violin', 'G', 41, 55, 98), 'cs': ('Violoncello', 'strings.cello', 'F', 43, 36, 76),
+    'pn': ('Piano', 'keyboard.piano', 'G', 0, 24, 105), 'pl': ('Piano, left hand', 'keyboard.piano', 'F', 0, 24, 105),
     'hp': ('Harp', 'pluck.harp', 'G', 47, 24, 103),
     'so': ('Soprano', 'voice.soprano', 'G', 53, 60, 84), 'al': ('Alto', 'voice.alto', 'G', 53, 55, 74),
     'te': ('Tenor', 'voice.tenor', 'G', 53, 48, 69), 'ba': ('Bass', 'voice.bass', 'F', 53, 40, 64),
@@ -49,9 +53,11 @@ def near(pc, around):
 
 
 class Score:
-    def __init__(self, title, bpm, beats=4, sharps=0):
-        self.title, self.bpm, self.beats, self.sharps = title, bpm, beats, sharps
-        self.notes, self.marks, self.bars = {}, {}, 0
+    def __init__(self, title, bpm, beats=4, sharps=0, strict=False):
+        """`beats` counts quarters: 3.5 is a bar of 7/8. `strict` checks the length of every bar written."""
+        self.title, self.bpm, self.beats, self.sharps, self.strict = title, bpm, beats, sharps, strict
+        self.notes, self.marks, self.hits, self.bars = {}, {}, [], 0
+        self.size = round(beats * STEP); assert self.size == beats * STEP
 
     def note(self, part, at, long, notes, art='', slur=False):
         notes = [pitch(n) if isinstance(n, str) else n for n in ([notes] if isinstance(notes, (str, int)) else notes)]
@@ -61,13 +67,16 @@ class Score:
         start, size = round(at * STEP), round(long * STEP)
         assert abs(at * STEP - start) < 1e-6 and size > 0, (part, at, long)
         self.notes.setdefault(part, []).append((start, size, sorted(set(notes)), art, slur))
-        self.bars = max(self.bars, -(-(start + size) // (STEP * self.beats)))
+        self.bars = max(self.bars, -(-(start + size) // self.size))
 
     def line(self, part, bar, text, shift=0, art=''):
         """'D5:2 A5:1.5 r:1 | B5:1! E5:.5.' ; '!' accent, '.' staccato, '~' slurred to the next."""
         at = bar * self.beats
+        if self.strict:
+            for i, one in enumerate(text.split('|')):
+                size = sum(float(re.match(r'[^:]+:(\d*(?:\.\d+)?)', token).group(1)) for token in one.split()); assert abs(size - self.beats) < 1e-6, f'{self.title}: {part}, bar {i + 1} of the line lasts {size}: {one}'
         for token in text.replace('|', ' ').split():
-            name, long, sign = re.fullmatch(r'([^:]+):(\d*(?:\.\d+)?)([!~^.-]*)', token).groups()
+            name, long, sign = re.fullmatch(r'([^:]+):(\d*(?:\.\d+)?)([!~^.*-]*)', token).groups()
             long = float(long)
             if name != 'r':
                 self.note(part, at, long, [pitch(n) + shift for n in name.split('+')], art + sign, '~' in sign)
@@ -81,7 +90,7 @@ class Score:
 
     # -- output --
     def xml(self):
-        order = [p for p in PARTS if p in self.notes and p != 'hp']  # The harp is played by render.py.
+        order = [p for p in PARTS if p in self.notes and p not in RECORDED]
         out = ['<?xml version="1.0" encoding="UTF-8"?>', '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">',
                f'<score-partwise version="4.0"><work><work-title>{escape(self.title)}</work-title></work><part-list>']
         for i, p in enumerate(order, 1):
@@ -95,7 +104,7 @@ class Score:
         return '\n'.join(out)
 
     def _part(self, p, first):
-        size, clef = self.beats * STEP, PARTS[p][2]
+        size, clef = self.size, PARTS[p][2]
         events = sorted(self.notes[p]); marks = sorted(self.marks.get(p, []), key=lambda m: (m[0], m[1] not in ('cresc', 'dim')))
         for a, b in zip(events, events[1:]):
             assert a[0] + a[1] <= b[0], f'{self.title}: {p} overlaps at bar {b[0] / size + 1:.2f}'
@@ -121,7 +130,7 @@ class Score:
             out.append(f'<measure number="{b + 1}">')
             if b == 0:
                 sign, row = {'G': ('G', 2), 'F': ('F', 4), 'C': ('C', 3)}[clef]
-                out.append(f'<attributes><divisions>{STEP}</divisions><key><fifths>{self.sharps}</fifths></key><time><beats>{self.beats}</beats><beat-type>4</beat-type></time><clef><sign>{sign}</sign><line>{row}</line></clef></attributes>')
+                out.append(f'<attributes><divisions>{STEP}</divisions><key><fifths>{self.sharps}</fifths></key><time><beats>{self.beats if self.beats == int(self.beats) else self.size // 2}</beats><beat-type>{4 if self.beats == int(self.beats) else 8}</beat-type></time><clef><sign>{sign}</sign><line>{row}</line></clef></attributes>')
                 if first: out.append(f'<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>{self.bpm}</per-minute></metronome></direction-type><sound tempo="{self.bpm}"/></direction>')
             for at, long, notes, art, tied, ties, opens, closes in content:
                 while marks and marks[0][0] <= at:
@@ -139,6 +148,7 @@ class Score:
                     arts = ''.join(x for c, x in (('.', '<staccato/>'), ('!', '<accent/>'), ('^', '<strong-accent/>'), ('-', '<tenuto/>')) if c in art)
                     marked = ('<tied type="stop"/>' if tied else '') + ('<tied type="start"/>' if ties else '')
                     if not k: marked += ('<slur type="stop" number="1"/>' if closes else '') + ('<slur type="start" number="1"/>' if opens else '') + (f'<articulations>{arts}</articulations>' if arts else '')
+                    if '*' in art and not k: marked += '<ornaments><trill-mark/></ornaments>'
                     if 't' in art and not k: marked += '<ornaments><tremolo type="single">3</tremolo></ornaments>'
                     out.append(f'<note>{"<chord/>" if k else ""}<pitch><step>{name[0]}</step>{f"<alter>{alter}</alter>" if alter else ""}<octave>{n // 12 - 1}</octave></pitch><duration>{long}</duration>{ties_xml}<voice>1</voice><type>{kind}</type>{"<dot/>" * dots}{f"<notations>{marked}</notations>" if marked else ""}</note>')
             if b == self.bars - 1 and wedge: out.append('<direction><direction-type><wedge type="stop"/></direction-type></direction>')
@@ -186,9 +196,45 @@ class Score:
                 sign = pattern[k % len(pattern)]
                 if sign != '_': self.note(part, at + k * step, step, ladder[sign], art)
 
+    def comp(self, bar, chords, pattern, part='pl', bass=40, around=57, size=3, art=''):
+        """A left hand: 'b.c.c.' over one bar; 'b' the bass, 'f' its fifth, 'c' the chord, '.' goes on, '_' a rest."""
+        cells = [(at, at + long, root, tones) for at, long, root, tones in self.harmony(bar, chords)]; step = self.beats / len(pattern)
+        for b in range(len(chords.split())):
+            for k, sign in enumerate(pattern):
+                if sign in '._': continue
+                end = next((j for j in range(k + 1, len(pattern)) if pattern[j] != '.'), len(pattern)); at = (bar + b) * self.beats + k * step
+                root, tones = next((r, t) for a, z, r, t in cells if a <= at < z)
+                if sign == 'c':
+                    pool = [t for t in tones if t != root][:size] if len(tones) > size else list(tones)
+                    self.note(part, at, (end - k) * step, [near(t, around) for t in pool], art, '~' in art)
+                else:
+                    low = near(root if sign == 'b' else (root + 7 if (root + 7) % 12 in tones else tones[-1]) % 12, bass); self.note(part, at, (end - k) * step, low, art, '~' in art)
+
     def drum(self, bar, bars, text, note, part='ti', art=''):
         """'x..x' over one bar, repeated; 'X' accented."""
         step = self.beats / len(text)
         for b in range(bar, bar + bars):
             for k, sign in enumerate(text):
                 if sign != '.': self.note(part, b * self.beats + k * step, min(step, 1), note, art + ('!' if sign == 'X' else ''))
+
+    def hit(self, name, bar, bars, text, level=0.6):
+        """A percussion of recorded.py: 'X.x.|x.xo' is a cycle of bars; 'X' strong, 'x' plain, 'o' soft."""
+        cycle = text.replace(' ', '').split('|')
+        for b in range(bars):
+            one = cycle[b % len(cycle)]; step = self.beats / len(one)
+            for k, sign in enumerate(one):
+                if sign != '.': self.hits.append(((bar + b) * self.beats + k * step, name, min(1, level * {'X': 1.4, 'x': 1, 'o': 0.55}[sign])))
+
+    def swell(self, bar, level=0.6, kind='mid'):
+        """A cymbal that rises and breaks on this bar."""
+        self.hits.append((bar * self.beats, kind, level))
+
+    def voices(self, bar, text, *parts):
+        """The same line in several parts: voices(8, tune, ('v1', 12), ('hn', -12))."""
+        for part, shift in parts: self.line(part, bar, text, shift)
+
+
+def transposed(chords, up):
+    """The same chords, `up` semitones higher."""
+    def move(name): root = re.match(r'[A-G][#b]?', name).group(); at = (PC[root[0]] + {'#': 1, 'b': -1}.get(root[1:], 0) + up) % 12; return FLAT[at] + name[len(root):]
+    return ' '.join(','.join('/'.join(move(x) for x in one.split('/')) for one in cell.split(',')) for cell in chords.split())

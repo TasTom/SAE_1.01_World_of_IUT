@@ -39,6 +39,8 @@ test('every moment has a recorded piece, and its loop lies inside the file', asy
   for (const biome of [...MOODS, 'isle-cursed']) for (const extra of [{}, { safe: true }, { cave: true }, { court: true }, { title: true }, { fight: true }, { fight: true, boss: true }, { fight: true, kovak: true }]) {
     const { piece } = moodOf({ biome, ...extra }); assert.ok(PIECES[piece]?.to, `${biome} ${piece}`); played.add(piece);
   }
+  for (const feast of ['hiver', 'printemps', 'ete', 'automne']) played.add(moodOf({ safe: true, feast }).piece);
+  for (const house of ['rendre', 'garder', 'souffle', 'quatre']) played.add(moodOf({ safe: true, house }).piece);
   assert.deepEqual([...played].sort(), Object.keys(PIECES).sort());
   for (const [name, { file, from, to }] of Object.entries(PIECES)) {
     const { size } = await stat(new URL('../assets/music/' + file, import.meta.url)); assert.ok(size > 50000, name);
@@ -58,7 +60,15 @@ test('every great region fights to its own music, made ready before the fight', 
   for (const biome of calm) assert.equal(moodOf({ biome, fight: true }).piece, 'battle');
   for (const biome of MOODS) {
     assert.equal(moodOf({ biome }).ahead, moodOf({ biome, fight: true }).piece); assert.equal(moodOf({ biome, fight: true }).ahead, null);
-    assert.equal(moodOf({ biome, fight: true, boss: true }).piece, 'boss'); assert.equal(moodOf({ biome, court: true, fight: true }).piece, 'battle');
+    assert.ok(['boss', 'giant', 'spell', 'toccata'].includes(moodOf({ biome, fight: true, boss: true }).piece)); assert.equal(moodOf({ biome, court: true, fight: true, boss: true }).piece, 'boss'); assert.equal(moodOf({ biome, court: true, fight: true }).piece, 'battle');
+  }
+});
+test('refuges, caves and keepers do not sound the same everywhere, and the first land keeps the first pieces', () => {
+  const lands = MOODS.filter(biome => !biome.startsWith('isle-'));
+  for (const [place, first] of [[{ safe: true }, 'village'], [{ cave: true }, 'depths'], [{ fight: true, boss: true }, 'boss']]) {
+    const heard = lands.map(biome => moodOf({ biome, ...place }).piece), count = {}; for (const piece of heard) count[piece] = (count[piece] || 0) + 1;
+    assert.equal(moodOf({ biome: 'meadow', ...place }).piece, first); assert.equal(Object.keys(count).length, 4);
+    assert.ok(Math.max(...Object.values(count)) <= lands.length * 0.45, JSON.stringify(count));
   }
 });
 test('a regional battle always starts from its first bar', async () => {
