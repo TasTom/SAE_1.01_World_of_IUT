@@ -1,0 +1,10 @@
+import {readFileSync} from 'node:fs';
+import {queue} from './mira-views.mjs';
+const graph=JSON.parse(readFileSync(new URL('./mira-pixal.json',import.meta.url)));
+delete graph[2];delete graph[3];
+graph[1].inputs.image='trellis-front.png';
+graph[5].inputs.clip_name='dino_v3_vit_l.safetensors';
+graph[6]={class_type:'Trellis2Conditioning',inputs:{clip_vision_model:['5',0],image:['1',0]}};
+graph[10].inputs.unet_name='trellis_2_int8_convrot.safetensors';
+graph[52].inputs.filename_prefix='Mira_trellis';
+await queue(graph);
