@@ -1,0 +1,310 @@
+{
+  "orren-head": {
+    "kind": "static",
+    "frames": 1,
+    "clips": {
+      "idle": [
+        0,
+        1,
+        1.0
+      ]
+    },
+    "vertices": 465648,
+    "quantum": 0.00016666666666666666,
+    "min": [
+      -1.4821662902832031,
+      -1.2599999904632568,
+      -0.7891340851783752
+    ],
+    "max": [
+      1.4821662902832031,
+      1.0,
+      0.8353525263883057
+    ],
+    "file": "orren-head",
+    "mouth": [
+      -0.023076923076923078,
+      -0.22423076923076923
+    ],
+    "oralGeometry": true,
+    "sculpted": true,
+    "eyeRig": true,
+    "closedOrbits": true,
+    "layers": [
+      {
+        "name": "Face",
+        "count": 7701
+      },
+      {
+        "name": "Beard",
+        "count": 4929
+      },
+      {
+        "name": "BeardLocks",
+        "count": 40572
+      },
+      {
+        "name": "Brow.L",
+        "count": 1404
+      },
+      {
+        "name": "Brow.R",
+        "count": 1404
+      },
+      {
+        "name": "Canthus.L",
+        "count": 3456
+      },
+      {
+        "name": "Canthus.R",
+        "count": 3456
+      },
+      {
+        "name": "Ear.L",
+        "count": 20352
+      },
+      {
+        "name": "Ear.R",
+        "count": 24768
+      },
+      {
+        "name": "Fittings",
+        "count": 3600
+      },
+      {
+        "name": "Garment",
+        "count": 97647
+      },
+      {
+        "name": "Goggles",
+        "count": 7011
+      },
+      {
+        "name": "Hair",
+        "count": 48024
+      },
+      {
+        "name": "Iris.L",
+        "count": 3072
+      },
+      {
+        "name": "Iris.R",
+        "count": 3072
+      },
+      {
+        "name": "Lashes.L",
+        "count": 2304
+      },
+      {
+        "name": "Lashes.R",
+        "count": 2304
+      },
+      {
+        "name": "Leather",
+        "count": 5520
+      },
+      {
+        "name": "Lids",
+        "count": 16896
+      },
+      {
+        "name": "Light.L",
+        "count": 648
+      },
+      {
+        "name": "Light.R",
+        "count": 648
+      },
+      {
+        "name": "Lip.Lower",
+        "count": 10080
+      },
+      {
+        "name": "Lip.Upper",
+        "count": 10080
+      },
+      {
+        "name": "Locks.L",
+        "count": 1656
+      },
+      {
+        "name": "Locks.R",
+        "count": 1656
+      },
+      {
+        "name": "Nose",
+        "count": 24840
+      },
+      {
+        "name": "Ocular.L",
+        "count": 22560
+      },
+      {
+        "name": "Ocular.R",
+        "count": 22560
+      },
+      {
+        "name": "OralCavity",
+        "count": 6600
+      },
+      {
+        "name": "Perioral",
+        "count": 10560
+      },
+      {
+        "name": "Piping",
+        "count": 5520
+      },
+      {
+        "name": "Pupil.L",
+        "count": 2304
+      },
+      {
+        "name": "Pupil.R",
+        "count": 2304
+      },
+      {
+        "name": "Socket.L",
+        "count": 2721
+      },
+      {
+        "name": "Socket.R",
+        "count": 2355
+      },
+      {
+        "name": "Teeth.Lower",
+        "count": 11520
+      },
+      {
+        "name": "Teeth.Upper",
+        "count": 11520
+      },
+      {
+        "name": "Tongue",
+        "count": 3120
+      },
+      {
+        "name": "Whiskers",
+        "count": 9936
+      },
+      {
+        "name": "Wisp.L",
+        "count": 2484
+      },
+      {
+        "name": "Wisp.R",
+        "count": 2484
+      }
+    ]
+  },
+  "orren-body": {
+    "kind": "static",
+    "frames": 19,
+    "clips": {
+      "idle": [
+        0,
+        6,
+        1.6666666666666665
+      ],
+      "run": [
+        6,
+        8,
+        8.695652173913043
+      ],
+      "work": [
+        14,
+        5,
+        5.813953488372093
+      ],
+      "smash": [
+        14,
+        5,
+        5.813953488372093
+      ],
+      "call": [
+        14,
+        5,
+        5.813953488372093
+      ]
+    },
+    "vertices": 75048,
+    "quantum": 0.00016666666666666666,
+    "min": [
+      -0.7910816195856913,
+      0.0,
+      -0.6606885113177442
+    ],
+    "max": [
+      0.7598411699796729,
+      2.841953804316267,
+      0.8815844556898623
+    ],
+    "file": "orren-body",
+    "layers": [
+      {
+        "name": "Face",
+        "count": 6768
+      },
+      {
+        "name": "Beard",
+        "count": 4026
+      },
+      {
+        "name": "Boots",
+        "count": 5763
+      },
+      {
+        "name": "Cuffs",
+        "count": 576
+      },
+      {
+        "name": "Forearms",
+        "count": 3303
+      },
+      {
+        "name": "Garment",
+        "count": 27636
+      },
+      {
+        "name": "Goggles",
+        "count": 3033
+      },
+      {
+        "name": "Hair",
+        "count": 4191
+      },
+      {
+        "name": "Hammer",
+        "count": 216
+      },
+      {
+        "name": "Hand.L",
+        "count": 2280
+      },
+      {
+        "name": "Hand.R",
+        "count": 2280
+      },
+      {
+        "name": "Lids",
+        "count": 6912
+      },
+      {
+        "name": "Locks.L",
+        "count": 960
+      },
+      {
+        "name": "Locks.R",
+        "count": 960
+      },
+      {
+        "name": "Ocular.L",
+        "count": 3072
+      },
+      {
+        "name": "Ocular.R",
+        "count": 3072
+      }
+    ]
+  }
+}
